@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-ma’ruza. BPMN (Business Process Model and Notation) asoslari — Biznes jarayonlarini loyihalash va dasturlash</title>
+<meta name="description" content="Uzum Market’da bitta buyurtma ortida platforma, ombor, kuryer va to‘lov tizimi turadi. Ularning hammasi bir xil tushunadigan «jarayon tili» bormi? Bor — bu BPMN. Bu darsda BPMN qanday paydo bo‘lgani, uning asosiy belgilari, diagramma turlari va real jarayonni BPMN’da to‘g‘ri «gapirtirish» qoidalarin">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html">
+<meta name="theme-color" content="#F6F8FB">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('bj26:theme')||'light')}catch(e){}</script>
+<script src="../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+
+/* «BPMN studiyasi — jarayon xaritasi va kanban doska» mavzusi */
+:root{--accent:#2DD4BF;--accent-2:#FB923C;--accent-rgb:45,212,191;--bg:#0C1418;--bg-2:#121D23;--text:#ECF4F6;--text-2:#AFC2C8;--muted:#768C93;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Outfit","Segoe UI",system-ui,sans-serif;--f-body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"JetBrains Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#0F766E;--accent-2:#EA580C;--accent-rgb:15,118,110;--bg:#F6F8FB;--bg-2:#EAF0F4;--text:#122028;--text-2:#3E5560;--muted:#71858F;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:linear-gradient(rgba(15,118,110,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(15,118,110,.045) 1px,transparent 1px) 0 0/28px 28px;background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+.pyto:before{content:""!important;flex:0 0 30px;width:30px;height:30px;margin-top:2px;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h5v4H3zM16 4l3 3-3 3-3-3zM16 14h5v5h-5zM8 8h5M16 10v4M8 8v9h8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h5v4H3zM16 4l3 3-3 3-3-3zM16 14h5v5h-5zM8 8h5M16 10v4M8 8v9h8'/%3E%3C/svg%3E") center/contain no-repeat}
+
+</style>
+</head>
+<body data-prog="bjld">
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "bjld", "title": "BPMN (Business Process Model and Notation) asoslari", "lead": "Uzum Market’da bitta buyurtma ortida platforma, ombor, kuryer va to‘lov tizimi turadi. Ularning hammasi bir xil tushunadigan «jarayon tili» bormi? Bor — bu <b>BPMN</b>. Bu darsda BPMN qanday paydo bo‘lgani, uning asosiy belgilari, diagramma turlari va real jarayonni BPMN’da to‘g‘ri «gapirtirish» qoidalarini o‘rganasiz. Diagrammadagi <b>tokenni</b> o‘zingiz yurgizasiz, belgilarni tezlikda taniysiz va buzilgan diagrammani tuzatasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["BPMN nima ekanini, uni kim va qachon standartlashtirganini hamda 1.x va 2.0 versiyalarining farqini tushuntira olasiz", "BPMN elementlarining 5 ta asosiy toifasini (oqim obyektlari, ma’lumotlar, bog‘lovchi obyektlar, suzish yo‘laklari, artefaktlar) farqlay olasiz", "hodisa, faoliyat va shlyuz belgilarini ko‘rib tanib, ularning ma’nosini ayta olasiz", "jarayon, hamkorlik, xoreografiya va suhbat diagrammalarini qaysi vaziyatda qo‘llashni tanlay olasiz", "token tushunchasi yordamida diagramma qanday «bajarilishini» kuzata olasiz", "real biznes jarayonini nomlash qoidalariga rioya qilib BPMN’da ifodalay va tipik xatolarni topa olasiz"], "plan": ["BPMN tushunchasi va rivojlanish tarixi", "BPMN notatsiyasining asosiy elementlari", "BPMN diagrammalarining turlari", "BPMN yordamida biznes jarayonlarini ifodalash"], "file": "04_BPMN_Business_Process_Model_and_Notation_asoslari.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Biznes jarayonlarini loyihalash va dasturlash</span></a>
+  <span class="crumb">/ Ma’ruza darsi / 4-ma’ruza</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong‘i / yorug‘ rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O‘zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Ma’ruza darsi · BPMN · avtomatlashtirish</span>
+  <h1>BPMN (Business Process Model and Notation) asoslari</h1>
+  <p class="lead">Uzum Market’da bitta buyurtma ortida platforma, ombor, kuryer va to‘lov tizimi turadi. Ularning hammasi bir xil tushunadigan «jarayon tili» bormi? Bor — bu <b>BPMN</b>. Bu darsda BPMN qanday paydo bo‘lgani, uning asosiy belgilari, diagramma turlari va real jarayonni BPMN’da to‘g‘ri «gapirtirish» qoidalarini o‘rganasiz. Diagrammadagi <b>tokenni</b> o‘zingiz yurgizasiz, belgilarni tezlikda taniysiz va buzilgan diagrammani tuzatasiz.</p>
+  <div class="meta">
+    <span class="chip">:ik-kitob: <b>4-ma’ruza</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">:ik-strelka: <b>Jarayon modellari</b> · simulyatorlar</span>
+    <span class="chip">⚡ Jarayonlarning umumiy tili</span>
+  </div>
+  <div class="num">04</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>BPMN nima ekanini, uni kim va qachon standartlashtirganini hamda 1.x va 2.0 versiyalarining farqini tushuntira olasiz</li><li>BPMN elementlarining 5 ta asosiy toifasini (oqim obyektlari, ma’lumotlar, bog‘lovchi obyektlar, suzish yo‘laklari, artefaktlar) farqlay olasiz</li><li>hodisa, faoliyat va shlyuz belgilarini ko‘rib tanib, ularning ma’nosini ayta olasiz</li><li>jarayon, hamkorlik, xoreografiya va suhbat diagrammalarini qaysi vaziyatda qo‘llashni tanlay olasiz</li><li>token tushunchasi yordamida diagramma qanday «bajarilishini» kuzata olasiz</li><li>real biznes jarayonini nomlash qoidalariga rioya qilib BPMN’da ifodalay va tipik xatolarni topa olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja (fan dasturi bo‘yicha)</h4><ol class="plan"><li>BPMN tushunchasi va rivojlanish tarixi</li><li>BPMN notatsiyasining asosiy elementlari</li><li>BPMN diagrammalarining turlari</li><li>BPMN yordamida biznes jarayonlarini ifodalash</li></ol></div></div><div class="pyto"><p>BPMN — bu rasm chizish emas, <b>aniq qoidali til</b>. Har bir belgining shakli (doira, to‘rtburchak, romb), chegarasi (ingichka, qalin, ikki chiziqli) va ichidagi belgisi ma’no tashiydi. Shakl — <b>nima</b> ekanini, chegara — <b>qachon</b>ligini, ichki belgi — <b>qanday</b>ligini aytadi.</p></div></section>
+<div class="hook"><b class="q">Nega bank, Uzum va my.gov.uz jarayonlarini bir xil «chizish» kerak?</b><p>Tasavvur qiling: bank kredit bo‘limi o‘z jarayonini Word’da 12 sahifa matn bilan, IT bo‘limi esa kod ichidagi <code>if</code>lar bilan, auditor Excel jadvali bilan tasvirlaydi. Bitta o‘zgarish kiritilsa, uchala «haqiqat» ham bir-biridan uzoqlashadi. <b>BPMN</b> (Business Process Model and Notation) aynan shu muammoni hal qiladi: biznes tahlilchi chizgan diagrammani menejer ham, dasturchi ham, xavfsizlik auditori ham bir xil o‘qiydi, BPMN 2.0 da esa uni maxsus dvijok hatto <b>bajarib</b> ham beradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"BPMN","d":"Business Process Model and Notation — biznes jarayonlarini grafik ko‘rinishda modellashtirish uchun OMG standarti. Amaldagi versiyasi — BPMN 2.0.2, xalqaro standart sifatida ISO/IEC 19510."},
+   {"t":"OMG","d":"Object Management Group — UML, BPMN, DMN, CMMN kabi standartlarni ishlab chiquvchi xalqaro notijorat konsorsium."},
+   {"t":"Oqim obyekti (Flow Object)","d":"Jarayon xatti-harakatini belgilovchi asosiy elementlar: hodisa, faoliyat va shlyuz."},
+   {"t":"Hodisa (Event)","d":"Jarayonda «sodir bo‘ladigan» narsa: boshlanish, oraliq holat yoki yakun. Doira bilan belgilanadi."},
+   {"t":"Faoliyat (Activity)","d":"Bajariladigan ish: vazifa (task) yoki kichik jarayon (sub-process). Burchaklari yumaloq to‘rtburchak."},
+   {"t":"Shlyuz (Gateway)","d":"Oqimni tarmoqlash va birlashtirishni boshqaruvchi element. Romb shaklida; ichki belgisi turini bildiradi."},
+   {"t":"Ketma-ketlik oqimi (Sequence Flow)","d":"Bir hovuz ichidagi elementlar bajarilish tartibini ko‘rsatuvchi yaxlit chiziqli strelka."},
+   {"t":"Xabar oqimi (Message Flow)","d":"Ikki ishtirokchi (hovuz) orasidagi xabar almashinuvi. Shtrix chiziq, boshida bo‘sh doira, oxirida bo‘sh uchburchak."},
+   {"t":"Hovuz va yo‘lak (Pool, Lane)","d":"Hovuz — jarayon ishtirokchisi (tashkilot, tizim). Yo‘lak — hovuz ichidagi rol yoki bo‘lim."},
+   {"t":"Token","d":"Jarayon bo‘ylab «yuruvchi» xayoliy belgi. Diagramma semantikasi tokenning qaysi elementdan qanday o‘tishi orqali tushuntiriladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMN va uning tarixi" data-sub="4.1-mavzu">
+  <h2>BPMN tushunchasi va rivojlanish tarixi</h2>
+  <p class="lead-p">Oldingi ma’ruzada modellashtirish standartlarini (UML, IDEF0, EPC, BPMN) solishtirgan edik. Bugun ulardan eng ommaviysi — BPMN bilan chuqur tanishamiz.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>BPMN</strong> (Business Process Model and Notation — biznes jarayonlari modeli va notatsiyasi) — biznes jarayonlarini <b>grafik diagramma</b> ko‘rinishida tasvirlash uchun standartlashtirilgan belgilar tizimi, ularning ma’nosi (semantikasi) va XML ko‘rinishidagi almashinuv formati. Uni OMG konsorsiumi qo‘llab-quvvatlaydi.</p></div>
+  <p>BPMN’ning asosiy g‘oyasi — <b>biznes va IT o‘rtasidagi ko‘prik</b>. Standartning o‘zida maqsad shunday qo‘yilgan: notatsiya jarayonni boshlang‘ich eskizini chizadigan biznes-tahlilchidan tortib, uni texnik amalga oshiruvchi dasturchi va keyin kuzatib boruvchi menejergacha <b>barcha manfaatdor tomonlarga tushunarli</b> bo‘lishi kerak.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Biznes uchun</h4><p>Jarayonni matnsiz, bir varaqda ko‘rish: kim, nima, qaysi tartibda, qanday qaror bilan.</p></div>
+    <div class="feature"><div class="ic">:ik-kod:</div><h4>IT uchun</h4><p>BPMN 2.0 XML — Camunda, Flowable, jBPM kabi dvijoklar uni to‘g‘ridan-to‘g‘ri bajaradi.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Xavfsizlik va audit uchun</h4><p>Kim qaysi qadamni bajarishi (rollar), qayerda tasdiqlash borligi, qaysi ma’lumot qayerga oqishi ko‘rinib turadi.</p></div>
+  </div>
+
+  <h3>Rivojlanish tarixi</h3>
+  <div class="timeline">
+    <div class="tl"><span class="yr">2004 · may</span><h4>BPMN 1.0 — BPMI tashabbusi</h4><p>Business Process Management Initiative (BPMI) konsorsiumi birinchi versiyani e’lon qildi. Asosiy muallif — IBM vakili Stiven Uayt (Stephen A. White). Maqsad: barcha uchun yagona jarayon notatsiyasi.</p></div>
+    <div class="tl"><span class="yr">2005</span><h4>BPMI va OMG birlashdi</h4><p>BPMI OMG tarkibiga qo‘shildi, BPMN rivoji OMG qo‘liga o‘tdi.</p></div>
+    <div class="tl"><span class="yr">2006</span><h4>OMG standarti</h4><p>OMG BPMN 1.0 ni rasmiy standart sifatida qabul qildi.</p></div>
+    <div class="tl"><span class="yr">2008 · 2009</span><h4>BPMN 1.1 va 1.2</h4><p>Belgilarga aniqliklar kiritildi (masalan, signal hodisasi qo‘shildi), lekin standart hali faqat «chizish tili» edi — bajarish semantikasi va XML formati yo‘q.</p></div>
+    <div class="tl"><span class="yr">2011 · yanvar</span><h4>BPMN 2.0 — katta burilish</h4><p>Nomi <b>Business Process Modeling Notation</b>dan <b>Business Process Model and Notation</b>ga o‘zgardi. Qo‘shildi: metamodel, XML almashinuv formati, bajarish semantikasi, xoreografiya va suhbat diagrammalari, yangi hodisa turlari (masalan, eskalatsiya, to‘xtatmaydigan hodisalar).</p></div>
+    <div class="tl"><span class="yr">2013</span><h4>ISO/IEC 19510 va BPMN 2.0.2</h4><p>BPMN xalqaro standart ISO/IEC 19510:2013 sifatida qabul qilindi; shu yil oxirida OMG 2.0.2 tahririni chiqardi. Bugungi modellashtirish vositalarining deyarli hammasi aynan BPMN 2.0.x ni qo‘llaydi.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">4.1-jadval. BPMN 1.x va BPMN 2.0 farqi</div>
+  <table><thead><tr><th>Jihat</th><th>BPMN 1.x</th><th>BPMN 2.0</th></tr></thead><tbody>
+    <tr><td>Nomi</td><td>Business Process <b>Modeling</b> Notation</td><td>Business Process <b>Model and</b> Notation</td></tr>
+    <tr><td>Maqsad</td><td>Asosan grafik notatsiya (chizish)</td><td>Notatsiya + metamodel + bajarish semantikasi</td></tr>
+    <tr><td>Fayl formati</td><td>Standart format yo‘q (vositalar o‘zicha saqlardi)</td><td>Standart XML (<code>.bpmn</code>), XSD sxemasi, diagramma koordinatalari (BPMN DI)</td></tr>
+    <tr><td>Diagramma turlari</td><td>Jarayon va hamkorlik</td><td>+ xoreografiya va suhbat diagrammalari</td></tr>
+    <tr><td>Hodisalar</td><td>Asosiy turlar</td><td>+ eskalatsiya, to‘xtatmaydigan (non-interrupting) chegara hodisalari, hodisa kichik jarayonlari</td></tr>
+    <tr><td>Bajarish</td><td>Boshqa tilga (BPEL) o‘girish kerak edi</td><td>BPMS dvijoki modelni to‘g‘ridan-to‘g‘ri bajaradi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>OMG’da BPMN’ning ikki «qarindoshi» bor: <b>DMN</b> (Decision Model and Notation) — qarorlar jadvallari uchun (masalan, «kredit skoringi qoidalari») va <b>CMMN</b> (Case Management Model and Notation) — tartibi oldindan aniq bo‘lmagan «ish yuritish» holatlari uchun. Uchalasini birga «Triple Crown» deb atashadi. Kredit arizasi jarayoni — BPMN’da, «kredit berilsinmi?» qoidalari — DMN jadvalida yoziladi.</p></div>
+  <div class="callout warn"><span class="ct">BPMN nima emas?</span><p>BPMN tashkiliy tuzilma (org-chart), ma’lumotlar modeli (ER-diagramma), strategiya yoki dastur sinflarini chizish uchun mo‘ljallanmagan. Ularni BPMN’ga «tiqishtirish» — eng ko‘p uchraydigan xatolardan biri. Ma’lumotlar — 10-ma’ruzada ER-model bilan, tizim tuzilmasi — UML bilan (3-laboratoriya) ifodalanadi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"BPMN’ni dastlab OMG emas, BPMI konsorsiumi ishlab chiqqan.","a":true,"e":"BPMN 1.0 (2004) BPMI tomonidan e’lon qilingan, 2005-yilda BPMI OMG bilan birlashgan."},
+   {"s":"BPMN 1.2 da diagrammani XML faylga saqlashning standart formati bor edi.","a":false,"e":"Standart XML almashinuv formati va metamodel BPMN 2.0 bilan paydo bo‘lgan."},
+   {"s":"BPMN 2.0 dagi «Model and Notation» nomi standart endi faqat chizish emas, balki model semantikasini ham belgilashini bildiradi.","a":true,"e":"2.0 da metamodel va bajarish semantikasi qo‘shilgan, shuning uchun nom ham o‘zgargan."},
+   {"s":"Kredit skoringi qoidalari jadvalini chizish uchun BPMN eng to‘g‘ri tanlov.","a":false,"e":"Qaror jadvallari uchun OMG’ning DMN standarti mo‘ljallangan; BPMN’da esa «Qoidani qo‘llash» (business rule) vazifasi DMN jadvaliga murojaat qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Notatsiya elementlari" data-sub="4.2-mavzu">
+  <h2>BPMN notatsiyasining asosiy elementlari</h2>
+  <p class="lead-p">BPMN 2.0 da yuzdan ortiq belgi bor, lekin ularning hammasi <b>beshta toifaga</b> bo‘linadi. Kundalik diagrammalarning 80–90 foizi esa 10–12 ta asosiy belgidan tuziladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 250" role="img" aria-label="BPMN elementlarining beshta toifasi">
+      <style>
+        .m04c-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6}
+        .m04c-t{fill:var(--text);font:600 13px var(--f-body);text-anchor:middle}
+        .m04c-m{fill:var(--muted);font:12px var(--f-body);text-anchor:middle}
+        .m04c-h{fill:var(--accent);font:700 14px var(--f-display);text-anchor:middle}
+        .m04c-l{fill:none;stroke:var(--text);stroke-width:1.6}
+        .m04c-box{fill:none;stroke:var(--line-2);stroke-dasharray:4 4}
+      </style>
+      <defs><marker id="m04c-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+      <marker id="m04c-hol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker></defs>
+      <rect class="m04c-box" x="6" y="6" width="300" height="236" rx="14"/>
+      <text class="m04c-h" x="156" y="30">1. Oqim obyektlari</text>
+      <circle class="m04c-s" cx="52" cy="80" r="17"/><text class="m04c-m" x="52" y="118">Hodisa</text>
+      <rect class="m04c-s" x="100" y="58" width="96" height="46" rx="9"/><text class="m04c-m" x="148" y="118">Faoliyat</text>
+      <path class="m04c-s" d="M255 58 L277 80 L255 102 L233 80Z"/><text class="m04c-m" x="255" y="118">Shlyuz</text>
+      <text class="m04c-m" x="156" y="160">Jarayon xatti-harakatini belgilaydi:</text>
+      <text class="m04c-m" x="156" y="178">nima sodir bo‘ladi, nima qilinadi,</text>
+      <text class="m04c-m" x="156" y="196">oqim qanday tarmoqlanadi</text>
+      <rect class="m04c-box" x="316" y="6" width="190" height="236" rx="14"/>
+      <text class="m04c-h" x="411" y="30">2. Ma’lumotlar</text>
+      <path class="m04c-s" d="M346 56 h22 l10 10 v38 h-32z"/><text class="m04c-m" x="362" y="124">Ma’lumot</text><text class="m04c-m" x="362" y="139">obyekti</text>
+      <path class="m04c-s" d="M420 64 a26 8 0 0 1 52 0 v34 a26 8 0 0 1 -52 0z"/><path class="m04c-l" d="M420 64 a26 8 0 0 0 52 0"/><text class="m04c-m" x="446" y="124">Ma’lumotlar</text><text class="m04c-m" x="446" y="139">ombori</text>
+      <text class="m04c-m" x="411" y="180">Hujjat, forma, baza:</text><text class="m04c-m" x="411" y="198">jarayonga nima kiradi/chiqadi</text>
+      <rect class="m04c-box" x="516" y="6" width="190" height="236" rx="14"/>
+      <text class="m04c-h" x="611" y="30">3. Bog‘lovchilar</text>
+      <line class="m04c-l" x1="540" y1="62" x2="680" y2="62" marker-end="url(#m04c-ar)"/><text class="m04c-m" x="611" y="80">ketma-ketlik oqimi</text>
+      <line class="m04c-l" x1="546" y1="110" x2="680" y2="110" stroke-dasharray="7 5" marker-end="url(#m04c-hol)"/><circle cx="542" cy="110" r="4" fill="var(--bg)" stroke="var(--text)"/><text class="m04c-m" x="611" y="128">xabar oqimi</text>
+      <line class="m04c-l" x1="540" y1="158" x2="682" y2="158" stroke-dasharray="2 4"/><text class="m04c-m" x="611" y="176">assotsiatsiya</text>
+      <rect class="m04c-box" x="716" y="6" width="178" height="236" rx="14"/>
+      <text class="m04c-h" x="805" y="30">4. Yo‘laklar · 5. Artefakt</text>
+      <rect class="m04c-s" x="736" y="48" width="140" height="72"/><line class="m04c-l" x1="756" y1="48" x2="756" y2="120"/><line class="m04c-l" x1="756" y1="84" x2="876" y2="84"/>
+      <text class="m04c-m" x="815" y="136">hovuz va yo‘laklar</text>
+      <path class="m04c-l" d="M752 160 h-10 v40 h10"/><text class="m04c-m" x="790" y="184">matnli izoh</text>
+      <rect x="828" y="160" width="52" height="40" rx="8" fill="none" stroke="var(--text)" stroke-dasharray="8 3 2 3"/><text class="m04c-m" x="854" y="220">guruh</text>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> BPMN 2.0 elementlarining beshta toifasi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">4.2-jadval. Toifalar va ularning tarkibi</div>
+  <table><thead><tr><th>Toifa</th><th>Elementlar</th><th>Uzum Market misolida</th></tr></thead><tbody>
+    <tr><td><b>Oqim obyektlari</b> (Flow Objects)</td><td>hodisalar, faoliyatlar, shlyuzlar</td><td>«Buyurtma keldi», «Mahsulotni yig‘ish», «Mahsulot bormi?»</td></tr>
+    <tr><td><b>Ma’lumotlar</b> (Data)</td><td>ma’lumot obyekti, ma’lumot kirishi/chiqishi, ma’lumotlar ombori</td><td>«Buyurtma» hujjati, «Ombor qoldiqlari» bazasi</td></tr>
+    <tr><td><b>Bog‘lovchi obyektlar</b> (Connecting Objects)</td><td>ketma-ketlik oqimi, xabar oqimi, assotsiatsiya, ma’lumot assotsiatsiyasi</td><td>Platforma → ombor tartibi; Uzum → mijozga SMS</td></tr>
+    <tr><td><b>Suzish yo‘laklari</b> (Swimlanes)</td><td>hovuz (pool), yo‘lak (lane)</td><td>Hovuz: «Uzum Market»; yo‘laklar: «Savdo platformasi», «Ombor»</td></tr>
+    <tr><td><b>Artefaktlar</b> (Artifacts)</td><td>matnli izoh, guruh</td><td>«SLA: 2 soat ichida» izohi</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: Uzum Market buyurtmasi — elementlarni bosing, tokenni yurgizing</h3>
+  <p>Quyidagi diagramma — haqiqiy BPMN 2.0 belgilarida chizilgan buyurtma jarayoni. <b>Istalgan elementni bosing</b> — uning toifasi, inglizcha nomi va ma’nosi chiqadi. Keyin ombor holatini tanlab <b>«Tokenni yurgizish»</b>ni bosing: to‘q sariq doira (token) jarayon bo‘ylab yuradi, o‘ng tomonda esa har bir qadam <b>audit jurnaliga</b> yoziladi — xuddi haqiqiy BPMS’dagi kabi.</p>
+
+  <div class="card" id="m04-ex">
+    <style>
+      #m04-ex svg{width:100%;height:auto;display:block}
+      #m04-ex .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6;transition:.2s}
+      #m04-ex .pl{fill:transparent;stroke:var(--text);stroke-width:1.4}
+      #m04-ex .band{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+      #m04-ex .t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-ex .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-ex .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #m04-ex .msg{fill:none;stroke:var(--text);stroke-width:1.4;stroke-dasharray:7 5}
+      #m04-ex .as{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:2 4}
+      #m04-ex [data-k]{cursor:pointer}
+      #m04-ex [data-k]:hover .s,#m04-ex [data-k]:hover .pl,#m04-ex [data-k]:hover .band{stroke:var(--accent);stroke-width:2.6}
+      #m04-ex .sel .s,#m04-ex .sel .pl{stroke:var(--accent-2)!important;stroke-width:3!important}
+      #m04-ex .act .s{fill:rgba(var(--accent-rgb),.28)}
+      #m04-ex .m04-row{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:12px}
+      @media (max-width:760px){#m04-ex .m04-row{grid-template-columns:1fr}}
+      #m04-ex .m04-info,#m04-ex .m04-log{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:120px}
+      #m04-ex .m04-info b{color:var(--accent)}
+      #m04-ex .m04-info small{display:block;color:var(--muted);font-family:var(--f-mono);margin:2px 0 6px}
+      #m04-ex .m04-log{font:12px/1.55 var(--f-mono);max-height:210px;overflow:auto;white-space:pre-wrap}
+      #m04-ex .tok{fill:var(--accent-2);stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px rgba(251,146,60,.9))}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Uzum Market: buyurtmani bajarish jarayoni</h4>
+    <svg viewBox="0 0 900 400" role="img" aria-label="Uzum Market buyurtma jarayoni BPMN diagrammasi">
+      <defs>
+        <marker id="m04-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+        <marker id="m04-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+        <marker id="m04-ci" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><circle cx="5" cy="5" r="4" fill="var(--bg)" stroke="var(--text)"/></marker>
+      </defs>
+      <g data-k="poolMijoz"><rect class="pl" x="20" y="12" width="860" height="52"/><text class="t" x="450" y="43" style="font-size:14px">Mijoz (Uzum ilovasi)</text></g>
+      <g data-k="poolUzum"><rect class="pl" x="20" y="84" width="860" height="300"/><rect class="band" x="20" y="84" width="28" height="300"/><text class="t" transform="translate(39 234) rotate(-90)" style="font-size:13px">Uzum Market</text></g>
+      <g data-k="lane1"><rect class="pl" x="48" y="84" width="832" height="150"/><rect class="band" x="48" y="84" width="24" height="150"/><text class="t" transform="translate(64 159) rotate(-90)">Savdo platformasi</text></g>
+      <g data-k="lane2"><rect class="pl" x="48" y="234" width="832" height="150"/><rect class="band" x="48" y="234" width="24" height="150"/><text class="t" transform="translate(64 309) rotate(-90)">Ombor</text></g>
+      <!-- flows -->
+      <line class="msg" x1="110" y1="64" x2="110" y2="131" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="ln" x1="127" y1="150" x2="148" y2="150" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="260" y1="150" x2="298" y2="150" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="344" y1="150" x2="398" y2="150" marker-end="url(#m04-ar)"/><text class="tm" x="368" y="142">Yo‘q</text>
+      <line class="ln" x1="510" y1="150" x2="551" y2="150" marker-end="url(#m04-ar)"/>
+      <path class="ln" d="M322 172 V309 H378" marker-end="url(#m04-ar)"/><text class="tm" x="336" y="200">Ha</text>
+      <line class="ln" x1="490" y1="309" x2="528" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="640" y1="309" x2="678" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="790" y1="309" x2="821" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="msg" x1="455" y1="122" x2="455" y2="66" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="msg" x1="840" y1="290" x2="840" y2="66" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="as" x1="186" y1="190" x2="196" y2="178"/>
+      <line class="as" x1="246" y1="190" x2="236" y2="178"/>
+      <line class="as" x1="575" y1="272" x2="585" y2="281"/>
+      <!-- nodes -->
+      <g data-k="start"><circle class="s" cx="110" cy="150" r="17"/><path d="M101 144h18v12h-18zM101 144l9 7 9-7" fill="none" stroke="var(--text)" stroke-width="1.3"/><text class="tm" x="110" y="186">Buyurtma</text><text class="tm" x="110" y="199">keldi</text></g>
+      <g data-k="t1"><rect class="s" x="150" y="122" width="110" height="56" rx="10"/><text class="t" x="205" y="146">Buyurtmani</text><text class="t" x="205" y="162">tekshirish</text></g>
+      <g data-k="data"><path class="s" d="M168 190h20l8 8v30h-28z"/><text class="tm" x="160" y="226" style="text-anchor:end">Buyurtma</text></g>
+      <g data-k="store"><path class="s" d="M230 196a18 6 0 0 1 36 0v24a18 6 0 0 1-36 0z"/><path d="M230 196a18 6 0 0 0 36 0" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="296" y="216">Ombor</text><text class="tm" x="296" y="229">qoldiqlari</text></g>
+      <g data-k="gw"><path class="s" d="M322 128L344 150L322 172L300 150Z"/><path d="M314 142l16 16M330 142l-16 16" stroke="var(--text)" stroke-width="2.4"/><text class="tm" x="322" y="116">Mahsulot bormi?</text></g>
+      <g data-k="t2"><rect class="s" x="400" y="122" width="110" height="56" rx="10"/><path d="M406 128h14v10h-14z" fill="var(--text)"/><path d="M406 128l7 6 7-6" fill="none" stroke="var(--bg-2)" stroke-width="1.2"/><text class="t" x="455" y="154">Rad xabarini</text><text class="t" x="455" y="170">yuborish</text></g>
+      <g data-k="end2"><circle class="s" cx="570" cy="150" r="17" style="stroke-width:4"/><text class="tm" x="570" y="186">Buyurtma</text><text class="tm" x="570" y="199">bekor qilindi</text></g>
+      <g data-k="t3"><rect class="s" x="380" y="281" width="110" height="56" rx="10"/><text class="t" x="435" y="305">Mahsulotni</text><text class="t" x="435" y="321">yig‘ish</text></g>
+      <g data-k="t4"><rect class="s" x="530" y="281" width="110" height="56" rx="10"/><text class="t" x="585" y="313">Qadoqlash</text></g>
+      <g data-k="note"><path d="M556 244h-8v28h8" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="560" y="262" style="text-anchor:start">SLA: 2 soat ichida</text><rect x="544" y="242" width="120" height="32" fill="transparent"/></g>
+      <g data-k="t5"><rect class="s" x="680" y="281" width="110" height="56" rx="10"/><text class="t" x="735" y="305">Kuryerga</text><text class="t" x="735" y="321">topshirish</text></g>
+      <g data-k="end1"><circle class="s" cx="840" cy="309" r="17" style="stroke-width:4"/><path d="M831 303h18v12h-18z" fill="var(--text)"/><path d="M831 303l9 7 9-7" fill="none" stroke="var(--bg-2)" stroke-width="1.2"/><text class="tm" x="840" y="345">Buyurtma</text><text class="tm" x="840" y="358">jo‘natildi</text></g>
+      <circle class="tok" r="9" cx="-30" cy="-30"/>
+    </svg>
+    <div class="row" style="margin-top:10px">
+      <span>Omborda mahsulot:</span>
+      <div class="seg m04-stock"><button type="button" class="on" data-v="1">bor</button><button type="button" data-v="0">yo‘q</button></div>
+      <button class="btn sm primary m04-run" type="button">:ik-ijro: Tokenni yurgizish</button>
+      <span class="chip m04-cnt">O‘rganilgan elementlar: <b>0 / 16</b></span>
+    </div>
+    <div class="m04-row">
+      <div class="m04-info"><b>Elementni tanlang</b><p style="margin:.3em 0 0">Diagrammadagi istalgan belgini bosing.</p></div>
+      <div class="m04-log">audit jurnali bo‘sh — tokenni yurgizing</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-ex'); if(!w) return;
+    var INFO={
+      poolMijoz:['Hovuz (Pool) — «qora quti»','Suzish yo‘laklari · Participant','Mijoz — alohida ishtirokchi. Uning ichki jarayoni bizni qiziqtirmaydi, shuning uchun hovuz bo‘sh («qora quti»). U bilan faqat <b>xabar oqimlari</b> orqali muloqot qilinadi.'],
+      poolUzum:['Hovuz (Pool)','Suzish yo‘laklari · Participant','Jarayon egasi — Uzum Market. Hovuz chegarasi — tashkilot chegarasi: ketma-ketlik oqimi undan <b>tashqariga chiqa olmaydi</b>.'],
+      lane1:['Yo‘lak (Lane)','Suzish yo‘laklari · Lane','Hovuz ichidagi rol yoki bo‘lim — «Savdo platformasi». Yo‘lakdagi vazifalarni shu rol bajaradi. Xavfsizlikda yo‘laklar <b>kirish huquqlari</b> (kim nima qila oladi) bilan bevosita bog‘lanadi.'],
+      lane2:['Yo‘lak (Lane)','Suzish yo‘laklari · Lane','«Ombor» bo‘limi. Ombor xodimi buyurtmani tekshira olmaydi, savdo platformasi esa mahsulotni yig‘maydi — vazifalar taqsimoti diagrammada ko‘rinib turadi.'],
+      start:['Xabar boshlang‘ich hodisasi','Oqim obyekti · Message Start Event','Ingichka chegarali doira — <b>boshlanish</b>. Ichidagi konvert — jarayonni <b>xabar</b> (mijoz buyurtmasi) ishga tushiradi. Boshlang‘ich hodisaga ketma-ketlik oqimi kirmaydi.'],
+      t1:['Vazifa (Task)','Oqim obyekti · Task','Bo‘linmaydigan ish birligi. Nomi «fe’l + ot»: <b>Buyurtmani tekshirish</b>. Ma’lumotlar omboridan qoldiqlarni o‘qiydi.'],
+      data:['Ma’lumot obyekti','Ma’lumotlar · Data Object','Jarayon davomida yaratiladigan yoki ishlatiladigan axborot — «Buyurtma» hujjati. Vazifaga nuqtali chiziq (ma’lumot assotsiatsiyasi) bilan bog‘langan.'],
+      store:['Ma’lumotlar ombori','Ma’lumotlar · Data Store','Jarayon tugagandan keyin ham saqlanib qoladigan ma’lumot — ombor qoldiqlari bazasi. Masalan, PostgreSQL jadvali.'],
+      gw:['Istisno qiluvchi shlyuz (XOR)','Oqim obyekti · Exclusive Gateway','Romb ichida «X» — chiquvchi yo‘llardan <b>faqat bittasi</b> tanlanadi. Shlyuz nomi — savol, chiquvchi oqimlar — javoblar («Ha», «Yo‘q»). Shlyuz o‘zi qaror qabul qilmaydi: qaror oldingi vazifada qilingan, shlyuz faqat yo‘naltiradi.'],
+      t2:['Yuborish vazifasi (Send Task)','Oqim obyekti · Send Task','Burchakdagi to‘ldirilgan konvert — vazifa tashqi ishtirokchiga <b>xabar yuboradi</b>. Shuning uchun undan mijoz hovuziga xabar oqimi chiqqan.'],
+      end2:['Yakuniy hodisa','Oqim obyekti · End Event','Qalin chegarali doira — jarayonning shu yo‘li tugadi. Natija nomi: «Buyurtma bekor qilindi».'],
+      t3:['Vazifa (Task)','Oqim obyekti · Task','Ombor yo‘lagidagi vazifa: mahsulotni javondan yig‘ish. Korzinka yoki Uzum omborlarida bu qadam skaner bilan tasdiqlanadi.'],
+      t4:['Vazifa (Task)','Oqim obyekti · Task','Qadoqlash. Unga matnli izoh (SLA) bog‘langan.'],
+      note:['Matnli izoh (Text Annotation)','Artefakt · Text Annotation','Diagramma o‘quvchisi uchun qo‘shimcha ma’lumot. Jarayon bajarilishiga ta’sir qilmaydi. Assotsiatsiya (nuqtali chiziq) bilan bog‘lanadi.'],
+      t5:['Vazifa (Task)','Oqim obyekti · Task','Buyurtmani kuryerga (masalan, Yandex Go yoki Uzum kuryeri) topshirish.'],
+      end1:['Xabar yakuniy hodisasi','Oqim obyekti · Message End Event','Qalin doira ichida <b>to‘ldirilgan</b> konvert — jarayon tugashi bilan xabar yuboriladi: mijozga «Buyurtmangiz yo‘lda» bildirishnomasi. To‘ldirilgan belgi = yuboradi (throw), bo‘sh belgi = kutadi (catch).']
+    };
+    var seen={}, cnt=w.querySelector('.m04-cnt b'), info=w.querySelector('.m04-info');
+    function pick(k,g){
+      w.querySelectorAll('[data-k]').forEach(function(x){x.classList.remove('sel');}); if(g) g.classList.add('sel');
+      var d=INFO[k]; info.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+'</small><p style="margin:0">'+d[2]+'</p>';
+      if(!seen[k]){seen[k]=1; cnt.textContent=Object.keys(seen).length+' / 16';}
+    }
+    w.querySelectorAll('[data-k]').forEach(function(g){ g.addEventListener('click',function(e){ e.stopPropagation(); pick(g.getAttribute('data-k'),g); }); });
+    var stock=1; w.querySelectorAll('.m04-stock button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m04-stock button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); stock=+b.dataset.v; }); });
+    var tok=w.querySelector('.tok'), log=w.querySelector('.m04-log'), busy=false;
+    var LANE={start:'Savdo platformasi',t1:'Savdo platformasi',gw:'Savdo platformasi',t2:'Savdo platformasi',end2:'Savdo platformasi',t3:'Ombor',t4:'Ombor',t5:'Ombor',end1:'Ombor'};
+    var NAME={start:'Buyurtma keldi',t1:'Buyurtmani tekshirish',gw:'Mahsulot bormi?',t2:'Rad xabarini yuborish',end2:'Buyurtma bekor qilindi',t3:'Mahsulotni yig‘ish',t4:'Qadoqlash',t5:'Kuryerga topshirish',end1:'Buyurtma jo‘natildi'};
+    var P={start:[110,150],t1:[205,150],gw:[322,150],t2:[455,150],end2:[570,150],t3:[435,309],t4:[585,309],t5:[735,309],end1:[840,309]};
+    function mv(a,b,ms,cb){ var t0=Date.now(); function f(){ var k=Math.min(1,(Date.now()-t0)/ms); tok.setAttribute('cx',a[0]+(b[0]-a[0])*k); tok.setAttribute('cy',a[1]+(b[1]-a[1])*k); if(k<1) setTimeout(f,16); else cb(); } f(); }
+    function hi(k,on){ var g=w.querySelector('[data-k="'+k+'"]'); if(g) g.classList.toggle('act',on); }
+    var clock=0;
+    function stamp(){ clock+=Math.floor(3+Math.random()*9); var m=clock%60, h=10+Math.floor(clock/60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+    function run(path,i){
+      if(i>=path.length){ busy=false; tok.setAttribute('cx',-30); log.textContent+='\n✓ Token yakuniy hodisaga yetdi — jarayon nusxasi (instance) tugadi.'; return; }
+      var cur=path[i], pt=P[cur.k||cur];
+      var k=cur.k||cur; hi(k,true);
+      log.textContent+='\n['+stamp()+'] '+(k.charAt(0)==='e'&&k.indexOf('end')===0?'YAKUN  ':k==='start'?'BOSHL. ':k==='gw'?'SHLYUZ ':'VAZIFA ')+NAME[k]+'  · rol: '+LANE[k]+(k==='gw'?'  → '+(stock?'Ha':'Yo‘q'):'');
+      log.scrollTop=log.scrollHeight;
+      setTimeout(function(){ hi(k,false); var nx=path[i+1]; if(!nx){ run(path,i+1); return; }
+        var nk=nx.k||nx, via=nx.via; var go=function(){ mv(via||pt,P[nk],500,function(){ run(path,i+1); }); };
+        if(via){ mv(pt,via,350,go); } else go(); },650);
+    }
+    w.querySelector('.m04-run').addEventListener('click',function(){
+      if(busy) return; busy=true; clock=0; log.textContent='Jarayon nusxasi #'+(1000+Math.floor(Math.random()*9000))+' ishga tushdi. Ombor: '+(stock?'mahsulot bor':'mahsulot yo‘q');
+      tok.setAttribute('cx',110); tok.setAttribute('cy',150);
+      var path=stock?['start','t1','gw',{k:'t3',via:[322,309]},'t4','t5','end1']:['start','t1','gw','t2','end2'];
+      run(path,0);
+    });
+  })();
+  </script>
+
+  <h3>Hodisa, faoliyat, shlyuz: uchta asosiy belgi</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Hodisa — doira</h4><p style="margin:0">Chegarasi turini bildiradi: <b>ingichka</b> — boshlang‘ich, <b>ikki chiziqli</b> — oraliq, <b>qalin</b> — yakuniy. Ichidagi belgi — sabab (trigger): konvert, soat, chaqmoq… Batafsil — keyingi ma’ruzada.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Faoliyat — yumaloq to‘rtburchak</h4><p style="margin:0"><b>Vazifa</b> (task) — bo‘linmaydigan ish. <b>Kichik jarayon</b> (sub-process) — ichida o‘z diagrammasi bor ish, yig‘ilgan holda pastida <b>[+]</b> belgisi turadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Shlyuz — romb</h4><p style="margin:0"><b>X</b> — faqat bitta yo‘l (XOR), <b>+</b> — barcha yo‘llar parallel (AND), <b>O</b> — bir yoki bir nechta yo‘l (OR), ichida beshburchakli ikki doira — hodisaga asoslangan.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">Eslab qolish usuli</span><p>Shakl — <b>nima</b>: doira = sodir bo‘ladigan narsa, to‘rtburchak = qilinadigan ish, romb = yo‘l ayrilishi. Chiziq — <b>qanday bog‘langan</b>: yaxlit = tartib (bir tashkilot ichida), shtrix = xabar (tashkilotlar orasida), nuqtali = izoh yoki ma’lumot.</p></div>
+
+  <div class="w-match" data-title="Belgi va uning nomi"><script type="application/json">
+  [["Ingichka chegarali doira","Boshlang‘ich hodisa"],["Qalin chegarali doira","Yakuniy hodisa"],["Ikki chiziqli doira","Oraliq hodisa"],["Ichida «X» bo‘lgan romb","Istisno qiluvchi (XOR) shlyuz"],["Ichida «+» bo‘lgan romb","Parallel (AND) shlyuz"],["Pastida [+] belgisi bor yumaloq to‘rtburchak","Yig‘ilgan kichik jarayon"],["Shtrix chiziq, boshida bo‘sh doira","Xabar oqimi"],["Burchagi bukilgan varaq","Ma’lumot obyekti"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Diagramma turlari" data-sub="4.3-mavzu">
+  <h2>BPMN diagrammalarining turlari</h2>
+  <p class="lead-p">BPMN 2.0 bitta jarayonni turli «zum» darajalarida ko‘rsatishga imkon beradi: bitta tashkilot ichida nima bo‘ladi, tashkilotlar o‘zaro qanday xabar almashadi va umuman kim kim bilan gaplashadi.</p>
+  <div class="table-wrap"><div class="cap">4.3-jadval. BPMN 2.0 dagi diagramma turlari</div>
+  <table><thead><tr><th>Tur</th><th>Nimani ko‘rsatadi</th><th>Asosiy belgilar</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Jarayon</b> (Process, orkestratsiya)</td><td>Bitta ishtirokchi ichidagi ishlar tartibi</td><td>hodisa, vazifa, shlyuz, ketma-ketlik oqimi, yo‘laklar</td><td>Bankning kredit arizasini ko‘rib chiqish ichki jarayoni</td></tr>
+    <tr><td><b>Hamkorlik</b> (Collaboration)</td><td>Bir nechta hovuz va ular orasidagi xabar oqimlari</td><td>hovuzlar + xabar oqimlari</td><td>Mijoz ↔ Bank ↔ Kredit byurosi (KATM)</td></tr>
+    <tr><td><b>Xoreografiya</b> (Choreography)</td><td>Faqat ishtirokchilar orasidagi xabar almashinuvi ketma-ketligi (ichki ishlarsiz)</td><td>xoreografiya vazifalari (yuqori/pastki tasmada ishtirokchilar)</td><td>Uzum → Payme: «to‘lov so‘rovi», Payme → Uzum: «to‘lov tasdig‘i»</td></tr>
+    <tr><td><b>Suhbat</b> (Conversation)</td><td>Kim kim bilan qaysi mavzuda «gaplashishi»ning umumiy xaritasi</td><td>olti burchakli suhbat belgilari, ishtirokchilar</td><td>my.gov.uz, vazirliklar va fuqaro o‘rtasidagi aloqalar xaritasi</td></tr>
+  </tbody></table></div>
+  <p>Jarayon diagrammalari o‘z navbatida uch xil bo‘ladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ichki, bajarilmaydigan</h4><p>Private non-executable: hujjatlashtirish va tahlil uchun. Ko‘pchilik biznes-diagrammalar shunday.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Ichki, bajariladigan</h4><p>Private executable: BPMS dvijoki ishga tushiradigan model — har bir vazifada texnik sozlamalar bor.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Ommaviy</h4><p>Public: tashqi hamkorga faqat u bilan bog‘liq qadamlar ko‘rsatiladi, ichki «sir»lar yashiriladi.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>Ommaviy (public) jarayon — <b>axborotni minimallashtirish</b> tamoyilining namunasi: bankingizning hamkoriga skoring qoidalari va ichki tasdiqlash bosqichlari ko‘rsatilmaydi, faqat «ariza yuboring — javob oling» interfeysi beriladi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 900 230" role="img" aria-label="Hamkorlik va xoreografiya diagrammasi">
+      <style>
+        .m04d-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .m04d-b{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+        .m04d-t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+        .m04d-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+        .m04d-h{fill:var(--accent);font:700 14px var(--f-display);text-anchor:middle}
+      </style>
+      <defs><marker id="m04d-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+      <marker id="m04d-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <text class="m04d-h" x="220" y="20">Hamkorlik diagrammasi</text>
+      <rect class="m04d-b" x="20" y="32" width="400" height="56"/><text class="m04d-t" x="220" y="65">Mijoz</text>
+      <rect class="m04d-b" x="20" y="148" width="400" height="70"/><text class="m04d-t" transform="translate(34 183) rotate(-90)">Bank</text><line x1="46" y1="148" x2="46" y2="218" stroke="var(--text)"/>
+      <circle class="m04d-s" cx="80" cy="183" r="13"/><rect class="m04d-s" x="110" y="163" width="100" height="40" rx="8"/><text class="m04d-m" x="160" y="187">Arizani tekshirish</text>
+      <rect class="m04d-s" x="240" y="163" width="100" height="40" rx="8"/><text class="m04d-m" x="290" y="187">Javob yuborish</text><circle class="m04d-s" cx="380" cy="183" r="13" style="stroke-width:3.5"/>
+      <line x1="93" y1="183" x2="108" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="210" y1="183" x2="238" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="340" y1="183" x2="365" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/>
+      <line x1="80" y1="88" x2="80" y2="168" stroke="var(--text)" stroke-dasharray="6 4" marker-end="url(#m04d-ho)"/><text class="m04d-m" x="118" y="120">ariza</text>
+      <line x1="290" y1="163" x2="290" y2="90" stroke="var(--text)" stroke-dasharray="6 4" marker-end="url(#m04d-ho)"/><text class="m04d-m" x="324" y="120">qaror</text>
+      <text class="m04d-h" x="680" y="20">Xoreografiya diagrammasi</text>
+      <circle class="m04d-s" cx="480" cy="125" r="13"/>
+      <g><rect class="m04d-s" x="510" y="82" width="150" height="86" rx="10"/><rect class="m04d-b" x="510" y="82" width="150" height="20" rx="4"/><text class="m04d-m" x="585" y="96">Uzum Market</text><text class="m04d-t" x="585" y="130">To‘lov so‘rovi</text><rect x="510" y="148" width="150" height="20" rx="4" fill="var(--text)" opacity=".12" stroke="var(--text)"/><text class="m04d-m" x="585" y="162">Payme</text></g>
+      <g><rect class="m04d-s" x="690" y="82" width="150" height="86" rx="10"/><rect class="m04d-b" x="690" y="82" width="150" height="20" rx="4"/><text class="m04d-m" x="765" y="96">Payme</text><text class="m04d-t" x="765" y="130">To‘lov tasdig‘i</text><rect x="690" y="148" width="150" height="20" rx="4" fill="var(--text)" opacity=".12" stroke="var(--text)"/><text class="m04d-m" x="765" y="162">Uzum Market</text></g>
+      <circle class="m04d-s" cx="870" cy="125" r="13" style="stroke-width:3.5"/>
+      <line x1="493" y1="125" x2="508" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="660" y1="125" x2="688" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="840" y1="125" x2="855" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/>
+      <text class="m04d-m" x="680" y="200">oq tasma — xabarni boshlovchi, kulrang — qabul qiluvchi ishtirokchi</text>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> Bitta jarayonning ikki ko‘rinishi: hamkorlik (chapda) va xoreografiya (o‘ngda)</figcaption>
+  </figure>
+
+  <h3>Muvofiqlik sinflari: «qancha belgi kerak?»</h3>
+  <p>BPMN 2.0 jarayon modellashtirish uchun belgilarni <b>muvofiqlik sinflari</b>ga (conformance subclasses) ajratadi. Bu vositalar va jamoalar uchun «qaysi belgilar to‘plamini ishlatamiz?» degan savolga javob beradi.</p>
+  <div class="table-wrap"><div class="cap">4.4-jadval. Jarayon modellashtirishning muvofiqlik sinflari</div>
+  <table><thead><tr><th>Sinf</th><th>Kim uchun</th><th>Tarkibi (qisqacha)</th></tr></thead><tbody>
+    <tr><td><b>Descriptive</b> (tavsiflovchi)</td><td>Biznes foydalanuvchilar, birinchi eskizlar</td><td>Hovuz/yo‘lak, vazifa, kichik jarayon, oddiy, xabar va taymer hodisalari, XOR va AND shlyuzlar, oqimlar, ma’lumot obyekti va ombori, izoh</td></tr>
+    <tr><td><b>Analytic</b> (tahliliy)</td><td>Biznes-tahlilchilar, hujjatlashtirish</td><td>+ ko‘proq hodisa turlari (xato, eskalatsiya, signal, shartli…), chegara hodisalari, OR va hodisaga asoslangan shlyuzlar, sikl belgilari</td></tr>
+    <tr><td><b>Common Executable</b> (bajariladigan)</td><td>Dasturchilar, BPMS</td><td>Bajarish uchun zarur texnik atributlar: ma’lumot turlari, interfeyslar, shart ifodalari</td></tr>
+  </tbody></table></div>
+
+  <div class="w-quiz" data-title="Qaysi diagramma kerak?"><script type="application/json">
+  [{"q":"Bank ichida kredit arizasi qaysi bo‘limlar orqali o‘tishini ko‘rsatish kerak.","o":["Jarayon diagrammasi (yo‘laklar bilan)","Xoreografiya diagrammasi","Suhbat diagrammasi","UML sinflar diagrammasi"],"a":0,"e":"Bitta ishtirokchi (bank) ichidagi ishlar tartibi — jarayon (orkestratsiya) diagrammasi; bo‘limlar — yo‘laklar."},
+   {"q":"Uzum, Payme va kuryer xizmati o‘rtasida qaysi xabarlar qaysi tartibda almashinishini, ularning ichki ishlarisiz ko‘rsatish kerak.","o":["Xoreografiya diagrammasi","Jarayon diagrammasi","Ma’lumotlar oqimi diagrammasi","Gant diagrammasi"],"a":0,"e":"Xoreografiya — ishtirokchilar orasidagi xabar almashinuvining ketma-ketligi."},
+   {"q":"Talaba va universitet (HEMIS) jarayonlari, ular orasidagi ariza va javob xabarlari bilan birga ko‘rsatilishi kerak.","o":["Hamkorlik diagrammasi","Suhbat diagrammasi","Xoreografiya diagrammasi","Faqat jarayon diagrammasi"],"a":0,"e":"Ikki hovuz + ichki jarayonlar + xabar oqimlari = hamkorlik."},
+   {"q":"Hamkor bankka ichki skoring qoidalarini oshkor qilmasdan, faqat u bilan bog‘liq qadamlarni ko‘rsatish kerak.","o":["Ommaviy (public) jarayon","Ichki bajariladigan jarayon","Suhbat diagrammasi","Ma’lumot obyekti"],"a":0,"e":"Public process tashqi tomonga faqat o‘zaro muloqot nuqtalarini ko‘rsatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayonni ifodalash" data-sub="4.4-mavzu">
+  <h2>BPMN yordamida biznes jarayonlarini ifodalash</h2>
+  <p class="lead-p">Belgilarni bilish — alifboni bilishdek gap. Endi undan «gap tuzishni» o‘rganamiz: real jarayonni qanday qilib to‘g‘ri, o‘qiladigan va tekshiriladigan BPMN diagrammaga aylantirish kerak.</p>
+
+  <h3>Modellashtirish algoritmi: 6 qadam</h3>
+  <ol class="steps">
+    <li><div class="st-title">Chegaralarni belgilang</div><p>Jarayon <b>nima bilan boshlanadi</b> (trigger) va <b>qanday natijalar</b> bilan tugaydi? Kredit misolida: «Ariza kelib tushdi» → «Kredit berildi» yoki «Ariza rad etildi».</p></li>
+    <li><div class="st-title">Ishtirokchilar va rollarni toping</div><p>Tashqi ishtirokchilar — alohida hovuzlar (Mijoz, KATM). Ichki rollar — yo‘laklar (Kredit menejeri, Risk bo‘limi, Kredit qo‘mitasi).</p></li>
+    <li><div class="st-title">«Baxtli yo‘l»ni chizing</div><p>Hammasi muvaffaqiyatli bo‘lgandagi asosiy ketma-ketlik (happy path). 5–9 ta vazifa yetarli; ortiqchasini kichik jarayonga yig‘ing.</p></li>
+    <li><div class="st-title">Qarorlar va istisnolarni qo‘shing</div><p>Har bir «agar…» — shlyuz. Shlyuz nomi savol, chiquvchi oqimlar — javoblar. Rad etish, xato, muddat o‘tishi — alohida yakuniy hodisalar bilan.</p></li>
+    <li><div class="st-title">Ma’lumot va xabarlarni ulang</div><p>Qaysi hujjat yaratiladi (ma’lumot obyekti), qaysi baza o‘qiladi (ma’lumotlar ombori), kim bilan xabar almashiladi (xabar oqimi).</p></li>
+    <li><div class="st-title">Tekshiring</div><p>Har bir yo‘l yakuniy hodisaga yetadimi? Nomlar qoidaga mosmi? Ketma-ketlik oqimi hovuzdan chiqmaganmi? Diagrammani jarayon egasi bilan birga «token yurgizib» o‘qing.</p></li>
+  </ol>
+
+  <h3>Nomlash qoidalari</h3>
+  <div class="table-wrap"><div class="cap">4.5-jadval. BPMN elementlarini nomlash</div>
+  <table><thead><tr><th>Element</th><th>Qoida</th><th>To‘g‘ri ✓</th><th>Noto‘g‘ri ✕</th></tr></thead><tbody>
+    <tr><td>Vazifa</td><td>fe’l (harakat nomi) + ot</td><td>Arizani tekshirish, Shartnomani imzolash</td><td>Ariza, Tekshiruv, Menejer</td></tr>
+    <tr><td>Hodisa</td><td>ot + holat (nima sodir bo‘ldi)</td><td>Ariza kelib tushdi, To‘lov qabul qilindi</td><td>Boshlash, Tugatish</td></tr>
+    <tr><td>Shlyuz (XOR/OR)</td><td>savol</td><td>Hujjatlar to‘liqmi?, Skoring bali qanday?</td><td>Tekshirish, Qaror</td></tr>
+    <tr><td>Shlyuzdan chiquvchi oqim</td><td>savolga javob (shart)</td><td>Ha / Yo‘q, ≥ 700 ball / &lt; 700 ball</td><td>yorliqsiz oqimlar</td></tr>
+    <tr><td>Yo‘lak</td><td>rol yoki bo‘lim (shaxs ismi emas)</td><td>Kredit menejeri, Risk bo‘limi</td><td>Akmal aka</td></tr>
+  </tbody></table></div>
+
+  <h3>To‘liq misol: bank kredit arizasi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Bank kredit arizasi jarayoni">
+      <style>
+        .m04k-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .m04k-b{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+        .m04k-p{fill:none;stroke:var(--text);stroke-width:1.3}
+        .m04k-t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle}
+        .m04k-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+        .m04k-l{fill:none;stroke:var(--text);stroke-width:1.4}
+      </style>
+      <defs><marker id="m04k-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <rect class="m04k-p" x="10" y="10" width="880" height="310"/><rect class="m04k-b" x="10" y="10" width="26" height="310"/><text class="m04k-t" transform="translate(28 165) rotate(-90)">Bank</text>
+      <rect class="m04k-p" x="36" y="10" width="854" height="100"/><rect class="m04k-b" x="36" y="10" width="22" height="100"/><text class="m04k-m" transform="translate(51 60) rotate(-90)">Kredit menejeri</text>
+      <rect class="m04k-p" x="36" y="110" width="854" height="105"/><rect class="m04k-b" x="36" y="110" width="22" height="105"/><text class="m04k-m" transform="translate(51 162) rotate(-90)">Risk bo‘limi</text>
+      <rect class="m04k-p" x="36" y="215" width="854" height="105"/><rect class="m04k-b" x="36" y="215" width="22" height="105"/><text class="m04k-m" transform="translate(51 267) rotate(-90)">Kredit qo‘mitasi</text>
+      <circle class="m04k-s" cx="90" cy="60" r="15"/><text class="m04k-m" x="90" y="92">Ariza keldi</text>
+      <rect class="m04k-s" x="120" y="36" width="100" height="48" rx="9"/><text class="m04k-t" x="170" y="56">Hujjatlarni</text><text class="m04k-t" x="170" y="70">tekshirish</text>
+      <path class="m04k-s" d="M260 40L280 60L260 80L240 60Z"/><path d="M253 53l14 14M267 53l-14 14" stroke="var(--text)" stroke-width="2"/><text class="m04k-m" x="260" y="30">To‘liqmi?</text>
+      <rect class="m04k-s" x="300" y="36" width="100" height="48" rx="9"/><text class="m04k-t" x="350" y="56">Qo‘shimcha</text><text class="m04k-t" x="350" y="70">hujjat so‘rash</text>
+      <circle class="m04k-s" cx="440" cy="60" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="440" y="92">Ariza to‘xtatildi</text>
+      <rect class="m04k-s" x="210" y="138" width="110" height="48" rx="9"/><text class="m04k-t" x="265" y="158">Skoring</text><text class="m04k-t" x="265" y="172">hisoblash</text>
+      <path class="m04k-s" d="M370 142L390 162L370 182L350 162Z"/><path d="M363 155l14 14M377 155l-14 14" stroke="var(--text)" stroke-width="2"/><text class="m04k-m" x="370" y="132">Skoring?</text>
+      <rect class="m04k-s" x="420" y="240" width="110" height="48" rx="9"/><text class="m04k-t" x="475" y="260">Kreditni</text><text class="m04k-t" x="475" y="274">tasdiqlash</text>
+      <rect class="m04k-s" x="590" y="36" width="110" height="48" rx="9"/><text class="m04k-t" x="645" y="56">Shartnomani</text><text class="m04k-t" x="645" y="70">rasmiylashtirish</text>
+      <circle class="m04k-s" cx="760" cy="60" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="760" y="92">Kredit berildi</text>
+      <rect class="m04k-s" x="590" y="138" width="110" height="48" rx="9"/><text class="m04k-t" x="645" y="158">Rad javobini</text><text class="m04k-t" x="645" y="172">yuborish</text>
+      <circle class="m04k-s" cx="760" cy="162" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="760" y="194">Ariza rad etildi</text>
+      <line class="m04k-l" x1="105" y1="60" x2="118" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="220" y1="60" x2="238" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="280" y1="60" x2="298" y2="60" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="289" y="52">Yo‘q</text>
+      <line class="m04k-l" x1="400" y1="60" x2="423" y2="60" marker-end="url(#m04k-ar)"/>
+      <path class="m04k-l" d="M260 80V136" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="272" y="104">Ha</text>
+      <line class="m04k-l" x1="320" y1="162" x2="348" y2="162" marker-end="url(#m04k-ar)"/>
+      <path class="m04k-l" d="M390 162H588" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="470" y="154">&lt; 600 ball</text>
+      <path class="m04k-l" d="M370 182V264H418" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="404" y="226">≥ 600 ball</text>
+      <path class="m04k-l" d="M530 264H560V60H588" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="700" y1="60" x2="743" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="700" y1="162" x2="743" y2="162" marker-end="url(#m04k-ar)"/>
+      <text class="m04k-m" x="720" y="285">Ma’lumotni kiritgan menejer kreditni</text><text class="m04k-m" x="720" y="300">o‘zi tasdiqlay olmaydi (vakolatlar ajratilgan)</text>
+    </svg>
+    <figcaption><b>4.3-rasm.</b> Kredit arizasi: uchta yo‘lak, ikkita XOR shlyuz, uchta yakuniy natija</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Axborot xavfsizligi bilan bog‘liqlik</span><p>Diagrammada arizani kiritgan <b>Kredit menejeri</b> va kreditni tasdiqlaydigan <b>Kredit qo‘mitasi</b> turli yo‘laklarda. Bu — <b>vakolatlarni ajratish</b> (segregation of duties, SoD) tamoyili: bir shaxs ham kiritib, ham tasdiqlasa, firibgarlik xavfi keskin oshadi. BPMN diagrammasi auditorga bunday nazoratlar bor-yo‘qligini bir qarashda ko‘rsatadi. Bu mavzuga 13-ma’ruzada qaytamiz.</p></div>
+
+  <div class="w-order" data-title="Kredit jarayonini modellashtirish qadamlari" data-desc="Analitik kredit jarayonini noldan chizmoqda. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Trigger va natijalarni aniqlash: «Ariza keldi» → «Kredit berildi» / «Rad etildi»","Ishtirokchilarni topish: Bank hovuzi, yo‘laklar — menejer, risk, qo‘mita","Baxtli yo‘lni chizish: tekshirish → skoring → tasdiqlash → shartnoma","Shlyuzlarni qo‘shish: «To‘liqmi?», «Skoring?» va javob yorliqlari","Ma’lumot obyektlari va xabar oqimlarini ulash","Diagrammani jarayon egasi bilan token yurgizib tekshirish"]
+  </script></div>
+
+  <h3>Laboratoriya: buzilgan diagrammani tuzating</h3>
+  <p>Quyida yangi xodim chizgan «Dekanatdan ma’lumotnoma olish» diagrammasi. Unda <b>6 ta xato</b> bor (BPMN qoidalari buzilgan yoki nomlash noto‘g‘ri). Xato deb o‘ylagan elementni bosing. To‘g‘ri topsangiz — qizil belgi va izoh chiqadi; xato bo‘lmagan joyni bossangiz, jarima ochkosi beriladi.</p>
+  <div class="card" id="m04-fix">
+    <style>
+      #m04-fix svg{width:100%;height:auto;display:block}
+      #m04-fix .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+      #m04-fix .pl{fill:transparent;stroke:var(--text);stroke-width:1.3}
+      #m04-fix .band{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+      #m04-fix .t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-fix .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-fix .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #m04-fix .hit{fill:none;stroke:transparent;stroke-width:14}
+      #m04-fix [data-e]{cursor:pointer}
+      #m04-fix [data-e]:hover .s,#m04-fix [data-e]:hover .ln{stroke:var(--accent);stroke-width:2.4}
+      #m04-fix .found .s,#m04-fix .found .ln{stroke:var(--bad)!important;stroke-width:3!important}
+      #m04-fix .okk .s,#m04-fix .okk .ln{stroke:var(--ok)!important}
+      #m04-fix .m04f-out{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:60px}
+      #m04-fix .m04f-list{margin:8px 0 0;padding-left:20px;font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Xato ovchisi: 6 ta xatoni toping</h4>
+    <svg viewBox="0 0 900 340" role="img" aria-label="Xatoli BPMN diagrammasi">
+      <defs>
+        <marker id="m04f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+        <marker id="m04f-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+        <marker id="m04f-ci" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><circle cx="5" cy="5" r="4" fill="var(--bg)" stroke="var(--text)"/></marker>
+      </defs>
+      <rect class="pl" x="10" y="10" width="880" height="100"/><rect class="band" x="10" y="10" width="26" height="100"/><text class="t" transform="translate(28 60) rotate(-90)">Talaba</text>
+      <rect class="pl" x="10" y="130" width="880" height="200"/><rect class="band" x="10" y="130" width="26" height="200"/><text class="t" transform="translate(28 230) rotate(-90)">Dekanat</text>
+      <g data-e="ok1"><circle class="s" cx="80" cy="60" r="15"/><text class="tm" x="80" y="94">Ma’lumotnoma kerak</text></g>
+      <g data-e="ok2"><rect class="s" x="120" y="36" width="110" height="48" rx="9"/><text class="t" x="175" y="56">Ariza</text><text class="t" x="175" y="70">yuborish</text></g>
+      <g data-e="ok3"><circle class="s" cx="290" cy="60" r="15" style="stroke-width:3.5"/><text class="tm" x="290" y="94">Ariza yuborildi</text></g>
+      <line class="ln" x1="95" y1="60" x2="118" y2="60" marker-end="url(#m04f-ar)"/><line class="ln" x1="230" y1="60" x2="273" y2="60" marker-end="url(#m04f-ar)"/>
+      <g data-e="e1"><line class="hit" x1="175" y1="84" x2="175" y2="186"/><line class="ln" x1="175" y1="84" x2="175" y2="186" marker-end="url(#m04f-ar)"/></g>
+      <g data-e="e5"><circle class="s" cx="80" cy="210" r="15"/><text class="tm" x="80" y="244">Ariza keldi</text></g>
+      <line class="ln" x1="95" y1="210" x2="118" y2="210" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok4"><rect class="s" x="120" y="188" width="110" height="46" rx="9"/><text class="t" x="175" y="207">Arizani ro‘yxatga</text><text class="t" x="175" y="221">olish</text></g>
+      <line class="ln" x1="230" y1="211" x2="268" y2="211" marker-end="url(#m04f-ar)"/>
+      <g data-e="e3"><path class="s" d="M290 189L312 211L290 233L268 211Z"/><path d="M282 203l16 16M298 203l-16 16" stroke="var(--text)" stroke-width="2"/><text class="tm" x="290" y="180">To‘lov qilinganmi?</text></g>
+      <path class="ln" d="M312 211H340V165H368" marker-end="url(#m04f-ar)"/>
+      <path class="ln" d="M312 211H340V275H368" marker-end="url(#m04f-ar)"/>
+      <g data-e="e2"><rect class="s" x="370" y="142" width="110" height="46" rx="9"/><text class="t" x="425" y="169">Ma’lumotnoma</text></g>
+      <line class="ln" x1="480" y1="165" x2="523" y2="165" marker-end="url(#m04f-ar)"/>
+      <g data-e="e4"><circle class="s" cx="540" cy="165" r="15" style="stroke-width:3.5"/><line class="hit" x1="555" y1="165" x2="618" y2="165"/><line class="ln" x1="555" y1="165" x2="618" y2="165" marker-end="url(#m04f-ar)"/><text class="tm" x="540" y="199">Berildi</text></g>
+      <g data-e="ok5"><rect class="s" x="620" y="142" width="110" height="46" rx="9"/><text class="t" x="675" y="162">Arxivga</text><text class="t" x="675" y="176">joylash</text></g>
+      <line class="ln" x1="730" y1="165" x2="783" y2="165" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok6"><circle class="s" cx="800" cy="165" r="15" style="stroke-width:3.5"/><text class="tm" x="800" y="199">Arxivlandi</text></g>
+      <g data-e="ok7"><rect class="s" x="370" y="252" width="110" height="46" rx="9"/><text class="t" x="425" y="272">To‘lov talab</text><text class="t" x="425" y="286">qilish</text></g>
+      <line class="ln" x1="480" y1="275" x2="558" y2="275" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok8"><rect class="s" x="560" y="252" width="110" height="46" rx="9"/><text class="t" x="615" y="272">Hisobchiga</text><text class="t" x="615" y="286">xabar berish</text></g>
+      <g data-e="e6"><line class="hit" x1="670" y1="275" x2="728" y2="275"/><line class="ln" x1="676" y1="275" x2="728" y2="275" stroke-dasharray="6 4" marker-start="url(#m04f-ci)" marker-end="url(#m04f-ho)"/></g>
+      <g data-e="ok9"><rect class="s" x="730" y="252" width="110" height="46" rx="9"/><text class="t" x="785" y="272">To‘lovni</text><text class="t" x="785" y="286">tekshirish</text></g>
+      <g data-e="e5b"><path class="hit" d="M785 298V318H80V227"/><path class="ln" d="M785 298V318H80V227" marker-end="url(#m04f-ar)"/></g>
+    </svg>
+    <div class="row" style="margin-top:8px"><span class="chip m04f-sc">Topildi: <b>0 / 6</b> · Jarima: <b>0</b></span><button class="btn sm m04f-show" type="button">:ik-koz: Javoblarni ko‘rsatish</button><button class="btn sm m04f-reset" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m04f-out">Xato deb o‘ylagan element yoki chiziqni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-fix'); if(!w) return;
+    var ERR={
+      e1:'Talaba hovuzidan Dekanat hovuziga <b>ketma-ketlik oqimi</b> o‘tgan. Hovuzlar orasida faqat <b>xabar oqimi</b> (shtrix chiziq) bo‘ladi — ikki tashkilot bir-birining ichki tartibini boshqarmaydi.',
+      e2:'Vazifa nomi faqat ot: «Ma’lumotnoma». Vazifa — harakat, «fe’l + ot» bo‘lishi kerak: <b>«Ma’lumotnomani tayyorlash»</b>.',
+      e3:'XOR shlyuzdan chiquvchi oqimlarda <b>yorliq (shart) yo‘q</b>. Qaysi yo‘l «Ha», qaysisi «Yo‘q» ekani noma’lum — dvijok ham, o‘quvchi ham tanlay olmaydi.',
+      e4:'<b>Yakuniy hodisadan oqim chiqqan</b>. Yakuniy hodisa — yo‘lning oxiri, undan ketma-ketlik oqimi chiqmaydi. «Arxivga joylash» yakuniy hodisadan oldin bo‘lishi kerak.',
+      e5:'<b>Boshlang‘ich hodisaga oqim kiryapti</b> (pastdagi qaytish chizig‘i). Boshlang‘ich hodisaga kiruvchi ketma-ketlik oqimi bo‘lmaydi; qaytish kerak bo‘lsa, birinchi vazifa oldiga XOR birlashtiruvchi shlyuz qo‘yiladi.',
+      e6:'Bir hovuz ichida <b>xabar oqimi</b> chizilgan. Xabar oqimi faqat turli ishtirokchilar (hovuzlar) orasida bo‘ladi; bitta tashkilot ichida — ketma-ketlik oqimi.'
+    };
+    var MAP={e5b:'e5'};
+    var found={}, pen=0, out=w.querySelector('.m04f-out'), sc=w.querySelector('.m04f-sc');
+    function upd(){ var n=Object.keys(found).length; sc.innerHTML='Topildi: <b>'+n+' / 6</b> · Jarima: <b>'+pen+'</b>'; if(n===6) out.innerHTML+='<p style="margin:.5em 0 0;color:var(--ok)"><b>:ik-kubok: Barcha xatolar topildi!</b> '+(pen===0?'Bironta ham jarimasiz — zo‘r natija.':'Jarimalar: '+pen+'. Keyingi safar shoshilmang.')+'</p>'; }
+    w.querySelectorAll('[data-e]').forEach(function(g){ g.addEventListener('click',function(){
+      var k=g.getAttribute('data-e'); k=MAP[k]||k;
+      if(ERR[k]){ if(!found[k]){ found[k]=1; } w.querySelectorAll('[data-e="'+k+'"],[data-e="'+k+'b"]').forEach(function(x){x.classList.add('found');}); out.innerHTML='<b style="color:var(--bad)">:ik-xato: Xato topildi.</b> '+ERR[k]; }
+      else { if(!g.classList.contains('okk')){ pen++; g.classList.add('okk'); } out.innerHTML='<b style="color:var(--ok)">:ik-ok: Bu element to‘g‘ri.</b> Bu yerda BPMN qoidasi buzilmagan. (Jarima +1)'; }
+      upd(); }); });
+    w.querySelector('.m04f-show').addEventListener('click',function(){ var h='<b>Barcha 6 ta xato:</b><ol class="m04f-list">'; Object.keys(ERR).forEach(function(k){ h+='<li>'+ERR[k]+'</li>'; w.querySelectorAll('[data-e="'+k+'"],[data-e="'+k+'b"]').forEach(function(x){x.classList.add('found');}); }); out.innerHTML=h+'</ol>'; });
+    w.querySelector('.m04f-reset').addEventListener('click',function(){ found={}; pen=0; w.querySelectorAll('[data-e]').forEach(function(x){x.classList.remove('found','okk');}); out.textContent='Xato deb o‘ylagan element yoki chiziqni bosing.'; upd(); });
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun yomon</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hovuzlar orasida ketma-ketlik oqimi</td><td>Standart bo‘yicha taqiqlangan; tashkilotlar bir-birining jarayonini boshqarmaydi</td><td>Xabar oqimi (shtrix)</td></tr>
+    <tr><td>Bir hovuz ichida xabar oqimi</td><td>Bitta ishtirokchi o‘ziga «xat» yozmaydi</td><td>Ketma-ketlik oqimi yoki yo‘laklarni ajrating</td></tr>
+    <tr><td>Vazifa nomi ot yoki rol: «Hisobot», «Menejer»</td><td>Nima qilinishi noma’lum</td><td>«Hisobotni tayyorlash»</td></tr>
+    <tr><td>Shlyuz nomi «Tekshirish», oqimlarda yorliq yo‘q</td><td>Shlyuz ish bajarmaydi, faqat yo‘naltiradi; shartsiz yo‘l tanlanmaydi</td><td>Oldin vazifa «Hujjatlarni tekshirish», keyin shlyuz «To‘liqmi?» + «Ha»/«Yo‘q»</td></tr>
+    <tr><td>Yakuniy hodisa yo‘q, yo‘l vazifada «osilib» qoladi</td><td>Jarayon qayerda va qanday natija bilan tugashi noaniq</td><td>Har bir yo‘l nomlangan yakuniy hodisa bilan tugaydi</td></tr>
+    <tr><td>Yo‘laklarga shaxs ismi yozilgan</td><td>Xodim almashsa, model eskiradi; huquqlar shaxsga emas, rolga beriladi</td><td>Rol nomi: «Kassir», «Ombor mudiri»</td></tr>
+    <tr><td>Bitta diagrammada 40 ta vazifa</td><td>O‘qib bo‘lmaydi</td><td>Kichik jarayonlarga bo‘lish (7±2 qoidasi)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>BPMN — OMG standarti; 2004-yil BPMI’da tug‘ilgan, 2011-yil BPMN 2.0 (XML + bajarish semantikasi), ISO/IEC 19510.</li>
+    <li>5 toifa: oqim obyektlari, ma’lumotlar, bog‘lovchilar, suzish yo‘laklari, artefaktlar.</li>
+    <li>Doira — hodisa, yumaloq to‘rtburchak — faoliyat, romb — shlyuz.</li>
+    <li>Yaxlit strelka — hovuz ichida tartib; shtrix — hovuzlar orasida xabar.</li>
+    <li>4 diagramma turi: jarayon, hamkorlik, xoreografiya, suhbat.</li>
+    <li>Nomlash: vazifa = fe’l + ot, hodisa = ot + holat, shlyuz = savol.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Buyurtma keldi → tekshirish → «Bormi?» → yig‘ish → qadoqlash → kuryer. Har bir yo‘lak — alohida bo‘lim va alohida huquqlar.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank krediti</b>Kiritgan va tasdiqlagan — turli yo‘laklarda: vakolatlarni ajratish diagrammada ko‘rinadi.</div>
+    <div><span class="e">:ik-globus:</span><b>my.gov.uz</b>Fuqaro, portal va vazirlik — uch hovuz, ular orasida faqat xabar oqimlari (ariza, so‘rov, javob).</div>
+  </div>
+
+  <h3>O‘yin: belgini tani</h3>
+  <p>Ekranda BPMN belgisi chiqadi — 4 variantdan uning nomini tanlang. 12 ta raund, xato qilsangiz to‘g‘ri javob ko‘rsatiladi. Rekordingizni yangilashga harakat qiling!</p>
+  <div class="card" id="m04-game">
+    <style>
+      #m04-game .g-stage{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center}
+      @media (max-width:640px){#m04-game .g-stage{grid-template-columns:1fr}}
+      #m04-game .g-sym{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:10px}
+      #m04-game .g-sym svg{width:100%;height:auto;display:block}
+      #m04-game .g-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #m04-game .g-opts button{padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .9rem var(--f-body);cursor:pointer;text-align:left}
+      #m04-game .g-opts button:hover{border-color:var(--accent)}
+      #m04-game .g-opts button.r{background:rgba(52,211,153,.18);border-color:var(--ok)}
+      #m04-game .g-opts button.w{background:rgba(251,113,133,.18);border-color:var(--bad)}
+      #m04-game .g-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin:10px 0}
+      #m04-game .g-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:.3s}
+    </style>
+    <div class="row" style="justify-content:space-between"><h4 style="margin:0">:ik-oyin: BPMN belgilari viktorinasi</h4><span class="chip g-st">Raund 0 / 12 · Ball: 0 · Rekord: 0</span></div>
+    <div class="g-bar"><i></i></div>
+    <div class="g-stage"><div class="g-sym"></div><div><p class="g-q" style="margin:0 0 10px">Boshlash tugmasini bosing.</p><div class="g-opts"></div></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary g-go" type="button">:ik-ijro: Boshlash</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-game'); if(!w) return;
+    var B='fill="var(--bg-2)" stroke="var(--text)" stroke-width="2.2"', L='fill="none" stroke="var(--text)" stroke-width="2.2"';
+    function sv(x){ return '<svg viewBox="0 0 200 120">'+x+'</svg>'; }
+    var env='<path d="M86 52h28v18h-28zM86 52l14 10 14-10" '+L.replace('2.2','1.8')+'/>';
+    var SYM=[
+      ['Boshlang‘ich hodisa',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','2')+'/>')],
+      ['Oraliq hodisa',sv('<circle cx="100" cy="60" r="30" '+B+'/><circle cx="100" cy="60" r="25" '+L+'/>')],
+      ['Yakuniy hodisa',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','6')+'/>')],
+      ['Xabar boshlang‘ich hodisasi',sv('<circle cx="100" cy="60" r="30" '+B+'/>'+env)],
+      ['Taymer oraliq hodisasi',sv('<circle cx="100" cy="60" r="30" '+B+'/><circle cx="100" cy="60" r="25" '+L+'/><circle cx="100" cy="60" r="16" '+L+'/><path d="M100 60V48M100 60l9 5" '+L+'/>')],
+      ['Terminatsiya yakuniy hodisasi',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','6')+'/><circle cx="100" cy="60" r="16" fill="var(--text)"/>')],
+      ['Vazifa',sv('<rect x="40" y="25" width="120" height="70" rx="12" '+B+'/>')],
+      ['Yig‘ilgan kichik jarayon',sv('<rect x="40" y="25" width="120" height="70" rx="12" '+B+'/><rect x="92" y="78" width="16" height="16" '+L+'/><path d="M100 81v10M95 86h10" '+L+'/>')],
+      ['Istisno qiluvchi (XOR) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><path d="M88 48l24 24M112 48l-24 24" stroke="var(--text)" stroke-width="5"/>')],
+      ['Parallel (AND) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><path d="M100 42v36M82 60h36" stroke="var(--text)" stroke-width="5"/>')],
+      ['Inklyuziv (OR) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><circle cx="100" cy="60" r="15" fill="none" stroke="var(--text)" stroke-width="4"/>')],
+      ['Hodisaga asoslangan shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><circle cx="100" cy="60" r="17" '+L.replace('2.2','1.6')+'/><circle cx="100" cy="60" r="13" '+L.replace('2.2','1.6')+'/><path d="M100 51l9 6-3 10h-12l-3-10z" '+L.replace('2.2','1.6')+'/>')],
+      ['Ketma-ketlik oqimi',sv('<line x1="30" y1="60" x2="160" y2="60" '+L+'/><path d="M158 50L178 60L158 70z" fill="var(--text)"/>')],
+      ['Xabar oqimi',sv('<circle cx="32" cy="60" r="7" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><line x1="40" y1="60" x2="158" y2="60" '+L+' stroke-dasharray="10 7"/><path d="M158 50L178 60L158 70z" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/>')],
+      ['Assotsiatsiya',sv('<line x1="30" y1="60" x2="170" y2="60" '+L+' stroke-dasharray="2 6" stroke-linecap="round"/>')],
+      ['Ma’lumot obyekti',sv('<path d="M78 20h32l14 14v66h-46z" '+B+'/><path d="M110 20v14h14" '+L+'/>')],
+      ['Ma’lumotlar ombori',sv('<path d="M66 34a34 10 0 0 1 68 0v52a34 10 0 0 1 -68 0z" '+B+'/><path d="M66 34a34 10 0 0 0 68 0M66 44a34 10 0 0 0 68 0" '+L+'/>')],
+      ['Hovuz va yo‘laklar',sv('<rect x="20" y="15" width="160" height="90" '+B+'/><line x1="44" y1="15" x2="44" y2="105" '+L+'/><line x1="44" y1="60" x2="180" y2="60" '+L+'/>')],
+      ['Matnli izoh',sv('<path d="M70 25h-16v70h16" '+L+'/><text x="62" y="64" fill="var(--muted)" font-size="14" font-family="sans-serif">izoh matni…</text>')],
+      ['Guruh',sv('<rect x="30" y="20" width="140" height="80" rx="14" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-dasharray="14 5 3 5"/>')]
+    ];
+    var st=w.querySelector('.g-st'), sym=w.querySelector('.g-sym'), q=w.querySelector('.g-q'), opts=w.querySelector('.g-opts'), bar=w.querySelector('.g-bar i');
+    var round=0, score=0, best=0, order=[];
+    try{ best=+localStorage.getItem('m04-game-best')||0; }catch(e){}
+    function sh(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function stat(){ st.textContent='Raund '+round+' / 12 · Ball: '+score+' · Rekord: '+best; bar.style.width=(round/12*100)+'%'; }
+    function next(){
+      if(round>=12){ if(score>best){ best=score; try{localStorage.setItem('m04-game-best',best);}catch(e){} } stat(); sym.innerHTML=''; q.innerHTML='<b>O‘yin tugadi: '+score+' / 12.</b> '+(score>=11?'Siz BPMN belgilarini a’lo bilasiz!':score>=8?'Yaxshi! Adashgan belgilaringizni 4.1-rasmda yana ko‘rib chiqing.':'4.2-mavzuni qayta ko‘rib, yana urinib ko‘ring.'); opts.innerHTML=''; return; }
+      var i=order[round]; round++; stat(); sym.innerHTML=SYM[i][1]; q.textContent='Bu qaysi BPMN belgisi?';
+      var alt=sh(SYM.map(function(s,j){return j;}).filter(function(j){return j!==i;})).slice(0,3); var all=sh(alt.concat([i]));
+      opts.innerHTML=''; all.forEach(function(j){ var b=document.createElement('button'); b.type='button'; b.textContent=SYM[j][0]; b.addEventListener('click',function(){
+        opts.querySelectorAll('button').forEach(function(x){ x.disabled=true; if(x.textContent===SYM[i][0]) x.classList.add('r'); });
+        if(j===i){ score++; } else b.classList.add('w'); stat(); setTimeout(next, j===i?600:1500); }); opts.appendChild(b); });
+    }
+    w.querySelector('.g-go').addEventListener('click',function(){ round=0; score=0; order=sh(SYM.map(function(s,j){return j;})).slice(0,12); next(); });
+    stat();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Yo‘lak (lane) — hovuz ichidagi rol yoki bo‘lim.","a":true,"e":"Hovuz — ishtirokchi (tashkilot), yo‘lak — uning ichidagi rol."},
+   {"s":"Matnli izoh jarayon bajarilish tartibini o‘zgartiradi.","a":false,"e":"Artefaktlar (izoh, guruh) faqat tushuntirish uchun, ular oqimga ta’sir qilmaydi."},
+   {"s":"Xabar oqimi bitta hovuz ichidagi ikki vazifani bog‘lashi mumkin.","a":false,"e":"Xabar oqimi faqat turli ishtirokchilar orasida bo‘ladi."},
+   {"s":"Xoreografiya diagrammasida ishtirokchilarning ichki vazifalari ko‘rsatilmaydi.","a":true,"e":"Xoreografiya faqat xabar almashinuvi ketma-ketligini ko‘rsatadi."},
+   {"s":"Hodisaning ichidagi belgi to‘ldirilgan bo‘lsa, u xabarni kutadi (catch).","a":false,"e":"To‘ldirilgan belgi — yuboradi (throw), bo‘sh belgi — kutadi (catch)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"BPMN 2.0 qaysi yili e’lon qilingan va qaysi tashkilot standarti?","o":["2011-yil, OMG","2004-yil, ISO","2008-yil, IEEE","2016-yil, W3C"],"a":0,"e":"BPMN 2.0 2011-yil yanvarida OMG tomonidan rasman chiqarilgan."},
+   {"q":"BPMN 1.x dan 2.0 ga o‘tishda qo‘shilgan eng muhim imkoniyat qaysi?","o":["Standart XML formati va bajarish semantikasi","Ranglar palitrasi","Matnli izoh belgisi","Ketma-ketlik oqimi"],"a":0,"e":"2.0 da metamodel, XML almashinuv formati va bajarish semantikasi paydo bo‘ldi."},
+   {"q":"Qaysi biri «oqim obyektlari» toifasiga KIRMAYDI?","o":["Ma’lumot obyekti","Hodisa","Faoliyat","Shlyuz"],"a":0,"e":"Ma’lumot obyekti — «Ma’lumotlar» toifasida."},
+   {"q":"Qalin chegarali doira nimani bildiradi?","o":["Yakuniy hodisa","Boshlang‘ich hodisa","Oraliq hodisa","Kichik jarayon"],"a":0,"e":"Ingichka — boshlanish, ikki chiziqli — oraliq, qalin — yakun."},
+   {"q":"Ikki tashkilot (hovuz) orasidagi aloqa qaysi bog‘lovchi bilan ko‘rsatiladi?","o":["Xabar oqimi","Ketma-ketlik oqimi","Assotsiatsiya","Guruh"],"a":0,"e":"Hovuzlar orasida faqat xabar oqimi."},
+   {"q":"Ichida «+» bo‘lgan romb qanday ishlaydi?","o":["Barcha chiquvchi yo‘llar parallel faollashadi","Faqat bitta yo‘l tanlanadi","Bir yoki bir nechta yo‘l tanlanadi","Birinchi kelgan hodisa yo‘lni tanlaydi"],"a":0,"e":"Parallel (AND) shlyuz barcha yo‘llarga token yuboradi."},
+   {"q":"Faqat ishtirokchilar orasidagi xabar almashinuvi ketma-ketligini ko‘rsatuvchi diagramma:","o":["Xoreografiya","Jarayon","Hamkorlik","Ommaviy jarayon"],"a":0,"e":"Xoreografiya diagrammasi ichki ishlarni emas, xabarlarni modellashtiradi."},
+   {"q":"Qaysi vazifa nomi BPMN qoidalariga mos?","o":["Arizani ro‘yxatga olish","Ariza","Ro‘yxatchi","Ariza ro‘yxatda"],"a":0,"e":"Vazifa nomi — fe’l (harakat) + ot."},
+   {"q":"XOR shlyuzdan chiquvchi oqimlarga nima yozilishi kerak?","o":["Shartlar (savolga javoblar)","Rol nomlari","Vaqt muddati","Hech narsa"],"a":0,"e":"Shlyuz nomi — savol, oqimlar — javoblar."},
+   {"q":"Kreditni kiritgan va tasdiqlagan xodimlarning turli yo‘laklarda bo‘lishi qaysi xavfsizlik tamoyilini aks ettiradi?","o":["Vakolatlarni ajratish (segregation of duties)","Shifrlash","Zaxira nusxa olish","Ikki faktorli autentifikatsiya"],"a":0,"e":"Bir shaxs ham kiritib, ham tasdiqlamasligi — SoD tamoyili."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BPMN nima va uning asosiy maqsadi nima?</summary><p>Biznes jarayonlarini grafik tasvirlash uchun OMG standarti. Maqsadi — barcha manfaatdor tomonlar (biznes, IT, audit) uchun tushunarli yagona notatsiya yaratish va BPMN 2.0 da modelni bajariladigan qilish.</p></details>
+    <details class="qa"><summary>BPMN’ning rivojlanish bosqichlarini sanab bering.</summary><p>2004 — BPMN 1.0 (BPMI), 2005 — BPMI va OMG birlashuvi, 2006 — OMG standarti, 2008–2009 — 1.1 va 1.2, 2011 — BPMN 2.0, 2013 — ISO/IEC 19510 va 2.0.2 tahriri.</p></details>
+    <details class="qa"><summary>BPMN 2.0 da qanday yangiliklar paydo bo‘ldi?</summary><p>Yangi nom (Model and Notation), metamodel, standart XML formati va BPMN DI, bajarish semantikasi, xoreografiya va suhbat diagrammalari, eskalatsiya va to‘xtatmaydigan hodisalar.</p></details>
+    <details class="qa"><summary>BPMN elementlarining beshta toifasini ayting.</summary><p>Oqim obyektlari (hodisa, faoliyat, shlyuz), ma’lumotlar, bog‘lovchi obyektlar, suzish yo‘laklari (hovuz, yo‘lak), artefaktlar (izoh, guruh).</p></details>
+    <details class="qa"><summary>Ketma-ketlik oqimi va xabar oqimining farqi nimada?</summary><p>Ketma-ketlik oqimi bitta hovuz ichidagi bajarilish tartibini ko‘rsatadi (yaxlit chiziq). Xabar oqimi turli hovuzlar orasidagi xabar almashinuvini ko‘rsatadi (shtrix chiziq, bo‘sh doira va bo‘sh uchburchak).</p></details>
+    <details class="qa"><summary>Hovuz va yo‘lakning farqi nimada?</summary><p>Hovuz — jarayon ishtirokchisi (tashkilot yoki tizim), yo‘lak — hovuz ichidagi rol yoki bo‘lim. Hovuzlar xabar orqali, yo‘laklar ketma-ketlik oqimi orqali bog‘lanadi.</p></details>
+    <details class="qa"><summary>BPMN 2.0 dagi diagramma turlarini misollar bilan tushuntiring.</summary><p>Jarayon (bankning ichki kredit jarayoni), hamkorlik (mijoz ↔ bank), xoreografiya (Uzum ↔ Payme xabarlari ketma-ketligi), suhbat (my.gov.uz va idoralar aloqa xaritasi).</p></details>
+    <details class="qa"><summary>Token tushunchasi nima uchun kerak?</summary><p>Token — jarayon bo‘ylab harakatlanuvchi xayoliy belgi. Elementlarning (ayniqsa shlyuzlarning) xatti-harakati tokenlar qanday yaratilishi, yo‘naltirilishi va iste’mol qilinishi orqali tushuntiriladi.</p></details>
+    <details class="qa"><summary>Vazifa, hodisa va shlyuzni nomlash qoidalarini ayting.</summary><p>Vazifa — fe’l + ot («Arizani tekshirish»), hodisa — ot + holat («Ariza kelib tushdi»), shlyuz — savol («To‘liqmi?»), chiquvchi oqimlar — javoblar.</p></details>
+    <details class="qa"><summary>BPMN diagrammasi axborot xavfsizligi auditida qanday yordam beradi?</summary><p>Rollar (yo‘laklar) va ularning vazifalari, tasdiqlash nuqtalari, ma’lumotlar oqimi ko‘rinadi — vakolatlarni ajratish, kirish huquqlari va audit jurnali kerak bo‘lgan joylarni aniqlash osonlashadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxonaning biznes jarayonlarini tahlil qilish va BPMN asosida modellashtirish loyihalash»</b> (12 soat). Ushbu ma’ruza bo‘yicha loyihaning birinchi bosqichini bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilotning bitta asosiy jarayonini tanlang va uning trigger hodisasi hamda kamida ikkita yakuniy natijasini yozing.</li>
+    <li>Ishtirokchilarni (hovuzlar) va ichki rollarni (yo‘laklar) jadval ko‘rinishida aniqlang.</li>
+    <li>Jarayonni <a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> yoki draw.io’da kamida 8 ta elementdan iborat BPMN diagramma ko‘rinishida chizing (kamida bitta XOR shlyuz, bitta ma’lumot obyekti, bitta xabar oqimi).</li>
+    <li>Diagrammadagi har bir nomni 4.5-jadvaldagi qoidalar bo‘yicha tekshirib chiqing va bitta xavfsizlik nazorati (vakolatlarni ajratish, tasdiqlash, audit) qayerda turishini izoh bilan belgilang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: buyurtmani qabul qilish va omborga yuborish jarayoni","Payme: hamyonni to‘ldirish va to‘lovni tasdiqlash jarayoni","Xalq banki: iste’mol krediti arizasini ko‘rib chiqish jarayoni","my.gov.uz: sudlanmaganlik haqida ma’lumotnoma olish jarayoni","Universitet (HEMIS): talabaning akademik ta’tilga chiqish arizasi jarayoni","Mehmonxona (Samarqand): xonani onlayn bron qilish va joylashtirish jarayoni","Korzinka: omborga yangi tovar partiyasini qabul qilish jarayoni","Express24: restorandan taom yetkazib berish jarayoni","Yandex Go: taksi chaqirish va safar uchun to‘lov jarayoni","Poliklinika: shifokor qabuliga onlayn yozilish jarayoni","Avtosalon: avtomobil sotib olish shartnomasini rasmiylashtirish jarayoni","IT kompaniya: yangi xodimni ishga qabul qilish va tizimlarga kirish huquqi berish jarayoni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Diagramma BPMN 2.0 qoidalariga mos (hovuz/oqim/hodisa qoidalari buzilmagan)</td><td>2</td></tr>
+    <tr><td>Trigger, natijalar, ishtirokchilar va rollar to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>Nomlash qoidalariga rioya qilingan, shlyuz oqimlari yorliqlangan</td><td>1</td></tr>
+    <tr><td>Xavfsizlik nazorati nuqtasi asoslangan holda belgilangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>BPMN</b>Biznes va IT uchun yagona jarayon tili; OMG standarti, ISO/IEC 19510.</div>
+    <div><b>Tarix</b>2004 BPMI → 2006 OMG → 2011 BPMN 2.0 (XML, semantika) → 2013 ISO va 2.0.2.</div>
+    <div><b>5 toifa</b>Oqim obyektlari, ma’lumotlar, bog‘lovchilar, suzish yo‘laklari, artefaktlar.</div>
+    <div><b>3 asosiy belgi</b>Doira — hodisa, yumaloq to‘rtburchak — faoliyat, romb — shlyuz.</div>
+    <div><b>Ikki xil oqim</b>Yaxlit — hovuz ichida tartib; shtrix — hovuzlar orasida xabar.</div>
+    <div><b>4 diagramma turi</b>Jarayon, hamkorlik, xoreografiya, suhbat; jarayon — ichki/ommaviy.</div>
+    <div><b>Token</b>Diagramma qanday «bajarilishini» tushunishning kaliti.</div>
+    <div><b>Nomlash va xavfsizlik</b>Fe’l + ot, ot + holat, savol; rollar = yo‘laklar = kirish huquqlari.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo‘limlarni o‘qing, mashqlar va topshiriqlarni bajaring.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><small>← Oldingi dars</small><b>3-ma’ruza. Biznes jarayonlarini modellashtirish metodologiyalari va standartlari</b></a><a class="next" href="05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><small>Keyingi dars →</small><b>5-ma’ruza. BPMN diagrammalari: hodisalar, vazifalar, shlyuzlar va oqimlar</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · «Biznes jarayonlarini loyihalash va dasturlash» fan dasturi (BJLD2606) asosida · Andijon davlat universiteti · <a href="../index.html">Kurs sahifasi</a> · <a href="https://eduhakimov.github.io/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'bj26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'bj26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('bj26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('bj26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan amaliy qadamlar</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+
+</body>
+</html>
