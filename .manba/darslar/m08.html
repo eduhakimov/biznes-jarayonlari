@@ -1,0 +1,621 @@
+<!--meta
+{
+  "lead": "Payme’da «To‘lash» tugmasini bosganingizda dastur bir qator savollarni ketma-ket beradi: balans yetarlimi? kunlik limit oshmadimi? SMS kod to‘g‘rimi — va agar uch marta xato bo‘lsa-chi? Bu — <b>algoritm</b>. Har qanday biznes jarayoni avtomatlashtirilishidan oldin aniq, bir ma’noli algoritmga aylantirilishi kerak. Bu darsda jarayonni algoritmga o‘girish bosqichlarini, shartli va takrorlanuvchi qadamlarni Python’da dasturlashni hamda buyurtma kabi obyektlarni <b>holat mashinasi</b> bilan boshqarishni o‘rganasiz.",
+  "goals": [
+    "biznes jarayonini algoritmlash tushunchasini va algoritm xossalarining biznesdagi ma’nosini tushuntira olasiz",
+    "jarayonni so‘z bilan, blok-sxema, psevdokod, qaror jadvali va holat diagrammasi ko‘rinishida ifodalay olasiz",
+    "jarayon algoritmini ishlab chiqish bosqichlarini (masala qo‘yishdan monitoringgacha) qo‘llay olasiz",
+    "biznes qoidalarini if…elif, qaror jadvali va sikllar (for, while, qayta urinish) yordamida dasturlay olasiz",
+    "buyurtma hayot siklini holat mashinasi sifatida loyihalab, ruxsat etilmagan o‘tishlarni va rollarni nazorat qila olasiz",
+    "idempotentlik, tranzaksiya va audit jurnalining jarayon dasturidagi ahamiyatini asoslay olasiz"
+  ],
+  "z": "Jarayon → algoritm → kod",
+  "pyto": "Kod yozishdan oldin jarayonni <b>qaror jadvali</b>ga yozib ko‘ring: chap ustunlarda shartlar, o‘ngda natija. Jadvalda bo‘sh qolgan kombinatsiya — kodingizdagi kelajakdagi xato."
+}
+-->
+<div class="hook"><b class="q">Uch marta noto‘g‘ri SMS kod — keyin nima bo‘ladi?</b><p>Bank ilovasida to‘lov qilmoqchisiz. SMS kodni ikki marta xato terdingiz. Uchinchi urinishda ham xato bo‘lsa, karta bloklanadimi? Necha soatga? Bu savollarga javobni dasturchi emas, <b>biznes qoida</b> belgilaydi — dasturchi esa uni aniq algoritmga aylantiradi. «Uch marta» — bu takrorlanish (sikl), «to‘g‘rimi?» — shart, «bloklash» — holat o‘zgarishi. Bugun biznes jarayonini aynan shu uchta g‘isht bilan qurishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani avval o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Algoritm","d":"Masalani hal qilish uchun bajaruvchiga tushunarli, aniq va chekli qadamlar ketma-ketligi. Biznesda — jarayonning «mashina tushunadigan» ko‘rinishi."},
+   {"t":"Blok-sxema (flowchart)","d":"Algoritmning grafik ko‘rinishi: oval — boshlanish/tugash, to‘rtburchak — amal, romb — shart, parallelogramm — kiritish/chiqarish (ISO 5807)."},
+   {"t":"Psevdokod","d":"Dasturlash tiliga yaqin, lekin sintaksisga bog‘lanmagan, odam tilidagi algoritm yozuvi: «AGAR balans < summa BO‘LSA rad et»."},
+   {"t":"Qaror jadvali (decision table)","d":"Shartlar kombinatsiyasi va ularga mos natijalar jadvali. Murakkab if-zanjirlarini tartibli va to‘liq ko‘rinishga keltiradi (DMN standarti asosi)."},
+   {"t":"Holat mashinasi (state machine)","d":"Obyektning mumkin bo‘lgan holatlari va hodisalar ta’sirida ruxsat etilgan o‘tishlar to‘plami: YANGI → TO‘LANDI → YIG‘ILDI → YETKAZILDI."},
+   {"t":"Tarmoqlanish","d":"Shartga ko‘ra turli yo‘llardan birini tanlash (if…elif…else). BPMN’dagi eksklyuziv shlyuzning kod ko‘rinishi."},
+   {"t":"Takrorlanish (sikl)","d":"Qadamlarni ro‘yxat bo‘yicha (for) yoki shart bajarilguncha (while) qaytarish: buyurtmalar paketini qayta ishlash, qayta urinish."},
+   {"t":"Validatsiya","d":"Kiruvchi ma’lumot to‘g‘riligini jarayon boshida tekshirish: summa musbatmi, telefon formati to‘g‘rimi, majburiy maydon bormi."},
+   {"t":"Idempotentlik","d":"Bir xil so‘rov bir necha marta kelsa ham natija bir marta bajarilgandek bo‘lishi. To‘lov xabari ikki marta kelsa, pul ikki marta yechilmasligi kerak."},
+   {"t":"Tranzaksiya","d":"«Hammasi yoki hech narsa» tamoyili bilan bajariladigan amallar guruhi: puldan yechish va qoldiqni kamaytirish birga bajariladi yoki birga bekor qilinadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Algoritmlash tushunchasi" data-sub="8.1-mavzu">
+  <h2>Biznes jarayonlarini algoritmlash tushunchasi</h2>
+  <p class="lead-p">BPMN modeli odamlar uchun yozilgan: rahbar, tahlilchi, xodim uni o‘qiydi. Kompyuter esa «arizani ko‘rib chiqish» degan vazifani tushunmaydi — unga <b>har bir qadam, har bir shart va har bir istisno</b> aniq aytilishi kerak. Jarayonni shu darajagacha aniqlashtirish — <b>algoritmlash</b>.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Biznes jarayonini algoritmlash</strong> — jarayon modelini (BPMN, tavsif, reglament) kiruvchi ma’lumotlar, chiquvchi natijalar, aniq qadamlar, shartlar, takrorlanishlar va istisnolar ko‘rinishida bir ma’noli ketma-ketlikka aylantirish; natija dasturlash uchun tayyor bo‘lishi kerak.</p></div>
+
+  <h3>Algoritm xossalari — biznes tilida</h3>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Algoritm xossalari va ularning biznes jarayonidagi ma’nosi</div>
+  <table><thead><tr><th>Xossa</th><th>Ma’nosi</th><th>Biznes jarayonida buzilsa…</th></tr></thead><tbody>
+    <tr><td><b>Diskretlik</b></td><td>Alohida qadamlarga bo‘lingan</td><td>«Arizani ko‘rib chiqing» — qaysi qadamlar? Har xodim o‘zicha bajaradi</td></tr>
+    <tr><td><b>Aniqlik (determinizm)</b></td><td>Bir xil kirishga bir xil natija</td><td>Bir xil mijozga ikki filialda turli chegirma — adolatsizlik va firibgarlik xavfi</td></tr>
+    <tr><td><b>Tushunarlilik</b></td><td>Bajaruvchi (odam yoki kompyuter) har bir buyruqni tushunadi</td><td>«Ishonchli mijoz» — kim? Mezoni yo‘q bo‘lsa, kodga aylanmaydi</td></tr>
+    <tr><td><b>Natijaviylik</b></td><td>Aniq natija bilan tugaydi</td><td>Ariza «osilib» qoladi: na tasdiq, na rad</td></tr>
+    <tr><td><b>Ommaviylik</b></td><td>Bir turdagi barcha holatlar uchun ishlaydi</td><td>Algoritm faqat so‘mdagi to‘lovni biladi, dollar kelsa — xato</td></tr>
+    <tr><td><b>Cheklilik</b></td><td>Chekli qadamda tugaydi</td><td>Cheksiz qayta urinish: to‘lov shlyuziga daqiqasiga minglab so‘rov</td></tr>
+  </tbody></table></div>
+
+  <h3>Bitta jarayon — besh xil ko‘rinish</h3>
+  <p>Talabaga «o‘qish joyidan ma’lumotnoma» berish jarayonini olaylik (HEMIS orqali). Qoida: talaba faol bo‘lsa va kontrakt qarzi bo‘lmasa — ma’lumotnoma avtomatik shakllanadi; qarzi bo‘lsa — buxgalteriyaga yo‘naltiriladi; faol bo‘lmasa — rad etiladi.</p>
+  <div class="tabs">
+    <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>Talaba ma’lumotnoma so‘rovini yuboradi.</li><li>Tizim talabaning holatini tekshiradi. Faol bo‘lmasa — «Rad etildi: talaba faol emas» va tugaydi.</li><li>Kontrakt qarzini tekshiradi. Qarz bo‘lsa — so‘rov buxgalteriyaga yuboriladi va tugaydi.</li><li>Ma’lumotnoma raqami beriladi, PDF yaratiladi, elektron imzo qo‘yiladi.</li><li>Talabaga havola yuboriladi; jurnalga yoziladi.</li></ol></div>
+    <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">psevdokod</span>KIRISH: talaba_id
+talaba ← HEMIS.olish(talaba_id)
+AGAR talaba.holat ≠ "faol" BO‘LSA
+    natija ← "Rad etildi: talaba faol emas"
+AKS HOLDA AGAR talaba.qarz > 0 BO‘LSA
+    buxgalteriya_navbatiga(talaba_id); natija ← "Buxgalteriyaga"
+AKS HOLDA
+    raqam ← keyingi_raqam(); pdf ← yaratish(talaba, raqam)
+    imzolash(pdf); yuborish(talaba, pdf); natija ← "Berildi " + raqam
+jurnal(talaba_id, natija, vaqt)
+CHIQISH: natija</pre></div>
+    <div class="tab" data-label="Qaror jadvali"><div class="table-wrap"><table><thead><tr><th>Faolmi?</th><th>Qarz &gt; 0?</th><th>Natija</th></tr></thead><tbody><tr><td>yo‘q</td><td>—</td><td>Rad etildi</td></tr><tr><td>ha</td><td>ha</td><td>Buxgalteriyaga</td></tr><tr><td>ha</td><td>yo‘q</td><td>Ma’lumotnoma berildi</td></tr></tbody></table></div><p>«—» — bu shart natijaga ta’sir qilmaydi. Jadval to‘liq: barcha kombinatsiyalar qamralgan.</p></div>
+    <div class="tab" data-label="Python"><pre class="code"><span class="code-cap">python</span><span class="tk">def</span> <span class="tb">malumotnoma</span>(holat, qarz):
+    <span class="tk">if</span> holat != <span class="ts">"faol"</span>:
+        <span class="tk">return</span> <span class="ts">"Rad etildi: talaba faol emas"</span>
+    <span class="tk">if</span> qarz &gt; <span class="tn">0</span>:
+        <span class="tk">return</span> <span class="ts">"Buxgalteriyaga"</span>
+    <span class="tk">return</span> <span class="ts">"Ma’lumotnoma berildi"</span></pre></div>
+  </div>
+
+  <figure class="fig" id="m08-f1">
+    <style>
+      #m08-f1 .ov{fill:var(--surface);stroke:var(--ok);stroke-width:1.8}
+      #m08-f1 .io{fill:var(--surface);stroke:var(--info);stroke-width:1.6}
+      #m08-f1 .ac{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+      #m08-f1 .dc{fill:var(--surface);stroke:var(--warn);stroke-width:1.8}
+      #m08-f1 .tx{fill:var(--text);font:12px var(--f-body);text-anchor:middle}
+      #m08-f1 .sm{fill:var(--text-2);font:11px var(--f-mono)}
+      #m08-f1 .ar{stroke:var(--text-2);stroke-width:1.4;fill:none}
+    </style>
+    <svg viewBox="0 0 720 330" role="img" aria-label="SMS kod tekshiruvi blok-sxemasi">
+      <defs><marker id="m08-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f98"/></marker></defs>
+      <rect class="ov" x="40" y="14" width="120" height="34" rx="17"/><text class="tx" x="100" y="36">Boshlash</text>
+      <rect class="ac" x="40" y="70" width="120" height="36"/><text class="tx" x="100" y="93">urinish ← 0</text>
+      <polygon class="io" points="52,128 168,128 152,164 36,164"/><text class="tx" x="102" y="151">kodni o‘qish</text>
+      <rect class="ac" x="40" y="186" width="120" height="36"/><text class="tx" x="100" y="209">urinish ← urinish+1</text>
+      <polygon class="dc" points="100,244 170,274 100,304 30,274"/><text class="tx" x="100" y="278">kod to‘g‘rimi?</text>
+      <rect class="ac" x="240" y="256" width="140" height="36"/><text class="tx" x="310" y="279">To‘lovni bajarish</text>
+      <polygon class="dc" points="310,120 390,150 310,180 230,150"/><text class="tx" x="310" y="154">urinish &lt; 3?</text>
+      <rect class="ac" x="440" y="132" width="160" height="36"/><text class="tx" x="520" y="155">Kartani bloklash</text>
+      <rect class="ov" x="470" y="256" width="120" height="34" rx="17"/><text class="tx" x="530" y="278">Tugash</text>
+      <path class="ar" d="M100 48V68" marker-end="url(#m08-ah)"/>
+      <path class="ar" d="M100 106V126" marker-end="url(#m08-ah)"/>
+      <path class="ar" d="M100 164V184" marker-end="url(#m08-ah)"/>
+      <path class="ar" d="M100 222V242" marker-end="url(#m08-ah)"/>
+      <path class="ar" d="M170 274H238" marker-end="url(#m08-ah)"/><text class="sm" x="188" y="268">ha</text>
+      <path class="ar" d="M30 274H12V230H200V150H228" marker-end="url(#m08-ah)"/><text class="sm" x="14" y="294">yo‘q</text>
+      <path class="ar" d="M310 120V100H120" /><path class="ar" d="M120 100V128" marker-end="url(#m08-ah)"/><text class="sm" x="318" y="112">ha (qayta)</text>
+      <path class="ar" d="M390 150H438" marker-end="url(#m08-ah)"/><text class="sm" x="398" y="144">yo‘q</text>
+      <path class="ar" d="M380 274H468" marker-end="url(#m08-ah)"/>
+      <path class="ar" d="M520 168V254" marker-end="url(#m08-ah)"/>
+    </svg>
+    <figcaption><b>8.1-rasm.</b> «SMS kodni tekshirish» jarayonining blok-sxemasi: shart (romb), takrorlanish (orqaga qaytuvchi strelka) va ikki xil yakun. Blok-sxemani 10-laboratoriyada qadamma-qadam «ishga tushirasiz».</figcaption>
+  </figure>
+
+  <h3>BPMN elementlari kodda nimaga aylanadi?</h3>
+  <div class="table-wrap"><div class="cap">8.2-jadval. BPMN → dastur konstruksiyalari</div>
+  <table><thead><tr><th>BPMN elementi</th><th>Dasturdagi ekvivalenti</th></tr></thead><tbody>
+    <tr><td>Boshlang‘ich hodisa</td><td>Funksiya chaqiruvi, HTTP so‘rov, xabar kelishi, taymer (cron)</td></tr>
+    <tr><td>Vazifa (task)</td><td>Funksiya yoki metod: <code>yaratish()</code>, <code>tolash()</code></td></tr>
+    <tr><td>Eksklyuziv shlyuz (XOR)</td><td><code>if … elif … else</code> yoki qaror jadvali</td></tr>
+    <tr><td>Parallel shlyuz (AND)</td><td>Parallel vazifalar (oqimlar, asinxron chaqiruvlar) va ularni kutish</td></tr>
+    <tr><td>Takrorlanuvchi vazifa / qaytish oqimi</td><td><code>for</code> (ro‘yxat bo‘yicha), <code>while</code> (shart bo‘yicha)</td></tr>
+    <tr><td>Oraliq taymer hodisasi</td><td>Kutish, muddat tekshiruvi, rejalashtirilgan vazifa</td></tr>
+    <tr><td>Xato hodisasi (boundary error)</td><td><code>try … except</code></td></tr>
+    <tr><td>Yakuniy hodisa</td><td><code>return</code> natija, holatni yozish</td></tr>
+  </tbody></table></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 8.1-mavzu"><script type="application/json">
+  [{"s":"«Ishonchli mijozlarga chegirma bering» — algoritm uchun yetarli darajada aniq qoida.","a":false,"e":"«Ishonchli» mezoni aniqlanmagan: masalan, «oxirgi 12 oyda 5 tadan ko‘p xarid va qaytarishlar yo‘q»."},
+   {"s":"Cheksiz qayta urinish cheklilik xossasini buzadi.","a":true,"e":"Algoritm chekli qadamda tugashi kerak; qayta urinishlar soni cheklanadi."},
+   {"s":"BPMN’dagi eksklyuziv shlyuz kodda ko‘pincha if…elif…else ga aylanadi.","a":true,"e":"Bir nechta yo‘ldan faqat bittasi tanlanadi."},
+   {"s":"Qaror jadvalida barcha shart kombinatsiyalari qamralgan bo‘lishi shart emas.","a":false,"e":"Qamralmagan kombinatsiya — algoritm natijasiz qoladigan holat; jadval to‘liq bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ishlab chiqish bosqichlari" data-sub="8.2-mavzu">
+  <h2>Jarayon algoritmlarini ishlab chiqish bosqichlari</h2>
+  <p class="lead-p">Tajribasiz dasturchi darhol kod yozadi. Tajribali — avval «nima kiradi, nima chiqadi, qanday qoidalar bor, qanday buziladi?» deb so‘raydi. Quyidagi bosqichlar biznes jarayonidan ishonchli dasturgacha olib boradi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Masalani qo‘yish</div><p>Kiruvchi ma’lumotlar (buyurtma summasi, zona, og‘irlik), chiquvchi natija (yetkazish narxi), cheklovlar (summa musbat, zona ro‘yxatda). Jarayon egasi bilan kelishiladi.</p></li>
+    <li><div class="st-title">Ma’lumotlar modeli</div><p>Qaysi obyektlar va maydonlar? Buyurtma: id, mijoz, summa, holat, vaqt tamg‘alari. Holatlar ro‘yxati — keyinchalik holat mashinasi.</p></li>
+    <li><div class="st-title">Biznes qoidalarini ajratish</div><p>Qoidalarni reglamentdan qaror jadvaliga ko‘chiring. Ziddiyat va bo‘shliqlarni shu bosqichda topish eng arzon.</p></li>
+    <li><div class="st-title">Algoritmni loyihalash</div><p>Blok-sxema yoki psevdokod: validatsiya birinchi, keyin asosiy qoidalar, istisnolar, natija. Sikllar va ularning tugash sharti.</p></li>
+    <li><div class="st-title">Testlarni loyihalash</div><p>Har bir tarmoq, chegaraviy qiymatlar (299 999 / 300 000), noto‘g‘ri kiritish, xavfsizlik (manfiy summa, boshqa birovning buyurtmasi).</p></li>
+    <li><div class="st-title">Kodlash</div><p>Funksiyalar, aniq nomlar, qoidalar — konfiguratsiya yoki jadvalda, kodga «qattiq» yozilmagan.</p></li>
+    <li><div class="st-title">Testlash va tekshiruv (review)</div><p>Avtomatik testlar, hamkasb ko‘rigi, jarayon egasi bilan qabul testi.</p></li>
+    <li><div class="st-title">Joriy etish va monitoring</div><p>Jurnallar, ko‘rsatkichlar (necha buyurtma qaysi tarmoqqa tushdi), xato signallari. Qoidalar o‘zgarsa — 3-bosqichga qaytish.</p></li>
+  </ol>
+
+  <div class="w-order" data-title="Bosqichlarni tartiblang" data-desc="Mehmonxona bron qilish algoritmini ishlab chiqish bosqichlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Kirish/chiqishni aniqlash: sanalar, xona turi → narx va bron raqami","Ma’lumotlar modeli: Xona, Bron, Mehmon, holatlar","Qoidalarni qaror jadvaliga yozish: mavsum, kechalar soni, chegirmalar","Psevdokod va blok-sxema: validatsiya → bo‘sh xona qidirish → narx → bron","Test holatlari: 1 kecha, 30 kecha, band xona, o‘tgan sana","Python’da kodlash va testlarni ishga tushirish","Joriy etish, jurnal va kunlik bron statistikasi"]
+  </script></div>
+
+  <h3>Namuna: yetkazish narxi algoritmi</h3>
+  <p><b>Reglament</b> (Uzum’ga o‘xshash onlayn do‘kon): buyurtma 300 000 so‘m va undan ko‘p bo‘lsa — yetkazish bepul. Aks holda: shahar ichida 15 000, viloyatga 25 000 so‘m; og‘irlik 10 kg dan oshsa, qo‘shimcha 10 000 so‘m. Zona noma’lum bo‘lsa — xato.</p>
+  <div class="table-wrap"><div class="cap">8.3-jadval. Yetkazish narxi qaror jadvali (birinchi mos qoida ishlaydi)</div>
+  <table><thead><tr><th>#</th><th>Zona</th><th>Summa</th><th>Og‘irlik</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>1</td><td>shahar va viloyatdan boshqa</td><td>—</td><td>—</td><td>Noma’lum zona</td></tr>
+    <tr><td>2</td><td>—</td><td>≥ 300 000</td><td>—</td><td>0</td></tr>
+    <tr><td>3</td><td>shahar</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
+    <tr><td>4</td><td>shahar</td><td>&lt; 300 000</td><td>&gt; 10</td><td>25 000</td></tr>
+    <tr><td>5</td><td>viloyat</td><td>&lt; 300 000</td><td>≤ 10</td><td>25 000</td></tr>
+    <tr><td>6</td><td>viloyat</td><td>&lt; 300 000</td><td>&gt; 10</td><td>35 000</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Yetkazish narxi" data-desc="Kiritiladi: summa (butun), zona (shahar/viloyat), og‘irlik (kg, kasr bo‘lishi mumkin). «Yetkazish: X so‘m» yoki «Noma’lum zona» chiqaring. Qaror jadvalining har bir qatori test bilan tekshiriladi." data-stdin="250000\nviloyat\n12">
+  <script type="text/plain" class="kod">
+summa = int(input())
+zona = input().strip().lower()
+ogirlik = float(input())
+# qaror jadvalini kodga aylantiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"6-qoida"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"3-qoida"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"4-qoida, chegara"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"2-qoida, chegara"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"5-qoida, katta harf, 10 kg"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"1-qoida birinchi tekshiriladi"}]</script>
+  <script type="text/plain" class="yechim">
+summa = int(input())
+zona = input().strip().lower()
+ogirlik = float(input())
+if zona not in ("shahar", "viloyat"):
+    print("Noma’lum zona")
+elif summa >= 300000:
+    print("Yetkazish: 0 so‘m")
+else:
+    narx = 15000 if zona == "shahar" else 25000
+    if ogirlik > 10:
+        narx += 10000
+    print(f"Yetkazish: {narx} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shart va sikllar" data-sub="8.3-mavzu">
+  <h2>Shartli va takrorlanuvchi jarayonlarni dasturlash</h2>
+  <p class="lead-p">Biznes jarayonlaridagi deyarli barcha mantiq ikkita konstruksiyaga keladi: <b>tanlash</b> (shart) va <b>takrorlash</b> (sikl). Ularni to‘g‘ri tanlash kodni o‘qiladigan va xavfsiz qiladi.</p>
+
+  <h3>Shartlar: if-zanjiri yoki qaror jadvali?</h3>
+  <p>Qoidalar 3–4 ta bo‘lsa — <code>if…elif…else</code> yetarli. Qoidalar ko‘p va tez-tez o‘zgarsa, ularni <b>ma’lumot sifatida</b> (ro‘yxat yoki jadval) saqlab, kodni universal qilish yaxshiroq: yangi qoida qo‘shish uchun kodni o‘zgartirish shart bo‘lmaydi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">if-zanjiri</h4><pre class="code"><span class="tk">if</span> summa &gt;= <span class="tn">1000000</span>:
+    foiz = <span class="tn">10</span>
+<span class="tk">elif</span> summa &gt;= <span class="tn">500000</span>:
+    foiz = <span class="tn">7</span>
+<span class="tk">elif</span> summa &gt;= <span class="tn">200000</span>:
+    foiz = <span class="tn">3</span>
+<span class="tk">else</span>:
+    foiz = <span class="tn">0</span></pre></div>
+    <div class="card"><h4 style="margin-top:0">Qaror jadvali (ma’lumot sifatida)</h4><pre class="code">QOIDALAR = [(<span class="tn">1000000</span>, <span class="tn">10</span>), (<span class="tn">500000</span>, <span class="tn">7</span>),
+            (<span class="tn">200000</span>, <span class="tn">3</span>), (<span class="tn">0</span>, <span class="tn">0</span>)]
+<span class="tk">for</span> chegara, f <span class="tk">in</span> QOIDALAR:
+    <span class="tk">if</span> summa &gt;= chegara:
+        foiz = f
+        <span class="tk">break</span></pre></div>
+  </div>
+
+  <h3>Takrorlanish: uch xil biznes holati</h3>
+  <div class="table-wrap"><div class="cap">8.4-jadval. Biznes jarayonlaridagi tipik sikllar</div>
+  <table><thead><tr><th>Holat</th><th>Konstruksiya</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Paketni qayta ishlash (batch)</td><td><code>for buyurtma in buyurtmalar:</code></td><td>Kechasi barcha to‘lanmagan buyurtmalarni tekshirish</td></tr>
+    <tr><td>Chekli qayta urinish (retry)</td><td><code>while urinish &lt; 3 and not muvaffaqiyat:</code></td><td>To‘lov shlyuzi javob bermasa, 3 marta qayta so‘rash</td></tr>
+    <tr><td>Belgi kelguncha o‘qish (sentinel)</td><td><code>while True: … if kod == "STOP": break</code></td><td>Kassada skaner «yakun» tugmasigacha tovar o‘qiydi</td></tr>
+    <tr><td>Ichma-ich sikl</td><td><code>for b in buyurtmalar: for q in b.qatorlar:</code></td><td>Har bir buyurtmaning har bir tovari bo‘yicha ombor qoldig‘ini tekshirish</td></tr>
+  </tbody></table></div>
+
+  <p>Kechki paket qayta ishlashni qadamma-qadam kuzating. <code>holat</code> va <code>jami</code> o‘zgaruvchilari qanday o‘zgarayotganiga e’tibor bering:</p>
+  <div class="w-trace" data-title="Buyurtmalar paketini qayta ishlash">
+  <script type="text/plain" class="kod">
+buyurtmalar = [("B-1", 150000, "tolangan"), ("B-2", 89000, "kutilmoqda"),
+               ("B-3", 420000, "tolangan"), ("B-4", 35000, "bekor")]
+jami = 0
+kutilmoqda = []
+for bid, summa, holat in buyurtmalar:
+    if holat == "tolangan":
+        jami += summa
+    elif holat == "kutilmoqda":
+        kutilmoqda.append(bid)
+print("To‘langan summa:", jami)
+print("Eslatma yuboriladi:", kutilmoqda)
+  </script></div>
+
+  <h3>Qayta urinish: chekli bo‘lsin!</h3>
+  <p>Tashqi tizim (to‘lov shlyuzi, soliq servisi) vaqtincha javob bermasligi mumkin. To‘g‘ri yondashuv — <b>cheklangan</b> qayta urinish va har safar kutish vaqtini oshirish (exponential backoff). Cheksiz qayta urinish — o‘zingiz uyushtirgan DoS hujumi.</p>
+  <div class="w-trace" data-title="Qayta urinish (backoff bilan)">
+  <script type="text/plain" class="kod">
+javoblar = ["timeout", "timeout", "ok"]
+urinish = 0
+kutish = 1
+holat = "xato"
+while urinish < 3:
+    javob = javoblar[urinish]
+    urinish += 1
+    if javob == "ok":
+        holat = "to‘landi"
+        break
+    print("Urinish", urinish, "muvaffaqiyatsiz, kutish", kutish, "s")
+    kutish *= 2
+print("Natija:", holat, "| urinishlar:", urinish)
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"break qayerga olib chiqadi?","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Nima chiqadi?","o":["topildi 300","topildi 300 va topildi 700","yo‘q","topildi 300 va yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break sikldan chiqaradi; for…else bloki faqat sikl break’siz tugaganda bajariladi.","more":"for…else — «qidirdim, topmadim» holatini chiroyli ifodalaydi."},
+   {"t":"while sharti noto‘g‘ri","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"Qayta urinishlar soni nechta bo‘ladi (chiqadigan qiymat)?","o":["3","4","5","cheksiz"],"a":1},"result":"<code>4</code>","why":"Shart &lt;= 3: urinish 0, 1, 2, 3 da sikl ishlaydi → 4 marta. «3 urinish» qoidasi buzildi.","more":"Biznes qoidasidagi «3 marta» kodda < 3 (0 dan boshlansa) bo‘ladi. Chegarani test bilan tekshiring."},
+   {"t":"Paketda bitta xato","task":"<pre class=\"code\">summalar = [\"100\", \"abc\", \"300\"]\njami = 0\nfor s in summalar:\n    jami += int(s)\nprint(jami)</pre>","predict":{"q":"Nima bo‘ladi?","o":["400","ValueError — butun paket to‘xtaydi","100","abc e’tiborsiz qoldiriladi"],"a":1},"result":"<b>ValueError</b> ikkinchi yozuvda","why":"Bitta noto‘g‘ri yozuv butun kechki paketni to‘xtatadi.","more":"Har bir yozuvni try…except bilan o‘rab, xatoli yozuvni «istisnolar ro‘yxati»ga yozing — qolganlari davom etsin."}]
+  </script></div>
+
+  <h3>Kod topshiriqlari</h3>
+  <div class="w-py" data-title="1. SMS kod: 3 urinish" data-desc="To‘g‘ri kod — 4821. Ko‘pi bilan 3 marta kod o‘qing. To‘g‘ri bo‘lsa «To‘lov tasdiqlandi» va to‘xtang. Noto‘g‘ri bo‘lsa «Noto‘g‘ri kod. Qoldi: N». 3 urinish tugasa — «Karta 24 soatga bloklandi»." data-stdin="1111\n4821">
+  <script type="text/plain" class="kod">
+TOGRI = "4821"
+# sikl yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"birinchi urinishda"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 xato"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"oxirgi urinishda"}]</script>
+  <script type="text/plain" class="yechim">
+TOGRI = "4821"
+tasdiq = False
+for urinish in range(1, 4):
+    kod = input().strip()
+    if kod == TOGRI:
+        print("To‘lov tasdiqlandi")
+        tasdiq = True
+        break
+    print(f"Noto‘g‘ri kod. Qoldi: {3 - urinish}")
+if not tasdiq:
+    print("Karta 24 soatga bloklandi")
+  </script></div>
+
+  <div class="w-py" data-title="2. Kechki hisobot" data-desc="Birinchi qatorda n, keyin n qatorda «id summa holat» (holat: tolangan / kutilmoqda / bekor). Chiqaring: «To‘langan: K ta, jami S so‘m», «Kutilmoqda: M ta», «Bekor: B ta»." data-stdin="4\nB-1 150000 tolangan\nB-2 89000 kutilmoqda\nB-3 420000 tolangan\nB-4 35000 bekor">
+  <script type="text/plain" class="kod">
+n = int(input())
+for i in range(n):
+    bid, summa, holat = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nB-1 150000 tolangan\nB-2 89000 kutilmoqda\nB-3 420000 tolangan\nB-4 35000 bekor","out":"To‘langan: 2 ta, jami 570000 so‘m\nKutilmoqda: 1 ta\nBekor: 1 ta"},{"in":"1\nB-9 1000 kutilmoqda","out":"To‘langan: 0 ta, jami 0 so‘m\nKutilmoqda: 1 ta\nBekor: 0 ta"},{"in":"3\nA 10 tolangan\nB 20 tolangan\nC 30 tolangan","out":"To‘langan: 3 ta, jami 60 so‘m\nKutilmoqda: 0 ta\nBekor: 0 ta"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = s = m = b = 0
+for i in range(n):
+    bid, summa, holat = input().split()
+    if holat == "tolangan":
+        k += 1
+        s += int(summa)
+    elif holat == "kutilmoqda":
+        m += 1
+    elif holat == "bekor":
+        b += 1
+print(f"To‘langan: {k} ta, jami {s} so‘m")
+print(f"Kutilmoqda: {m} ta")
+print(f"Bekor: {b} ta")
+  </script></div>
+
+  <div class="w-py" data-title="3. Kassa: STOP gacha" data-desc="Kassada tovar narxlari birma-bir o‘qiladi, «STOP» kelganda to‘xtaydi. Manfiy yoki son bo‘lmagan qiymat — «Xato qiymat: …» deb chiqariladi va hisobga olinmaydi. Oxirida «Jami: X so‘m» chiqaring." data-stdin="12000\n8500\n-300\nabc\n4000\nSTOP">
+  <script type="text/plain" class="kod">
+jami = 0
+while True:
+    q = input().strip()
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"bo‘sh chek"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+jami = 0
+while True:
+    q = input().strip()
+    if q == "STOP":
+        break
+    if not q.isdigit():
+        print("Xato qiymat:", q)
+        continue
+    jami += int(q)
+print(f"Jami: {jami} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Dasturiy amalga oshirish" data-sub="8.4-mavzu">
+  <h2>Biznes jarayonlarini dasturiy ta’minot orqali amalga oshirish</h2>
+  <p class="lead-p">Alohida funksiyalar yozishni bildik. Endi ularni haqiqiy tizimga yig‘amiz: jarayon obyekti (buyurtma, ariza) <b>holatlar</b> bo‘ylab harakatlanadi, har bir o‘tish <b>kim tomonidan</b> va <b>qachon</b> bajarilgani qayd etiladi, xato bo‘lsa ma’lumot buzilmaydi.</p>
+
+  <h3>Jarayon dasturining qatlamlari</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Interfeys (UI / API)</h4><p>Mobil ilova, veb-sahifa yoki REST API — so‘rovni qabul qiladi, foydalanuvchini aniqlaydi (11–12-ma’ruzalar).</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Biznes mantiq</h4><p>Qoidalar, holat mashinasi, hisob-kitoblar. Jarayonning «yuragi» — interfeysdan mustaqil bo‘lishi kerak.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Ma’lumotlar qatlami</h4><p>Ma’lumotlar bazasi: buyurtmalar, holatlar tarixi, audit jurnali (10-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Integratsiya</h4><p>To‘lov, ombor, SMS xizmatlariga chaqiruvlar va hodisalar (6-ma’ruza).</p></div>
+  </div>
+
+  <h3>Holat mashinasi: buyurtmaning hayot sikli</h3>
+  <p>Buyurtma ixtiyoriy holatdan ixtiyoriy holatga o‘ta olmaydi: yetkazilmagan buyurtmani «qaytarib» bo‘lmaydi, to‘lanmagan buyurtmani yig‘ib bo‘lmaydi. Bu qoidalarni <b>holat mashinasi</b> ifodalaydi. Quyidagi simulyatorda rolni tanlang va hodisalarni bosing. Ruxsat etilmagan o‘tish va <b>rolga tegishli bo‘lmagan</b> amal rad etiladi — xuddi haqiqiy tizimdagi kabi, va har bir urinish jurnalga yoziladi.</p>
+
+  <div class="card" id="m08-fsm">
+    <style>
+      #m08-fsm svg.m08-map{width:100%;height:auto;background:var(--surface-2);border-radius:14px}
+      #m08-fsm .st rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5;transition:.25s}
+      #m08-fsm .st.on rect{fill:rgba(var(--accent-rgb),.18);stroke:var(--accent);stroke-width:3}
+      #m08-fsm .st.was rect{stroke:var(--accent);stroke-dasharray:4 3}
+      #m08-fsm .st text{fill:var(--text);font:600 11.5px var(--f-mono);text-anchor:middle}
+      #m08-fsm .tr{stroke:var(--text-2);stroke-width:1.3;fill:none}
+      #m08-fsm .tl{fill:var(--muted);font:10px var(--f-mono);text-anchor:middle}
+      #m08-fsm .m08-bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #m08-fsm .m08-log{margin-top:10px;height:160px;overflow:auto;background:var(--code-bg);color:#d6e2ea;border-radius:12px;padding:8px 10px;font:12px/1.5 var(--f-mono)}
+      #m08-fsm .m08-log .x{color:#fca5a5}
+      #m08-fsm .m08-log .o{color:#86efac}
+      #m08-fsm select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: Buyurtma holat mashinasi</h4>
+    <svg class="m08-map" viewBox="0 0 720 230" aria-label="Holatlar diagrammasi">
+      <defs><marker id="m08-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f98"/></marker></defs>
+      <g class="m08-tr"></g><g class="m08-st"></g>
+    </svg>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center">
+      <label>Rol: <select class="m08-role"><option value="mijoz">Mijoz</option><option value="tizim">To‘lov tizimi</option><option value="omborchi">Omborchi</option><option value="kuryer">Kuryer</option><option value="operator">Operator</option></select></label>
+      <span>Joriy holat: <b class="m08-cur" style="font-family:var(--f-mono)"></b></span>
+      <button class="btn sm m08-reset" type="button">:ik-takror: Yangi buyurtma</button>
+    </div>
+    <div class="m08-bt"></div>
+    <div class="m08-log" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-fsm'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg';
+    var S={YANGI:[70,60],TOLANDI:[220,60],YIGILDI:[370,60],YOLDA:[520,60],YETKAZILDI:[650,60],BEKOR:[220,180],QAYTARILDI:[650,180]};
+    var T=[['tolash','YANGI','TOLANDI',['tizim']],['bekor_qilish','YANGI','BEKOR',['mijoz','operator']],['bekor_qilish','TOLANDI','BEKOR',['mijoz','operator']],['yigish','TOLANDI','YIGILDI',['omborchi']],['jonatish','YIGILDI','YOLDA',['kuryer']],['yetkazish','YOLDA','YETKAZILDI',['kuryer']],['qaytarish','YETKAZILDI','QAYTARILDI',['operator']]];
+    var EV=['tolash','yigish','jonatish','yetkazish','bekor_qilish','qaytarish'];
+    var gs=w.querySelector('.m08-st'),gt=w.querySelector('.m08-tr'),el={},cur='YANGI',was={},n=0;
+    T.forEach(function(t){var a=S[t[1]],b=S[t[2]],p=document.createElementNS(NS,'path'),x1=a[0],y1=a[1],x2=b[0],y2=b[1];
+      if(y1===y2){x1+=55;x2-=57;}else if(x1===x2){y1+=20;y2-=22;}else{x1+=20;y1+=20;x2-=20;y2-=22;}
+      p.setAttribute('d','M'+x1+' '+y1+'L'+x2+' '+y2);p.setAttribute('class','tr');p.setAttribute('marker-end','url(#m08-ah2)');gt.appendChild(p);
+      var tx=document.createElementNS(NS,'text');tx.setAttribute('class','tl');tx.setAttribute('x',(x1+x2)/2+(x1===x2?28:0));tx.setAttribute('y',(y1+y2)/2-6);tx.textContent=t[0];gt.appendChild(tx);});
+    Object.keys(S).forEach(function(k){var g=document.createElementNS(NS,'g');g.setAttribute('class','st');g.innerHTML='<rect x="'+(S[k][0]-55)+'" y="'+(S[k][1]-20)+'" width="110" height="40" rx="20"></rect><text x="'+S[k][0]+'" y="'+(S[k][1]+4)+'">'+k+'</text>';gs.appendChild(g);el[k]=g;});
+    var log=w.querySelector('.m08-log'),role=w.querySelector('.m08-role');
+    function L(t,c){var d=document.createElement('div');if(c)d.className=c;n++;d.textContent=String(n).padStart(2,'0')+' | '+t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+    function paint(){Object.keys(el).forEach(function(k){el[k].setAttribute('class','st'+(k===cur?' on':(was[k]?' was':'')));});w.querySelector('.m08-cur').textContent=cur;}
+    function fire(ev){var r=role.value,t=T.filter(function(x){return x[0]===ev&&x[1]===cur;})[0];
+      if(!t){L('RAD | '+r+' | '+ev+': '+cur+' holatidan bunday o‘tish yo‘q','x');return;}
+      if(t[3].indexOf(r)<0){L('RAD | '+r+' | '+ev+': bu rolga ruxsat yo‘q (kerak: '+t[3].join('/')+')','x');return;}
+      was[cur]=1;L('OK  | '+r+' | '+ev+': '+cur+' -> '+t[2],'o');cur=t[2];paint();}
+    var bt=w.querySelector('.m08-bt');EV.forEach(function(e){var b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=e;b.addEventListener('click',function(){fire(e);});bt.appendChild(b);});
+    function reset(){cur='YANGI';was={};n=0;log.innerHTML='';L('Buyurtma B-'+(3000+Math.floor(Math.random()*900))+' yaratildi: YANGI');paint();}
+    w.querySelector('.m08-reset').addEventListener('click',reset);reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Sinab ko‘ring</span><p>1) «Mijoz» roli bilan <code>yigish</code> ni bosing — rad. 2) Rolni «To‘lov tizimi»ga o‘zgartirib <code>tolash</code>. 3) «Omborchi» bilan <code>bekor_qilish</code> — rad: omborchi buyurtmani bekor qila olmaydi. 4) Yetkazilgach <code>bekor_qilish</code> — rad: endi faqat <code>qaytarish</code> mumkin. Jurnal — bu tizimning <b>audit izi</b>.</p></div>
+
+  <p>Xuddi shu mantiq Python’da: o‘tishlar — lug‘at (dict), rollar — ro‘yxat. Kod qisqa, lekin qoidalar to‘liq ko‘rinib turibdi va ularni o‘zgartirish oson:</p>
+  <div class="w-py" data-title="Holat mashinasi Python’da" data-desc="Hodisalar ro‘yxatini o‘zgartiring: masalan, kuryerga «tolash» ni bajartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+OTISHLAR = {
+    ("YANGI", "tolash"): ("TOLANDI", {"tizim"}),
+    ("YANGI", "bekor_qilish"): ("BEKOR", {"mijoz", "operator"}),
+    ("TOLANDI", "bekor_qilish"): ("BEKOR", {"mijoz", "operator"}),
+    ("TOLANDI", "yigish"): ("YIGILDI", {"omborchi"}),
+    ("YIGILDI", "jonatish"): ("YOLDA", {"kuryer"}),
+    ("YOLDA", "yetkazish"): ("YETKAZILDI", {"kuryer"}),
+    ("YETKAZILDI", "qaytarish"): ("QAYTARILDI", {"operator"}),
+}
+holat = "YANGI"
+jurnal = []
+hodisalar = [("tizim", "tolash"), ("mijoz", "yigish"),
+             ("omborchi", "yigish"), ("kuryer", "jonatish"), ("kuryer", "yetkazish")]
+for rol, hodisa in hodisalar:
+    kalit = (holat, hodisa)
+    if kalit not in OTISHLAR:
+        jurnal.append(f"RAD {rol}: {hodisa} ({holat} holatida mumkin emas)")
+        continue
+    yangi, rollar = OTISHLAR[kalit]
+    if rol not in rollar:
+        jurnal.append(f"RAD {rol}: {hodisa} (ruxsat yo‘q)")
+        continue
+    jurnal.append(f"OK  {rol}: {holat} -> {yangi}")
+    holat = yangi
+print("\n".join(jurnal))
+print("Yakuniy holat:", holat)
+  </script></div>
+
+  <h3>Ishonchli jarayon dasturining uchta sharti</h3>
+  <div class="table-wrap"><div class="cap">8.5-jadval. Jarayon dasturining ishonchlilik mexanizmlari</div>
+  <table><thead><tr><th>Mexanizm</th><th>Muammo</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td><b>Idempotentlik</b></td><td>Payme’dan «to‘lov o‘tdi» xabari tarmoq xatosi tufayli ikki marta keldi</td><td>Har bir xabarning noyob identifikatori saqlanadi; takroriy identifikator kelsa — amal qayta bajarilmaydi, oldingi natija qaytariladi</td></tr>
+    <tr><td><b>Tranzaksiya</b></td><td>Pul yechildi, lekin ombor qoldig‘i yangilanmay dastur «yiqildi»</td><td>Bitta bazadagi amallar bitta tranzaksiyada (BEGIN … COMMIT / ROLLBACK); tizimlararo — kompensatsiya (6-ma’ruza)</td></tr>
+    <tr><td><b>Audit va SoD</b></td><td>Xodim o‘zi yaratgan to‘lovni o‘zi tasdiqladi</td><td>Kodda tekshiruv: <code>if tasdiqlovchi == yaratuvchi: rad</code>; har bir o‘tish jurnalga: kim, qachon, qaysi holatdan qaysiga</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">idempotentlik g‘oyasi</span>qayta_ishlangan = <span class="tb">set</span>()
+<span class="tk">def</span> <span class="tb">tolov_xabari</span>(xabar_id, buyurtma, summa):
+    <span class="tk">if</span> xabar_id <span class="tk">in</span> qayta_ishlangan:
+        <span class="tk">return</span> <span class="ts">"takroriy xabar — e’tiborsiz"</span>   <span class="tc"># pul ikki marta hisoblanmaydi</span>
+    qayta_ishlangan.add(xabar_id)
+    <span class="tc"># ... buyurtmani TOLANDI holatiga o‘tkazish</span>
+    <span class="tk">return</span> <span class="ts">"qabul qilindi"</span></pre>
+
+  <div class="boss">
+    <h3>Boss level: buyurtma holat mashinasi</h3>
+    <p>Birinchi qatorda n, keyin n qatorda <code>rol hodisa</code>. Buyurtma <code>YANGI</code> holatdan boshlanadi; o‘tishlar va rollar — simulyatordagidek (yuqoridagi <code>OTISHLAR</code>). Har bir hodisa uchun chiqaring: muvaffaqiyatli bo‘lsa <code>ESKI -&gt; YANGI</code>; o‘tish mavjud bo‘lmasa <code>RAD: hodisa HOLAT holatida mumkin emas</code>; rol mos kelmasa <code>RAD: rol uchun ruxsat yo‘q</code>. Oxirida <code>Yakuniy holat: X</code>. Avval o‘tish mavjudligi, keyin rol tekshiriladi. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Holat mashinasi" data-stdin="4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+holat = "YANGI"
+for i in range(n):
+    rol, hodisa = input().split()
+    # o‘tishlarni tekshiring
+print("Yakuniy holat:", holat)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"bekor qilingandan keyin to‘lov"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"to‘liq hayot sikli"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"begona rol"}]</script>
+    <script type="text/plain" class="yechim">
+OTISHLAR = {
+    ("YANGI", "tolash"): ("TOLANDI", {"tizim"}),
+    ("YANGI", "bekor_qilish"): ("BEKOR", {"mijoz", "operator"}),
+    ("TOLANDI", "bekor_qilish"): ("BEKOR", {"mijoz", "operator"}),
+    ("TOLANDI", "yigish"): ("YIGILDI", {"omborchi"}),
+    ("YIGILDI", "jonatish"): ("YOLDA", {"kuryer"}),
+    ("YOLDA", "yetkazish"): ("YETKAZILDI", {"kuryer"}),
+    ("YETKAZILDI", "qaytarish"): ("QAYTARILDI", {"operator"}),
+}
+n = int(input())
+holat = "YANGI"
+for i in range(n):
+    rol, hodisa = input().split()
+    if (holat, hodisa) not in OTISHLAR:
+        print(f"RAD: {hodisa} {holat} holatida mumkin emas")
+        continue
+    yangi, rollar = OTISHLAR[(holat, hodisa)]
+    if rol not in rollar:
+        print(f"RAD: {rol} uchun ruxsat yo‘q")
+        continue
+    print(f"{holat} -> {yangi}")
+    holat = yangi
+print("Yakuniy holat:", holat)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Reglamentdan to‘g‘ridan-to‘g‘ri kod yozish</td><td>Qoidalardagi ziddiyat va bo‘shliqlar kodda «yashirinadi»</td><td>Avval qaror jadvali, keyin kod</td></tr>
+    <tr><td>Validatsiya zanjir oxirida</td><td>Manfiy summa yoki noma’lum zona boshqa tarmoqqa tushadi</td><td>Noto‘g‘ri kiritishni birinchi tekshiring</td></tr>
+    <tr><td>«3 urinish» uchun <code>while urinish &lt;= 3</code> (0 dan)</td><td>4 ta urinish — qoida buzildi</td><td>Chegarani test bilan tekshiring</td></tr>
+    <tr><td>Cheksiz qayta urinish</td><td>Tashqi tizimga «o‘z-o‘ziga DoS», resurslar tugaydi</td><td>Maksimal urinishlar soni va backoff</td></tr>
+    <tr><td>Holatni oddiy satr sifatida istalgancha o‘zgartirish</td><td>«Yetkazilmagan, lekin qaytarilgan» buyurtmalar</td><td>Holat mashinasi: faqat ruxsat etilgan o‘tishlar</td></tr>
+    <tr><td>Paketda bitta xato butun ishni to‘xtatadi</td><td>Kechki hisob-kitob bajarilmay qoladi</td><td>Har yozuv uchun try…except, istisnolar ro‘yxati</td></tr>
+    <tr><td>Takroriy to‘lov xabarini qayta ishlash</td><td>Mijoz hisobiga ikki marta kirim, ombordan ikki marta chiqim</td><td>Idempotentlik: xabar identifikatorini saqlash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: chegirma hisoblagichi" data-desc="Qoida: summa 1 000 000 va undan ko‘p — 10%, 500 000 dan — 7%, 200 000 dan — 3%, aks holda 0%. Natija: «Chegirma: F%, to‘lov: X so‘m» (X butun). Dasturda 3 ta xato bor." data-stdin="600000">
+  <script type="text/plain" class="kod">
+summa = input()
+if summa >= 200000:
+    foiz = 3
+elif summa >= 500000:
+    foiz = 7
+elif summa >= 1000000:
+    foiz = 10
+tolov = summa - summa * foiz // 100
+print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"chegirmasiz"}]</script>
+  <script type="text/plain" class="yechim">
+summa = int(input())
+if summa >= 1000000:
+    foiz = 10
+elif summa >= 500000:
+    foiz = 7
+elif summa >= 200000:
+    foiz = 3
+else:
+    foiz = 0
+tolov = summa - summa * foiz // 100
+print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Algoritmlash — jarayonni kirish, chiqish, qadamlar, shartlar, sikllar va istisnolar bilan bir ma’noli ketma-ketlikka aylantirish.</li>
+    <li>Xossalar: diskretlik, aniqlik, tushunarlilik, natijaviylik, ommaviylik, cheklilik — har biri biznes xatosining oldini oladi.</li>
+    <li>Ko‘rinishlar: so‘z, blok-sxema, psevdokod, qaror jadvali, holat diagrammasi, kod.</li>
+    <li>Bosqichlar: masala → ma’lumot modeli → qoidalar → algoritm → testlar → kod → review → monitoring.</li>
+    <li>Shart: kam qoida — if-zanjiri, ko‘p qoida — jadval. Sikl: paket (for), qayta urinish (chekli while), sentinel.</li>
+    <li>Jarayon dasturi: holat mashinasi + rollar + idempotentlik + tranzaksiya + audit.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-karta:</span><b>To‘lov ilovasi</b>SMS kod — chekli sikl; uch xato — kartani bloklash holatiga o‘tish.</div>
+    <div><span class="e">:ik-quti:</span><b>Marketpleys</b>Buyurtma holatlari ilovada ko‘rinadi: «To‘landi», «Yig‘ilmoqda», «Yo‘lda» — bu holat mashinasi.</div>
+    <div><span class="e">:ik-kalendar:</span><b>Mehmonxona</b>Bron: YANGI → TASDIQLANDI → JOYLASHDI → CHIQDI; muddatida to‘lanmasa — BEKOR (taymer hodisasi).</div>
+  </div>
+  <div class="w-match" data-title="Biznes holati → konstruksiya"><script type="application/json">
+  [["Bitta buyurtma uchun yetkazish narxini tanlash","if…elif…else"],["Kechasi barcha to‘lanmagan buyurtmalarni ko‘rib chiqish","for sikli"],["Shlyuz javob bermasa, ko‘pi bilan 3 marta qayta so‘rash","chekli while"],["Kassada «STOP» kelguncha tovar o‘qish","while True + break"],["Buyurtma faqat ruxsat etilgan holatlarga o‘tishi","holat mashinasi"],["To‘lov xabari ikki marta kelsa ham bir marta hisoblash","idempotentlik"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Bir xil mijozga ikki filialda turli chegirma berildi. Algoritmning qaysi xossasi buzilgan?","o":["Aniqlik (determinizm)","Cheklilik","Diskretlik","Ommaviylik"],"a":0,"e":"Bir xil kirishga bir xil natija bo‘lishi kerak."},
+   {"q":"Blok-sxemada shart qanday shakl bilan belgilanadi?","o":["Romb","Oval","Parallelogramm","To‘rtburchak"],"a":0,"e":"Romb — shart (qaror); oval — boshlanish/tugash; parallelogramm — kiritish/chiqarish."},
+   {"q":"BPMN’dagi eksklyuziv shlyuz kodda nimaga mos keladi?","o":["if…elif…else","for sikli","try…except","return"],"a":0,"e":"Bir nechta yo‘ldan bittasi tanlanadi."},
+   {"q":"Algoritm ishlab chiqishda biznes qoidalardagi ziddiyatlarni topishning eng arzon bosqichi qaysi?","o":["Qoidalarni qaror jadvaliga yozish bosqichi","Joriy etishdan keyin","Kodlash vaqtida","Monitoring bosqichida"],"a":0,"e":"Xatoni qancha erta topsangiz, shuncha arzon tuzatiladi."},
+   {"q":"«Ko‘pi bilan 3 marta» qayta urinish uchun to‘g‘ri sikl (urinish = 0 dan)?","o":["while urinish < 3","while urinish <= 3","while True","while urinish > 3"],"a":0,"e":"0, 1, 2 — uch marta."},
+   {"q":"Kechki paketda bitta yozuv noto‘g‘ri bo‘lsa, eng to‘g‘ri yondashuv?","o":["Xatoli yozuvni istisnolar ro‘yxatiga yozib, qolganlarini davom ettirish","Butun paketni to‘xtatish","Xatoli yozuvni jimgina o‘chirish","Dasturni qayta ishga tushirish"],"a":0,"e":"Har yozuv alohida himoyalanadi, xatolar inson ko‘rigiga yuboriladi."},
+   {"q":"Holat mashinasi nimani kafolatlaydi?","o":["Obyekt faqat ruxsat etilgan o‘tishlar orqali holat o‘zgartiradi","Dastur tezroq ishlaydi","Ma’lumotlar shifrlanadi","Barcha holatlar bir vaqtda faol bo‘ladi"],"a":0,"e":"Noto‘g‘ri o‘tishlar (masalan, to‘lanmagan buyurtmani yig‘ish) rad etiladi."},
+   {"q":"To‘lov xabari ikki marta kelganda pul ikki marta hisoblanmasligi qanday ataladi?","o":["Idempotentlik","Tranzaksiya","Normallashtirish","Kompensatsiya"],"a":0,"e":"Takroriy so‘rov natijani o‘zgartirmaydi."},
+   {"q":"«Hammasi yoki hech narsa» tamoyili qaysi mexanizmga tegishli?","o":["Tranzaksiya","Sikl","Qaror jadvali","Backoff"],"a":0,"e":"Tranzaksiya amallarni birga tasdiqlaydi (COMMIT) yoki birga bekor qiladi (ROLLBACK)."},
+   {"q":"Vazifalarni ajratish (SoD) talabi kodda qanday ifodalanadi?","o":["Tasdiqlovchi yaratuvchi bilan bir xil bo‘lsa, amal rad etiladi","Barcha foydalanuvchilarga admin huquqi","Faqat parol uzunligini tekshirish","Jurnalni o‘chirish"],"a":0,"e":"if tasdiqlovchi == yaratuvchi: rad — oddiy, lekin samarali nazorat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Biznes jarayonini algoritmlash nima va u modellashtirishdan nimasi bilan farq qiladi?</summary><p>Modelni kirish, chiqish, aniq qadamlar, shartlar, sikllar va istisnolar bilan bir ma’noli, dasturlashga tayyor ketma-ketlikka aylantirish. Model odamlar uchun, algoritm — bajaruvchi (kompyuter) uchun.</p></details>
+    <details class="qa"><summary>Algoritm xossalarini biznes misollari bilan tushuntiring.</summary><p>Diskretlik (qadamlarga bo‘lingan), aniqlik (bir xil mijozga bir xil chegirma), tushunarlilik («ishonchli mijoz» mezoni), natijaviylik (ariza osilib qolmaydi), ommaviylik (barcha valyutalar), cheklilik (qayta urinish cheklangan).</p></details>
+    <details class="qa"><summary>Jarayonni ifodalashning qanday shakllari bor?</summary><p>So‘z bilan tavsif, blok-sxema, psevdokod, qaror jadvali, holat diagrammasi, BPMN va dastur kodi.</p></details>
+    <details class="qa"><summary>Jarayon algoritmini ishlab chiqish bosqichlarini sanang.</summary><p>Masalani qo‘yish, ma’lumotlar modeli, qoidalarni ajratish, algoritmni loyihalash, testlarni loyihalash, kodlash, testlash va review, joriy etish va monitoring.</p></details>
+    <details class="qa"><summary>Qachon if-zanjiri o‘rniga qaror jadvalidan foydalanish kerak?</summary><p>Qoidalar ko‘p, kombinatsiyalar murakkab yoki tez-tez o‘zgarsa: jadval to‘liqlikni tekshirishni osonlashtiradi va qoidani kodni o‘zgartirmay yangilash imkonini beradi.</p></details>
+    <details class="qa"><summary>Biznes jarayonlaridagi sikllarning tipik turlari qaysilar?</summary><p>Paketni qayta ishlash (for), chekli qayta urinish (while + hisoblagich), belgi kelguncha o‘qish (sentinel), ichma-ich sikllar (buyurtma × tovar).</p></details>
+    <details class="qa"><summary>Nima uchun qayta urinishlar soni cheklanishi va backoff qo‘llanishi kerak?</summary><p>Cheklilik xossasi uchun va tashqi tizimga ortiqcha yuklama bermaslik uchun; backoff vaqtincha nosozlik tiklanishiga imkon beradi.</p></details>
+    <details class="qa"><summary>Holat mashinasi nima? Buyurtma misolida tushuntiring.</summary><p>Holatlar va ruxsat etilgan o‘tishlar to‘plami: YANGI → TOLANDI → YIGILDI → YOLDA → YETKAZILDI, shuningdek BEKOR va QAYTARILDI. Har o‘tishga rol cheklovi qo‘yiladi.</p></details>
+    <details class="qa"><summary>Idempotentlik va tranzaksiyaning farqi nimada?</summary><p>Idempotentlik — takroriy so‘rov natijani o‘zgartirmasligi; tranzaksiya — amallar guruhi to‘liq bajarilishi yoki to‘liq bekor qilinishi.</p></details>
+    <details class="qa"><summary>Jarayon dasturida audit jurnaliga nimalar yoziladi?</summary><p>Kim (foydalanuvchi/rol), qachon, qaysi obyekt, qaysi hodisa, eski va yangi holat, rad etilgan urinishlar va sababi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet-do‘kon uchun buyurtma, to‘lov va yetkazib berish jarayonlarini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu darsda loyihaning <b>algoritmik yadrosini</b> yaratasiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi internet-do‘kon uchun buyurtma hayot siklini holat diagrammasi sifatida chizing (kamida 6 holat, rollar ko‘rsatilgan).</li>
+    <li>Chegirma va yetkazish narxi qoidalarini qaror jadvaliga yozing; jadval to‘liqligini tekshiring.</li>
+    <li>To‘lov jarayonining blok-sxemasini (qayta urinish va bloklash bilan) chizing.</li>
+    <li>Python’da holat mashinasi, chegirma va yetkazish funksiyalarini yozing; har bir qoida uchun kamida bitta test.</li>
+    <li>Idempotentlik va audit jurnalini qo‘shing: takroriy to‘lov xabari va rad etilgan o‘tishlar jurnalda ko‘rinsin.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Smartfon va aksessuarlar do‘koni: muddatli to‘lov (3/6/12 oy) va yetkazish zonalari.",
+   "Kitob do‘koni: elektron va qog‘oz kitob, raqamli kitob uchun yetkazish yo‘q, havola yuboriladi.",
+   "Oziq-ovqat yetkazish: 2 soat ichida yetkazish, minimal buyurtma summasi, tovar almashtirish.",
+   "Kiyim do‘koni: o‘lcham bo‘yicha qaytarish (14 kun) va almashtirish holatlari.",
+   "Maishiy texnika: o‘rnatish xizmati, kafolat taloni, katta gabarit uchun alohida yetkazish.",
+   "Gul do‘koni: aniq vaqtga yetkazish, kech qolsa kompensatsiya (kupon).",
+   "Dorixona: retseptli dori — farmatsevt tasdig‘i kerak, retseptsiz — avtomatik.",
+   "Sport anjomlari: promo-kod, sodiqlik ballari va bepul yetkazish chegarasi.",
+   "Bolalar o‘yinchoqlari: bayram oldi cho‘qqi yuklama, sovg‘a qadoqlash qo‘shimcha xizmati.",
+   "Kompyuter qismlari: «yig‘ib berish» xizmati, ombor qoldig‘i bir necha filialda.",
+   "Kosmetika: namuna (probnik) sovg‘asi qoidasi, yaroqlilik muddati nazorati.",
+   "Qurilish mollari: og‘irlik bo‘yicha yetkazish tarifi, yuk ko‘taruvchilar xizmati."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Holat diagrammasi to‘liq, o‘tishlar va rollar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Qaror jadvallari to‘liq va ziddiyatsiz</td><td>1</td></tr>
+    <tr><td>Blok-sxema kod bilan mos, sikllar chekli</td><td>1</td></tr>
+    <tr><td>Python kodi ishlaydi, har qoida uchun test bor</td><td>1</td></tr>
+    <tr><td>Idempotentlik, SoD va audit jurnali amalga oshirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Algoritmlash</b>Jarayon → kirish, chiqish, qadamlar, shartlar, sikllar, istisnolar.</div>
+    <div><b>Xossalar</b>Aniqlik va cheklilik buzilsa — adolatsizlik va «o‘z-o‘ziga DoS».</div>
+    <div><b>Ko‘rinishlar</b>So‘z, blok-sxema, psevdokod, qaror jadvali, holat diagrammasi, kod.</div>
+    <div><b>Bosqichlar</b>Qoidalar jadvali va testlar — koddan oldin.</div>
+    <div><b>Shart</b>Kam qoida — if-zanjiri; ko‘p qoida — ma’lumot sifatidagi jadval.</div>
+    <div><b>Sikl</b>Paket — for; qayta urinish — chekli while + backoff; sentinel — break.</div>
+    <div><b>Holat mashinasi</b>Faqat ruxsat etilgan o‘tishlar va rollar; har urinish jurnalda.</div>
+    <div><b>Ishonchlilik</b>Idempotentlik, tranzaksiya, SoD va audit.</div>
+  </div>
+</section>

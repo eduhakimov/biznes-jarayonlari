@@ -1,0 +1,632 @@
+<!--meta
+{
+  "lead": "Yakuniy laboratoriya — ikki qurolni birlashtiramiz: <b>Lean optimallashtirish</b> va <b>sun’iy intellekt elementlari</b>. Avval bank kredit jarayonida isroflarni ovlaysiz va TO-BE modelni hisoblaysiz, parallellashtirish va xodimlar sonini navbatlar nazariyasi bilan optimallashtirasiz. So‘ng murojaatlarni tasniflovchi <b>Naive Bayes</b> modelini noldan yozasiz, ishonch chegarasi bilan avtomatik yo‘naltirishni qurasiz va kechikishni regressiya bilan bashorat qilasiz.",
+  "goals": [
+    "jarayon qadamlarini qiymat qo‘shuvchi, zarur va isrof toifalariga ajratib, TO-BE modelni hisoblay olasiz",
+    "oqim samaradorligi, parallellashtirish va kritik yo‘l orqali sikl vaqtini qisqartirishni baholay olasiz",
+    "Erlang C (M/M/c) modeli bilan xodimlar sonini kutish maqsadiga ko‘ra tanlay olasiz",
+    "matnli murojaatlarni tasniflovchi Naive Bayes modelini sof Python’da yoza olasiz",
+    "ishonch chegarasi asosida avtomatik va inson yo‘nalishiga ajratishni dasturlay olasiz",
+    "eng kichik kvadratlar usuli bilan oddiy bashorat modelini qura olasiz"
+  ],
+  "z": "Avval soddalashtir, keyin aqlli qil",
+  "pyto": "Oltin tartib: <b>yo‘q qil → soddalashtir → avtomatlashtir → aqlli qil</b>. Isrofli jarayonni SI bilan avtomatlashtirsangiz, isrofni tezroq ishlab chiqarasiz, xolos."
+}
+-->
+<div class="hook"><b class="q">Kredit arizasi 3 kun ko‘rib chiqiladi. Shundan inspektor necha daqiqa «haqiqiy ish» qiladi?</b><p>Hisoblab ko‘rsak, ko‘pincha bir soatdan kam. Qolgani — navbat, papkani boshqa binoga olib borish, bir anketani ikki marta kiritish, imzo uchun xonama-xona yurish. Birinchi qadam — SI emas, <b>isrofni ko‘rish</b>. Ikkinchi qadam — qolgan «aqliy» ishlarni (murojaatni tushunish, kechikishni bashorat qilish) modelga topshirish, lekin ishonch past bo‘lsa — insonga. Bugun ikkalasini ham qo‘l bilan qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"VA / BVA / NVA","d":"Qiymat qo‘shuvchi (mijoz to‘lashga tayyor), biznes uchun zarur (qonun, nazorat), qiymat qo‘shmaydigan — isrof."},
+   {"t":"AS-IS / TO-BE","d":"Jarayonning hozirgi holati va takomillashtirilgan (maqsadli) holati modellari."},
+   {"t":"Kritik yo‘l","d":"Parallel tarmoqlari bo‘lgan jarayonda eng uzun yo‘l — u sikl vaqtini belgilaydi."},
+   {"t":"Erlang C","d":"M/M/c navbat modeli formulasi: c xodimli tizimda mijoz kutib qolish ehtimoli va o‘rtacha kutish vaqti."},
+   {"t":"Naive Bayes","d":"Belgilar mustaqil degan «sodda» farazga asoslangan ehtimollik tasniflagichi. Matn tasniflashda tez va samarali."},
+   {"t":"Laplas tekislashi","d":"Har bir so‘z sanog‘iga 1 qo‘shish: o‘qitishda uchramagan so‘z ehtimolni nolga tushirmasligi uchun."},
+   {"t":"Posterior ehtimol","d":"Ma’lumotni ko‘rgandan keyingi toifa ehtimoli: P(toifa | matn). Ishonch darajasi sifatida ishlatiladi."},
+   {"t":"Eng kichik kvadratlar","d":"Chiziqli regressiya koeffitsiyentlarini xatolar kvadratlari yig‘indisini minimallashtirib topish usuli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Biznes jarayonini Lean tamoyillari, parallellashtirish va navbatlar nazariyasi asosida optimallashtirish hamda jarayonga sun’iy intellekt elementlarini (matn tasniflash, ishonch chegarasi bilan yo‘naltirish, bashorat) qo‘llash va natijani raqamlar bilan asoslash ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Kompyuter, brauzer (shu sahifadagi Python muhiti; scikit-learn namunasi uchun birinchi yuklash sekinroq)</li><li>Python: <code>math</code>, <code>re</code>, <code>collections</code>; ixtiyoriy <code>numpy</code>, <code>scikit-learn</code></li><li>BPMN muharriri (AS-IS va TO-BE diagrammalari uchun)</li><li>14- va 15-ma’ruza materiallari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Isrof ovi</div><p>Trenajyorda AS-IS jarayonning har bir qadamini toifalang va TO-BE natijani yozib oling.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq</div><p>Naive Bayes’ni qadamma-qadam tushuning.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–7</div><p>1–4 — optimallashtirish, 5–7 — SI elementlari.</p></li>
+    <li><div class="st-title">Boss: aqlli murojaat markazi</div><p>Tasniflash + chegara + KPI.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi talablar bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, AS-IS va TO-BE BPMN diagrammalari</li>
+    <li data-pts="1">Isroflar jadvali (qadam, toifa, vaqt) va oldin/keyin KPI’lar (sikl, ishlov, oqim samaradorligi)</li>
+    <li data-pts="1">Parallellashtirish va Erlang C hisob-kitoblari, xodimlar soni bo‘yicha tavsiya</li>
+    <li data-pts="1">Naive Bayes kodi, test xabarlar natijalari va ishonch chegarasini tanlash asoslanishi</li>
+    <li data-pts="1">Xulosa: SI qo‘llashning xavflari va nazoratlari (inson-tsiklda, jurnal, maxfiylik)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Optimallashtirish va SI vositalari</div>
+  <table><thead><tr><th>Muammo</th><th>Vosita</th><th>Formula / g‘oya</th></tr></thead><tbody>
+    <tr><td>Isrof ko‘p, oqim sekin</td><td>Lean: VA/BVA/NVA tahlili</td><td>Oqim samaradorligi = ishlov / sikl</td></tr>
+    <tr><td>Ketma-ket bog‘liq bo‘lmagan qadamlar</td><td>Parallellashtirish (AND-shlyuz)</td><td>Parallel blok vaqti = eng uzun tarmoq</td></tr>
+    <tr><td>Navbat va kutish</td><td>Navbatlar nazariyasi (M/M/c)</td><td>ρ = λ / (c·μ); Wq = Erlang C / (cμ − λ)</td></tr>
+    <tr><td>Matnli murojaatlarni saralash</td><td>Matn tasniflash (Naive Bayes, logistik regressiya)</td><td>argmax P(toifa) · Π P(so‘z | toifa)</td></tr>
+    <tr><td>Noaniq qarorlar</td><td>Ishonch chegarasi + inson-tsiklda</td><td>p ≥ chegara → avtomatik, aks holda → inson</td></tr>
+    <tr><td>Kechikishni oldindan bilish</td><td>Regressiya</td><td>y = a·x + b, eng kichik kvadratlar</td></tr>
+  </tbody></table></div>
+
+  <h3>Trenajyor: isrof ovi</h3>
+  <p>Bank filialidagi kredit arizasining AS-IS jarayoni. Har bir qadam uchun toifani tanlang: qiymat qo‘shadimi (VA), zarurmi (qonun yoki nazorat talabi — BVA) yoki isrofmi (qaysi turi?). So‘ng «Tekshirish»ni bosing — to‘g‘ri javoblar, izohlar va TO-BE hisob-kitobi chiqadi.</p>
+
+  <div class="card" id="a21-isrof">
+    <style>
+      #a21-isrof table{width:100%;border-collapse:collapse;font-size:.84rem}
+      #a21-isrof td,#a21-isrof th{border:1px solid var(--line);padding:6px 7px;vertical-align:top}
+      #a21-isrof th{background:var(--surface-2);text-align:left}
+      #a21-isrof select{width:100%;padding:4px 6px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:.8rem}
+      #a21-isrof tr.ok td{background:rgba(5,150,105,.08)}
+      #a21-isrof tr.no td{background:rgba(220,38,38,.08)}
+      #a21-isrof .ex{display:block;margin-top:3px;font-size:.76rem;color:var(--text-2)}
+      #a21-isrof .a21-wrap{overflow-x:auto}
+      #a21-isrof .a21-res{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+      #a21-isrof .a21-res div{padding:9px 11px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:.8rem}
+      #a21-isrof .a21-res b{display:block;font:800 1.15rem var(--f-display)}
+      #a21-isrof .a21-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:4px 0}
+      #a21-isrof .a21-bar i{display:block;height:100%}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Isrof ovi: «Kredit arizasi» AS-IS</h4>
+    <div class="a21-wrap"><table><thead><tr><th>#</th><th>Qadam</th><th>Vaqt</th><th style="min-width:170px">Toifa</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a21-ch" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm a21-rs" type="button">:ik-takror: Qaytadan</button><span class="a21-sc" style="font-weight:700"></span></div>
+    <div class="a21-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-isrof'); if(!w) return;
+    var O=[['','— tanlang —'],['va','Qiymat qo‘shadi (VA)'],['bva','Zarur, lekin qiymat qo‘shmaydi (BVA)'],['kut','Isrof: kutish'],['tr','Isrof: tashish (transport)'],['har','Isrof: harakat'],['zax','Isrof: zaxira (to‘plangan ish)'],['ish','Isrof: ortiqcha ishlov'],['ich','Isrof: ortiqcha ishlab chiqarish'],['nuq','Isrof: nuqson / qayta ishlash']];
+    var D=[
+      ['Mijoz filialda navbat kutadi',40,['kut'],'Mijoz va jarayon bekor turibdi. TO-BE: onlayn ariza yoki oldindan yozilish.'],
+      ['Operator mijoz ehtiyojini aniqlaydi va mahsulotni tushuntiradi',10,['va'],'Mijoz aynan shu maslahat uchun keladi.'],
+      ['Pasport nusxasini ksero qilib, papkaga tikish',10,['ish'],'Ma’lumot davlat tizimlaridan elektron olinadi — qog‘oz nusxa ortiqcha.'],
+      ['Qog‘oz anketani tizimga qayta kiritish',12,['ish'],'Bir ma’lumot ikki marta kiritilmoqda. TO-BE: bir martalik elektron kiritish.'],
+      ['Papkani kuryer kredit bo‘limiga olib boradi (kuniga 1 marta)',240,['tr','kut'],'Hujjatni jismonan tashish va kuryerni kutish. TO-BE: elektron hujjat aylanishi.'],
+      ['Kredit byurosidan kredit tarixini so‘rash',5,['bva'],'Mijoz bunga to‘lamaydi, lekin risk nazorati uchun majburiy — avtomatlashtiriladi, olib tashlanmaydi.'],
+      ['Ariza inspektor stolida navbatda yotadi',480,['zax','kut'],'To‘plangan, boshlanmagan ish (WIP). TO-BE: WIP limiti, avtomatik taqsimlash.'],
+      ['Daromad ma’lumotnomasi yetishmaydi — mijozga qo‘ng‘iroq, qayta yuborish',20,['nuq'],'Birinchi qadamda to‘liq tekshirilmagan — rework. TO-BE: arizada majburiy maydonlar, IDP tekshiruvi.'],
+      ['Inspektor xulosa yozadi',30,['va'],'Asosiy ekspert ishi.'],
+      ['Xulosani imzolatish uchun 3 ta rahbar xonasiga yurish',25,['har'],'Odamning keraksiz harakati. TO-BE: elektron imzo, parallel kelishuv.'],
+      ['Kredit qo‘mitasi qarori',20,['bva'],'4 ko‘z tamoyili (SoD) — xavfsizlik nazorati, olib tashlanmaydi.'],
+      ['Hech kim o‘qimaydigan kundalik Excel hisobotini qo‘lda tayyorlash',15,['ich'],'Talab qilinmagan natija. TO-BE: bekor qilish yoki BAM dashbordi.'],
+      ['Mijozga natija haqida SMS yuborish',1,['va'],'Mijoz uchun muhim natija.']
+    ];
+    var tb=w.querySelector('.a21-tb');
+    function build(){ tb.innerHTML=D.map(function(d,i){return '<tr data-i="'+i+'"><td>'+(i+1)+'</td><td>'+d[0]+'<span class="ex" style="display:none"></span></td><td>'+d[1]+' daq</td><td><select aria-label="toifa">'+O.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join(''); w.querySelector('.a21-res').innerHTML=''; w.querySelector('.a21-sc').textContent=''; }
+    function fmt(m){return m>=60?(Math.floor(m/60)+' soat '+(m%60)+' daq'):(m+' daq');}
+    w.querySelector('.a21-ch').addEventListener('click',function(){
+      var ok=0;
+      tb.querySelectorAll('tr').forEach(function(tr){var i=+tr.getAttribute('data-i'),v=tr.querySelector('select').value,d=D[i],good=d[2].indexOf(v)>=0;if(good)ok++;tr.className=good?'ok':'no';var ex=tr.querySelector('.ex');ex.style.display='';ex.textContent=(good?'✓ ':'✗ To‘g‘ri: '+d[2].map(function(k){return O.filter(function(o){return o[0]===k;})[0][1];}).join(' yoki ')+'. ')+d[3];});
+      w.querySelector('.a21-sc').textContent='Natija: '+ok+' / '+D.length;
+      var ct=0,va=0,bva=0; D.forEach(function(d){ct+=d[1]; if(d[2][0]==='va')va+=d[1]; if(d[2][0]==='bva')bva+=d[1];});
+      var tobe=va+bva+20+15, w1=va/ct*100, w2=va/tobe*100;
+      w.querySelector('.a21-res').innerHTML='<div>AS-IS sikl vaqti<b>'+fmt(ct)+'</b>13 qadam</div><div>Qiymat qo‘shuvchi vaqt<b>'+fmt(va)+'</b>oqim samaradorligi '+w1.toFixed(1)+'%</div><div>TO-BE sikl vaqti (taxmin)<b>'+fmt(tobe)+'</b>VA + BVA + onlayn navbat (~20 daq) + avtomatik taqsimlash (~15 daq)</div><div>TO-BE oqim samaradorligi<b>'+w2.toFixed(0)+'%</b>sikl '+Math.round((1-tobe/ct)*100)+'% qisqardi</div>'+
+      '<div style="grid-column:1/-1">AS-IS vaqt tarkibi<div class="a21-bar"><i style="width:'+w1+'%;background:var(--ok)" title="VA"></i><i style="width:'+(bva/ct*100)+'%;background:var(--info)" title="BVA"></i><i style="width:'+(100-w1-bva/ct*100)+'%;background:var(--bad)" title="isrof"></i></div><small>yashil — VA, ko‘k — BVA, qizil — isrof. SI qayerda yordam beradi: daromad ma’lumotnomasini avtomatik o‘qish (IDP) — 8-qadam reworkini oldini oladi; skoring modeli — inspektorga oddiy arizalarni tezkor yo‘lga ajratadi (triaj); chatbot — 1-qadamdagi navbatni kamaytiradi.</small></div>';
+    });
+    w.querySelector('.a21-rs').addEventListener('click',build);
+    build();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Optimallashtirish va SI" data-sub="21.1-ish">
+  <h2>Biznes jarayonini optimallashtirish va sun’iy intellekt elementlarini qo‘llash</h2>
+  <p class="lead-p">Ish ikki qismdan iborat. <b>A qism</b> — klassik optimallashtirish: isroflar, parallellashtirish, xodimlar soni. <b>B qism</b> — SI elementlari: call-markazga keladigan matnli murojaatlarni avtomatik tasniflash va yo‘naltirish. Avval B qismning yuragi — Naive Bayes’ni tushunib olamiz.</p>
+
+  <h3>Namunaviy topshiriq. Naive Bayes qanday «o‘ylaydi»?</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘qitish ma’lumoti</div><p>Har bir toifa (karta, tolov, kredit, balans) uchun bir nechta namunaviy xabar. Matnni kichik harflarga o‘tkazib, so‘zlarga ajratamiz (tokenizatsiya).</p></li>
+    <li><div class="st-title">Sanash</div><p>Har bir toifa uchun: nechta xabar bor (apriori ehtimol <code>P(toifa)</code>) va har bir so‘z necha marta uchragan.</p></li>
+    <li><div class="st-title">So‘z ehtimoli</div><p><code>P(so‘z | toifa) = (sanoq + 1) / (toifadagi so‘zlar soni + lug‘at hajmi)</code> — Laplas tekislashi bilan.</p></li>
+    <li><div class="st-title">Ball</div><p>Yangi xabar uchun: <code>log P(toifa) + Σ log P(so‘z | toifa)</code>. Logarifm — juda kichik sonlar ko‘paytmasi nolga «cho‘kmasligi» uchun.</p></li>
+    <li><div class="st-title">Ishonch</div><p>Ballarni ehtimolga aylantirish (softmax): <code>p_i = e^(b_i − max) / Σ e^(b_j − max)</code>. Eng katta p — model ishonchi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: Naive Bayes ichidan" data-stdin="kartam yo‘qoldi tezda bloklang" data-desc="Xabarni o‘zgartirib ko‘ring: «pulim tushmadi», «kredit olmoqchiman», «hisobimda qancha qoldi», «salom». Ballar va ishonch qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import math, re
+from collections import Counter
+
+DATA = [
+    ("karta", "kartam yo‘qoldi bloklab qo‘ying"), ("karta", "karta o‘g‘irlandi bloklash kerak"),
+    ("karta", "kartamni muzlatib qo‘ying"), ("karta", "karta bloklandi ochib bering"),
+    ("tolov", "pul tushmadi o‘tkazma qildim"), ("tolov", "to‘lov o‘tmadi pul yechildi"),
+    ("tolov", "o‘tkazma qaytarib bering"), ("tolov", "pulim tushmadi kartaga"),
+    ("kredit", "kredit olmoqchiman foizi qancha"), ("kredit", "kredit muddatini uzaytirish"),
+    ("kredit", "ipoteka shartlari qanday"), ("kredit", "kredit to‘lovi qancha qoldi"),
+    ("balans", "hisobimda qancha pul bor"), ("balans", "balansni ko‘rsating"),
+    ("balans", "kartamda qancha qoldi"), ("balans", "qoldiq qancha"),
+]
+
+def soz(matn):
+    return re.findall(r"[^\W\d_]+(?:[‘’'][^\W\d_]+)*", matn.lower())
+
+toifalar = sorted({t for t, _ in DATA})
+hujjat = Counter(t for t, _ in DATA)
+sanoq = {t: Counter() for t in toifalar}
+for t, m in DATA:
+    sanoq[t].update(soz(m))
+lugat = {s for c in sanoq.values() for s in c}
+
+def ballar(matn):
+    b = {}
+    for t in toifalar:
+        jami = sum(sanoq[t].values())
+        b[t] = math.log(hujjat[t] / len(DATA))
+        for s in soz(matn):
+            b[t] += math.log((sanoq[t][s] + 1) / (jami + len(lugat)))
+    return b
+
+xabar = input()
+b = ballar(xabar)
+mx = max(b.values())
+z = sum(math.exp(v - mx) for v in b.values())
+print("So‘zlar:", soz(xabar))
+for t in sorted(b, key=b.get, reverse=True):
+    print(f"{t:7} ball {b[t]:7.2f}  ehtimol {math.exp(b[t] - mx) / z:.2f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">E’tibor bering</span><p>«salom» kabi lug‘atda yo‘q so‘zlar uchun barcha toifalar deyarli teng ehtimol oladi — model «bilmaydi». Aynan shu holatda ishonch chegarasi xabarni operatorga yuborishi kerak. Ikkinchi muhim kuzatuv: model faqat o‘qitish ma’lumotidagi so‘zlarni «biladi» — o‘zbek tilidagi turli yozuvlar (kirill/lotin, ‘ va ' belgilar) uchun matnni normallashtirish muhim.</p></div>
+
+  <h3>scikit-learn bilan xuddi shu vazifa (ixtiyoriy)</h3>
+  <p>Amalda bunday modellar tayyor kutubxonalar bilan quriladi. Quyidagi namunada TF-IDF belgilar va logistik regressiya ishlatiladi. Natijalarni o‘z Naive Bayes’ingiz bilan solishtiring.</p>
+  <div class="w-py" data-title="scikit-learn: TF-IDF + logistik regressiya" data-desc="Birinchi ishga tushirish scikit-learn yuklanishi sababli sekin bo‘ladi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+
+X = ["kartam yo‘qoldi bloklab qo‘ying", "karta o‘g‘irlandi bloklash kerak", "kartamni muzlatib qo‘ying",
+     "pul tushmadi o‘tkazma qildim", "to‘lov o‘tmadi pul yechildi", "o‘tkazma qaytarib bering",
+     "kredit olmoqchiman foizi qancha", "kredit muddatini uzaytirish", "ipoteka shartlari qanday",
+     "hisobimda qancha pul bor", "balansni ko‘rsating", "qoldiq qancha"]
+y = ["karta"] * 3 + ["tolov"] * 3 + ["kredit"] * 3 + ["balans"] * 3
+
+vek = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))   # harf n-grammalari: imloga chidamliroq
+model = LogisticRegression(max_iter=1000).fit(vek.fit_transform(X), y)
+
+for xabar in ["kartamni bloklang", "pulim tushmayapti", "kredit foizlari", "salom"]:
+    p = model.predict_proba(vek.transform([xabar]))[0]
+    i = int(np.argmax(p))
+    print(f"{xabar:20} -> {model.classes_[i]:7} ishonch {p[i]:.2f}")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Parallel blok","task":"<p>Kredit tarixi tekshiruvi (2 soat) va garovni baholash (5 soat) bir-biriga bog‘liq emas. Avval ketma-ket edi.</p>","predict":{"q":"Parallel qilinsa, ikki qadam birgalikda qancha vaqt oladi?","o":["5 soat","7 soat","3,5 soat","2 soat"],"a":0},"result":"<b>5 soat</b>","why":"Parallel blok vaqti — eng uzun tarmoq. 2 soat tejaladi.","more":"Lekin endi ikki xodim bir vaqtda band — resurs talabini ham tekshiring."},
+   {"t":"Bandlik va kutish","task":"<p>Operatorlar bandligi 80% dan 95% ga oshdi (talab oshdi, xodim soni o‘sha).</p>","predict":{"q":"O‘rtacha kutish taxminan qanday o‘zgaradi?","o":["~19% oshadi","Bir necha barobar oshadi","O‘zgarmaydi","Kamayadi"],"a":1},"result":"<b>Bir necha barobar oshadi</b>","why":"Navbat modellarida kutish ρ/(1−ρ) kabi o‘sadi: 0,8/0,2 = 4, 0,95/0,05 = 19 — taxminan 5 barobar.","more":"Shuning uchun tor joyda zaxira imkoniyat qoldiriladi."},
+   {"t":"Laplas tekislashi","task":"<p>Naive Bayes’da «ipoteka» so‘zi faqat «kredit» toifasida uchraydi. Tekislash bo‘lmasa, «balans» toifasi uchun P(«ipoteka» | balans) = ?</p>","predict":{"q":"Nima bo‘ladi?","o":["0 — butun ehtimol nolga aylanadi","0,5","1","O‘zgarmaydi"],"a":0},"result":"<b>0</b>","why":"Bitta nol ko‘paytuvchi butun mahsulotni nolga aylantiradi (logarifmda — minus cheksizlik). +1 tekislash buni oldini oladi."},
+   {"t":"Chegara va yuklama","task":"<p>Model 1000 ta murojaatdan 700 tasiga 0,9 dan yuqori ishonch beradi. Chegara 0,9 dan 0,7 ga tushirildi.</p>","predict":{"q":"Operator yuklamasi qanday o‘zgaradi?","o":["Kamayadi, lekin avtomatik xatolar ko‘payishi mumkin","Oshadi","O‘zgarmaydi","Nolga tushadi"],"a":0},"result":"<b>Kamayadi</b>","why":"Ko‘proq murojaat avtomatik ketadi; ammo past ishonchli bashoratlar orasida xato ulushi yuqoriroq.","more":"Chegara — biznes qarori: xato narxi va operator vaqti narxi taqqoslanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">A qism (1–4) — optimallashtirish, B qism (5–7) — SI elementlari. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Oqim samaradorligi (AS-IS)" data-stdin="4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5" data-desc="Birinchi qatorda qadamlar soni n, keyin n qatorda: nom, ishlov vaqti va shu qadamdan OLDINGI kutish (daqiqa). Chiqaring: «Ishlov: X daq», «Kutish: Y daq», «Sikl: Z daq», «Oqim samaradorligi: E%» (1 xona), oxirida eng uzun kutishli qadam: «Eng katta kutish: Tekshiruv (480 daq)» (teng bo‘lsa — birinchisi).">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5", "out": "Ishlov: 61 daq\nKutish: 585 daq\nSikl: 646 daq\nOqim samaradorligi: 9.4%\nEng katta kutish: Tekshiruv (480 daq)"}, {"in": "3\nA 5 0\nB 5 0\nC 10 0", "out": "Ishlov: 20 daq\nKutish: 0 daq\nSikl: 20 daq\nOqim samaradorligi: 100.0%\nEng katta kutish: A (0 daq)", "nom": "kutishsiz jarayon"}, {"in": "2\nYigish 15 300\nYetkazish 60 300", "out": "Ishlov: 75 daq\nKutish: 600 daq\nSikl: 675 daq\nOqim samaradorligi: 11.1%\nEng katta kutish: Yigish (300 daq)", "nom": "teng kutish — birinchisi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ish = kut = 0
+eng = ("", -1)
+for _ in range(n):
+    nom, p, w = input().split()
+    p, w = int(p), int(w)
+    ish += p
+    kut += w
+    if w > eng[1]:
+        eng = (nom, w)
+sikl = ish + kut
+print(f"Ishlov: {ish} daq")
+print(f"Kutish: {kut} daq")
+print(f"Sikl: {sikl} daq")
+print(f"Oqim samaradorligi: {ish / sikl * 100:.1f}%")
+print(f"Eng katta kutish: {eng[0]} ({eng[1]} daq)")
+  </script></div>
+
+  <div class="w-py" data-title="2. Isroflarni olib tashlash (TO-BE)" data-stdin="5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA" data-desc="n ta qadam: nom, vaqt (daq), toifa (VA, BVA yoki NVA). TO-BE’da NVA qadamlar olib tashlanadi. Chiqaring: «AS-IS: X daq», «TO-BE: Y daq», «Tejaldi: Z daq (P%)» (P — 1 xona), so‘ng «Olib tashlandi: …» (nomlar kiritilish tartibida, vergul va bo‘sh joy bilan; bo‘lmasa «yo‘q»).">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA", "out": "AS-IS: 97 daq\nTO-BE: 45 daq\nTejaldi: 52 daq (53.6%)\nOlib tashlandi: Navbat, QaytaKiritish"}, {"in": "2\nA 10 VA\nB 20 BVA", "out": "AS-IS: 30 daq\nTO-BE: 30 daq\nTejaldi: 0 daq (0.0%)\nOlib tashlandi: yo‘q", "nom": "isrof yo‘q"}, {"in": "3\nKuryer 240 NVA\nImzo 25 NVA\nQaror 20 BVA", "out": "AS-IS: 285 daq\nTO-BE: 20 daq\nTejaldi: 265 daq (93.0%)\nOlib tashlandi: Kuryer, Imzo"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+asis = tobe = 0
+olindi = []
+for _ in range(n):
+    nom, t, tur = input().split()
+    t = int(t)
+    asis += t
+    if tur == "NVA":
+        olindi.append(nom)
+    else:
+        tobe += t
+print(f"AS-IS: {asis} daq")
+print(f"TO-BE: {tobe} daq")
+print(f"Tejaldi: {asis - tobe} daq ({(asis - tobe) / asis * 100:.1f}%)")
+print("Olib tashlandi:", ", ".join(olindi) if olindi else "yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. Parallellashtirish" data-stdin="5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0" data-desc="n ta qadam: nom, vaqt (daq), guruh. Guruh 0 — ketma-ket qadam; bir xil musbat guruh raqamli qadamlar bitta parallel blok (AND-shlyuz) tashkil qiladi, blok vaqti — undagi eng uzun qadam. Chiqaring: «Ketma-ket: X daq» (hamma qadamlar yig‘indisi), «Parallel bilan: Y daq», «Tejaldi: Z daq».">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0", "out": "Ketma-ket: 690 daq\nParallel bilan: 390 daq\nTejaldi: 300 daq"}, {"in": "6\nA 10 0\nB 20 1\nC 30 1\nD 5 0\nE 40 2\nF 15 2", "out": "Ketma-ket: 120 daq\nParallel bilan: 85 daq\nTejaldi: 35 daq", "nom": "ikki parallel blok"}, {"in": "2\nX 10 0\nY 20 0", "out": "Ketma-ket: 30 daq\nParallel bilan: 30 daq\nTejaldi: 0 daq", "nom": "parallel yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ketma = 0
+yakka = 0
+bloklar = {}
+for _ in range(n):
+    nom, t, g = input().split()
+    t, g = int(t), int(g)
+    ketma += t
+    if g == 0:
+        yakka += t
+    else:
+        bloklar[g] = max(bloklar.get(g, 0), t)
+par = yakka + sum(bloklar.values())
+print(f"Ketma-ket: {ketma} daq")
+print(f"Parallel bilan: {par} daq")
+print(f"Tejaldi: {ketma - par} daq")
+  </script></div>
+
+  <div class="w-py" data-title="4. Xodimlar soni: Erlang C" data-stdin="60\n4\n1" data-desc="Kiritiladi: λ — soatiga murojaatlar, o‘rtacha xizmat vaqti (daqiqa), maqsad — o‘rtacha kutish Wq (daqiqa). M/M/c modeli: μ = 60 / xizmat (soatiga), a = λ/μ. c = ⌊a⌋+1 dan boshlab oshirib, Wq ≤ maqsad bo‘ladigan eng kichik c ni toping. Erlang C: P = (a^c/c! · c/(c−a)) / (Σ_{k=0}^{c−1} a^k/k! + a^c/c! · c/(c−a)); Wq = P / (c·μ − λ) soat. Chiqaring: «Xodimlar: c», «Bandlik: ρ%» (ρ = a/c, 1 xona), «Kutish: Wq daq» (2 xona).">
+  <script type="text/plain" class="kod">
+import math
+lam = float(input())
+xizmat = float(input())
+maqsad = float(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "60\n4\n1", "out": "Xodimlar: 6\nBandlik: 66.7%\nKutish: 0.57 daq"}, {"in": "120\n5\n0.5", "out": "Xodimlar: 13\nBandlik: 76.9%\nKutish: 0.48 daq", "nom": "katta call-markaz"}, {"in": "10\n12\n10", "out": "Xodimlar: 3\nBandlik: 66.7%\nKutish: 5.33 daq", "nom": "kichik bo‘lim"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+lam = float(input())
+xizmat = float(input())
+maqsad = float(input())
+mu = 60 / xizmat
+a = lam / mu
+
+def erlang_c(c, a):
+    oxir = a ** c / math.factorial(c) * c / (c - a)
+    return oxir / (sum(a ** k / math.factorial(k) for k in range(c)) + oxir)
+
+c = int(a) + 1
+while True:
+    wq = erlang_c(c, a) / (c * mu - lam) * 60
+    if wq <= maqsad:
+        break
+    c += 1
+print(f"Xodimlar: {c}")
+print(f"Bandlik: {a / c * 100:.1f}%")
+print(f"Kutish: {wq:.2f} daq")
+  </script></div>
+
+  <div class="w-py" data-title="5. Murojaat tasniflagichi (Naive Bayes)" data-stdin="kartam o‘g‘irlandi bloklang" data-desc="Namunadagi DATA bo‘yicha Naive Bayes (Laplas +1, apriori ehtimol bilan) yozing. Bitta xabar kiritiladi — eng katta balli toifa nomini chiqaring. Ballar teng bo‘lsa — alifbo bo‘yicha birinchi toifa.">
+  <script type="text/plain" class="kod">
+import math, re
+from collections import Counter
+DATA = [
+    ("karta", "kartam yo‘qoldi bloklab qo‘ying"), ("karta", "karta o‘g‘irlandi bloklash kerak"),
+    ("karta", "kartamni muzlatib qo‘ying"), ("karta", "karta bloklandi ochib bering"),
+    ("tolov", "pul tushmadi o‘tkazma qildim"), ("tolov", "to‘lov o‘tmadi pul yechildi"),
+    ("tolov", "o‘tkazma qaytarib bering"), ("tolov", "pulim tushmadi kartaga"),
+    ("kredit", "kredit olmoqchiman foizi qancha"), ("kredit", "kredit muddatini uzaytirish"),
+    ("kredit", "ipoteka shartlari qanday"), ("kredit", "kredit to‘lovi qancha qoldi"),
+    ("balans", "hisobimda qancha pul bor"), ("balans", "balansni ko‘rsating"),
+    ("balans", "kartamda qancha qoldi"), ("balans", "qoldiq qancha"),
+]
+def soz(matn):
+    return re.findall(r"[^\W\d_]+(?:[‘’'][^\W\d_]+)*", matn.lower())
+xabar = input()
+# modelni o‘qiting va bashorat qiling
+  </script>
+  <script type="application/json" class="testlar">[{"in": "kartam o‘g‘irlandi bloklang", "out": "karta"}, {"in": "pulim tushmadi", "out": "tolov"}, {"in": "kredit foizi qancha", "out": "kredit"}, {"in": "hisobimda qancha qoldi", "out": "balans"}, {"in": "o‘tkazma qaytarib bering", "out": "tolov"}, {"in": "salom", "out": "balans", "nom": "noma’lum so‘z — so‘zlari kamroq toifa ustun"}]</script>
+  <script type="text/plain" class="yechim">
+import math, re
+from collections import Counter
+DATA = [
+    ("karta", "kartam yo‘qoldi bloklab qo‘ying"), ("karta", "karta o‘g‘irlandi bloklash kerak"),
+    ("karta", "kartamni muzlatib qo‘ying"), ("karta", "karta bloklandi ochib bering"),
+    ("tolov", "pul tushmadi o‘tkazma qildim"), ("tolov", "to‘lov o‘tmadi pul yechildi"),
+    ("tolov", "o‘tkazma qaytarib bering"), ("tolov", "pulim tushmadi kartaga"),
+    ("kredit", "kredit olmoqchiman foizi qancha"), ("kredit", "kredit muddatini uzaytirish"),
+    ("kredit", "ipoteka shartlari qanday"), ("kredit", "kredit to‘lovi qancha qoldi"),
+    ("balans", "hisobimda qancha pul bor"), ("balans", "balansni ko‘rsating"),
+    ("balans", "kartamda qancha qoldi"), ("balans", "qoldiq qancha"),
+]
+def soz(matn):
+    return re.findall(r"[^\W\d_]+(?:[‘’'][^\W\d_]+)*", matn.lower())
+xabar = input()
+toifalar = sorted({t for t, _ in DATA})
+hujjat = Counter(t for t, _ in DATA)
+sanoq = {t: Counter() for t in toifalar}
+for t, m in DATA:
+    sanoq[t].update(soz(m))
+lugat = {s for c in sanoq.values() for s in c}
+eng, eng_b = None, None
+for t in toifalar:
+    jami = sum(sanoq[t].values())
+    b = math.log(hujjat[t] / len(DATA))
+    for s in soz(xabar):
+        b += math.log((sanoq[t][s] + 1) / (jami + len(lugat)))
+    if eng_b is None or b > eng_b + 1e-12:
+        eng, eng_b = t, b
+print(eng)
+  </script></div>
+
+  <div class="w-py" data-title="6. Ishonch chegarasi bilan yo‘naltirish" data-stdin="0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25" data-desc="Birinchi qatorda chegara, keyin m va m qatorda: murojaat ID va «toifa:ehtimol» juftliklari. Har biri uchun eng ehtimolli toifa ≥ chegara bo‘lsa «M1 -> AVTO: karta (0.91)», aks holda «M2 -> OPERATOR (0.40)». Oxirida «Avtomatlashtirish: X%» (1 xona). Teng ehtimollarda — birinchi yozilgani.">
+  <script type="text/plain" class="kod">
+chegara = float(input())
+m = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25", "out": "M1 -> AVTO: karta (0.91)\nM2 -> OPERATOR (0.40)\nM3 -> AVTO: kredit (0.75)\nAvtomatlashtirish: 66.7%"}, {"in": "0.9\n2\nA tolov:0.9 karta:0.1\nB balans:0.5 kredit:0.5", "out": "A -> AVTO: tolov (0.90)\nB -> OPERATOR (0.50)\nAvtomatlashtirish: 50.0%", "nom": "aynan chegarada va teng ehtimollar"}, {"in": "0.99\n1\nX karta:0.98 tolov:0.02", "out": "X -> OPERATOR (0.98)\nAvtomatlashtirish: 0.0%"}]</script>
+  <script type="text/plain" class="yechim">
+chegara = float(input())
+m = int(input())
+avto = 0
+for _ in range(m):
+    q = input().split()
+    rid = q[0]
+    juft = [(x.split(":")[0], float(x.split(":")[1])) for x in q[1:]]
+    t, p = juft[0]
+    for tt, pp in juft[1:]:
+        if pp > p:
+            t, p = tt, pp
+    if p >= chegara:
+        avto += 1
+        print(f"{rid} -> AVTO: {t} ({p:.2f})")
+    else:
+        print(f"{rid} -> OPERATOR ({p:.2f})")
+print(f"Avtomatlashtirish: {avto / m * 100:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="7. Kechikishni bashorat qilish (regressiya)" data-stdin="5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12" data-desc="n ta tarixiy juftlik: masofa (km) va yetkazish vaqti (soat). Oxirgi qatorda yangi masofa. Eng kichik kvadratlar: a = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², b = ȳ − a·x̄. Chiqaring: «a = …» (3 xona), «b = …» (3 xona), «Bashorat: … soat» (2 xona). Barcha x bir xil bo‘lsa — «Bashorat qilib bo‘lmaydi».">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12", "out": "a = 0.309\nb = 0.890\nBashorat: 4.59 soat"}, {"in": "3\n0 1\n1 3\n2 5\n10", "out": "a = 2.000\nb = 1.000\nBashorat: 21.00 soat", "nom": "aniq chiziq y = 2x + 1"}, {"in": "2\n5 2\n5 3\n7", "out": "Bashorat qilib bo‘lmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+xs, ys = [], []
+for _ in range(n):
+    x, y = map(float, input().split())
+    xs.append(x)
+    ys.append(y)
+yangi = float(input())
+xo, yo = sum(xs) / n, sum(ys) / n
+maxraj = sum((x - xo) ** 2 for x in xs)
+if maxraj == 0:
+    print("Bashorat qilib bo‘lmaydi")
+else:
+    a = sum((x - xo) * (y - yo) for x, y in zip(xs, ys)) / maxraj
+    b = yo - a * xo
+    print(f"a = {a:.3f}")
+    print(f"b = {b:.3f}")
+    print(f"Bashorat: {a * yangi + b:.2f} soat")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Isrofli jarayonni darhol avtomatlashtirish</td><td>Isrof tezroq va qimmatroq takrorlanadi</td><td>Avval yo‘q qilish va soddalashtirish</td></tr>
+    <tr><td>BVA (nazorat) qadamlarini isrof deb olib tashlash</td><td>Firibgarlik, regulyator jarimalari</td><td>Nazoratni saqlab, avtomatlashtirish</td></tr>
+    <tr><td>Parallel blok vaqtini yig‘indi deb hisoblash</td><td>Tejash kam ko‘rinadi</td><td>Blok vaqti = eng uzun tarmoq</td></tr>
+    <tr><td>Erlang C’da c ≤ a holatini tekshirmaslik</td><td>Nolga bo‘lish yoki manfiy kutish</td><td>c = ⌊a⌋ + 1 dan boshlash</td></tr>
+    <tr><td>Naive Bayes’da tekislashsiz ehtimol</td><td>log(0) — xato yoki −∞</td><td>Laplas +1</td></tr>
+    <tr><td>Ehtimollarni log’siz ko‘paytirish</td><td>Juda kichik sonlar nolga «cho‘kadi»</td><td>Logarifmlar yig‘indisi</td></tr>
+    <tr><td>Modelni o‘qitish ma’lumotida baholash</td><td>Haddan tashqari optimistik natija</td><td>Alohida test xabarlar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: Naive Bayes ballari" data-stdin="pul tushmadi" data-desc="Dastur ikki toifa uchun ball hisoblab, kattasini chiqarishi kerak. 2 ta xato bor: tekislash (+1 yo‘q) va taqqoslash (max o‘rniga min). To‘g‘ri dastur «pul tushmadi» uchun tolov, «karta blok» uchun karta chiqaradi.">
+  <script type="text/plain" class="kod">
+import math
+SANOQ = {"karta": {"karta": 3, "blok": 2, "yo‘qoldi": 1}, "tolov": {"pul": 3, "tushmadi": 2, "o‘tkazma": 2}}
+LUGAT = 6
+xabar = input().split()
+ball = {}
+for t, c in SANOQ.items():
+    jami = sum(c.values())
+    b = math.log(0.5)
+    for s in xabar:
+        b += math.log(c.get(s, 0) / (jami + LUGAT))
+    ball[t] = b
+print(min(ball, key=ball.get))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"pul tushmadi","out":"tolov"},{"in":"karta blok","out":"karta"},{"in":"karta pul pul","out":"tolov"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+SANOQ = {"karta": {"karta": 3, "blok": 2, "yo‘qoldi": 1}, "tolov": {"pul": 3, "tushmadi": 2, "o‘tkazma": 2}}
+LUGAT = 6
+xabar = input().split()
+ball = {}
+for t, c in SANOQ.items():
+    jami = sum(c.values())
+    b = math.log(0.5)
+    for s in xabar:
+        b += math.log((c.get(s, 0) + 1) / (jami + LUGAT))
+    ball[t] = b
+print(max(ball, key=ball.get))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: aqlli murojaat markazi</h3>
+    <p>Call-markaz uchun SI moduli. Kiritiladi: chegara, m va m ta xabar (har biri alohida qatorda). 5-topshiriqdagi DATA va Naive Bayes bo‘yicha har bir xabar uchun toifa va <b>posterior ehtimol</b> (softmax, 2 xona) hisoblang. Agar ehtimol ≥ chegara — «AVTO», aks holda — «OPERATOR». Chiqish formati: <code>1. karta 0.87 AVTO</code>. Oxirida: <span class="xp">+80 XP</span></p>
+    <pre class="code">Avto: 1/3 (33.3%)
+Operator yuklamasi: 2
+Toifalar: balans=0, karta=1, kredit=1, tolov=1</pre>
+    <p>«Toifalar» — barcha xabarlar bo‘yicha (AVTO va OPERATOR) bashorat qilingan toifalar soni, alifbo tartibida. Teng ballarda alifbo bo‘yicha birinchi toifa.</p>
+    <div class="w-py" data-title="Aqlli murojaat markazi" data-rows="26" data-stdin="0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul">
+    <script type="text/plain" class="kod">
+import math, re
+from collections import Counter
+DATA = [
+    ("karta", "kartam yo‘qoldi bloklab qo‘ying"), ("karta", "karta o‘g‘irlandi bloklash kerak"),
+    ("karta", "kartamni muzlatib qo‘ying"), ("karta", "karta bloklandi ochib bering"),
+    ("tolov", "pul tushmadi o‘tkazma qildim"), ("tolov", "to‘lov o‘tmadi pul yechildi"),
+    ("tolov", "o‘tkazma qaytarib bering"), ("tolov", "pulim tushmadi kartaga"),
+    ("kredit", "kredit olmoqchiman foizi qancha"), ("kredit", "kredit muddatini uzaytirish"),
+    ("kredit", "ipoteka shartlari qanday"), ("kredit", "kredit to‘lovi qancha qoldi"),
+    ("balans", "hisobimda qancha pul bor"), ("balans", "balansni ko‘rsating"),
+    ("balans", "kartamda qancha qoldi"), ("balans", "qoldiq qancha"),
+]
+def soz(matn):
+    return re.findall(r"[^\W\d_]+(?:[‘’'][^\W\d_]+)*", matn.lower())
+chegara = float(input())
+m = int(input())
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in": "0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul", "out": "1. karta 0.87 AVTO\n2. kredit 0.78 OPERATOR\n3. tolov 0.42 OPERATOR\nAvto: 1/3 (33.3%)\nOperator yuklamasi: 2\nToifalar: balans=0, karta=1, kredit=1, tolov=1", "nom": "namuna"}, {"in": "0.5\n4\npulim tushmadi\nbalansni ko‘rsating\nsalom\nipoteka shartlari", "out": "1. tolov 0.66 AVTO\n2. balans 0.60 AVTO\n3. balans 0.26 OPERATOR\n4. kredit 0.56 AVTO\nAvto: 3/4 (75.0%)\nOperator yuklamasi: 1\nToifalar: balans=2, karta=0, kredit=1, tolov=1", "nom": "noma’lum xabar operatorga"}, {"in": "0.99\n2\nkarta\nqancha", "out": "1. karta 0.49 OPERATOR\n2. balans 0.46 OPERATOR\nAvto: 0/2 (0.0%)\nOperator yuklamasi: 2\nToifalar: balans=1, karta=1, kredit=0, tolov=0", "nom": "juda qattiq chegara"}]</script>
+    <script type="text/plain" class="yechim">
+import math, re
+from collections import Counter
+DATA = [
+    ("karta", "kartam yo‘qoldi bloklab qo‘ying"), ("karta", "karta o‘g‘irlandi bloklash kerak"),
+    ("karta", "kartamni muzlatib qo‘ying"), ("karta", "karta bloklandi ochib bering"),
+    ("tolov", "pul tushmadi o‘tkazma qildim"), ("tolov", "to‘lov o‘tmadi pul yechildi"),
+    ("tolov", "o‘tkazma qaytarib bering"), ("tolov", "pulim tushmadi kartaga"),
+    ("kredit", "kredit olmoqchiman foizi qancha"), ("kredit", "kredit muddatini uzaytirish"),
+    ("kredit", "ipoteka shartlari qanday"), ("kredit", "kredit to‘lovi qancha qoldi"),
+    ("balans", "hisobimda qancha pul bor"), ("balans", "balansni ko‘rsating"),
+    ("balans", "kartamda qancha qoldi"), ("balans", "qoldiq qancha"),
+]
+def soz(matn):
+    return re.findall(r"[^\W\d_]+(?:[‘’'][^\W\d_]+)*", matn.lower())
+chegara = float(input())
+m = int(input())
+toifalar = sorted({t for t, _ in DATA})
+hujjat = Counter(t for t, _ in DATA)
+sanoq = {t: Counter() for t in toifalar}
+for t, mt in DATA:
+    sanoq[t].update(soz(mt))
+lugat = {s for c in sanoq.values() for s in c}
+
+def ballar(matn):
+    b = {}
+    for t in toifalar:
+        jami = sum(sanoq[t].values())
+        b[t] = math.log(hujjat[t] / len(DATA))
+        for s in soz(matn):
+            b[t] += math.log((sanoq[t][s] + 1) / (jami + len(lugat)))
+    return b
+
+avto = 0
+soni = Counter({t: 0 for t in toifalar})
+for i in range(1, m + 1):
+    b = ballar(input())
+    eng = toifalar[0]
+    for t in toifalar[1:]:
+        if b[t] > b[eng] + 1e-12:
+            eng = t
+    mx = b[eng]
+    p = 1 / sum(math.exp(v - mx) for v in b.values())
+    qaror = "AVTO" if p >= chegara else "OPERATOR"
+    avto += qaror == "AVTO"
+    soni[eng] += 1
+    print(f"{i}. {eng} {p:.2f} {qaror}")
+print(f"Avto: {avto}/{m} ({avto / m * 100:.1f}%)")
+print(f"Operator yuklamasi: {m - avto}")
+print("Toifalar:", ", ".join(f"{t}={soni[t]}" for t in toifalar))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Kredit qo‘mitasi qarori (4 ko‘z) Lean tahlilida qaysi toifaga kiradi?","o":["Zarur, lekin qiymat qo‘shmaydi (BVA)","Qiymat qo‘shuvchi (VA)","Isrof — olib tashlanadi","Ortiqcha ishlab chiqarish"],"a":0,"e":"Bu nazorat; mijoz bunga to‘lamaydi, lekin uni olib tashlash xavfli."},
+   {"q":"Parallel blokda 2, 5 va 3 soatlik qadamlar bor. Blok vaqti?","o":["5 soat","10 soat","3,3 soat","2 soat"],"a":0,"e":"Eng uzun tarmoq."},
+   {"q":"Erlang C bo‘yicha xodim qo‘shilsa, odatda nima bo‘ladi?","o":["Bandlik va kutish kamayadi","Bandlik oshadi","Kutish oshadi","Hech narsa o‘zgarmaydi"],"a":0,"e":"ρ = a/c kamayadi va kutish keskin tushadi."},
+   {"q":"Naive Bayes’da Laplas tekislashi nima uchun kerak?","o":["Uchramagan so‘z ehtimolni nolga tushirmasligi uchun","Hisobni tezlashtirish uchun","So‘zlarni tartiblash uchun","Ishonchni 1 ga tenglash uchun"],"a":0,"e":"+1 qo‘shiladi."},
+   {"q":"Model ishonchi chegaradan past bo‘lsa, eng to‘g‘ri harakat?","o":["Murojaatni operatorga yo‘naltirish va inson qarorini jurnalga yozish","Baribir avtomatik javob berish","Murojaatni o‘chirish","Mijozdan qayta yozishni talab qilib, yopish"],"a":0,"e":"Inson-tsiklda — xavfsiz intellektual avtomatlashtirish asosi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>VA, BVA va NVA qadamlarini misollar bilan farqlang.</summary><p>VA — inspektor xulosasi; BVA — kredit tarixi tekshiruvi, qo‘mita qarori; NVA — qayta kiritish, papkani tashish, navbat.</p></details>
+    <details class="qa"><summary>Oqim samaradorligi qanday hisoblanadi va past bo‘lishi nimani bildiradi?</summary><p>Ishlov / sikl; vaqtning asosiy qismi kutish va isrofda o‘tishini.</p></details>
+    <details class="qa"><summary>Parallellashtirish qachon mumkin va uning cheklovlari qanday?</summary><p>Qadamlar bir-birining natijasiga bog‘liq bo‘lmasa; cheklov — resurslar bir vaqtda band bo‘ladi, sinxronlash (AND-birlashish) kerak.</p></details>
+    <details class="qa"><summary>Erlang C modeli qanday farazlarga asoslanadi?</summary><p>Puasson oqimi (tasodifiy kirish), eksponensial xizmat vaqti, c ta bir xil xodim, cheksiz navbat, mijozlar ketib qolmaydi.</p></details>
+    <details class="qa"><summary>Naive Bayes nima uchun «sodda» deyiladi va u qanday ishlaydi?</summary><p>So‘zlar toifa berilganda bir-biridan mustaqil deb faraz qilinadi; apriori va so‘z ehtimollari logarifmlari yig‘indisi bo‘yicha eng katta toifa tanlanadi.</p></details>
+    <details class="qa"><summary>Posterior ehtimol (ishonch) qanday hisoblanadi va u nima uchun kerak?</summary><p>Ballardan softmax; chegara bilan avtomatik va inson yo‘nalishini ajratish uchun.</p></details>
+    <details class="qa"><summary>Ishonch chegarasini qanday tanlaysiz?</summary><p>Tarixiy ma’lumotda turli chegaralar uchun avtomatlashtirish ulushi va xato ulushini hisoblab, xato narxi va operator vaqti narxini taqqoslab.</p></details>
+    <details class="qa"><summary>SI elementlarini jarayonga qo‘shishda qanday xavfsizlik nazoratlari kerak?</summary><p>Inson-tsiklda, qarorlar jurnali, shaxsiy ma’lumotlarni minimallashtirish va maskalash, model sifati monitoringi, modelga eng kam imtiyoz.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Sun’iy intellekt texnologiyalari yordamida biznes jarayonlarini optimallashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida <b>optimallashtirish loyihasini</b> raqamlar bilan asoslang:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayonning AS-IS modelini chizing, har bir qadamga vaqt va toifa (VA/BVA/NVA, isrof turi) bering; oqim samaradorligini hisoblang.</li>
+    <li>TO-BE model: isroflarni olib tashlang, kamida bitta parallel blok va bitta triaj (shlyuz) qo‘shing; yangi sikl vaqtini hisoblang.</li>
+    <li>Tor joy uchun Erlang C bo‘yicha xodimlar sonini tanlang (talab va xizmat vaqti — asoslangan taxmin).</li>
+    <li>Bitta SI elementini (tasniflash yoki bashorat) Python’da amalga oshiring: kamida 40 ta o‘qitish va 10 ta test misoli, aniqlik va ishonch chegarasi tahlili.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (optimallashtiriladigan jarayon)"><script type="application/json">
+  ["Bank: iste’mol krediti arizasi — skoring bilan triaj",
+   "Bank call-markazi: murojaatlarni tasniflash va operatorlar soni",
+   "Internet-do‘kon: qaytarish (return) jarayoni — sababni matndan aniqlash",
+   "Mehmonxona: bron va check-in — bekor qilish ehtimolini bashorat qilish",
+   "Universitet: ma’lumotnoma va arizalar — murojaat turini avtomatik aniqlash",
+   "Supermarket ombori: buyurtma yig‘ish — yo‘nalishni optimallashtirish va xodimlar soni",
+   "Davlat xizmatlari markazi: navbat va hujjat tekshiruvi (IDP)",
+   "Klinika: qabulga yozilish — kelmay qolish ehtimoli va overbooking",
+   "Avtoservis: diagnostika navbati va ehtiyot qism kutishini kamaytirish",
+   "IT helpdesk: ticket’larni toifalash va ustuvorlik berish",
+   "Logistika: yetkazish vaqtini masofa va ob-havo bo‘yicha bashorat qilish",
+   "Sug‘urta: da’volarni «tezkor to‘lov» va «chuqur tekshiruv»ga ajratish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>AS-IS tahlili: qadamlar, toifalar, oqim samaradorligi</td><td>1</td></tr>
+    <tr><td>TO-BE modeli: isroflar, parallel blok, triaj, yangi KPI</td><td>1</td></tr>
+    <tr><td>Erlang C bo‘yicha resurs hisobi asoslangan</td><td>1</td></tr>
+    <tr><td>SI elementi ishlaydi, test misollarida baholangan, chegara asoslangan, xavflar va nazoratlar ko‘rsatilgan</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tartib muhim</b>Yo‘q qil → soddalashtir → avtomatlashtir → aqlli qil.</div>
+    <div><b>VA / BVA / NVA</b>Nazoratlar (BVA) saqlanadi va avtomatlashtiriladi, isrof (NVA) olib tashlanadi.</div>
+    <div><b>Parallellashtirish</b>Blok vaqti — eng uzun tarmoq; kritik yo‘l sikl vaqtini belgilaydi.</div>
+    <div><b>Erlang C</b>Xodimlar sonini kutish maqsadiga ko‘ra hisoblash; bandlik 100% ga yaqinlashmasin.</div>
+    <div><b>Naive Bayes</b>Tokenlar, Laplas +1, log-ballar, softmax ishonch.</div>
+    <div><b>Chegara + inson</b>Ishonch past — operatorga; inson qarori — keyingi o‘qitish uchun yorliq.</div>
+    <div><b>Raqam bilan isbotlash</b>Har bir taklif oldin/keyin KPI bilan asoslanadi.</div>
+  </div>
+</section>

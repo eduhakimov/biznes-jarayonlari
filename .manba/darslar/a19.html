@@ -1,0 +1,593 @@
+<!--meta
+{
+  "lead": "Bugun siz internet-do‘kon va bank ilovasining <b>kirish eshigini</b> quryapsiz. Parol siyosatini tekshiruvchi validator, tuzli PBKDF2 xeshlash va xavfsiz tekshirish, brute-force’dan himoya (bloklash), RFC 6238 bo‘yicha <b>TOTP</b> generatori, <b>JWT</b> imzosini tekshirish va xesh-zanjirli audit jurnalini o‘zingiz dasturlaysiz. Boss — bularni birlashtirgan xavfsiz login xizmati.",
+  "goals": [
+    "parol siyosatini (uzunlik, belgilar toifalari, qora ro‘yxat) dastur sifatida amalga oshira olasiz",
+    "parollarni tuz va PBKDF2 bilan xeshlab, saqlangan yozuvni vaqt bo‘yicha xavfsiz tekshira olasiz",
+    "muvaffaqiyatsiz urinishlarni hisoblab, hisobni bloklash mantiqini yoza olasiz",
+    "TOTP (RFC 6238) kodini HMAC yordamida hisoblab, test vektorlari bilan tekshira olasiz",
+    "JWT (HS256) imzosi, algoritmi va muddatini tekshiruvchi funksiya yoza olasiz",
+    "audit jurnalining yaxlitligini xesh-zanjir bilan tekshira olasiz"
+  ],
+  "z": "Parolni emas, isbotni saqla",
+  "pyto": "Bu laboratoriyadagi hamma kod — o‘quv maqsadida. Real tizimda kriptografiyani o‘zingiz yozmang: tekshirilgan kutubxonalardan foydalaning (argon2-cffi, bcrypt, PyJWT, pyotp). Lekin ular ichida nima borligini bilish — xavfsizlik mutaxassisining ishi."
+}
+-->
+<div class="hook"><b class="q">Agar ertaga do‘kon bazasi internetga sizib chiqsa, mijozlaringiz parollari bilan nima bo‘ladi?</b><p>Agar parollar ochiq saqlangan bo‘lsa — hammasi hujumchida. Oddiy MD5 bilan xeshlangan bo‘lsa — ularning katta qismi tez tiklanadi, chunki odamlar oddiy parollar tanlaydi va bir parolni ko‘p joyda ishlatadi. Tuz va sekin funksiya bilan saqlangan bo‘lsa — hujumchi har bir parol uchun alohida, juda qimmat hisob-kitob qilishga majbur. Bitta dizayn qarori — va oqibatlar butunlay boshqacha. Bugun to‘g‘ri qarorlarni kodda yozamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Xesh-funksiya","d":"Istalgan uzunlikdagi ma’lumotdan qat’iy uzunlikdagi «barmoq izi» hisoblovchi bir tomonlama funksiya: SHA-256."},
+   {"t":"Tuz (salt)","d":"Har bir parol uchun noyob tasodifiy qator. Xesh yonida ochiq saqlanadi, bir xil parollarni turli xeshga aylantiradi."},
+   {"t":"PBKDF2","d":"Password-Based Key Derivation Function 2: HMAC’ni ko‘p marta takrorlab, parol xeshini ataylab sekinlashtiradi."},
+   {"t":"HMAC","d":"Kalitli xesh: <code>HMAC(kalit, xabar)</code>. Kalitni bilmagan odam to‘g‘ri qiymatni hisoblay olmaydi. JWT HS256 va TOTP asosi."},
+   {"t":"TOTP","d":"Vaqtga asoslangan bir martalik parol (RFC 6238): <code>HMAC-SHA1(kalit, vaqt//30)</code> dan 6 raqam."},
+   {"t":"Brute force","d":"Parolni ko‘plab variantlarni sinab topish. Onlayn — login formasi orqali, oflayn — sizib chiqqan xeshlar ustida."},
+   {"t":"Credential stuffing","d":"Boshqa saytdan sizgan login/parol juftliklarini ommaviy sinab ko‘rish hujumi."},
+   {"t":"Vaqt bo‘yicha xavfsiz taqqoslash","d":"<code>hmac.compare_digest</code> — natija qayerda farq qilishidan qat’i nazar bir xil vaqt sarflaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Biznes jarayonining autentifikatsiya bosqichini xavfsiz loyihalash va dasturlash: parol siyosati, tuzli xeshlash, urinishlarni cheklash, ikkinchi omil (TOTP), token tekshiruvi va audit jurnali yaxlitligini amalda qo‘llash ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Kompyuter, brauzer (shu sahifadagi Python muhiti)</li><li>Python standart modullari: <code>hashlib</code>, <code>hmac</code>, <code>base64</code>, <code>json</code>, <code>struct</code>, <code>secrets</code></li><li>Telefonda autentifikator ilovasi (ixtiyoriy, TOTP’ni sinash uchun)</li><li>13-ma’ruza materiallari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatma va parol kuchi kalkulyatori</div><p>Kamida 5 ta parolni sinab, natijalarni jadvalga yozing.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq: TOTP ichidan</div><p>Kodning har bir qadamini kuzating.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–7</div><p>Har biri Tekshirish tugmasidan o‘tsin.</p></li>
+    <li><div class="st-title">Boss: xavfsiz login xizmati</div><p>Ro‘yxatdan o‘tish, kirish, bloklash va parolni almashtirish.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi talablar bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, «Ro‘yxatdan o‘tish va kirish» jarayonining BPMN diagrammasi (2FA va bloklash shlyuzlari bilan)</li>
+    <li data-pts="1">Parol kuchi tajribasi jadvali (5 ta parol, entropiya, hujum stsenariylari) va xulosa</li>
+    <li data-pts="1">Parol siyosati, xeshlash va tekshirish kodlari, test natijalari</li>
+    <li data-pts="1">TOTP va JWT tekshiruvi kodlari, RFC test vektorlari bilan solishtirish</li>
+    <li data-pts="1">Boss kodi va xavfsizlik bo‘yicha xulosa: qaysi hujumlarga qarshi qaysi nazorat qo‘llandi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">19.1-jadval. Autentifikatsiya bosqichidagi hujumlar va nazoratlar</div>
+  <table><thead><tr><th>Hujum</th><th>Mohiyati</th><th>Nazorat</th></tr></thead><tbody>
+    <tr><td>Onlayn parol terish</td><td>Login formasiga ko‘plab urinishlar</td><td>Urinishlarni cheklash, vaqtincha bloklash, CAPTCHA, MFA</td></tr>
+    <tr><td>Credential stuffing</td><td>Boshqa saytdan sizgan juftliklar</td><td>MFA, sizgan parollar ro‘yxati bilan tekshirish, anomaliya monitoringi</td></tr>
+    <tr><td>Oflayn buzish</td><td>Sizgan xeshlar ustida GPU bilan hisob</td><td>Noyob tuz + sekin funksiya (Argon2id, bcrypt, scrypt, PBKDF2)</td></tr>
+    <tr><td>Fishing</td><td>Soxta sahifa parol va kodni so‘raydi</td><td>FIDO2/passkey, foydalanuvchi ta’limi, domen tekshiruvi</td></tr>
+    <tr><td>Token o‘g‘irlash / soxtalashtirish</td><td>JWT payload’ini o‘zgartirish, alg: none</td><td>Imzo, alg, exp, aud tekshiruvi; qisqa muddat; HttpOnly cookie</td></tr>
+    <tr><td>Izlarni yashirish</td><td>Audit jurnalini tahrirlash</td><td>Append-only jurnal, xesh-zanjir, alohida SIEM</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Zamonaviy parol siyosati</span><p>Zamonaviy tavsiyalar (masalan, AQShning NIST SP 800-63B qo‘llanmasi) eski «har 30 kunda almashtiring» va «albatta katta harf + belgi» qoidalaridan voz kechib, <b>uzunlik</b>, <b>sizib chiqqan va keng tarqalgan parollar ro‘yxati bilan tekshirish</b> va MFA’ga urg‘u beradi. Bu laboratoriyada o‘quv maqsadida toifalarni ham tekshiramiz, lekin hisobotda zamonaviy yondashuvni ham muhokama qiling.</p></div>
+
+  <h3>Trenajyor: parol kuchi va hujum vaqti</h3>
+  <p>Parol yozing. Kalkulyator belgi to‘plami hajmini va <b>maksimal entropiya</b>ni (parol tasodifiy tanlangan deb faraz qilib) hisoblaydi va uch xil hujum uchun eng yomon holatdagi vaqtni baholaydi. Tezliklar — <b>o‘quv farazlari</b>, aniq uskuna o‘lchovi emas; maqsad — tartiblarni (soniya, yil, ming yil) solishtirish.</p>
+
+  <div class="card" id="a19-kuch">
+    <style>
+      #a19-kuch input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 1.05rem var(--f-mono)}
+      #a19-kuch .a19k-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+      #a19-kuch .a19k-g div{padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:.82rem}
+      #a19-kuch .a19k-g b{display:block;font:700 1.05rem var(--f-mono)}
+      #a19-kuch .a19k-bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+      #a19-kuch .a19k-bar i{display:block;height:100%;transition:width .3s}
+      #a19-kuch .a19k-w{margin-top:8px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+      #a19-kuch .a19k-w span{padding:5px 9px;border-radius:8px;background:rgba(217,119,6,.1);border-left:3px solid var(--warn)}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: Parol kuchi kalkulyatori</h4>
+    <input type="text" class="a19k-p" value="Andijon2026" aria-label="Parol" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:6px;font-size:.8rem"><button class="btn sm" type="button" data-v="123456">123456</button><button class="btn sm" type="button" data-v="Andijon2026">Andijon2026</button><button class="btn sm" type="button" data-v="P@ssw0rd">P@ssw0rd</button><button class="btn sm" type="button" data-v="olma-daryo-kitob-yulduz">olma-daryo-kitob-yulduz</button><button class="btn sm" type="button" data-v="x7#Qm!2vLp9$Tz">x7#Qm!2vLp9$Tz</button></div>
+    <div class="a19k-bar"><i class="a19k-bi"></i></div>
+    <div class="a19k-g"></div>
+    <div class="a19k-w"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-kuch'); if(!w) return;
+    var COMMON=['123456','123456789','12345678','password','qwerty','111111','123123','1234567890','qwerty123','password1','p@ssw0rd','admin','iloveyou','000000','abc123','parol','salom','salom123','andijon','toshkent','uzbekistan'];
+    var inp=w.querySelector('.a19k-p');
+    function fmt(s){ if(!isFinite(s)||s>3.15e16) return 'mlrd yildan ko‘p'; var u=[[31536000,'yil'],[86400,'kun'],[3600,'soat'],[60,'daqiqa'],[1,'soniya']]; if(s<1) return '1 soniyadan kam'; for(var i=0;i<u.length;i++){if(s>=u[i][0]){var v=s/u[i][0];return (v>=1000?Math.round(v).toLocaleString('uz'):v.toFixed(1))+' '+u[i][1];}} }
+    function run(){
+      var p=inp.value, pool=0, lo=/[a-z]/.test(p), up=/[A-Z]/.test(p), di=/[0-9]/.test(p), sp=/[^A-Za-z0-9]/.test(p);
+      pool=(lo?26:0)+(up?26:0)+(di?10:0)+(sp?33:0);
+      var H=p.length*Math.log2(Math.max(pool,1)), warn=[];
+      var low=p.toLowerCase(), base=low.replace(/[0-9!@#$%^&*._-]+$/,'').replace(/@/g,'a').replace(/0/g,'o').replace(/\$/g,'s');
+      var dict=COMMON.indexOf(low)>=0||COMMON.indexOf(base)>=0;
+      if(dict){warn.push('Keng tarqalgan parollar ro‘yxatida bor (yoki unga juda yaqin)! Lug‘at hujumi uni birinchi urinishlardayoq topadi — haqiqiy entropiya deyarli nol.');}
+      if(/(19|20)\d\d/.test(p)) warn.push('Yil ko‘rinishidagi qism bor — hujumchilar «so‘z + yil» shablonini birinchi sinaydi.');
+      if(/^[A-Z][a-z]+\d+$/.test(p)) warn.push('«Katta harf + so‘z + raqamlar» — eng keng tarqalgan shablon; formulaga ko‘ra entropiya yuqori ko‘rinsa ham, aslida ancha zaif.');
+      if(/(.)\1\1/.test(p)) warn.push('Bir belgi ketma-ket takrorlangan.');
+      if(p.length<12) warn.push('Uzunlik 12 dan kam. Uzunlik — eng samarali omil.');
+      var words=p.split(/[-_ .]+/).filter(Boolean), Hw=null;
+      if(words.length>=3&&words.every(function(x){return /^[A-Za-z‘’']+$/.test(x);})){Hw=words.length*Math.log2(7776);warn.push('Parol-ibora: '+words.length+' ta so‘z. Hujumchi belgilarni emas, so‘zlarni teradi: 7776 so‘zli lug‘atdan tasodifiy tanlangan deb faraz qilsak, ≈ '+Hw.toFixed(1)+' bit (belgi formulasidagi '+H.toFixed(0)+' bit emas). Shuning uchun so‘zlar tasodifiy va kamida 4–5 ta bo‘lsin.');}
+      var Heff=dict?1:(Hw!==null?Math.min(H,Hw):H), N=Math.pow(2,Heff);
+      var sc=[['Onlayn, cheklovsiz','sekundiga 100 urinish (faraz)',100],['Onlayn, bloklash bilan','soatiga 30 urinish (faraz)',30/3600],['Oflayn, tez xesh (MD5)','sekundiga 10¹⁰ (faraz)',1e10],['Oflayn, sekin xesh (PBKDF2 600k)','sekundiga 10⁴ (faraz)',1e4]];
+      var h='<div>Belgi to‘plami<b>'+pool+'</b>'+[lo?'a–z':'',up?'A–Z':'',di?'0–9':'',sp?'belgilar':''].filter(Boolean).join(', ')+'</div><div>Maks. entropiya<b>'+H.toFixed(1)+' bit</b>'+p.length+' × log₂('+pool+')'+(dict?' → amalda ~0':(Hw!==null?' → so‘zlar bo‘yicha ≈ '+Heff.toFixed(1):''))+'</div>';
+      sc.forEach(function(s){h+='<div>'+s[0]+'<b>'+fmt(N/s[2])+'</b>'+s[1]+'</div>';});
+      w.querySelector('.a19k-g').innerHTML=h;
+      var pct=Math.min(100,Heff/100*100), bi=w.querySelector('.a19k-bi'); bi.style.width=pct+'%'; bi.style.background=Heff<40?'var(--bad)':(Heff<70?'var(--warn)':'var(--ok)');
+      w.querySelector('.a19k-w').innerHTML=warn.map(function(x){return '<span>'+x+'</span>';}).join('');
+    }
+    inp.addEventListener('input',run);
+    w.querySelectorAll('button[data-v]').forEach(function(b){b.addEventListener('click',function(){inp.value=b.getAttribute('data-v');run();});});
+    run();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Xulosa chiqaring</span><p>«Andijon2026» va «olma-daryo-kitob-yulduz»ni solishtiring. Keyin bir xil parol uchun «tez xesh» va «sekin xesh» qatorlarini solishtiring: sekin funksiya parolni o‘zgartirmaydi, lekin oflayn hujumni ming-million barobar qimmatlashtiradi. Onlayn hujumni esa bloklash va MFA to‘xtatadi.</p></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik va autentifikatsiya" data-sub="19.1-ish">
+  <h2>Biznes jarayonlari xavfsizligini ta’minlash va autentifikatsiya</h2>
+  <p class="lead-p">Ob’ekt — «Uzum»ga o‘xshash internet-do‘kon va uning to‘lov jarayoni. BPMN’da «Kirish» kichik jarayoni: login/parol → bloklanganlikni tekshirish → xesh taqqoslash → (shlyuz) 2FA kerakmi → TOTP tekshiruvi → token berish → audit yozuvi. Har bir vazifani alohida funksiya sifatida yozamiz.</p>
+
+  <h3>Namunaviy topshiriq. TOTP ichidan qarash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Umumiy kalit</div><p>Ro‘yxatdan o‘tishda server tasodifiy kalit yaratadi va uni QR-kod orqali telefonga beradi (odatda Base32 ko‘rinishida). Biz RFC 6238 test kaliti — ASCII <code>12345678901234567890</code> dan foydalanamiz.</p></li>
+    <li><div class="st-title">Vaqt qadami</div><p><code>T = unix_vaqt // 30</code> va 8 baytli katta-endian butun songa o‘giriladi: <code>struct.pack("&gt;Q", T)</code>.</p></li>
+    <li><div class="st-title">HMAC-SHA1</div><p><code>h = HMAC-SHA1(kalit, T_bayt)</code> — 20 bayt.</p></li>
+    <li><div class="st-title">Dinamik qirqish</div><p><code>offset = h[-1] &amp; 0x0F</code>; <code>h[offset:offset+4]</code> dan 31 bitli son olinadi (<code>&amp; 0x7FFFFFFF</code>).</p></li>
+    <li><div class="st-title">Raqamlar</div><p><code>kod = son % 10**6</code>, oldiga nollar bilan 6 xonaga to‘ldiriladi. Server ±1 qadam (soat farqi) ham qabul qilishi mumkin.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: TOTP qadamlari" data-desc="RFC 6238 ilovasidagi test vektori: T = 59 soniya uchun 8 xonali kod 94287082 bo‘lishi kerak. Ishga tushirib, oraliq qiymatlarni kuzating.">
+  <script type="text/plain" class="kod">
+import hmac, hashlib, struct
+
+kalit = b"12345678901234567890"
+vaqt = 59
+T = vaqt // 30
+T_bayt = struct.pack(">Q", T)
+h = hmac.new(kalit, T_bayt, hashlib.sha1).digest()
+offset = h[-1] & 0x0F
+son = struct.unpack(">I", h[offset:offset + 4])[0] & 0x7FFFFFFF
+
+print("T =", T, "->", T_bayt.hex())
+print("HMAC-SHA1 =", h.hex())
+print("offset =", offset, "| 4 bayt:", h[offset:offset + 4].hex())
+print("8 xonali kod:", str(son % 10**8).zfill(8), "(RFC: 94287082)")
+print("6 xonali kod:", str(son % 10**6).zfill(6))
+  </script></div>
+
+  <h3>Jonli autentifikator</h3>
+  <p>Xuddi shu algoritm brauzerda JavaScript’da (Web Crypto API) ishlaydi. Bu — telefoningizdagi autentifikator ilovasining «ichki ko‘rinishi». Kalitni o‘zgartirsangiz, kod ham o‘zgaradi; har 30 soniyada yangilanadi.</p>
+  <div class="card" id="a19-totp">
+    <style>
+      #a19-totp .a19t-g{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center}
+      @media (max-width:640px){#a19-totp .a19t-g{grid-template-columns:1fr}}
+      #a19-totp .a19t-ph{border-radius:22px;padding:18px;background:#0B1020;color:#CFFFE3;text-align:center;border:3px solid #1B2440}
+      #a19-totp .a19t-code{font:800 2.1rem var(--f-mono);letter-spacing:4px}
+      #a19-totp .a19t-ring{height:6px;border-radius:9px;background:#1B2440;overflow:hidden;margin-top:8px}
+      #a19-totp .a19t-ring i{display:block;height:100%;background:#2DD4BF}
+      #a19-totp pre{margin:0;padding:10px;border-radius:10px;background:var(--surface-2);font:12px/1.6 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+      #a19-totp input{width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .9rem var(--f-mono);margin-bottom:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-telefon: Autentifikator (TOTP, SHA-1, 30 s, 6 raqam)</h4>
+    <div class="a19t-g">
+      <div class="a19t-ph"><div style="font-size:.75rem;color:#7A84A8">do‘kon.uz · aziz</div><div class="a19t-code">------</div><div class="a19t-ring"><i class="a19t-ri"></i></div><div class="a19t-s" style="font-size:.75rem;margin-top:4px"></div></div>
+      <div><label style="font-size:.85rem">Umumiy kalit (ASCII)<input type="text" class="a19t-k" value="12345678901234567890" spellcheck="false"></label><pre class="a19t-pre">Hisoblanmoqda…</pre></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-totp'); if(!w) return;
+    var pre=w.querySelector('.a19t-pre');
+    if(!(window.crypto&&crypto.subtle)){pre.textContent='Brauzeringiz Web Crypto API’ni qo‘llamaydi (HTTPS yoki localhost kerak). Yuqoridagi Python namunasidan foydalaning.';return;}
+    function hex(b){return Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+    var last=-1;
+    function tick(){
+      var now=Math.floor(Date.now()/1000), T=Math.floor(now/30), left=30-now%30;
+      w.querySelector('.a19t-ri').style.width=(left/30*100)+'%'; w.querySelector('.a19t-s').textContent=left+' s qoldi';
+      if(T===last) return; last=T;
+      var key=new TextEncoder().encode(w.querySelector('.a19t-k').value||' '), msg=new Uint8Array(8), t=T;
+      for(var i=7;i>=0;i--){msg[i]=t%256;t=Math.floor(t/256);}
+      crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-1'},false,['sign']).then(function(k){return crypto.subtle.sign('HMAC',k,msg);}).then(function(sig){
+        var h=new Uint8Array(sig), off=h[19]&15, num=((h[off]&127)<<24|h[off+1]<<16|h[off+2]<<8|h[off+3])>>>0, code=String(num%1000000).padStart(6,'0');
+        w.querySelector('.a19t-code').textContent=code;
+        pre.textContent='unix vaqt   = '+now+'\nT = vaqt//30 = '+T+'\nT (8 bayt)   = '+hex(msg)+'\nHMAC-SHA1    = '+hex(h)+'\noffset       = h[19] & 0x0F = '+off+'\n4 bayt       = '+hex(h.slice(off,off+4))+'\n31 bit son   = '+num+'\nkod          = '+num+' mod 10^6 = '+code;
+      });
+    }
+    w.querySelector('.a19t-k').addEventListener('input',function(){last=-1;tick();});
+    tick(); setInterval(tick,1000);
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Bir xil parol, turli tuz","task":"<pre class=\"code\">import hashlib\nh1 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-1\", 1000)\nh2 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-2\", 1000)\nprint(h1 == h2)</pre>","predict":{"q":"Nima chiqadi?","o":["True","False","Xato","None"],"a":1},"result":"<code>False</code>","why":"Tuz xesh kirishining bir qismi: tuz o‘zgarsa, xesh butunlay o‘zgaradi.","more":"Shuning uchun tekshirishda aynan saqlangan tuz ishlatiladi."},
+   {"t":"Iteratsiyalar soni","task":"<p>Xuddi shu parol va tuz, lekin 1000 va 1001 iteratsiya bilan xeshlandi.</p>","predict":{"q":"Xeshlar bir xilmi?","o":["Ha","Yo‘q","Faqat birinchi baytlari","Xato"],"a":1},"result":"<b>Yo‘q</b>","why":"Iteratsiyalar soni — algoritm parametri; shuning uchun u ham saqlangan yozuvda (<code>pbkdf2_sha256$1000$tuz$xesh</code>) yoziladi.","more":"Parametrni saqlash keyinchalik iteratsiyalarni oshirish (migratsiya) imkonini beradi."},
+   {"t":"Base64url va imzo","task":"<p>JWT payload’ida <code>\"role\":\"inspektor\"</code> ni <code>\"role\":\"admin\"</code> ga almashtirib, imzoni o‘zgartirmasdan yubordingiz.</p>","predict":{"q":"To‘g‘ri sozlangan server nima qiladi?","o":["Qabul qiladi","Rad etadi — imzo mos kelmaydi","Rolni avtomatik tuzatadi","Tokenni yangilaydi"],"a":1},"result":"<b>Rad etadi</b>","why":"Imzo header va payload’dan kalit bilan hisoblanadi: bitta belgi o‘zgarsa, imzo mos kelmaydi.","more":"Faqat imzoni tekshirmaydigan yoki alg: none’ni qabul qiladigan server aldanadi."},
+   {"t":"TOTP oynasi","task":"<p>Telefon soati serverdan 40 soniya orqada. Server faqat joriy qadamni qabul qiladi.</p>","predict":{"q":"Kod qabul qilinadimi?","o":["Doim","Ko‘pincha yo‘q — T qadami farq qiladi","Faqat tunda","Kod umuman vaqtga bog‘liq emas"],"a":1},"result":"<b>Ko‘pincha yo‘q</b>","why":"40 s farq — kamida bitta 30 s qadam farqi. Amalda server ±1 qadamni qabul qiladi va qurilma soatini sinxronlash tavsiya etiladi.","more":"Lekin oynani juda keng qilish — kodni qayta ishlatish xavfini oshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq — kirish jarayonining 7 ta vazifasi. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Parol siyosati validatori" data-stdin="aziz\nAndijon2026" data-desc="Kiritiladi: login va parol. Qoidalar tartib bilan tekshiriladi va har bir buzilgan qoida alohida qatorda chiqadi: «Kamida 12 belgi», «Kichik harf yo‘q», «Katta harf yo‘q», «Raqam yo‘q», «Maxsus belgi yo‘q» (harf yoki raqam bo‘lmagan belgi), «Parolda login bor» (katta-kichik harfga qaramay), «Keng tarqalgan parol» (QORA ro‘yxatdagi, kichik harflarda). Hammasi bajarilsa — «Parol mos».">
+  <script type="text/plain" class="kod">
+QORA = {"123456", "qwerty", "password", "parol123", "salom123", "andijon2026", "p@ssw0rd123!"}
+login = input()
+parol = input()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nAndijon2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nKeng tarqalgan parol"},{"in":"aziz\nKitob-Daryo-2026!","out":"Parol mos"},{"in":"malika\nmalika_2026_PAROL","out":"Parolda login bor","nom":"login ichida"},{"in":"bobur\nqisqa","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q"},{"in":"x\nP@SSW0RD123!","out":"Kichik harf yo‘q\nKeng tarqalgan parol","nom":"qora ro‘yxat (registrsiz)"}]</script>
+  <script type="text/plain" class="yechim">
+QORA = {"123456", "qwerty", "password", "parol123", "salom123", "andijon2026", "p@ssw0rd123!"}
+login = input()
+parol = input()
+xatolar = []
+if len(parol) < 12:
+    xatolar.append("Kamida 12 belgi")
+if not any(c.islower() for c in parol):
+    xatolar.append("Kichik harf yo‘q")
+if not any(c.isupper() for c in parol):
+    xatolar.append("Katta harf yo‘q")
+if not any(c.isdigit() for c in parol):
+    xatolar.append("Raqam yo‘q")
+if all(c.isalnum() for c in parol):
+    xatolar.append("Maxsus belgi yo‘q")
+if login.lower() in parol.lower():
+    xatolar.append("Parolda login bor")
+if parol.lower() in QORA:
+    xatolar.append("Keng tarqalgan parol")
+print("\n".join(xatolar) if xatolar else "Parol mos")
+  </script></div>
+
+  <div class="w-py" data-title="2. Tuzli xeshlash (PBKDF2)" data-stdin="Andijon#2026\na1b2c3d4e5f60718\n1000" data-desc="Kiritiladi: parol, tuz (hex) va iteratsiyalar soni. hashlib.pbkdf2_hmac(«sha256», …) bilan xeshlab, saqlash formatida chiqaring: pbkdf2_sha256$ITER$TUZ$XESH (xesh — hex).">
+  <script type="text/plain" class="kod">
+import hashlib
+parol = input()
+tuz = input()
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon#2026\na1b2c3d4e5f60718\n1000","out":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4"},{"in":"Andijon#2026\nffffffffffffffff\n1000","out":"pbkdf2_sha256$1000$ffffffffffffffff$6c5a2058c1bd1d646b6f1c55ab3e5164204cbe5f682063e2414c482618b56cd7","nom":"boshqa tuz — boshqa xesh"},{"in":"Salom123!\n0123456789abcdef\n2000","out":"pbkdf2_sha256$2000$0123456789abcdef$58b1139a6f95ab427f0f945c0102e262e7a7c4c3686adef9821a1ef6ef820f2b"}]</script>
+  <script type="text/plain" class="yechim">
+import hashlib
+parol = input()
+tuz = input()
+n = int(input())
+x = hashlib.pbkdf2_hmac("sha256", parol.encode(), bytes.fromhex(tuz), n).hex()
+print(f"pbkdf2_sha256${n}${tuz}${x}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Saqlangan yozuv bilan tekshirish" data-stdin="pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026" data-desc="Kiritiladi: saqlangan yozuv va foydalanuvchi kiritgan parol. Yozuv 4 qismdan iborat bo‘lmasa yoki algoritm pbkdf2_sha256 bo‘lmasa — «FORMAT XATO». Aks holda xeshni qayta hisoblab, hmac.compare_digest bilan solishtiring: «TO‘G‘RI» yoki «NOTO‘G‘RI».">
+  <script type="text/plain" class="kod">
+import hashlib, hmac
+yozuv = input()
+parol = input()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026","out":"TO‘G‘RI"},{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nandijon#2026","out":"NOTO‘G‘RI","nom":"bitta harf farqi"},{"in":"md5$5f4dcc3b5aa765d61d8327deb882cf99\npassword","out":"FORMAT XATO","nom":"eski MD5 yozuv"},{"in":"pbkdf2_sha256$1000$00ff00ff00ff00ff$6b8a5a301d7b1b9e71614ea84446ccddec28bba14713e94703e3013f8bd1cc9c\nqwerty","out":"TO‘G‘RI"}]</script>
+  <script type="text/plain" class="yechim">
+import hashlib, hmac
+yozuv = input()
+parol = input()
+q = yozuv.split("$")
+if len(q) != 4 or q[0] != "pbkdf2_sha256":
+    print("FORMAT XATO")
+else:
+    _, n, tuz, saqlangan = q
+    x = hashlib.pbkdf2_hmac("sha256", parol.encode(), bytes.fromhex(tuz), int(n)).hex()
+    print("TO‘G‘RI" if hmac.compare_digest(x, saqlangan) else "NOTO‘G‘RI")
+  </script></div>
+
+  <div class="w-py" data-title="4. Brute-force himoyasi" data-stdin="8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1" data-desc="Birinchi qatorda n, keyin n ta urinish: «vaqt(s) login natija(1 — parol to‘g‘ri, 0 — xato)», vaqt bo‘yicha o‘sib boradi (boshqa foydalanuvchilar aralash). Qoidalar: agar foydalanuvchi bloklangan bo‘lsa (vaqt &lt; blok_tugashi) — «vaqt login BLOK». To‘g‘ri parol — «vaqt login OK», xato hisoblagichi nolga tushadi. Xato parol — oxirgi 300 soniya ichidagi xatolar (shu bilan) hisoblanadi; 5 taga yetsa, foydalanuvchi 900 s ga bloklanadi va «vaqt login FAIL BLOKLANDI», aks holda «vaqt login FAIL». Blok tugagach xatolar hisobi yangidan boshlanadi.">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1","out":"0 aziz FAIL\n10 aziz FAIL\n20 aziz FAIL\n30 aziz FAIL\n40 aziz FAIL BLOKLANDI\n50 aziz BLOK\n1000 aziz OK\n60 malika OK","nom":"5 xato → blok"},{"in":"7\n0 bobur 0\n100 bobur 0\n200 bobur 0\n310 bobur 0\n400 bobur 0\n420 bobur 0\n450 bobur 0","out":"0 bobur FAIL\n100 bobur FAIL\n200 bobur FAIL\n310 bobur FAIL\n400 bobur FAIL\n420 bobur FAIL\n450 bobur FAIL BLOKLANDI","nom":"300 s oynasi: eski xatolar unutiladi"},{"in":"5\n0 sardor 0\n5 sardor 0\n6 sardor 1\n7 sardor 0\n8 sardor 0","out":"0 sardor FAIL\n5 sardor FAIL\n6 sardor OK\n7 sardor FAIL\n8 sardor FAIL","nom":"OK hisoblagichni nolga tushiradi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+xatolar = {}
+blok = {}
+for _ in range(n):
+    t, login, ok = input().split()
+    t = int(t)
+    if t < blok.get(login, -1):
+        print(t, login, "BLOK")
+        continue
+    if ok == "1":
+        xatolar[login] = []
+        print(t, login, "OK")
+        continue
+    l = [x for x in xatolar.get(login, []) if t - x < 300] + [t]
+    if len(l) >= 5:
+        blok[login] = t + 900
+        xatolar[login] = []
+        print(t, login, "FAIL BLOKLANDI")
+    else:
+        xatolar[login] = l
+        print(t, login, "FAIL")
+  </script></div>
+
+  <div class="w-py" data-title="5. TOTP generatori (RFC 6238)" data-stdin="12345678901234567890\n59\n8" data-desc="Kiritiladi: umumiy kalit (ASCII matn), unix vaqt va raqamlar soni (6 yoki 8). Qadam — 30 s, HMAC-SHA1. Kodni oldiga nollar qo‘shib chiqaring. Testlar RFC 6238 rasmiy vektorlari asosida.">
+  <script type="text/plain" class="kod">
+import hmac, hashlib, struct
+kalit = input().encode()
+vaqt = int(input())
+d = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12345678901234567890\n59\n8","out":"94287082","nom":"RFC: T=59"},{"in":"12345678901234567890\n1111111109\n8","out":"07081804","nom":"RFC: oldida 0"},{"in":"12345678901234567890\n1234567890\n8","out":"89005924"},{"in":"12345678901234567890\n2000000000\n8","out":"69279037"},{"in":"12345678901234567890\n1111111111\n6","out":"050471","nom":"6 xonali"},{"in":"ANDIJON2026SECRET\n1795852800\n6","out":"730194"}]</script>
+  <script type="text/plain" class="yechim">
+import hmac, hashlib, struct
+kalit = input().encode()
+vaqt = int(input())
+d = int(input())
+h = hmac.new(kalit, struct.pack(">Q", vaqt // 30), hashlib.sha1).digest()
+o = h[-1] & 0x0F
+son = struct.unpack(">I", h[o:o + 4])[0] & 0x7FFFFFFF
+print(str(son % 10**d).zfill(d))
+  </script></div>
+
+  <div class="w-py" data-title="6. JWT (HS256) tekshiruvchisi" data-stdin="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100" data-desc="Kiritiladi: token, maxfiy kalit, joriy unix vaqt. Tekshiruv tartibi: 3 qism bo‘lmasa — «RAD: format»; header’dagi alg HS256 bo‘lmasa — «RAD: alg»; imzo (HMAC-SHA256, base64url, «=»siz) mos kelmasa — «RAD: imzo»; vaqt ≥ exp bo‘lsa — «RAD: muddati o‘tgan»; aks holda «YAROQLI: sub=…, role=…».">
+  <script type="text/plain" class="kod">
+import base64, json, hmac, hashlib
+token = input()
+kalit = input()
+hozir = int(input())
+
+def b64d(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+def b64e(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100","out":"YAROQLI: sub=u1024, role=inspektor"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.J-tUZ6gao78akvi-gtEvuyyWqhhisdNLr4RjYbYTGIo\nlab-sir-19\n1795853100","out":"RAD: imzo","nom":"boshqa kalit bilan imzolangan «admin»"},{"in":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.\nlab-sir-19\n1795853100","out":"RAD: alg","nom":"alg: none"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NzciLCJyb2xlIjoia2Fzc2lyIiwiZXhwIjoxNzk1ODUwMDAwfQ.UQPSH4MvNV2zANoi4iWQA4-peNudgqPtvcVpQcLFo_c\nlab-sir-19\n1795853100","out":"RAD: muddati o‘tgan"},{"in":"abc.def\nlab-sir-19\n1","out":"RAD: format"}]</script>
+  <script type="text/plain" class="yechim">
+import base64, json, hmac, hashlib
+token = input()
+kalit = input()
+hozir = int(input())
+
+def b64d(s):
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+def b64e(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+q = token.split(".")
+if len(q) != 3:
+    print("RAD: format")
+else:
+    h = json.loads(b64d(q[0]))
+    p = json.loads(b64d(q[1]))
+    kutilgan = b64e(hmac.new(kalit.encode(), (q[0] + "." + q[1]).encode(), hashlib.sha256).digest())
+    if h.get("alg") != "HS256":
+        print("RAD: alg")
+    elif not hmac.compare_digest(kutilgan, q[2]):
+        print("RAD: imzo")
+    elif hozir >= p["exp"]:
+        print("RAD: muddati o‘tgan")
+    else:
+        print(f"YAROQLI: sub={p['sub']}, role={p['role']}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Audit jurnali yaxlitligi" data-stdin="4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8" data-desc="Birinchi qatorda n, keyin n ta yozuv: «matn|xesh». Har bir yozuv xeshi = sha256(oldingi_xesh + matn) (hex), birinchi yozuv uchun oldingi_xesh = 64 ta «0». Saqlangan xesh bilan solishtiring: hammasi mos bo‘lsa — «Jurnal butun», aks holda birinchi mos kelmagan yozuv raqamini (1 dan boshlab) — «Buzilgan: k-yozuv». Muhim: keyingi yozuv uchun oldingi_xesh sifatida SAQLANGAN xesh olinadi.">
+  <script type="text/plain" class="kod">
+import hashlib
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Jurnal butun"},{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;772|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Buzilgan: 3-yozuv","nom":"matn o‘zgartirilgan"},{"in":"2\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|0000000000000000000000000000000000000000000000000000000000000000","out":"Buzilgan: 2-yozuv","nom":"xesh almashtirilgan"},{"in":"1\n09:01;aziz;logout|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c","out":"Buzilgan: 1-yozuv"}]</script>
+  <script type="text/plain" class="yechim">
+import hashlib
+n = int(input())
+oldingi = "0" * 64
+natija = "Jurnal butun"
+for i in range(1, n + 1):
+    matn, xesh = input().rsplit("|", 1)
+    if natija == "Jurnal butun" and hashlib.sha256((oldingi + matn).encode()).hexdigest() != xesh:
+        natija = f"Buzilgan: {i}-yozuv"
+    oldingi = xesh
+print(natija)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>random</code> moduli bilan tuz yoki token yaratish</td><td>Bashorat qilinadigan qiymatlar</td><td><code>secrets.token_bytes</code>, <code>secrets.token_urlsafe</code></td></tr>
+    <tr><td>Xeshni <code>==</code> bilan solishtirish</td><td>Nazariy timing-hujum</td><td><code>hmac.compare_digest</code></td></tr>
+    <tr><td>Iteratsiyalar sonini saqlamaslik</td><td>Keyin parametrni oshirib bo‘lmaydi</td><td><code>algoritm$iter$tuz$xesh</code> formati</td></tr>
+    <tr><td>«Login yoki parol xato» o‘rniga «Bunday login yo‘q»</td><td>Foydalanuvchilar ro‘yxatini aniqlash (enumeration)</td><td>Bir xil umumiy xabar</td></tr>
+    <tr><td>TOTP kodini qayta ishlatishga ruxsat</td><td>Ushlab olingan kod shu oynada yana ishlaydi</td><td>Ishlatilgan T qadamini eslab qolish</td></tr>
+    <tr><td>JWT’da alg’ni token header’idan olish</td><td>alg: none yoki algoritm almashtirish hujumi</td><td>Kutilgan algoritm serverda qat’iy belgilanadi</td></tr>
+    <tr><td>Bloklashni faqat login bo‘yicha qilish</td><td>Hujumchi har xil loginlarni sinaydi (password spraying)</td><td>IP va qurilma bo‘yicha ham cheklash, anomaliya monitoringi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: parol tekshiruvchi" data-stdin="Andijon#2026\npbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4" data-desc="Dastur parol va saqlangan yozuvni o‘qib, «TO‘G‘RI» yoki «NOTO‘G‘RI» chiqarishi kerak. 4 ta xato bor (biri — xavfsizlik xatosi: taqqoslash usuli).">
+  <script type="text/plain" class="kod">
+import hashlib, hmac
+parol = input()
+yozuv = input()
+alg, n, tuz, saqlangan = yozuv.split("$")
+x = hashlib.pbkdf2_hmac("sha256", parol, tuz.encode(), n).hex()
+if x == saqlangan:
+    print("TO‘G‘RI")
+else:
+    print("NOTO‘G‘RI")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon#2026\npbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4","out":"TO‘G‘RI"},{"in":"Andijon#2025\npbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4","out":"NOTO‘G‘RI"}]</script>
+  <script type="text/plain" class="yechim">
+import hashlib, hmac
+parol = input()
+yozuv = input()
+alg, n, tuz, saqlangan = yozuv.split("$")
+x = hashlib.pbkdf2_hmac("sha256", parol.encode(), bytes.fromhex(tuz), int(n)).hex()
+if hmac.compare_digest(x, saqlangan):
+    print("TO‘G‘RI")
+else:
+    print("NOTO‘G‘RI")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: xavfsiz login xizmati</h3>
+    <p>Internet-do‘kon uchun kichik autentifikatsiya xizmati. Birinchi qatorda buyruqlar soni k, keyin k ta buyruq: <span class="xp">+70 XP</span></p>
+    <ul>
+      <li><code>REG login parol</code> — ro‘yxatdan o‘tish. Login band bo‘lsa — «XATO: login band»; parol 10 belgidan qisqa yoki unda raqam yo‘q — «XATO: zaif parol»; aks holda parolni <b>tasodifiy 16 baytli tuz</b> (<code>secrets</code>) va PBKDF2-SHA256 (1000 iteratsiya) bilan saqlang va «OK» chiqaring.</li>
+      <li><code>LOGIN login parol vaqt</code> — kirish. Login yo‘q yoki parol xato — «XATO: login yoki parol» (bir xil xabar!). Ketma-ket 3 ta xatodan keyin hisob 60 soniyaga bloklanadi: bloklangan paytda har qanday urinish — «BLOK» (parol tekshirilmaydi). To‘g‘ri parol — «OK», xatolar hisobi nolga tushadi. Blok tugagach hisob ham nolga tushadi.</li>
+      <li><code>PASS login eski yangi</code> — parolni almashtirish: eski parol xato — «XATO: login yoki parol»; yangi parol zaif — «XATO: zaif parol»; yangi parol eskisi bilan bir xil — «XATO: eski parol»; aks holda yangi tuz bilan saqlab «OK».</li>
+      <li><code>CHECK</code> — saqlangan barcha yozuvlarda birorta ham ochiq parol yo‘qligini tekshirib, «Ochiq parol yo‘q» chiqaring (ya’ni saqlanganlar — faqat tuz va xesh).</li>
+    </ul>
+    <div class="w-py" data-title="Xavfsiz login xizmati" data-rows="24" data-stdin="9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK">
+    <script type="text/plain" class="kod">
+import hashlib, hmac, secrets
+baza = {}   # login -> {"tuz": bytes, "xesh": str, "xato": 0, "blok": 0}
+k = int(input())
+for _ in range(k):
+    q = input().split()
+    # buyruqlarni qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK","out":"XATO: zaif parol\nOK\nXATO: login band\nXATO: login yoki parol\nOK\nXATO: login yoki parol\nXATO: eski parol\nOK\nOchiq parol yo‘q","nom":"asosiy ssenariy"},{"in":"8\nREG malika Kitob2026kitob\nLOGIN malika x 0\nLOGIN malika y 10\nLOGIN malika z 20\nLOGIN malika Kitob2026kitob 30\nLOGIN malika Kitob2026kitob 79\nLOGIN malika Kitob2026kitob 80\nLOGIN malika z 81","out":"OK\nXATO: login yoki parol\nXATO: login yoki parol\nXATO: login yoki parol\nBLOK\nBLOK\nOK\nXATO: login yoki parol","nom":"bloklash va blokdan chiqish"},{"in":"5\nREG b uzunparolsiz\nREG b Uzunparol1\nPASS b Uzunparol1 qisqa\nPASS b xato Yangiparol2\nLOGIN b Uzunparol1 3","out":"XATO: zaif parol\nOK\nXATO: zaif parol\nXATO: login yoki parol\nOK"}]</script>
+    <script type="text/plain" class="yechim">
+import hashlib, hmac, secrets
+baza = {}
+
+def xesh(parol, tuz):
+    return hashlib.pbkdf2_hmac("sha256", parol.encode(), tuz, 1000).hex()
+
+def zaif(p):
+    return len(p) < 10 or not any(c.isdigit() for c in p)
+
+def tekshir(login, parol):
+    u = baza.get(login)
+    return u is not None and hmac.compare_digest(xesh(parol, u["tuz"]), u["xesh"])
+
+def saqla(login, parol):
+    tuz = secrets.token_bytes(16)
+    u = baza.setdefault(login, {"xato": 0, "blok": 0})
+    u["tuz"], u["xesh"] = tuz, xesh(parol, tuz)
+
+ochiqlar = set()
+k = int(input())
+for _ in range(k):
+    q = input().split()
+    if q[0] == "REG":
+        ochiqlar.add(q[2])
+        if q[1] in baza:
+            print("XATO: login band")
+        elif zaif(q[2]):
+            print("XATO: zaif parol")
+        else:
+            saqla(q[1], q[2])
+            print("OK")
+    elif q[0] == "LOGIN":
+        login, parol, t = q[1], q[2], int(q[3])
+        u = baza.get(login)
+        if u and t < u["blok"]:
+            print("BLOK")
+            continue
+        if u and u["blok"] and t >= u["blok"]:
+            u["blok"] = 0
+            u["xato"] = 0
+        if tekshir(login, parol):
+            u["xato"] = 0
+            print("OK")
+        else:
+            if u:
+                u["xato"] += 1
+                if u["xato"] >= 3:
+                    u["blok"] = t + 60
+            print("XATO: login yoki parol")
+    elif q[0] == "PASS":
+        login, eski, yangi = q[1], q[2], q[3]
+        ochiqlar.add(yangi)
+        if not tekshir(login, eski):
+            print("XATO: login yoki parol")
+        elif zaif(yangi):
+            print("XATO: zaif parol")
+        elif yangi == eski:
+            print("XATO: eski parol")
+        else:
+            saqla(login, yangi)
+            print("OK")
+    else:
+        topildi = any(p in str(v) for v in baza.values() for p in ochiqlar)
+        print("Ochiq parol topildi!" if topildi else "Ochiq parol yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Parol xeshini saqlash formatida nima uchun iteratsiyalar soni ham yoziladi?","o":["Keyinchalik parametrni oshirish va eski yozuvlarni to‘g‘ri tekshirish uchun","Xeshni qisqartirish uchun","Parolni tiklash uchun","Bu majburiy emas va zararli"],"a":0,"e":"Har bir yozuv o‘z parametrlari bilan tekshiriladi; migratsiya mumkin bo‘ladi."},
+   {"q":"RFC 6238 bo‘yicha T = 59 s, kalit 12345678901234567890 uchun 8 xonali TOTP?","o":["94287082","07081804","89005924","00000059"],"a":0,"e":"Bu — standartning rasmiy test vektori."},
+   {"q":"JWT tekshiruvida alg qayerdan olinishi kerak?","o":["Server konfiguratsiyasidan (kutilgan algoritm)","Token header’idan","Foydalanuvchidan","Payload’dan"],"a":0,"e":"Header’ga ishonish — alg: none va almashtirish hujumlariga yo‘l."},
+   {"q":"Login formasida «Bunday foydalanuvchi mavjud emas» xabarining xavfi?","o":["Hujumchi mavjud loginlarni aniqlaydi (enumeration)","Hech qanday xavf yo‘q","Parol ochiq ko‘rinadi","Server sekinlashadi"],"a":0,"e":"Umumiy xabar: «Login yoki parol xato»."},
+   {"q":"Xesh-zanjirli jurnalda 3-yozuv matni o‘zgartirildi. Tekshiruv birinchi bo‘lib qaysi yozuvda xato beradi?","o":["3-yozuvda","1-yozuvda","Oxirgi yozuvda","Hech qayerda"],"a":0,"e":"3-yozuvning qayta hisoblangan xeshi saqlanganiga mos kelmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nima uchun parollar shifrlanmaydi, balki xeshlanadi?</summary><p>Shifr qaytariladi — kalit sizsa, barcha parollar ochiladi. Xesh bir tomonlama; tekshirish uchun parolni qayta tiklash shart emas.</p></details>
+    <details class="qa"><summary>Tuz qanday hujumlardan himoya qiladi va qanday hujumdan himoya qilmaydi?</summary><p>Rainbow jadvallar va bir xil parollarni birdaniga topishdan himoya qiladi; bitta oddiy parolni maqsadli terishdan himoya qilmaydi — bunga sekin funksiya va kuchli parol kerak.</p></details>
+    <details class="qa"><summary>PBKDF2, bcrypt, scrypt va Argon2id qanday farqlanadi?</summary><p>Hammasi sekin parol funksiyalari; PBKDF2 — iteratsiyalar, bcrypt — Blowfish asosida, scrypt va Argon2id — xotira talab qiluvchi (GPU/ASIC hujumlariga chidamliroq). Yangi tizimlar uchun odatda Argon2id tavsiya etiladi.</p></details>
+    <details class="qa"><summary>TOTP algoritmini qadamma-qadam tushuntiring.</summary><p>T = vaqt//30 → 8 bayt → HMAC-SHA1(kalit, T) → offset = oxirgi bayt &amp; 15 → 4 bayt → 31 bit → mod 10^d.</p></details>
+    <details class="qa"><summary>Bloklash siyosatini loyihalashda qanday murosalar bor?</summary><p>Qattiq bloklash brute-force’ni to‘xtatadi, lekin hujumchi ataylab boshqalarni bloklashi (DoS) mumkin. Shuning uchun vaqtinchalik blok, kechikish, CAPTCHA, IP bo‘yicha cheklash va MFA birga qo‘llanadi.</p></details>
+    <details class="qa"><summary>JWT tekshiruvining to‘liq ro‘yxatini ayting.</summary><p>Format, kutilgan alg, imzo, exp (va nbf), iss, aud; kerak bo‘lsa bekor qilinganlar ro‘yxati.</p></details>
+    <details class="qa"><summary>Xesh-zanjir audit jurnalining yaxlitligini qanday kafolatlaydi va qanday cheklovi bor?</summary><p>Har yozuv oldingisiga bog‘langan — o‘rtadagi o‘zgarish aniqlanadi. Cheklov: butun zanjirni qayta hisoblagan hujumchini aniqlash uchun oxirgi xesh tashqi joyda saqlanishi kerak.</p></details>
+    <details class="qa"><summary>Kirish jarayonini BPMN’da qanday ifodalaysiz?</summary><p>Vazifalar: ma’lumot qabul qilish, blokni tekshirish, xesh taqqoslash, TOTP; shlyuzlar: «bloklanganmi?», «parol to‘g‘rimi?», «2FA kerakmi?»; audit yozuvi — har bir tarmoqda; xato hisoblagich — ma’lumot obyekti.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet-do‘kon uchun buyurtma, to‘lov va yetkazib berish jarayonlarini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida loyihangizning <b>autentifikatsiya va xavfsizlik moduli</b>ni bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun «Ro‘yxatdan o‘tish», «Kirish» va «Muhim amalni tasdiqlash» (masalan, to‘lov) kichik jarayonlarini BPMN’da chizing.</li>
+    <li>Parol siyosati, xeshlash parametrlari, bloklash qoidalari va 2FA talab qilinadigan amallar ro‘yxatini asoslang.</li>
+    <li>Python’da modul yozing: ro‘yxatdan o‘tish, kirish, TOTP tekshiruvi, token berish/tekshirish, xesh-zanjirli audit. Kamida 10 ta test yozing.</li>
+    <li>Tahdidlar jadvali: kamida 6 ta hujum va har biriga qo‘llangan nazorat.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (internet-do‘kon ssenariysi)"><script type="application/json">
+  ["Elektronika do‘koni: katta summali buyurtmada to‘lovni TOTP bilan tasdiqlash",
+   "Kiyim do‘koni: mehmon (ro‘yxatdan o‘tmagan) xaridi va keyinroq hisob yaratish",
+   "Oziq-ovqat yetkazib berish: kuryer ilovasiga kirish va buyurtmani topshirishni kod bilan tasdiqlash",
+   "Kitob do‘koni: elektron kitobni yuklab olish uchun vaqtinchalik imzolangan havola (HMAC)",
+   "Dorixona: retseptli dori buyurtmasi — farmatsevt tasdiqlashi va kirish jurnali",
+   "Marketpleys: sotuvchi kabinetiga kirish (alohida rol, majburiy 2FA)",
+   "Bolalar o‘yinchoqlari do‘koni: ota-ona nazorati va yosh tekshiruvi bilan ro‘yxatdan o‘tish",
+   "Maishiy texnika: muddatli to‘lov (rassrochka) arizasi va shaxsni tasdiqlash",
+   "Sport anjomlari: sodiqlik dasturi ballarini sarflashni tasdiqlash",
+   "Gul yetkazib berish: buyurtmani boshqa shaxs nomidan berish va yetkazishni tasdiqlash kodi",
+   "Avto ehtiyot qismlar: korporativ mijoz — bir nechta xodim, rollar va SSO",
+   "Mebel do‘koni: yetkazib berish va o‘rnatish xizmati — usta ilovasi uchun token muddati va bekor qilish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modellari (ro‘yxat, kirish, tasdiqlash) to‘g‘ri, xavfsizlik shlyuzlari bilan</td><td>1</td></tr>
+    <tr><td>Siyosatlar (parol, xeshlash, bloklash, 2FA) asoslangan</td><td>1</td></tr>
+    <tr><td>Python moduli ishlaydi, testlar o‘tadi</td><td>2</td></tr>
+    <tr><td>Tahdidlar va nazoratlar jadvali to‘liq</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Parol siyosati</b>Uzunlik va qora ro‘yxat — asosiy; toifalar — qo‘shimcha.</div>
+    <div><b>Tuz + sekin funksiya</b>Noyob tuz, PBKDF2/bcrypt/scrypt/Argon2id, parametrlar yozuvda.</div>
+    <div><b>Xavfsiz taqqoslash</b>hmac.compare_digest, umumiy xato xabari.</div>
+    <div><b>Bloklash</b>Oyna ichidagi xatolar, vaqtinchalik blok, IP va qurilma bo‘yicha cheklash.</div>
+    <div><b>TOTP</b>HMAC-SHA1(kalit, vaqt//30) → dinamik qirqish → 6 raqam.</div>
+    <div><b>JWT</b>Kutilgan alg, imzo, exp — hammasi serverda tekshiriladi.</div>
+    <div><b>Audit zanjiri</b>Har yozuv oldingisiga bog‘langan — o‘zgarish aniqlanadi.</div>
+  </div>
+</section>

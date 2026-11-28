@@ -1,0 +1,541 @@
+<!--meta
+{
+  "lead": "Jarayonlar kamdan-kam to‘g‘ri chiziq bo‘ladi: bankda uchta tekshiruv parallel ketadi, Uzum’da mijoz to‘lov usulini tanlaydi, bildirishnoma bir nechta kanalga ketadi, Payme javobini esa taymer bilan «poyga»da kutamiz. Bugun <b>shlyuzlar</b> bilan shartli va parallel jarayonlarni modellashtirasiz: «Shlyuz ustaxonasi»da buzilgan diagrammalarni tuzatib, ularni avtomatik ssenariy-testlardan o‘tkazasiz, Python’da esa marshrutlash, parallel vaqt va <b>deadlock</b>ni aniqlaydigan token dvijokini yozasiz.",
+  "goals": [
+    "vaziyat tavsifidan kerakli shlyuz turini (XOR, AND, OR, hodisaga asoslangan) tanlay olasiz",
+    "tarmoqlovchi va birlashtiruvchi shlyuzlarni to‘g‘ri juftlab, deadlock va takroriy bajarilishning oldini ola olasiz",
+    "shartli oqimlarga to‘liq va o‘zaro kesishmaydigan shartlar yozib, standart oqimni belgilay olasiz",
+    "parallel tarmoqlash jarayon davomiyligiga qanday ta’sir qilishini (kritik yo‘l) hisoblay olasiz",
+    "shlyuz konfiguratsiyasini ssenariylar to‘plami bilan sinab, xatolarni topa olasiz",
+    "Python’da XOR/OR/AND marshrutlash va token o‘yini dvijokini dasturlay olasiz"
+  ],
+  "z": "Tarmoqla va to‘g‘ri yig‘",
+  "pyto": "Shlyuz tanlashda bitta savol yetarli: <b>«Bu yo‘llardan nechtasi bir vaqtda ishlashi mumkin?»</b> Faqat bittasi — XOR. Hammasi har doim — AND. Bittadan hammasigacha — OR. Qaysi biri ekanini tashqi hodisa hal qiladi — hodisaga asoslangan."
+}
+-->
+<div class="hook"><b class="q">Nega mijozga «buyurtmangiz yakunlandi» SMS’i uch marta keldi?</b><p>Dasturchi diagrammaga qarab kod yozdi: «Qadoqlash», «Chek yaratish» va «Kuryer chaqirish» parallel ketadi, keyin «Buyurtmani yakunlash». Faqat parallel yo‘llar AND bilan emas, oddiy XOR (yoki shlyuzsiz) birlashtirilgan edi — shuning uchun har bir yo‘l tugaganda yakunlash qaytadan ishladi. Teskari xato ham bor: XOR bilan ajratilgan yo‘llarni AND bilan yig‘sangiz, buyurtma abadiy «kutilmoqda» holatida qoladi. Bugun bunday xatolarni topish va tuzatishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Tarmoqlash (split, fork)","d":"Bitta kiruvchi oqimni bir nechta chiquvchi yo‘lga ajratuvchi shlyuz."},
+   {"t":"Birlashtirish (join, merge)","d":"Bir nechta kiruvchi yo‘lni bitta chiquvchi oqimga yig‘uvchi shlyuz. AND/OR join — sinxronlaydi, XOR merge — kutmaydi."},
+   {"t":"Shartli oqim sharti","d":"XOR/OR shlyuzdan chiquvchi oqimdagi mantiqiy ifoda: ${ball >= 700}. Shartlar to‘liq va (XOR uchun) o‘zaro kesishmaydigan bo‘lishi kerak."},
+   {"t":"Standart oqim (default)","d":"Hech bir shart rost bo‘lmaganda tanlanadigan oqim. XOR va OR shlyuzlarda istisnolardan himoyalaydi."},
+   {"t":"Deadlock","d":"Birlashtiruvchi shlyuz hech qachon kelmaydigan tokenni kutishi natijasida jarayonning to‘xtab qolishi."},
+   {"t":"Sinxronizatsiyaning yo‘qligi","d":"Parallel yo‘llar kutmasdan birlashtirilib, keyingi vazifa bir necha marta bajarilishi."},
+   {"t":"Kritik yo‘l","d":"Parallel yo‘llarning eng uzuni; AND birlashtiruvchi aynan uning tugashini kutadi."},
+   {"t":"Poyga (race)","d":"Hodisaga asoslangan shlyuzdan keyin bir nechta hodisa kutiladi; birinchi sodir bo‘lgani yo‘lni tanlaydi, qolganlari bekor qilinadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">BPMN shlyuzlari yordamida shartli, parallel, inklyuziv va hodisaga asoslangan tarmoqlanishni modellashtirish, shlyuzlarni to‘g‘ri juftlash hamda shlyuz mantiqini ssenariylar va dastur yordamida tekshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer, Camunda Modeler yoki demo.bpmn.io (ixtiyoriy: Camunda Modeler’ning «Token Simulation» rejimi), Python 3 (yoki shu sahifadagi brauzer Python’i).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi shlyuzlar jadvali va tanlash algoritmini takrorlang.</li>
+    <li>«Shlyuz ustaxonasi»dagi 4 ta jumboqni yeching: har birida barcha ssenariy-testlar yashil bo‘lsin.</li>
+    <li>Namunaviy topshiriq: bank kredit arizasi jarayonini AND, XOR va hodisaga asoslangan shlyuzlar bilan chizing.</li>
+    <li>Python’da 6 ta mustaqil topshiriqni bajaring, so‘ng Boss level — token dvijoki.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Shlyuz ustaxonasi: 4 ta jumboqning yechimi va ssenariy-testlar natijasi (ekran rasmi)</li>
+    <li data-pts="1">Kredit jarayoni diagrammasi (.svg + .bpmn): AND juftligi, XOR standart oqim bilan, hodisaga asoslangan shlyuz</li>
+    <li data-pts="1">Har bir shlyuz uchun shartlar jadvali (to‘liqlik va kesishmaslik tekshiruvi)</li>
+    <li data-pts="1">Python topshiriqlari va boss level kodi, testlar natijasi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Shlyuzlar va ularning juftlari</div>
+  <table><thead><tr><th>Savol</th><th>Tarmoqlash</th><th>Birlashtirish</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Faqat bitta yo‘l</td><td>XOR (shartlar + standart oqim)</td><td>XOR (kutmaydi)</td><td>To‘lov usuli: Payme / Click / naqd</td></tr>
+    <tr><td>Hamma yo‘l, har doim</td><td>AND (shartsiz)</td><td>AND (hammasini kutadi)</td><td>KATM, daromad, xavfsizlik tekshiruvi</td></tr>
+    <tr><td>Bittadan hammasigacha</td><td>OR (shartlar)</td><td>OR (faollashganlarini kutadi)</td><td>SMS va/yoki Telegram va/yoki email</td></tr>
+    <tr><td>Tashqi hodisa hal qiladi</td><td>Hodisaga asoslangan</td><td>XOR</td><td>To‘lov keldi / 15 daqiqa / bekor qilindi</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Shartlar sifati: to‘liqlik va kesishmaslik</span><p>XOR shartlari <b>to‘liq</b> (har qanday qiymat uchun bittasi rost) va <b>kesishmaydigan</b> (bir vaqtda ikkitasi rost emas) bo‘lishi kerak. Masalan, <code>ball ≥ 700</code>, <code>500 ≤ ball &lt; 700</code>, standart — qolgani. <code>ball &gt; 700</code> va <code>ball &lt; 700</code> yozilsa, 700 ball «teshik»ka tushadi.</p></div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"AND tarmoqlovchi shlyuzdan chiquvchi oqimlarga shart yozish kerak.","a":false,"e":"AND shartlarni hisobga olmaydi — barcha yo‘llar shartsiz faollashadi."},
+   {"s":"Shartlar <code>summa &gt; 1 000 000</code> va <code>summa &lt; 1 000 000</code> to‘liq hisoblanadi.","a":false,"e":"Aynan 1 000 000 bo‘lganda hech biri rost emas — standart oqim kerak yoki ≥ ishlatilsin."},
+   {"s":"Hodisaga asoslangan shlyuzdan keyingi yo‘llar odatda XOR bilan birlashtiriladi.","a":true,"e":"Faqat bitta yo‘l faollashadi, shuning uchun kutish shart emas."},
+   {"s":"OR birlashtiruvchi faqat haqiqatan faollashgan yo‘llarni kutadi.","a":true,"e":"Bu uni AND join’dan farqlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shartli va parallel jarayonlar" data-sub="7.1-mavzu">
+  <h2>BPMN shlyuzlari yordamida shartli va parallel jarayonlarni modellashtirish</h2>
+  <p class="lead-p">Avval «Shlyuz ustaxonasi»da shlyuz tanlashni avtomatik testlar bilan mashq qilamiz, so‘ng to‘liq kredit jarayonini quramiz.</p>
+
+  <h3>Laboratoriya: shlyuz ustaxonasi</h3>
+  <p>Har bir jumboqda talab yozilgan va ikkita rombning turi noma’lum. Rombning ostidagi tugmalar bilan tarmoqlovchi va birlashtiruvchi shlyuz turini tanlang, so‘ng <b>Testlarni ishga tushirish</b>ni bosing. Dastur talabdagi barcha ssenariylarni sizning konfiguratsiyangizda «yurgizadi»: qaysi yo‘llar faollashdi, oxirgi vazifa necha marta bajarildi, deadlock bo‘ldimi. Barcha testlar yashil va shlyuzlar BPMN tavsiyasiga mos bo‘lsa — jumboq yechildi.</p>
+  <div class="card" id="a07-gw">
+    <style>
+      #a07-gw svg{width:100%;height:auto;display:block}
+      #a07-gw .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6}
+      #a07-gw .t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle}
+      #a07-gw .tm{fill:var(--muted);font:10.5px var(--f-body);text-anchor:middle}
+      #a07-gw .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #a07-gw .q{fill:var(--accent-2);font:800 18px var(--f-display);text-anchor:middle}
+      #a07-gw .pz{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a07-gw .pz button{padding:6px 11px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .84rem var(--f-body);cursor:pointer}
+      #a07-gw .pz button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.2)}
+      #a07-gw .pz button.done:after{content:" ✓";color:var(--ok)}
+      #a07-gw .req{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.93rem}
+      #a07-gw .sel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:640px){#a07-gw .sel{grid-template-columns:1fr}}
+      #a07-gw .sel>div{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem}
+      #a07-gw table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px}
+      #a07-gw th,#a07-gw td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+      #a07-gw th{background:var(--surface-2)}
+      #a07-gw .vd{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Shlyuz ustaxonasi: 4 ta jumboq</h4>
+    <div class="pz"></div>
+    <div class="req"></div>
+    <svg viewBox="0 0 900 270" role="img" aria-label="Shlyuz jumbog‘i diagrammasi">
+      <defs><marker id="a07-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <circle class="s" cx="45" cy="135" r="17"/><text class="tm st" x="45" y="172"></text>
+      <line class="ln" x1="62" y1="135" x2="118" y2="135" marker-end="url(#a07-ar)"/>
+      <rect class="s" x="120" y="111" width="110" height="48" rx="9"/><text class="t pre1" x="175" y="132"></text><text class="t pre2" x="175" y="146"></text>
+      <line class="ln" x1="230" y1="135" x2="266" y2="135" marker-end="url(#a07-ar)"/>
+      <path class="s" d="M290 111L314 135L290 159L266 135Z"/><g class="m1"></g><text class="q q1" x="290" y="141">?</text>
+      <path class="ln" d="M290 111V50H398" marker-end="url(#a07-ar)"/><path class="ln" d="M314 135H398" marker-end="url(#a07-ar)"/><path class="ln" d="M290 159V220H398" marker-end="url(#a07-ar)"/>
+      <text class="tm c0" x="350" y="43"></text><text class="tm c1" x="356" y="128"></text><text class="tm c2" x="350" y="213"></text>
+      <path class="ln dflt" d="M296 210l10 8" style="stroke-width:2"/>
+      <rect class="s" x="400" y="26" width="120" height="48" rx="9"/><text class="t b01" x="460" y="47"></text><text class="t b02" x="460" y="61"></text>
+      <rect class="s" x="400" y="111" width="120" height="48" rx="9"/><text class="t b11" x="460" y="132"></text><text class="t b12" x="460" y="146"></text>
+      <rect class="s" x="400" y="196" width="120" height="48" rx="9"/><text class="t b21" x="460" y="217"></text><text class="t b22" x="460" y="231"></text>
+      <path class="ln" d="M520 50H600V111" marker-end="url(#a07-ar)"/><path class="ln" d="M520 135H576" marker-end="url(#a07-ar)"/><path class="ln" d="M520 220H600V159" marker-end="url(#a07-ar)"/>
+      <path class="s" d="M600 111L624 135L600 159L576 135Z"/><g class="m2"></g><text class="q q2" x="600" y="141">?</text>
+      <line class="ln" x1="624" y1="135" x2="668" y2="135" marker-end="url(#a07-ar)"/>
+      <rect class="s" x="670" y="111" width="120" height="48" rx="9"/><text class="t af1" x="730" y="132"></text><text class="t af2" x="730" y="146"></text>
+      <line class="ln" x1="790" y1="135" x2="837" y2="135" marker-end="url(#a07-ar)"/>
+      <circle class="s" cx="855" cy="135" r="17" style="stroke-width:4"/>
+    </svg>
+    <div class="sel">
+      <div>1-romb (tarmoqlash):<br><span class="seg s1"><button type="button" data-v="X">XOR</button><button type="button" data-v="A">AND</button><button type="button" data-v="O">OR</button><button type="button" data-v="E">Hodisaga asosl.</button></span></div>
+      <div>2-romb (birlashtirish):<br><span class="seg s2"><button type="button" data-v="X">XOR</button><button type="button" data-v="A">AND</button><button type="button" data-v="O">OR</button><button type="button" data-v="E">Hodisaga asosl.</button></span></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary run" type="button">:ik-tekshir: Testlarni ishga tushirish</button><span class="chip sc">Yechilgan: <b>0 / 4</b></span></div>
+    <div class="res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-gw'); if(!w) return;
+    var PZ=[
+      {n:'Bank krediti',req:'<b>Talab:</b> ariza tekshirilgach, <b>KATM so‘rovi</b>, <b>daromad tekshiruvi</b> va <b>xavfsizlik xizmati tekshiruvi</b> bir vaqtda boshlanadi. <b>Uchalasi ham</b> tugagandan keyingina skoring hisoblanadi.',
+       st:'Ariza keldi',pre:['Hujjatlarni','tekshirish'],br:[['KATM','so‘rovi'],['Daromadni','tekshirish'],['Xavfsizlik','tekshiruvi']],cs:['','',''],af:['Skoringni','hisoblash'],dflt:-1,ans:['A','A'],
+       sc:[{n:'Har qanday ariza',c:[1,1,1],e:null,x:[0,1,2]}]},
+      {n:'To‘lov usuli',req:'<b>Talab:</b> mijoz checkout’da <b>bitta</b> to‘lov usulini tanlaydi: Payme, Click yoki (hech biri tanlanmasa) kuryerga naqd. Keyin buyurtma tasdiqlanadi — <b>bir marta</b>.',
+       st:'Savat to‘ldirildi',pre:['To‘lov usulini','tanlash'],br:[['Payme bilan','to‘lash'],['Click bilan','to‘lash'],['Naqd to‘lovni','belgilash']],cs:['Payme','Click','standart'],af:['Buyurtmani','tasdiqlash'],dflt:2,ans:['X','X'],
+       sc:[{n:'Payme tanlandi',c:[1,0,0],e:null,x:[0]},{n:'Click tanlandi',c:[0,1,0],e:null,x:[1]},{n:'Hech biri (naqd)',c:[0,0,0],e:null,x:[2]}]},
+      {n:'Bildirishnomalar',req:'<b>Talab:</b> mijoz sozlamalarida yoqilgan kanallarga xabar yuboriladi: SMS va/yoki Telegram va/yoki email (kamida bittasi doim yoqilgan). <b>Yoqilgan kanallarning hammasi</b> yuborilgach, buyurtma yopiladi — bir marta.',
+       st:'Buyurtma yetkazildi',pre:['Mijoz sozlamalarini','o‘qish'],br:[['SMS','yuborish'],['Telegram’ga','yuborish'],['Email','yuborish']],cs:['SMS yoqilgan','Telegram yoqilgan','Email yoqilgan'],af:['Buyurtmani','yopish'],dflt:-1,ans:['O','O'],
+       sc:[{n:'Faqat SMS',c:[1,0,0],e:null,x:[0]},{n:'SMS + Telegram',c:[1,1,0],e:null,x:[0,1]},{n:'Telegram + Email',c:[0,1,1],e:null,x:[1,2]},{n:'Uchala kanal',c:[1,1,1],e:null,x:[0,1,2]}]},
+      {n:'Payme’ni kutish',req:'<b>Talab:</b> to‘lov so‘rovi yuborilgach jarayon kutadi: <b>to‘lov tasdig‘i</b> kelsa — buyurtma tayyorlanadi; <b>15 daqiqa</b> o‘tsa — buyurtma bekor qilinadi; mijoz <b>bekor qilsa</b> — pul qaytariladi. Qaysi biri birinchi sodir bo‘lsa, faqat o‘sha yo‘l ishlaydi.',
+       st:'Buyurtma yaratildi',pre:['To‘lov so‘rovini','yuborish'],br:[['Buyurtmani','tayyorlash'],['Buyurtmani','bekor qilish'],['Mablag‘ni','qaytarish']],cs:['to‘lov keldi','15 daqiqa','mijoz bekor qildi'],af:['Mijozga natijani','yuborish'],dflt:-1,ans:['E','X'],
+       sc:[{n:'To‘lov birinchi keldi',c:[0,0,0],e:0,x:[0]},{n:'15 daqiqa o‘tdi',c:[0,0,0],e:1,x:[1]},{n:'Mijoz bekor qildi',c:[0,0,0],e:2,x:[2]}]}
+    ];
+    var cur=0, s1='X', s2='X', solved={};
+    var NM={X:'XOR',A:'AND',O:'OR',E:'hodisaga asoslangan'};
+    function mark(g,t,cx){ var m=w.querySelector(g); w.querySelector(g==='.m1'?'.q1':'.q2').style.display=t?'none':'';
+      if(!t){ m.innerHTML=''; return; }
+      if(t==='X') m.innerHTML='<path d="M'+(cx-9)+' 126l18 18M'+(cx+9)+' 126l-18 18" stroke="var(--text)" stroke-width="3.5"/>';
+      else if(t==='A') m.innerHTML='<path d="M'+cx+' 122v26M'+(cx-13)+' 135h26" stroke="var(--text)" stroke-width="3.5"/>';
+      else if(t==='O') m.innerHTML='<circle cx="'+cx+'" cy="135" r="10" fill="none" stroke="var(--text)" stroke-width="3"/>';
+      else m.innerHTML='<circle cx="'+cx+'" cy="135" r="12" fill="none" stroke="var(--text)"/><circle cx="'+cx+'" cy="135" r="9" fill="none" stroke="var(--text)"/><path d="M'+cx+' 128l6 4-2 7h-8l-2-7z" fill="none" stroke="var(--text)"/>'; }
+    function txt(c,v){ w.querySelector(c).textContent=v; }
+    function load(i){ cur=i; var p=PZ[i]; s1=null; s2=null;
+      w.querySelectorAll('.pz button').forEach(function(b,j){ b.classList.toggle('on',j===i); });
+      w.querySelector('.req').innerHTML=p.req; txt('.st',p.st); txt('.pre1',p.pre[0]); txt('.pre2',p.pre[1]); txt('.af1',p.af[0]); txt('.af2',p.af[1]);
+      p.br.forEach(function(b,j){ txt('.b'+j+'1',b[0]); txt('.b'+j+'2',b[1]); txt('.c'+j,p.cs[j]); });
+      w.querySelector('.dflt').style.display=p.dflt===2?'':'none';
+      w.querySelectorAll('.s1 button,.s2 button').forEach(function(b){ b.classList.remove('on'); });
+      mark('.m1',null,290); mark('.m2',null,600); w.querySelector('.res').innerHTML='';
+    }
+    w.querySelector('.pz').innerHTML=PZ.map(function(p,i){ return '<button type="button">'+(i+1)+'. '+p.n+'</button>'; }).join('');
+    w.querySelectorAll('.pz button').forEach(function(b,i){ b.addEventListener('click',function(){ load(i); }); });
+    function seg(sel,cb){ w.querySelectorAll(sel+' button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll(sel+' button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); cb(b.dataset.v); }); }); }
+    seg('.s1',function(v){ s1=v; mark('.m1',v,290); }); seg('.s2',function(v){ s2=v; mark('.m2',v,600); });
+    function sim(p,sc){
+      var act, note='';
+      if(s1==='A') act=[0,1,2];
+      else if(s1==='E'){ if(sc.e===null) return {err:'Hodisaga asoslangan shlyuzdan keyin kutuvchi hodisalar turishi kerak; bu yerda qaror ma’lumotga (sozlama/tanlov) bog‘liq — hech qanday hodisa kutilmaydi, token «osilib» qoladi.'}; act=[sc.e]; }
+      else { if(sc.e!==null) return {err:(s1==='X'?'XOR':'OR')+' shartlarni token kelgan zahoti tekshiradi, lekin to‘lov/taymer/bekor qilish hali sodir bo‘lmagan — hech bir shart rost emas, standart oqim yo‘q: istisno.'};
+        var t=[0,1,2].filter(function(j){ return sc.c[j]; });
+        if(s1==='X') act=t.length?[t[0]]:(p.dflt>=0?[p.dflt]:[]); else act=t.length?t:(p.dflt>=0?[p.dflt]:[]);
+        if(!act.length) return {err:'Hech bir shart rost emas va standart oqim yo‘q — istisno.'}; }
+      var k=act.length, runs, status;
+      if(s2==='E') return {act:act,err:'Hodisaga asoslangan shlyuz birlashtirish uchun ishlatilmaydi.'};
+      if(s2==='X'){ runs=k; status=k>1?'takror':'ok'; }
+      else if(s2==='A'){ if(k===3){ runs=1; status='ok'; } else { runs=0; status='dead'; } }
+      else { runs=1; status='ok'; }
+      return {act:act,runs:runs,status:status};
+    }
+    function same(a,b){ return a.length===b.length&&a.every(function(x,i){return x===b[i];}); }
+    w.querySelector('.run').addEventListener('click',function(){
+      var p=PZ[cur], res=w.querySelector('.res');
+      if(!s1||!s2){ res.innerHTML='<div class="vd">Avval ikkala romb turini tanlang.</div>'; return; }
+      var allok=true, h='<table><thead><tr><th>Ssenariy</th><th>Faollashgan yo‘llar</th><th>«'+p.af.join(' ')+'»</th><th>Natija</th></tr></thead><tbody>';
+      p.sc.forEach(function(sc){ var r=sim(p,sc), ok=false, why='';
+        if(r.err){ why=':ik-xato: '+r.err; }
+        else if(r.status==='dead'){ why=':ik-taqiq: Deadlock — AND 3 ta tokenni kutmoqda, keldi '+r.act.length+' ta'; }
+        else if(!same(r.act,sc.x)){ why=':ik-xato: Kerak edi: '+sc.x.map(function(j){return p.br[j].join(' ');}).join(', '); }
+        else if(r.runs!==1){ why=':ik-ogoh: '+r.runs+' marta bajarildi — sinxronizatsiya yo‘q'; }
+        else { ok=true; why=':ik-ok: To‘g‘ri'; }
+        if(!ok) allok=false;
+        h+='<tr><td>'+sc.n+'</td><td>'+(r.act?r.act.map(function(j){return p.br[j].join(' ');}).join(', '):'—')+'</td><td>'+(r.runs===undefined?'—':r.runs+' marta')+'</td><td style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+why+'</td></tr>'; });
+      h+='</tbody></table>';
+      var exact=s1===p.ans[0]&&s2===p.ans[1], v;
+      if(allok&&exact){ solved[cur]=1; w.querySelectorAll('.pz button')[cur].classList.add('done'); v='<b style="color:var(--ok)">:ik-kubok: Jumboq yechildi!</b> '+NM[s1]+' → '+NM[s2]+' — barcha ssenariylar to‘g‘ri va BPMN tavsiyasiga mos.'; }
+      else if(allok){ v='<b style="color:var(--warn)">:ik-ogoh: Testlar o‘tdi, lekin model chalg‘ituvchi.</b> '+(s1==='O'&&p.ans[0]==='A'?'Har doim rost shartli OR — amalda AND; o‘quvchi «ba’zan bajarilmaydi» deb o‘ylaydi. AND ishlating.':s1==='O'&&p.ans[0]==='X'?'Tanlovlar o‘zaro istisno qiluvchi — bunday holatda OR emas, XOR ishlatiladi.':'Birlashtiruvchi xatti-harakati shu ssenariylarda to‘g‘ri, lekin tarmoqlovchiga mos juftlik ('+NM[p.ans[1]]+') tavsiya etiladi.'); }
+      else v='<b style="color:var(--bad)">:ik-xato: Testlar o‘tmadi.</b> Jadvaldagi qizil qatorlarni tahlil qiling va shlyuz turini o‘zgartiring.';
+      res.innerHTML=h+'<div class="vd">'+v+'</div>';
+      w.querySelector('.sc b').textContent=Object.keys(solved).length+' / 4';
+    });
+    load(0);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq. Bank kredit arizasi: parallel tekshiruvlar va qaror</h3>
+  <ol class="steps">
+    <li><div class="st-title">Boshlanish va tayyorlov</div><p>Xabar boshlang‘ich hodisasi «Ariza keldi» → foydalanuvchi vazifasi «Hujjatlarni tekshirish» (yo‘lak: Kredit menejeri).</p></li>
+    <li><div class="st-title">AND tarmoqlash</div><p>Parallel shlyuz → uchta xizmat vazifasi: «KATM’dan kredit tarixini olish», «Daromadni tekshirish (soliq ma’lumotlari)», «Qora ro‘yxatni tekshirish» (yo‘lak: Risk tizimi). Oqimlarga shart yozilmaydi.</p></li>
+    <li><div class="st-title">AND birlashtirish</div><p>Uchala vazifadan keyin yana parallel shlyuz — u uchala natijani kutadi. Undan keyin biznes qoidasi vazifasi «Skoringni hisoblash» (DMN jadvali).</p></li>
+    <li><div class="st-title">XOR qaror</div><p>«Skoring bali qanday?»: <code>${ball &gt;= 700}</code> → «Avtomatik tasdiqlash»; <code>${ball &gt;= 500 &amp;&amp; ball &lt; 700}</code> → «Kredit qo‘mitasida ko‘rib chiqish» (foydalanuvchi vazifasi, yo‘lak: Kredit qo‘mitasi); standart oqim → «Rad javobini yuborish».</p></li>
+    <li><div class="st-title">Hodisaga asoslangan kutish</div><p>Tasdiqlangan mijozga shartnoma yuboriladi, so‘ng hodisaga asoslangan shlyuz: xabar «Shartnoma imzolandi» → «Kreditni berish»; taymer <code>P3D</code> → «Arizani yopish».</p></li>
+    <li><div class="st-title">Tekshiruv</div><p>Camunda Modeler’da Token Simulation (ixtiyoriy) bilan har bir yo‘lni yurgizing; AND juftligida deadlock yo‘qligiga, XOR shartlari to‘liqligiga ishonch hosil qiling. Saqlang: <code>a07_kredit.bpmn</code>.</p></li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 900 250" role="img" aria-label="Kredit jarayonining parallel qismi va vaqt">
+      <style>
+        .a07k-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .a07k-t{fill:var(--text);font:600 11px var(--f-body);text-anchor:middle}
+        .a07k-m{fill:var(--muted);font:10.5px var(--f-body);text-anchor:middle}
+        .a07k-l{fill:none;stroke:var(--text);stroke-width:1.4}
+        .a07k-b{fill:rgba(var(--accent-rgb),.35)}
+        .a07k-c{fill:rgba(251,146,60,.55)}
+      </style>
+      <defs><marker id="a07k-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <path class="a07k-s" d="M40 105L62 127L40 149L18 127Z"/><path d="M40 115v24M28 127h24" stroke="var(--text)" stroke-width="3"/>
+      <path class="a07k-l" d="M40 105V45H88" marker-end="url(#a07k-ar)"/><path class="a07k-l" d="M62 127H88" marker-end="url(#a07k-ar)"/><path class="a07k-l" d="M40 149V209H88" marker-end="url(#a07k-ar)"/>
+      <rect class="a07k-s" x="90" y="25" width="120" height="40" rx="8"/><text class="a07k-t" x="150" y="49">KATM so‘rovi</text>
+      <rect class="a07k-s" x="90" y="107" width="120" height="40" rx="8"/><text class="a07k-t" x="150" y="131">Daromad</text>
+      <rect class="a07k-s" x="90" y="189" width="120" height="40" rx="8"/><text class="a07k-t" x="150" y="213">Qora ro‘yxat</text>
+      <path class="a07k-l" d="M210 45H260V105" marker-end="url(#a07k-ar)"/><path class="a07k-l" d="M210 127H238" marker-end="url(#a07k-ar)"/><path class="a07k-l" d="M210 209H260V149" marker-end="url(#a07k-ar)"/>
+      <path class="a07k-s" d="M260 105L282 127L260 149L238 127Z"/><path d="M260 115v24M248 127h24" stroke="var(--text)" stroke-width="3"/>
+      <text class="a07k-m" x="600" y="20">Vaqt shkalasi (daqiqa)</text>
+      <line x1="360" y1="232" x2="880" y2="232" stroke="var(--line-2)"/>
+      <text class="a07k-m" x="360" y="246">0</text><text class="a07k-m" x="490" y="246">5</text><text class="a07k-m" x="620" y="246">10</text><text class="a07k-m" x="750" y="246">15</text><text class="a07k-m" x="880" y="246">20</text>
+      <rect class="a07k-b" x="360" y="35" width="104" height="20" rx="4"/><text class="a07k-m" x="470" y="50" style="text-anchor:start">KATM — 4 daq</text>
+      <rect class="a07k-c" x="360" y="117" width="208" height="20" rx="4"/><text class="a07k-m" x="574" y="132" style="text-anchor:start">Daromad — 8 daq (kritik yo‘l)</text>
+      <rect class="a07k-b" x="360" y="199" width="52" height="20" rx="4"/><text class="a07k-m" x="418" y="214" style="text-anchor:start">Qora ro‘yxat — 2 daq</text>
+      <line x1="568" y1="28" x2="568" y2="228" stroke="var(--accent-2)" stroke-dasharray="5 4"/><text class="a07k-m" x="640" y="80">AND 8-daqiqada davom etadi</text><text class="a07k-m" x="640" y="94">(ketma-ket: 14 daqiqa)</text>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> AND birlashtiruvchi eng uzun (kritik) yo‘lni kutadi: parallel bajarish 14 o‘rniga 8 daqiqa</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>Parallel tekshiruvlardan biri — <b>qora ro‘yxat (AML/sanksiyalar)</b> tekshiruvi. Agar uni AND o‘rniga XOR bilan «muqobil» yo‘l qilib qo‘ysangiz, ba’zi arizalar bu nazoratni chetlab o‘tadi. Majburiy nazoratlar doim AND tarmog‘ida yoki ketma-ket oqimda bo‘lishi, natijasi esa birlashtirishdan keyingi qarorda hisobga olinishi kerak.</p></div>
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Shlyuzsiz parallel","task":"<p>«Hujjatlarni tekshirish» vazifasidan shlyuzsiz ikkita oddiy oqim chiqadi: «KATM so‘rovi» va «Daromadni tekshirish».</p>","predict":{"q":"Ular qanday bajariladi?","o":["Faqat bittasi (XOR kabi)","Ikkalasi parallel (yashirin AND)","Hech biri — xato","Birinchisi, keyin ikkinchisi"],"a":1},"result":"Ikkalasi parallel bajariladi.","why":"Faoliyatdan shartsiz bir nechta oqim chiqsa — bu yashirin parallel tarmoqlash.","more":"Aniqlik uchun AND shlyuz chizish tavsiya etiladi."},
+   {"t":"Kesishuvchi shartlar","task":"<p>XOR shartlari: <code>${ball &gt;= 500}</code> → «Qo‘mita», <code>${ball &gt;= 700}</code> → «Avtomatik tasdiqlash» (shu tartibda). Mijozning bali 750.</p>","predict":{"q":"Qaysi yo‘l tanlanadi?","o":["Avtomatik tasdiqlash","Qo‘mita","Ikkalasi","Istisno"],"a":1},"result":"<b>Qo‘mita</b> — tartibda birinchi rost shart.","why":"XOR birinchi rost shartni oladi. Shartlar kesishgani uchun 750 ball ham qo‘mitaga ketdi.","more":"Kesishmaydigan shartlar: <code>ball &gt;= 700</code> va <code>ball &gt;= 500 &amp;&amp; ball &lt; 700</code>."},
+   {"t":"OR → AND","task":"<p>Bildirishnomalar OR bilan tarmoqlandi (faqat SMS yoqilgan), lekin AND bilan birlashtirildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Buyurtma yopiladi","Deadlock","Buyurtma 3 marta yopiladi","OR o‘zi AND ga aylanadi"],"a":1},"result":"<b>Deadlock</b>.","why":"AND join 3 ta tokenni kutadi, faqat 1 ta keladi.","more":"OR bilan tarmoqlansa — OR bilan birlashtiring."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Shlyuz mantiqini kodga aylantiramiz — BPMS dvijoki ichida aynan shunday ishlaydi. <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-py" data-title="1. XOR: skoring marshruti" data-desc="Skoring bali (butun son) kiritiladi. ball ≥ 700 → «Avtomatik tasdiqlash», 500 ≤ ball &lt; 700 → «Qo‘mita ko‘rib chiqadi», aks holda (standart oqim) → «Rad etish». Manfiy yoki 1000 dan katta ball → «Xato: noto‘g‘ri ball»." data-stdin="650">
+  <script type="text/plain" class="kod">
+ball = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"chegara 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
+  <script type="text/plain" class="yechim">
+ball = int(input())
+if ball < 0 or ball > 1000:
+    print("Xato: noto‘g‘ri ball")
+elif ball >= 700:
+    print("Avtomatik tasdiqlash")
+elif ball >= 500:
+    print("Qo‘mita ko‘rib chiqadi")
+else:
+    print("Rad etish")
+  </script></div>
+
+  <div class="w-py" data-title="2. OR: bildirishnoma kanallari" data-desc="Uch qator: SMS, Telegram, Email yoqilganmi (ha/yo‘q). Yoqilgan har bir kanal uchun shu tartibda «SMS yuborildi», «Telegram yuborildi», «Email yuborildi». Hech biri yoqilmagan bo‘lsa — standart oqim: «Ilova ichida xabar ko‘rsatildi». Oxirida «Faollashgan yo‘llar: N»." data-stdin="ha\nyo‘q\nha">
+  <script type="text/plain" class="kod">
+sms = input().strip().lower()
+tg = input().strip().lower()
+email = input().strip().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"standart oqim"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
+  <script type="text/plain" class="yechim">
+sms = input().strip().lower()
+tg = input().strip().lower()
+email = input().strip().lower()
+n = 0
+for yoqilgan, nom in ((sms, "SMS"), (tg, "Telegram"), (email, "Email")):
+    if yoqilgan == "ha":
+        print(nom, "yuborildi")
+        n += 1
+if n == 0:
+    print("Ilova ichida xabar ko‘rsatildi")
+    n = 1
+print("Faollashgan yo‘llar:", n)
+  </script></div>
+
+  <div class="w-py" data-title="3. AND: kritik yo‘l va tejalgan vaqt" data-desc="Parallel yo‘llar «nom davomiylik» ko‘rinishida, oxirida «tamom». AND birlashtiruvchi qachon o‘tadi? Chiqaring: «Parallel: X daqiqa», «Kritik yo‘l: nom» (eng uzun; teng bo‘lsa — birinchisi), «Ketma-ket bo‘lganda: Y daqiqa», «Tejaldi: Z daqiqa»." data-stdin="KATM 4\nDaromad 8\nQora_royxat 2\ntamom">
+  <script type="text/plain" class="kod">
+qator = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"teng uzunliklar"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
+  <script type="text/plain" class="yechim">
+yollar = []
+qator = input()
+while qator != "tamom":
+    nom, d = qator.split()
+    yollar.append((nom, int(d)))
+    qator = input()
+eng = yollar[0]
+for y in yollar:
+    if y[1] > eng[1]:
+        eng = y
+jami = sum(d for _, d in yollar)
+print(f"Parallel: {eng[1]} daqiqa")
+print(f"Kritik yo‘l: {eng[0]}")
+print(f"Ketma-ket bo‘lganda: {jami} daqiqa")
+print(f"Tejaldi: {jami - eng[1]} daqiqa")
+  </script></div>
+
+  <div class="w-py" data-title="4. Hodisaga asoslangan shlyuz: poyga" data-desc="Uch qator «hodisa vaqt» (vaqt — daqiqa yoki «-», ya’ni sodir bo‘lmadi). Eng erta sodir bo‘lgan hodisa g‘olib (teng bo‘lsa — kiritilgan tartibda birinchisi). Chiqaring: «G‘olib: hodisa (T-daqiqa)» va «Bekor qilindi: qolganlar vergul bilan». Hech biri sodir bo‘lmasa — «Jarayon kutmoqda»." data-stdin="tolov 12\ntaymer 15\nbekor -">
+  <script type="text/plain" class="kod">
+hodisalar = [input().split() for _ in range(3)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"teng vaqt"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
+  <script type="text/plain" class="yechim">
+hodisalar = [input().split() for _ in range(3)]
+golib = None
+for nom, vaqt in hodisalar:
+    if vaqt != "-" and (golib is None or int(vaqt) < golib[1]):
+        golib = (nom, int(vaqt))
+if golib is None:
+    print("Jarayon kutmoqda")
+else:
+    print(f"G‘olib: {golib[0]} ({golib[1]}-daqiqa)")
+    qolgan = [nom for nom, v in hodisalar if nom != golib[0]]
+    print("Bekor qilindi:", ", ".join(qolgan))
+  </script></div>
+
+  <div class="w-py" data-title="5. Shlyuz juftligi auditori" data-desc="Birinchi qatorda N, keyin N qator «TARMOQLASH BIRLASHTIRISH» (XOR, AND, OR, EVENT). Har biri uchun: bir xil turdagi juftlik yoki EVENT→XOR — «To‘g‘ri»; join AND bo‘lib, split AND bo‘lmasa — «Deadlock xavfi»; join XOR bo‘lib, split AND yoki OR bo‘lsa — «Takroriy bajarilish xavfi»; qolganlari — «Ishlaydi, lekin mos juftlik tavsiya etiladi». Format: «XOR AND: Deadlock xavfi»." data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR","out":"XOR AND: Deadlock xavfi\nAND AND: To‘g‘ri\nAND XOR: Takroriy bajarilish xavfi\nEVENT XOR: To‘g‘ri"},{"in":"5\nOR OR\nOR AND\nOR XOR\nAND OR\nXOR OR","out":"OR OR: To‘g‘ri\nOR AND: Deadlock xavfi\nOR XOR: Takroriy bajarilish xavfi\nAND OR: Ishlaydi, lekin mos juftlik tavsiya etiladi\nXOR OR: Ishlaydi, lekin mos juftlik tavsiya etiladi"},{"in":"3\nEVENT AND\nEVENT OR\nXOR XOR","out":"EVENT AND: Deadlock xavfi\nEVENT OR: Ishlaydi, lekin mos juftlik tavsiya etiladi\nXOR XOR: To‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    s, j = input().split()
+    if s == j or (s == "EVENT" and j == "XOR"):
+        javob = "To‘g‘ri"
+    elif j == "AND":
+        javob = "Deadlock xavfi"
+    elif j == "XOR" and s in ("AND", "OR"):
+        javob = "Takroriy bajarilish xavfi"
+    else:
+        javob = "Ishlaydi, lekin mos juftlik tavsiya etiladi"
+    print(f"{s} {j}: {javob}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ichma-ich shlyuzlar: Korzinka yetkazishi" data-desc="Ikki qator: buyurtma summasi (so‘m) va mijoz «Korzinka Club» a’zosimi (ha/yo‘q). XOR «Summa 500 000 dan oshadimi?»: oshsa — AND: «Bepul yetkazishni belgilash» va «Sovg‘a qo‘shish» (shu tartibda chiqaring). Oshmasa — ichki XOR «Club a’zosimi?»: ha → «Chegirmali yetkazishni belgilash», yo‘q → «Pullik yetkazishni belgilash». Har doim oxirida «Buyurtmani jo‘natish». Har bir vazifa alohida qatorda." data-stdin="650000\nyo‘q">
+  <script type="text/plain" class="kod">
+summa = int(input())
+azo = input().strip().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"chegara 500 000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
+  <script type="text/plain" class="yechim">
+summa = int(input())
+azo = input().strip().lower()
+if summa > 500000:
+    print("Bepul yetkazishni belgilash")
+    print("Sovg‘a qo‘shish")
+elif azo == "ha":
+    print("Chegirmali yetkazishni belgilash")
+else:
+    print("Pullik yetkazishni belgilash")
+print("Buyurtmani jo‘natish")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>XOR/OR → AND</td><td>Deadlock</td><td>Mos juftlik</td></tr>
+    <tr><td>AND → XOR yoki shlyuzsiz birlashtirish</td><td>Keyingi vazifa bir necha marta</td><td>AND → AND</td></tr>
+    <tr><td>Kesishuvchi XOR shartlari</td><td>Natija shartlar tartibiga bog‘liq, xato yo‘l tanlanadi</td><td>Oraliqlar kesishmasin</td></tr>
+    <tr><td>To‘liq bo‘lmagan shartlar, standart oqim yo‘q</td><td>Istisno («teshik» qiymatlarda)</td><td>Standart oqim</td></tr>
+    <tr><td>Majburiy nazoratni XOR tarmog‘iga qo‘yish</td><td>Ba’zi holatlarda nazorat chetlab o‘tiladi</td><td>AND yoki ketma-ket oqim</td></tr>
+    <tr><td>Hodisaga asoslangan shlyuzdan keyin vazifa</td><td>«Poyga» ma’nosiz</td><td>Kutuvchi hodisalar / qabul qilish vazifalari</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: OR marshrutlash" data-desc="Dastur kanallarni (sms, tg, email — ha/yo‘q) o‘qib, yoqilganlar sonini «Faollashgan: N» deb chiqarishi, hech biri bo‘lmasa standart oqim uchun «Faollashgan: 1 (standart)» chiqarishi kerak. 3 ta xato bor." data-stdin="ha\nha\nyo‘q">
+  <script type="text/plain" class="kod">
+kanallar = [input().strip() for _ in range(2)]
+n = 0
+for k in kanallar:
+    if k == "ha":
+        n += 1
+    break
+if n == 0:
+    print("Faollashgan: 1 (standart)")
+print("Faollashgan:", n)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ha\nha\nyo‘q","out":"Faollashgan: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Faollashgan: 1 (standart)"},{"in":"yo‘q\nha\nha","out":"Faollashgan: 2"}]</script>
+  <script type="text/plain" class="yechim">
+kanallar = [input().strip() for _ in range(3)]
+n = 0
+for k in kanallar:
+    if k == "ha":
+        n += 1
+if n == 0:
+    print("Faollashgan: 1 (standart)")
+else:
+    print("Faollashgan:", n)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: token o‘yini dvijoki</h3>
+    <p>Jarayon grafi: birinchi qatorda N, keyin N qator <code>id;tur;keyingilar</code> (tur: start, task, xor, and, end; keyingilar vergul bilan, end uchun bo‘sh). Oxirgi qatorda XOR tarmoqlovchilar uchun tanlovlar: <code>G1=0 G3=1</code> (chiquvchi oqim indeksi; tanlov bo‘lmasa — bo‘sh qator). Qoidalar: tokenlar navbat (FIFO) bilan qayta ishlanadi. task — id’sini qayd etadi va tokenni keyingiga uzatadi. xor: chiquvchi bir nechta bo‘lsa — tanlangan yo‘lga, bitta bo‘lsa (birlashtiruvchi) — kutmasdan uzatadi. and: chiquvchi bir nechta bo‘lsa — barchasiga token; kiruvchi bir nechta bo‘lsa — kiruvchilar soniga teng token yig‘ilgach bitta token uzatadi. Chiqaring: «Vazifalar: id1 -> id2 -> …» va holat: barcha tokenlar tugasa «Yakunlandi: K ta yakuniy hodisaga yetildi», AND birlashtiruvchida token qolib ketsa — «Deadlock: id (keldi a / kerak b)» (hujjat tartibida birinchisi). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Token dvijoki" data-rows="20" data-stdin="8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n">
+    <script type="text/plain" class="kod">
+n = int(input())
+graf = {}
+tartib = []
+for _ in range(n):
+    id_, tur, kel = input().split(";")
+    graf[id_] = (tur, [x for x in kel.split(",") if x])
+    tartib.append(id_)
+tanlov = dict(x.split("=") for x in input().split())
+# kiruvchi oqimlar sonini hisoblang va tokenlarni yurgizing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"to‘g‘ri AND juftligi"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"ichma-ich XOR"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+graf = {}
+tartib = []
+for _ in range(n):
+    id_, tur, kel = input().split(";")
+    graf[id_] = (tur, [x for x in kel.split(",") if x])
+    tartib.append(id_)
+tanlov = dict(x.split("=") for x in input().split())
+kir = {i: 0 for i in graf}
+for i in graf:
+    for k in graf[i][1]:
+        kir[k] += 1
+keldi = {i: 0 for i in graf}
+navbat = [i for i in tartib if graf[i][0] == "start"]
+vazifalar = []
+yakun = 0
+while navbat:
+    x = navbat.pop(0)
+    tur, kel = graf[x]
+    if tur == "start":
+        navbat.extend(kel)
+    elif tur == "task":
+        vazifalar.append(x)
+        navbat.extend(kel)
+    elif tur == "end":
+        yakun += 1
+    elif tur == "xor":
+        if len(kel) > 1:
+            navbat.append(kel[int(tanlov[x])])
+        else:
+            navbat.extend(kel)
+    elif tur == "and":
+        if kir[x] > 1:
+            keldi[x] += 1
+            if keldi[x] == kir[x]:
+                navbat.extend(kel)
+        else:
+            navbat.extend(kel)
+print("Vazifalar:", " -> ".join(vazifalar))
+qolgan = [i for i in tartib if graf[i][0] == "and" and 0 < keldi[i] < kir[i]]
+if qolgan:
+    i = qolgan[0]
+    print(f"Deadlock: {i} (keldi {keldi[i]} / kerak {kir[i]})")
+else:
+    print(f"Yakunlandi: {yakun} ta yakuniy hodisaga yetildi")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"my.gov.uz: arizaga bir vaqtda soliq, IIB va kadastr idoralaridan javob so‘raladi; uchala javob kelgach qaror chiqariladi. Qaysi juftlik?","o":["AND → AND","XOR → XOR","OR → XOR","Hodisaga asoslangan → AND"],"a":0,"e":"Hamma yo‘l har doim + hammasini kutish."},
+   {"q":"Shartlar: <code>yosh &lt; 18</code> → A, <code>yosh &gt; 18</code> → B. Qaysi muammo bor?","o":["18 yosh uchun hech bir shart rost emas — standart oqim yoki ≥ kerak","Shartlar kesishadi","Muammo yo‘q","AND kerak"],"a":0,"e":"To‘liqlik buzilgan: 18 «teshik»da qoladi."},
+   {"q":"Parallel yo‘llar 3, 9 va 5 daqiqa. AND birlashtiruvchi qachon o‘tadi?","o":["9-daqiqada","17-daqiqada","3-daqiqada","5-daqiqada"],"a":0,"e":"Eng uzun — kritik yo‘l."},
+   {"q":"AND bilan 3 yo‘lga tarmoqlanib, XOR bilan birlashtirilsa, keyingi vazifa necha marta bajariladi?","o":["3 marta","1 marta","0 marta (deadlock)","2 marta"],"a":0,"e":"XOR merge har kelgan tokenni o‘tkazadi."},
+   {"q":"Majburiy AML (qora ro‘yxat) tekshiruvini qayerga joylash kerak?","o":["AND tarmog‘iga yoki ketma-ket oqimga","XOR tarmoqlaridan biriga","OR tarmog‘iga sharti bilan","Matnli izohga"],"a":0,"e":"Majburiy nazorat hech qanday holatda chetlab o‘tilmasligi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Shlyuz turini tanlashda qanday savolga javob beriladi?</summary><p>«Yo‘llardan nechtasi bir vaqtda ishlashi mumkin va buni nima hal qiladi?» Bitta — XOR, hammasi — AND, bir nechta — OR, tashqi hodisa — hodisaga asoslangan.</p></details>
+    <details class="qa"><summary>Nima uchun tarmoqlovchi va birlashtiruvchi shlyuzlar bir xil turda bo‘lishi kerak?</summary><p>AND/OR join yo‘llar soni bo‘yicha sinxronlaydi; tur mos kelmasa — deadlock (kelmaydigan tokenni kutish) yoki takroriy bajarilish yuz beradi.</p></details>
+    <details class="qa"><summary>Shartlarning to‘liqligi va kesishmasligi nima?</summary><p>To‘liqlik — har qanday qiymatda kamida bitta shart rost (yoki standart oqim bor). Kesishmaslik — XOR’da bir vaqtda ikkita shart rost bo‘lmaydi.</p></details>
+    <details class="qa"><summary>OR birlashtiruvchi AND birlashtiruvchidan nimasi bilan farq qiladi?</summary><p>OR faqat shu nusxada faollashgan yo‘llardan tokenlarni kutadi; AND esa barcha kiruvchi yo‘llardan kutadi.</p></details>
+    <details class="qa"><summary>Kritik yo‘l nima va u jarayon davomiyligiga qanday ta’sir qiladi?</summary><p>Parallel yo‘llarning eng uzuni; AND join uni kutgani uchun parallel qism davomiyligi kritik yo‘lga teng.</p></details>
+    <details class="qa"><summary>Hodisaga asoslangan shlyuz qachon ishlatiladi va undan keyin nima turadi?</summary><p>Qaysi tashqi hodisa birinchi sodir bo‘lishi yo‘lni tanlaganda; undan keyin kutuvchi oraliq hodisalar yoki qabul qilish vazifalari turadi, birlashtirish — XOR.</p></details>
+    <details class="qa"><summary>Ichma-ich shlyuzlar qanday modellashtiriladi?</summary><p>Har bir tarmoqlovchi o‘z birlashtiruvchisiga ega bo‘ladi, bloklar bir-birining ichida to‘liq joylashadi (yaxshi tuzilgan, «blok-strukturali» model).</p></details>
+    <details class="qa"><summary>Shlyuzlar xavfsizlik nazoratlariga qanday ta’sir qiladi?</summary><p>Majburiy nazoratlar (AML, tasdiqlash) XOR/OR tarmog‘ida bo‘lsa, ba’zi holatlarda chetlab o‘tiladi; ular AND yoki ketma-ket oqimda bo‘lishi kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Savdo korxonasida buyurtmalarni qabul qilish va qayta ishlash biznes jarayonini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya bo‘yicha:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi buyurtmani qayta ishlash jarayonini modellashtiring: kamida bitta XOR (standart oqim bilan), bitta AND juftligi, bitta OR juftligi yoki hodisaga asoslangan shlyuz.</li>
+    <li>Har bir XOR/OR shlyuz uchun shartlar jadvalini tuzing va to‘liqlik hamda kesishmaslikni chegaraviy qiymatlar bilan isbotlang.</li>
+    <li>Modelni Boss level formatiga o‘girib, kamida 3 ta ssenariyda token dvijokida yurgizing; deadlock va takror yo‘qligini ko‘rsating.</li>
+    <li>Parallel qism uchun kritik yo‘lni va tejalgan vaqtni hisoblang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Korzinka: onlayn buyurtma — yig‘ish, yetkazish turi, to‘lov","Texnomart: maishiy texnika buyurtmasi — omborda bor/yo‘q, yetkazish va o‘rnatish parallel","Uzum Market: sotuvchiga buyurtma tushishi — tasdiqlash yoki 24 soat taymer","Apteka: retseptli va retseptsiz dorilar — retsept tekshiruvi sharti","Ulgurji savdo: katta buyurtma — kredit limiti tekshiruvi, rahbar tasdig‘i","Mebel do‘koni: buyurtma bo‘yicha ishlab chiqarish, o‘lchov va dizayn parallel","Kafe (Evos): buyurtma — oshxona, ichimliklar va qadoqlash parallel","Qurilish mollari: yetkazish uchun transport tanlash (yengil/og‘ir)","Kiyim do‘koni: buyurtma — o‘lcham mavjudligi, almashtirish taklifi","Gul do‘koni: buyurtma — vaqtga yetkazish, kartochka va surat parallel","Elektronika: kafolatli mahsulot — seriya raqamini ro‘yxatga olish, IMEI tekshiruvi","Kitob do‘koni: oldindan buyurtma (pre-order) — kitob chiqishini hodisa bilan kutish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Shlyuz turlari to‘g‘ri tanlangan va juftlangan</td><td>2</td></tr>
+    <tr><td>Shartlar jadvali: to‘liqlik va kesishmaslik isbotlangan</td><td>1</td></tr>
+    <tr><td>Token dvijokida ssenariylar sinovi natijasi</td><td>1</td></tr>
+    <tr><td>Kritik yo‘l hisobi va xavfsizlik nazoratlari joylashuvi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tanlash savoli</b>Nechta yo‘l bir vaqtda? Bitta — XOR, hammasi — AND, bir nechta — OR, hodisa hal qiladi — hodisaga asoslangan.</div>
+    <div><b>Juftlik</b>XOR↔XOR, AND↔AND, OR↔OR, hodisaga asoslangan → XOR.</div>
+    <div><b>Shartlar</b>To‘liq, kesishmaydigan, standart oqim bilan; chegaraviy qiymatlarda sinang.</div>
+    <div><b>Parallel vaqt</b>AND join kritik yo‘lni kutadi — parallelizatsiya vaqtni tejaydi.</div>
+    <div><b>Testlash</b>Shlyuz konfiguratsiyasini barcha ssenariylar bilan sinash — deadlock va takrorni ushlaydi.</div>
+    <div><b>Xavfsizlik</b>Majburiy nazoratlar chetlab o‘tib bo‘lmaydigan joyda: AND yoki ketma-ket oqim.</div>
+  </div>
+</section>

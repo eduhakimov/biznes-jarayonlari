@@ -1,0 +1,441 @@
+<!--meta
+{
+  "lead": "Bugun universitet jarayonini «tizimlar xaritasi»ga aylantiramiz: talabani <b>talabalar turar joyiga (TTJ) joylashtirish</b>. Ariza HEMIS’da boshlanadi, joy TTJ tizimida ajratiladi, to‘lov Payme/Click orqali o‘tadi, shartnoma elektron imzo bilan tuziladi, kirish kartasi esa SKUD (kirishni boshqarish tizimi)da faollashadi. Siz jarayonni tizim yo‘laklari bilan BPMN’da chizasiz, CRUD matritsasini to‘ldirasiz, DFD tuzasiz va Python hamda SQL bilan modelni avtomatik tekshirasiz.",
+  "goals": [
+    "jarayon qadamlarini ularni bajaruvchi axborot tizimlariga bog‘lab, tizim yo‘lakli BPMN modelini tuza olasiz",
+    "xizmat, foydalanuvchi va qo‘lda bajariladigan vazifalarni, ma’lumot obyektlari va omborlarini to‘g‘ri tanlay olasiz",
+    "CRUD matritsasini to‘ldirib, undan modeldagi bo‘shliqlar va nazorat nuqtalarini aniqlay olasiz",
+    "kontekst va 0-daraja DFD chizib, ishonch chegaralarini belgilay olasiz",
+    "Python va SQL yordamida CRUD matritsasi, DFD va rollar ziddiyatini avtomatik tekshira olasiz",
+    "hodisalar jurnali bo‘yicha jarayonning tor joyini (eng sekin tizimni) topa olasiz"
+  ],
+  "z": "Har qadamga — o‘z tizimi",
+  "pyto": "Laboratoriya qoidasi: diagrammani chizib bo‘lgach, har bir vazifaga «qaysi tizim?» va har bir ma’lumot obyektiga «qaysi qadam yaratadi?» savolini bering. Javobi yo‘q joy — hisobotingizdagi birinchi topilma."
+}
+-->
+<div class="hook"><b class="q">Talaba yotoqxonaga joylashishi uchun nechta tizim kerak?</b><p>Qog‘ozda bu jarayon oddiy ko‘rinadi: ariza → ruxsat → to‘lov → kalit. Amalda esa beshta axborot tizimi ishtirok etadi va ular bir-birini «bilishi» kerak: HEMIS talaba faolligini aytadi, TTJ tizimi bo‘sh joyni, to‘lov tizimi pul tushganini, hujjat aylanishi tizimi shartnoma imzolanganini, SKUD esa eshik kimga ochilishini. Bitta bog‘lanish uzilsa — yo talaba haftalab kutadi, yo boshqa birov uning kartasi bilan kiradi. Bugun shu zanjirni modellashtiramiz va tekshiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Tizim yo‘lagi (system lane)","d":"BPMN hovuzidagi yo‘lak bo‘lib, uning ichidagi vazifalarni muayyan axborot tizimi bajaradi: «HEMIS», «TTJ tizimi»."},
+   {"t":"Xizmat vazifasi (service task)","d":"Dastur yoki servis inson aralashuvisiz bajaradigan vazifa. Camunda Modeler’da tishli g‘ildirak belgisi."},
+   {"t":"Foydalanuvchi vazifasi (user task)","d":"Inson axborot tizimi ekranida bajaradigan vazifa: komendant joyni tanlaydi, dekanat tasdiqlaydi."},
+   {"t":"Ma’lumotlar ombori (data store)","d":"Jarayondan keyin ham saqlanadigan ma’lumotlar bazasi: «Talabalar bazasi», «Xonalar reestri»."},
+   {"t":"CRUD matritsasi","d":"Jarayon qadamlari × ma’lumot obyektlari jadvali: C — yaratadi, R — o‘qiydi, U — o‘zgartiradi, D — o‘chiradi."},
+   {"t":"Kontekst diagrammasi","d":"DFD’ning eng yuqori darajasi: butun tizim bitta jarayon, atrofida tashqi mohiyatlar va ular bilan almashinadigan oqimlar."},
+   {"t":"SKUD","d":"Kirishni boshqarish va nazorat qilish tizimi: elektron karta, turniket, eshik qulfi. Kim, qachon, qaysi eshikdan kirganini jurnalga yozadi."},
+   {"t":"Tor joy (bottleneck)","d":"Jarayonda eng ko‘p vaqt oladigan yoki eng ko‘p navbat to‘planadigan qadam/tizim. Butun jarayon tezligini aynan u belgilaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayonini uni qo‘llab-quvvatlovchi axborot tizimlari bilan bog‘lab modellashtirish: tizim yo‘lakli BPMN modeli, CRUD matritsasi va DFD tuzish, ularni dasturiy vositalar bilan tekshirish hamda modeldan xavfsizlik nazorati nuqtalarini aniqlash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter va brauzer; <b>Camunda Modeler</b> (desktop) yoki <b>demo.bpmn.io</b> (brauzerda, o‘rnatishsiz); <b>draw.io</b> (diagrams.net) — DFD uchun; shu sahifadagi Python va SQLite vidjetlari. Ixtiyoriy: Python 3.10+ va DB Browser for SQLite.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing (6-ma’ruzaning qisqa takrori).</li>
+    <li>1-namuna: TTJ jarayoni qadamlarini tizimlarga bog‘lang va jadvalni daftaringizga ko‘chiring.</li>
+    <li>2-namuna: bpmn.io’da tizim yo‘lakli BPMN modelini chizing, vazifa turlarini to‘g‘ri belgilang, <code>.bpmn</code> faylini saqlang.</li>
+    <li>3-namuna: CRUD matritsasi trenajorini to‘ldiring va tahlil natijasini yozib oling.</li>
+    <li>4-namuna: draw.io’da kontekst va 0-daraja DFD chizing, ishonch chegaralarini belgilang.</li>
+    <li>Sinov ishlarini bajaring, so‘ng 7 ta mustaqil topshiriq va boss level’ni yeching.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi va jarayon tavsifi (5–7 gap)</li>
+    <li data-pts="1">«Qadam → tizim → vazifa turi» jadvali</li>
+    <li data-pts="2">Tizim yo‘lakli BPMN diagrammasi (rasm + .bpmn fayl)</li>
+    <li data-pts="2">CRUD matritsasi va undan 3 ta xulosa (C yo‘q obyektlar, nazorat nuqtalari, ko‘p o‘zgartiriladigan obyekt)</li>
+    <li data-pts="2">Kontekst va 0-daraja DFD, ishonch chegaralari bilan</li>
+    <li data-pts="1">Mustaqil topshiriqlar natijalari (Python/SQL kodi va chiqishi)</li>
+    <li data-pts="1">Xavfsizlik bo‘yicha xulosa: SoD, audit va minimal huquq talablari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Jarayonni tizimga bog‘lash uchun asosiy vositalar (6-ma’ruzadan)</div>
+  <table><thead><tr><th>Vosita</th><th>Qanday savolga javob beradi</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>BPMN (tizim yo‘laklari bilan)</td><td>Qadamlar qaysi tartibda, kim yoki qaysi tizim bajaradi?</td><td>Jarayon modeli</td></tr>
+    <tr><td>CRUD matritsasi</td><td>Qaysi qadam qaysi ma’lumotni yaratadi, o‘qiydi, o‘zgartiradi?</td><td>Bo‘shliqlar va nazorat nuqtalari</td></tr>
+    <tr><td>DFD</td><td>Ma’lumot qayerdan kelib, qayerga ketadi, qayerda saqlanadi?</td><td>Oqimlar xaritasi, ishonch chegaralari</td></tr>
+    <tr><td>Rollar × huquqlar jadvali</td><td>Kim nimani qila oladi? Ziddiyatli huquqlar bormi?</td><td>SoD tekshiruvi, RBAC qoralamasi</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"BPMN’da to‘lov provayderi (Payme) odatda alohida hovuz sifatida ko‘rsatiladi.","a":true,"e":"Tashqi tashkilot — alohida hovuz; u bilan xabar oqimlari orqali bog‘lanamiz."},
+   {"s":"DFD’da «Talaba» tashqi mohiyati «Talabalar bazasi» omboriga to‘g‘ridan-to‘g‘ri yozishi mumkin.","a":false,"e":"Mohiyat → jarayon → ombor. Jarayonsiz yozish — nazoratsiz kirish."},
+   {"s":"CRUD matritsasidagi C/U/D kataklari — audit jurnali kerak bo‘lgan joylar.","a":true,"e":"Ma’lumotni o‘zgartiruvchi amallar yaxlitlikka ta’sir qiladi."},
+   {"s":"Komendant tizim ekranida xonani tanlashi — xizmat vazifasi (service task).","a":false,"e":"Inson tizimda bajaradi — foydalanuvchi vazifasi (user task)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayonni tizimga bog‘lash" data-sub="8-laboratoriya">
+  <h2>Biznes jarayonlarini axborot tizimi bilan bog‘lash va modellashtirish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq — jarayondan tizimlar xaritasigacha. Har birida avval nima qilishni o‘qing, keyin o‘zingiz bajaring.</p>
+
+  <h3>1-namuna. Qadamlarni tizimlarga bog‘lash</h3>
+  <p><b>Jarayon tavsifi:</b> talaba HEMIS talaba portalida TTJga joy so‘rab ariza beradi. HEMIS talabaning faol ekanini va kontrakt qarzi yo‘qligini avtomatik tekshiradi. TTJ tizimida komendant bo‘sh joyni tanlaydi. Talaba Payme yoki Click orqali to‘laydi. Hujjat aylanishi tizimida (EDMS) shartnoma yaratiladi va talaba uni elektron raqamli imzo (ERI) bilan imzolaydi. Komendant talabani joylashtiradi va SKUD’da kirish kartasini faollashtiradi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Fe’llarni ajrating</div><p>Har bir fe’l — nomzod vazifa: «ariza beradi», «tekshiradi», «tanlaydi», «to‘laydi», «yaratiladi», «imzolaydi», «joylashtiradi», «faollashtiradi».</p></li>
+    <li><div class="st-title">Bajaruvchini aniqlang</div><p>Inson tizimda bajaradimi (user task), tizim o‘zi bajaradimi (service task) yoki tizimsiz jismoniy ishmi (manual task)?</p></li>
+    <li><div class="st-title">Tizimni yozing</div><p>Qadam qaysi tizimda qayd etiladi? Tashqi tizimlar (Payme, ERI markazi) — alohida hovuz.</p></li>
+    <li><div class="st-title">Ma’lumot obyektlarini ajrating</div><p>Ariza, Joy (xona/o‘rin), To‘lov, Shartnoma, Kirish kartasi; Talaba — master-ma’lumot (HEMIS).</p></li>
+  </ol>
+  <div class="table-wrap"><div class="cap">8.2-jadval. TTJ jarayoni: qadam → tizim → vazifa turi</div>
+  <table><thead><tr><th>#</th><th>Qadam</th><th>Tizim</th><th>Vazifa turi</th><th>Kim/nima bajaradi</th></tr></thead><tbody>
+    <tr><td>1</td><td>Ariza berish</td><td>HEMIS (talaba portali)</td><td>user task</td><td>Talaba</td></tr>
+    <tr><td>2</td><td>Faollik va qarzni tekshirish</td><td>HEMIS</td><td>service task</td><td>Tizim</td></tr>
+    <tr><td>3</td><td>Bo‘sh joy ajratish</td><td>TTJ tizimi</td><td>user task</td><td>Komendant</td></tr>
+    <tr><td>4</td><td>To‘lov</td><td>Payme/Click (tashqi)</td><td>xabar oqimi</td><td>Talaba + to‘lov tizimi</td></tr>
+    <tr><td>5</td><td>Shartnoma yaratish va imzolash</td><td>EDMS + ERI</td><td>service + user task</td><td>Tizim, talaba</td></tr>
+    <tr><td>6</td><td>Joylashtirish va kartani faollashtirish</td><td>TTJ tizimi + SKUD</td><td>user task</td><td>Komendant</td></tr>
+  </tbody></table></div>
+
+  <h3>2-namuna. BPMN modeli tizim yo‘laklari bilan (bpmn.io)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Muhitni oching</div><p><b>demo.bpmn.io</b> → «Create new BPMN diagram» yoki Camunda Modeler → File → New File → BPMN diagram (Camunda 8).</p></li>
+    <li><div class="st-title">Hovuz va yo‘laklar</div><p>Asosiy hovuz «Universitet». Chap paneldagi «Create Pool/Participant» bilan hovuz qo‘ying, keyin yo‘lak qo‘shish (Add Lane) bilan uchta yo‘lak: <b>HEMIS</b>, <b>TTJ tizimi / Komendant</b>, <b>EDMS</b>. Alohida hovuzlar: <b>Talaba</b>, <b>Payme</b> (yopiq, «qora quti»).</p></li>
+    <li><div class="st-title">Vazifalar va turlari</div><p>Vazifani qo‘ying, ustiga bosib kalit (wrench, «Change type») belgisi orqali turini tanlang: <i>Service Task</i> — «Faollik va qarzni tekshirish», «Shartnoma yaratish»; <i>User Task</i> — «Bo‘sh joy ajratish», «Joylashtirish».</p></li>
+    <li><div class="st-title">Shlyuz</div><p>«Talaba faol va qarzi yo‘qmi?» — eksklyuziv shlyuz; «yo‘q» tarmog‘i «Rad etish xabari» va yakuniy hodisaga.</p></li>
+    <li><div class="st-title">Xabar oqimlari</div><p>Universitet → Payme: «To‘lov so‘rovi»; Payme → Universitet: «To‘lov tasdig‘i» (oraliq xabar hodisasi «To‘lov keldi»). Talaba hovuzidan «Ariza» xabari boshlang‘ich xabar hodisasiga.</p></li>
+    <li><div class="st-title">Ma’lumotlar</div><p>Data Store: «Talabalar bazasi» (HEMIS yo‘lagi), «Xonalar reestri» (TTJ). Data Object: «Ariza», «Shartnoma». Vazifalarga uzuq chiziqli assotsiatsiya bilan ulang.</p></li>
+    <li><div class="st-title">Saqlash</div><p>Diagrammani <code>ttj_joylashtirish.bpmn</code> va PNG/SVG ko‘rinishida eksport qiling — ikkalasi ham hisobotga.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Ketma-ketlik oqimi (tutash chiziq) hovuz chegarasidan o‘ta olmaydi — hovuzlar orasida faqat <b>xabar oqimi</b> (uzuq chiziq, oq doiracha bilan) ishlatiladi. Modeler buni o‘zi ham taqiqlaydi: agar chiziq ulanmayotgan bo‘lsa, demak, siz hovuz chegarasini kesib o‘tyapsiz.</p></div>
+
+  <h3>3-namuna. CRUD matritsasi trenajori</h3>
+  <p>Kataklarni bosib, qiymatni almashtiring: <b>— → C → R → U → D</b>. Har bir katakka shu qadam o‘sha obyekt bilan qiladigan <b>asosiy</b> amalni qo‘ying. Keyin «Tekshirish» va «Tahlil» tugmalarini bosing.</p>
+  <div class="card" id="a08-crud">
+    <style>
+      #a08-crud table{width:100%;border-collapse:collapse;font-size:.88rem}
+      #a08-crud th,#a08-crud td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+      #a08-crud th{background:var(--surface-2)}
+      #a08-crud td.q{text-align:left}
+      #a08-crud td.c{cursor:pointer;font:700 1rem var(--f-mono);user-select:none;transition:background .15s}
+      #a08-crud td.c:hover{background:rgba(var(--accent-rgb),.12)}
+      #a08-crud td.ok{background:rgba(52,211,153,.18)}
+      #a08-crud td.no{background:rgba(251,113,133,.2)}
+      #a08-crud .a08-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);white-space:pre-wrap;font:13px/1.55 var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: TTJ jarayoni: CRUD matritsasi</h4>
+    <div class="table-wrap"><table><thead><tr><th>Qadam</th><th>Talaba</th><th>Ariza</th><th>Joy</th><th>To‘lov</th><th>Shartnoma</th></tr></thead><tbody class="a08-body"></tbody></table></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm primary a08-chk" type="button">:ik-tekshir: Tekshirish</button>
+      <button class="btn sm a08-an" type="button">:ik-grafik: Tahlil</button>
+      <button class="btn sm a08-show" type="button">:ik-yechim: Javobni ko‘rsatish</button>
+      <button class="btn sm a08-clr" type="button">:ik-takror: Tozalash</button>
+    </div>
+    <div class="a08-out">Kataklarni to‘ldiring…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-crud'); if(!w) return;
+    var Q=['1. Ariza berish (HEMIS)','2. Faollik va qarzni tekshirish (HEMIS)','3. Bo‘sh joy ajratish (TTJ)','4. To‘lov (Payme/Click)','5. Shartnoma yaratish va imzolash (EDMS)','6. Joylashtirish, karta (TTJ + SKUD)'];
+    var O=['Talaba','Ariza','Joy','To‘lov','Shartnoma'];
+    var K=[['R','C','—','—','—'],['R','U','—','—','—'],['—','U','U','—','—'],['—','R','—','C','—'],['R','—','—','R','C'],['—','U','R','—','R']];
+    var H={'0,1':'Ariza aynan shu qadamda paydo bo‘ladi.','1,1':'Tekshiruv natijasi ariza holatiga yoziladi (tekshirildi / rad).','2,2':'Joy «band» holatiga o‘tadi.','2,1':'Arizaga ajratilgan joy raqami yoziladi.','3,3':'To‘lov yozuvi shu yerda yaratiladi.','4,4':'Shartnoma shu yerda yaratiladi.','4,3':'Shartnoma tuzishdan oldin to‘lov tekshiriladi.','5,1':'Ariza holati «joylashdi» bo‘ladi.'};
+    var V=['—','C','R','U','D'],tb=w.querySelector('.a08-body'),out=w.querySelector('.a08-out'),cells=[];
+    Q.forEach(function(q,i){var tr=document.createElement('tr');var td=document.createElement('td');td.className='q';td.textContent=q;tr.appendChild(td);cells[i]=[];
+      O.forEach(function(o,j){var c=document.createElement('td');c.className='c';c.textContent='—';c.title=q+' × '+o;c.addEventListener('click',function(){var k=(V.indexOf(c.textContent)+1)%V.length;c.textContent=V[k];c.classList.remove('ok','no');});tr.appendChild(c);cells[i][j]=c;});tb.appendChild(tr);});
+    function val(i,j){return cells[i][j].textContent;}
+    w.querySelector('.a08-chk').addEventListener('click',function(){var ok=0,tot=0,hint=[];
+      for(var i=0;i<Q.length;i++)for(var j=0;j<O.length;j++){tot++;var c=cells[i][j];c.classList.remove('ok','no');if(val(i,j)===K[i][j]){ok++;c.classList.add('ok');}else{c.classList.add('no');if(H[i+','+j]&&hint.length<3)hint.push('• '+Q[i].slice(3)+' × '+O[j]+': '+H[i+','+j]);}}
+      out.textContent=(ok===tot?':ik-ok: Barcha '+tot+' katak to‘g‘ri! Endi «Tahlil»ni bosing.':'To‘g‘ri: '+ok+' / '+tot+'. Qizil kataklarni qayta ko‘ring.'+(hint.length?'\nMaslahatlar:\n'+hint.join('\n'):''));});
+    w.querySelector('.a08-an').addEventListener('click',function(){var noC=[],ctrl=0,u={};
+      O.forEach(function(o,j){var c=false;u[o]=0;for(var i=0;i<Q.length;i++){var v=val(i,j);if(v==='C')c=true;if('CUD'.indexOf(v)>=0&&v!=='—')ctrl++;if(v==='U')u[o]++;}if(!c)noC.push(o);});
+      var mx=O.reduce(function(a,b){return u[b]>u[a]?b:a;});
+      out.textContent='C yo‘q obyektlar: '+(noC.length?noC.join(', '):'yo‘q')+'\n  → Bu obyektlar boshqa jarayonda yaratilishi kerak (masalan, Talaba — qabul jarayonida, HEMIS master-ma’lumoti). Hisobotda manbasini yozing.\nNazorat nuqtalari (C/U/D kataklari): '+ctrl+'\n  → Har biriga: kirish huquqi + validatsiya + audit jurnali.\nEng ko‘p o‘zgartiriladigan obyekt: '+mx+' ('+u[mx]+' marta U)\n  → Uning holatlari ketma-ketligi (holat mashinasi) aniq bo‘lishi shart.';});
+    w.querySelector('.a08-show').addEventListener('click',function(){for(var i=0;i<Q.length;i++)for(var j=0;j<O.length;j++){cells[i][j].textContent=K[i][j];cells[i][j].classList.remove('ok','no');}out.textContent='Namunaviy javob qo‘yildi. Uni o‘z variantingiz bilan solishtiring.';});
+    w.querySelector('.a08-clr').addEventListener('click',function(){cells.forEach(function(r){r.forEach(function(c){c.textContent='—';c.classList.remove('ok','no');});});out.textContent='Kataklarni to‘ldiring…';});
+  })();
+  </script>
+
+  <h3>4-namuna. Kontekst va 0-daraja DFD (draw.io)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kutubxonani yoqing</div><p>draw.io → «More shapes» → <b>Software</b> yoki qidiruvda «data flow» — DFD shakllari (Gane–Sarson / Yourdon) chiqadi.</p></li>
+    <li><div class="st-title">Kontekst diagrammasi</div><p>Markazda bitta jarayon: «0 TTJ joylashtirish tizimi». Atrofida tashqi mohiyatlar: <b>Talaba</b>, <b>Payme/Click</b>, <b>ERI markazi</b>, <b>Buxgalteriya</b>. Oqimlar: «ariza», «rad/tasdiq xabari», «to‘lov so‘rovi», «to‘lov tasdig‘i», «imzo so‘rovi», «imzo», «tushum hisoboti».</p></li>
+    <li><div class="st-title">0-daraja</div><p>Jarayonni ajrating: 1.0 Arizani qabul qilish va tekshirish, 2.0 Joy ajratish, 3.0 To‘lovni qabul qilish, 4.0 Shartnoma rasmiylashtirish, 5.0 Joylashtirish. Omborlar: D1 Talabalar (HEMIS), D2 Arizalar, D3 Xonalar, D4 To‘lovlar, D5 Shartnomalar.</p></li>
+    <li><div class="st-title">Muvozanatni tekshiring</div><p>Kontekstdagi har bir oqim 0-darajada ham bo‘lishi kerak: «to‘lov tasdig‘i» Payme’dan 3.0 ga kiradi.</p></li>
+    <li><div class="st-title">Ishonch chegaralari</div><p>Qizil uzuq chiziq: universitet ichki tarmog‘i ↔ internet (talaba, Payme). Chegaradan o‘tuvchi har oqim yoniga talabni yozing: «HTTPS + autentifikatsiya», «imzo tekshiruvi».</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Payme javob bermadi","task":"<p>To‘lov tasdig‘i Payme’dan sinxron API orqali kutiladi. Payme 2 daqiqa javob bermadi.</p>","predict":{"q":"Sinxron integratsiyada nima bo‘ladi?","o":["Talaba ekranida xato/kutish, ariza «osilib» qoladi","Ariza avtomatik tasdiqlanadi","SKUD kartani faollashtiradi","Hech narsa o‘zgarmaydi, hammasi davom etadi"],"a":0},"result":"Jarayon to‘lov qadamida to‘xtaydi.","why":"Sinxron chaqiruvda chaqiruvchi javobni kutadi. Shuning uchun to‘lov tasdig‘ini <b>asinxron hodisa</b> (oraliq xabar hodisasi + muddat taymeri) sifatida modellashtirish ishonchliroq.","more":"BPMN’da: oraliq xabar hodisasi «To‘lov keldi» va unga qo‘shimcha taymer «48 soat» → «Arizani bekor qilish»."},
+   {"t":"Komendant ham to‘lovni tasdiqlaydi","task":"<p>Rollar jadvalida komendantga «joy_ajratish», «tolov_yaratish» va «tolov_tasdiqlash» huquqlari berilgan.</p>","predict":{"q":"Bu qanday xavf?","o":["SoD buzilgan: bir shaxs to‘lovni ham yaratadi, ham tasdiqlaydi","Hech qanday xavf yo‘q","Faqat mavjudlik xavfi","DFD muvozanati buzilgan"],"a":0},"result":"Vazifalarni ajratish tamoyili buzilgan.","why":"Komendant soxta «to‘lov» yaratib, o‘zi tasdiqlab, talabani pulsiz joylashtirishi mumkin. To‘lov faqat to‘lov tizimidan keladigan tasdiq bilan o‘zgarishi kerak.","more":"Mustaqil topshiriq 5 da bunday ziddiyatlarni avtomatik topasiz."},
+   {"t":"Talaba ustunida C yo‘q","task":"<p>CRUD matritsasida «Talaba» obyektini hech bir qadam yaratmaydi.</p>","predict":{"q":"Bu xatomi?","o":["Yo‘q, agar Talaba boshqa jarayonda (qabul) yaratilsa va manbasi yozilsa","Ha, har doim xato","Matritsani o‘chirish kerak","Talaba ustunini olib tashlash kerak"],"a":0},"result":"Master-ma’lumot boshqa jarayonda yaratiladi.","why":"Talaba yozuvi qabul jarayonida HEMIS’da yaratiladi. Bu jarayon uni faqat o‘qiydi. Lekin buni hisobotda aniq yozish kerak — aks holda bu haqiqiy bo‘shliq bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Python topshiriqlarida <code>input()</code> ni taklif matnisiz yozing; <b>Tekshirish</b> tugmasi barcha holatlarni sinaydi.</p>
+
+  <div class="w-match" data-title="1. Qadam → tizim (mehmonxona)" data-desc="Mehmonxonada bron qilish jarayoni qadamlarini ularni qayd etuvchi tizimga moslang."><script type="application/json">
+  [["Mehmon saytda sanalar va xona turini tanlaydi","Bron moduli (sayt)"],["Kartadan oldindan to‘lov (avans) yechiladi","To‘lov shlyuzi (tashqi)"],["Resepshn mehmonni joylashtirib, xona kalitini beradi","PMS (mehmonxona boshqaruv tizimi)"],["Mehmon tug‘ilgan kuni va istaklari saqlanadi","CRM"],["Chet ellik mehmon ro‘yxatga qo‘yiladi","Davlat ro‘yxatga olish tizimi (tashqi)"],["Restoran hisobi xona hisobiga qo‘shiladi","POS → PMS integratsiyasi"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="2. Qaysi BPMN elementi?"><script type="application/json">
+  [{"q":"«HEMIS talabaning kontrakt qarzini tekshiradi» qadami uchun BPMN elementi?","o":["Service task","User task","Manual task","Data object"],"a":0,"e":"Tizim avtomatik bajaradi."},
+   {"q":"«Komendant xona kalitini qo‘lda topshiradi» (tizimda qayd yo‘q)?","o":["Manual task","Service task","Data store","Message flow"],"a":0,"e":"Jismoniy ish, tizimsiz."},
+   {"q":"«Xonalar reestri» (doimiy saqlanadigan baza)?","o":["Data store","Data object","Lane","Gateway"],"a":0,"e":"Jarayondan keyin ham yashaydigan ma’lumot — ombor."},
+   {"q":"Universitet va Payme orasidagi aloqa?","o":["Message flow (alohida hovuzlar orasida)","Sequence flow","Association","Lane"],"a":0,"e":"Ketma-ketlik oqimi hovuz chegarasidan o‘tmaydi."},
+   {"q":"«To‘lov 48 soat ichida kelmasa, ariza bekor qilinadi»?","o":["Taymer hodisasi (boundary yoki event-based gateway bilan)","Parallel shlyuz","Data object","Manual task"],"a":0,"e":"Muddat — taymer hodisasi."}]
+  </script></div>
+
+  <div class="w-py" data-title="3. CRUD matritsasi tahlilchisi" data-desc="1-qatorda obyektlar (bo‘sh joy bilan). 2-qatorda n. Keyin n qatorda: «qadam a1 a2 …» (har obyekt uchun C, R, U, D yoki -). Chiqaring: «C yo‘q: …» (vergul+bo‘sh joy bilan, bo‘lmasa «hammasida bor»), «Nazorat nuqtalari: K» (C/U/D kataklari), «Eng ko‘p o‘zgartiriladi: X (U soni)» (teng bo‘lsa — ro‘yxatdagi birinchisi)." data-stdin="Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R">
+  <script type="text/plain" class="kod">
+obj = input().split()
+n = int(input())
+for i in range(n):
+    qism = input().split()
+    qadam, amallar = qism[0], qism[1:]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"teng — birinchisi"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"bo‘shliq yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+obj = input().split()
+n = int(input())
+bor_c = {o: False for o in obj}
+u_soni = {o: 0 for o in obj}
+nazorat = 0
+for i in range(n):
+    qism = input().split()
+    for o, a in zip(obj, qism[1:]):
+        if a == "C":
+            bor_c[o] = True
+        if a in ("C", "U", "D"):
+            nazorat += 1
+        if a == "U":
+            u_soni[o] += 1
+yoq = [o for o in obj if not bor_c[o]]
+print("C yo‘q:", ", ".join(yoq) if yoq else "hammasida bor")
+print("Nazorat nuqtalari:", nazorat)
+eng = max(obj, key=lambda o: u_soni[o])
+print(f"Eng ko‘p o‘zgartiriladi: {eng} ({u_soni[eng]})")
+  </script></div>
+
+  <div class="w-py" data-title="4. DFD validatori" data-desc="n, keyin n qatorda «nom tur» (tur: mohiyat / jarayon / ombor). So‘ng m, keyin m qatorda oqim «A B» (A dan B ga). Har jarayon uchun (kiritilish tartibida): kirish bor, chiqish yo‘q — «Qora tuynuk: X»; chiqish bor, kirish yo‘q — «Mo‘jiza: X»; ikkalasi ham yo‘q — «Bog‘lanmagan: X». Keyin jarayon ishtirok etmagan har oqim uchun «Jarayonsiz oqim: A -> B». Xato bo‘lmasa — «Xato topilmadi»." data-stdin="5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1">
+  <script type="text/plain" class="kod">
+n = int(input())
+turi = {}
+tartib = []
+for i in range(n):
+    nom, t = input().split()
+    turi[nom] = t
+    tartib.append(nom)
+m = int(input())
+oqimlar = [input().split() for _ in range(m)]
+# tekshiruvlarni yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"to‘g‘ri DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"mo‘jiza va bog‘lanmagan"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+turi = {}
+tartib = []
+for i in range(n):
+    nom, t = input().split()
+    turi[nom] = t
+    tartib.append(nom)
+m = int(input())
+oqimlar = [input().split() for _ in range(m)]
+xatolar = []
+for nom in tartib:
+    if turi[nom] != "jarayon":
+        continue
+    kirish = sum(1 for a, b in oqimlar if b == nom)
+    chiqish = sum(1 for a, b in oqimlar if a == nom)
+    if kirish and not chiqish:
+        xatolar.append(f"Qora tuynuk: {nom}")
+    elif chiqish and not kirish:
+        xatolar.append(f"Mo‘jiza: {nom}")
+    elif not kirish and not chiqish:
+        xatolar.append(f"Bog‘lanmagan: {nom}")
+for a, b in oqimlar:
+    if turi[a] != "jarayon" and turi[b] != "jarayon":
+        xatolar.append(f"Jarayonsiz oqim: {a} -> {b}")
+print("\n".join(xatolar) if xatolar else "Xato topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="5. Rollar ziddiyati (SoD)" data-desc="Ziddiyatli juftliklar (shu tartibda tekshiring): (tolov_yaratish, tolov_tasdiqlash), (ariza_yaratish, ariza_tasdiqlash), (foydalanuvchi_boshqarish, audit_tahrirlash). n, keyin n qatorda «ism huquq1,huquq2,…». Har foydalanuvchi (kiritilish tartibida) va har juftlik uchun ziddiyat bo‘lsa: «ism: a + b». Oxirida «Ziddiyatlar: K»." data-stdin="3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash">
+  <script type="text/plain" class="kod">
+ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
+       ("ariza_yaratish", "ariza_tasdiqlash"),
+       ("foydalanuvchi_boshqarish", "audit_tahrirlash")]
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"ziddiyat yo‘q"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"tartib boshqacha yozilgan"}]</script>
+  <script type="text/plain" class="yechim">
+ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
+       ("ariza_yaratish", "ariza_tasdiqlash"),
+       ("foydalanuvchi_boshqarish", "audit_tahrirlash")]
+n = int(input())
+k = 0
+for i in range(n):
+    ism, h = input().split()
+    huquqlar = set(h.split(","))
+    for a, b in ZID:
+        if a in huquqlar and b in huquqlar:
+            print(f"{ism}: {a} + {b}")
+            k += 1
+print("Ziddiyatlar:", k)
+  </script></div>
+
+  <div class="w-sql" data-title="6. Qaysi tizim to‘lov va shartnomani o‘zgartiradi?" data-desc="«To‘lov» yoki «Shartnoma» obyektini yaratuvchi yoki o‘zgartiruvchi (amal C yoki U) qadamlar: qadam nomi (nom), tizim, obyekt, amal. qadam id bo‘yicha tartiblang." data-rows="5">
+  <script type="text/plain" class="baza">
+CREATE TABLE qadam(id INTEGER PRIMARY KEY, nom TEXT, tizim TEXT, turi TEXT);
+CREATE TABLE crud(qadam_id INTEGER REFERENCES qadam(id), obyekt TEXT, amal TEXT);
+INSERT INTO qadam VALUES (1,'Ariza berish','HEMIS','user'),(2,'Faollik va qarz tekshiruvi','HEMIS','service'),(3,'Bo‘sh joy ajratish','TTJ','user'),(4,'To‘lov','Payme','message'),(5,'Shartnoma','EDMS','service'),(6,'Joylashtirish','TTJ','user'),(7,'Qaytarish (chiqib ketish)','TTJ','user');
+INSERT INTO crud VALUES (1,'Talaba','R'),(1,'Ariza','C'),(2,'Talaba','R'),(2,'Ariza','U'),(3,'Ariza','U'),(3,'Joy','U'),(4,'Ariza','R'),(4,'To‘lov','C'),(5,'Talaba','R'),(5,'To‘lov','R'),(5,'Shartnoma','C'),(6,'Ariza','U'),(6,'Joy','R'),(6,'Shartnoma','R'),(7,'Joy','U'),(7,'Shartnoma','U'),(7,'To‘lov','U');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT q.nom, q.tizim, c.obyekt, c.amal
+FROM crud c JOIN qadam q ON q.id = c.qadam_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT q.nom, q.tizim, c.obyekt, c.amal
+FROM crud c JOIN qadam q ON q.id = c.qadam_id
+WHERE c.amal IN ('C','U') AND c.obyekt IN ('To‘lov','Shartnoma')
+ORDER BY q.id, c.obyekt;
+  </script></div>
+
+  <div class="w-sql" data-title="7. Tizimlar bo‘yicha audit nuqtalari" data-desc="Har bir tizim uchun nazorat nuqtalari sonini (amal C, U yoki D bo‘lgan yozuvlar) hisoblang: tizim, nuqtalar. Ko‘pidan kamiga, teng bo‘lsa tizim nomi bo‘yicha alifbo tartibida." data-rows="5">
+  <script type="text/plain" class="baza">
+CREATE TABLE qadam(id INTEGER PRIMARY KEY, nom TEXT, tizim TEXT, turi TEXT);
+CREATE TABLE crud(qadam_id INTEGER REFERENCES qadam(id), obyekt TEXT, amal TEXT);
+INSERT INTO qadam VALUES (1,'Ariza berish','HEMIS','user'),(2,'Faollik va qarz tekshiruvi','HEMIS','service'),(3,'Bo‘sh joy ajratish','TTJ','user'),(4,'To‘lov','Payme','message'),(5,'Shartnoma','EDMS','service'),(6,'Joylashtirish','TTJ','user'),(7,'Qaytarish (chiqib ketish)','TTJ','user');
+INSERT INTO crud VALUES (1,'Talaba','R'),(1,'Ariza','C'),(2,'Talaba','R'),(2,'Ariza','U'),(3,'Ariza','U'),(3,'Joy','U'),(4,'Ariza','R'),(4,'To‘lov','C'),(5,'Talaba','R'),(5,'To‘lov','R'),(5,'Shartnoma','C'),(6,'Ariza','U'),(6,'Joy','R'),(6,'Shartnoma','R'),(7,'Joy','U'),(7,'Shartnoma','U'),(7,'To‘lov','U');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT q.tizim, COUNT(*) AS nuqtalar
+FROM crud c JOIN qadam q ON q.id = c.qadam_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT q.tizim, COUNT(*) AS nuqtalar
+FROM crud c JOIN qadam q ON q.id = c.qadam_id
+WHERE c.amal IN ('C','U','D')
+GROUP BY q.tizim
+ORDER BY nuqtalar DESC, q.tizim;
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Barcha vazifalar oddiy «Task»</td><td>Qaysi qadam avtomatik, qaysi qo‘lda — noma’lum; avtomatlashtirish rejasi tuzilmaydi</td><td>Service / User / Manual task turlarini aniq belgilang</td></tr>
+    <tr><td>Payme’ni o‘z hovuzingizga yo‘lak qilib qo‘yish</td><td>Tashqi tizim ichki jarayon kabi ko‘rinadi, mas’uliyat chegarasi yo‘qoladi</td><td>Alohida (yopiq) hovuz + xabar oqimlari</td></tr>
+    <tr><td>Hovuzlar orasida ketma-ketlik oqimi</td><td>BPMN qoidasi buziladi, modeler ulamaydi</td><td>Xabar oqimi ishlatiladi</td></tr>
+    <tr><td>CRUD’da bitta katakka bir nechta harf</td><td>Matritsa o‘qilmaydi</td><td>Asosiy amalni yozing; murakkab bo‘lsa qadamni bo‘ling</td></tr>
+    <tr><td>DFD’da shlyuz va shartlar</td><td>DFD blok-sxemaga aylanadi</td><td>DFD — faqat oqimlar; mantiq BPMN’da</td></tr>
+    <tr><td>Ishonch chegarasi chizilmagan</td><td>Qaysi oqim shifrlash va autentifikatsiya talab qilishi noaniq</td><td>Ichki tarmoq ↔ internet chegarasini belgilang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: jarayonning tor joyini toping</h3>
+    <p>Tizimlar audit jurnalidan eksport qilingan yozuvlar: <code>ariza tizim boshlanish tugash</code> (daqiqalarda). Har bir ariza uchun (birinchi uchrash tartibida) chiqaring: <code>A-1: J daqiqa, eng sekin: TIZIM (D)</code>, bunda J — uchdan-uchgacha vaqt (eng kech tugash − eng erta boshlanish), D — shu arizadagi eng uzoq qadam davomiyligi. Oxirida barcha yozuvlar bo‘yicha o‘rtacha davomiyligi eng katta tizim: <code>Tor joy: TIZIM (o‘rtacha X.X daqiqa)</code>. Teng bo‘lsa — birinchi uchragani. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Tor joy tahlili" data-stdin="7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+for i in range(n):
+    ariza, tizim, b, e = input().split()
+    b, e = int(b), int(e)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"yetkazib berish"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"teng o‘rtacha — birinchisi"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+tartib = []
+arizalar = {}
+tizim_vaqt = {}
+for i in range(n):
+    a, t, b, e = input().split()
+    b, e = int(b), int(e)
+    if a not in arizalar:
+        arizalar[a] = []
+        tartib.append(a)
+    arizalar[a].append((t, b, e))
+    tizim_vaqt.setdefault(t, []).append(e - b)
+for a in tartib:
+    q = arizalar[a]
+    jami = max(x[2] for x in q) - min(x[1] for x in q)
+    sek = max(q, key=lambda x: x[2] - x[1])
+    print(f"{a}: {jami} daqiqa, eng sekin: {sek[0]} ({sek[2] - sek[1]})")
+tor = max(tizim_vaqt, key=lambda t: sum(tizim_vaqt[t]) / len(tizim_vaqt[t]))
+ort = sum(tizim_vaqt[tor]) / len(tizim_vaqt[tor])
+print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"TTJ jarayonida SKUD’da kartani faollashtirish qaysi obyekt holatiga bog‘liq bo‘lishi kerak?","o":["Shartnoma imzolangan va to‘lov tasdiqlangan bo‘lishiga","Faqat arizaga","Faqat komendant xohishiga","Talabaning kursiga"],"a":0,"e":"Kirish huquqi — jarayon natijasi; aks holda nazorat buziladi."},
+   {"q":"CRUD tahlilida «Ariza» 3 marta U. Bu nimani talab qiladi?","o":["Ariza holatlari ketma-ketligini (holat mashinasini) aniq belgilash","Ariza ustunini o‘chirish","Arizani C qilish","Hech narsa"],"a":0,"e":"Ko‘p qadam o‘zgartirayotgan obyektga ruxsat etilgan o‘tishlar kerak."},
+   {"q":"Kontekst diagrammasida nechta jarayon bo‘ladi?","o":["Bitta — butun tizim","Har bir qadam uchun bittadan","Nol","Ikkita"],"a":0,"e":"Kontekst — eng yuqori daraja, tizim yagona jarayon sifatida."},
+   {"q":"Jurnal bo‘yicha A-1 ariza 160 daqiqa, shundan TTJ qadami 90 daqiqa. Birinchi optimallashtirish nomzodi?","o":["TTJ’dagi joy ajratish qadami","Payme to‘lovi (2 daqiqa)","HEMIS tekshiruvi (5 daqiqa)","SMS xabar"],"a":0,"e":"Tor joy umumiy vaqtni belgilaydi; uni qisqartirish eng katta samara beradi."},
+   {"q":"Bitta foydalanuvchida «tolov_yaratish» va «tolov_tasdiqlash» bor. Bu qaysi tamoyilga zid?","o":["Vazifalarni ajratish (SoD)","Idempotentlik","DFD muvozanati","Ommaviylik"],"a":0,"e":"Bir shaxs operatsiyani ham yaratib, ham tasdiqlamasligi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Jarayon qadamini axborot tizimiga bog‘lashda qanday savollarga javob beriladi?</summary><p>Qadamni kim bajaradi (inson, tizim, jismoniy ish), qaysi tizimda qayd etiladi, qaysi ma’lumot obyektlari bilan qanday amal bajariladi, tizim ichkimi yoki tashqi.</p></details>
+    <details class="qa"><summary>Service, user va manual task’larning farqi nimada?</summary><p>Service — tizim avtomatik bajaradi; user — inson tizim ekranida bajaradi; manual — tizimsiz jismoniy ish.</p></details>
+    <details class="qa"><summary>Nima uchun tashqi to‘lov tizimi alohida hovuzda ko‘rsatiladi?</summary><p>U boshqa tashkilot, ichki jarayoni bizga noma’lum va bizning boshqaruvimizda emas; aloqa faqat xabarlar orqali.</p></details>
+    <details class="qa"><summary>CRUD matritsasidan qanday xulosalar chiqariladi?</summary><p>C yo‘q obyektlar (bo‘shliq yoki tashqi manba), nazorat nuqtalari (C/U/D), ko‘p o‘zgartiriladigan obyektlar (holat mashinasi kerak).</p></details>
+    <details class="qa"><summary>Kontekst diagrammasi va 0-daraja DFD qanday farq qiladi?</summary><p>Kontekstda tizim bitta jarayon va tashqi mohiyatlar; 0-darajada asosiy jarayonlar (1.0, 2.0…) va ma’lumot omborlari ko‘rsatiladi.</p></details>
+    <details class="qa"><summary>DFD muvozanati nima?</summary><p>Yuqori darajadagi jarayonning kirish va chiqish oqimlari uning batafsil diagrammasida ham saqlanishi.</p></details>
+    <details class="qa"><summary>Ishonch chegarasidan o‘tuvchi oqimlarga qanday talablar qo‘yiladi?</summary><p>Autentifikatsiya, shifrlash (HTTPS/TLS), kiruvchi ma’lumotni validatsiya qilish, imzo yoki token tekshiruvi.</p></details>
+    <details class="qa"><summary>Hodisalar jurnali bo‘yicha tor joy qanday aniqlanadi?</summary><p>Har bir qadam/tizim davomiyligi hisoblanadi; o‘rtacha (yoki umumiy) davomiyligi eng katta tizim — tor joy.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Variantingizdagi OTM jarayonini bugungi laboratoriya usulida modellashtiring: tizim yo‘lakli BPMN, CRUD matritsasi, kontekst va 0-daraja DFD, rollar ziddiyati tahlili.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Abituriyentni talabalikka qabul qilish va HEMIS’da shaxsiy hisob yaratish.",
+   "Talabani bir yo‘nalishdan boshqasiga ko‘chirish (o‘qishni ko‘chirish).",
+   "Akademik ta’til berish va o‘qishga qayta tiklash.",
+   "Kontrakt to‘lovini qabul qilish, qarzdorlik nazorati va eslatmalar.",
+   "Oraliq va yakuniy nazorat baholarini kiritish, apellyatsiya.",
+   "Stipendiya tayinlash (baholar asosida) va buxgalteriyaga uzatish.",
+   "Fan tanlash (tanlov fanlari) va guruhlarga taqsimlash.",
+   "Dars jadvalini tuzish va auditoriyalarni band qilish.",
+   "Talabani ishlab chiqarish amaliyotiga yuborish va hisobot qabul qilish.",
+   "Bitiruv malakaviy ishi mavzusini tasdiqlash va himoyani tashkil etish.",
+   "Diplom va ilovasini rasmiylashtirish, davlat reestriga kiritish.",
+   "Talabalar turar joyidan chiqarish (o‘qish tugagach) va kartani bloklash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tizim yo‘lakli BPMN: vazifa turlari, hovuzlar, xabar oqimlari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>CRUD matritsasi va 3 ta xulosa</td><td>1</td></tr>
+    <tr><td>Kontekst va 0-daraja DFD, muvozanat va ishonch chegaralari</td><td>1</td></tr>
+    <tr><td>Rollar × huquqlar jadvali va SoD ziddiyatlari tahlili (Python bilan)</td><td>1</td></tr>
+    <tr><td>Hisobot rasmiylashtirilgan, xavfsizlik bo‘yicha xulosa bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Qadam → tizim</b>Har bir qadamning bajaruvchisi va tizimi aniq bo‘lsin.</div>
+    <div><b>Vazifa turlari</b>Service, user, manual — avtomatlashtirish rejasining asosi.</div>
+    <div><b>Tashqi tizim</b>Alohida hovuz va xabar oqimi; ketma-ketlik oqimi hovuzdan chiqmaydi.</div>
+    <div><b>CRUD</b>C yo‘q — bo‘shliq yoki tashqi manba; C/U/D — nazorat va audit nuqtasi.</div>
+    <div><b>DFD</b>Kontekst → 0-daraja, muvozanat, ishonch chegaralari.</div>
+    <div><b>SoD</b>Ziddiyatli huquqlarni dastur bilan avtomatik topish mumkin.</div>
+    <div><b>Tor joy</b>Audit jurnalidan har bir tizim davomiyligini hisoblab, eng sekinini toping.</div>
+  </div>
+</section>

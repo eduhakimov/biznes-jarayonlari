@@ -1,0 +1,564 @@
+<!--meta
+{
+  "lead": "Siz internet-do‘konning «jarayon tahlilchisi»siz. Qo‘lingizda — buyurtmalarning hodisalar jurnali. Bugun undan sikl vaqti, variantlar, tor joy, SLA bajarilishi va qayta ishlash ulushini Python va SQL bilan hisoblaysiz, jonli BAM dashbordida ogohlantirish qoidalarini sozlaysiz va yakunda bitta dastur bilan to‘liq KPI hisobotini chiqarasiz.",
+  "goals": [
+    "hodisalar jurnalini holatlar bo‘yicha guruhlab, sikl vaqti va o‘rtacha qiymatlarni hisoblay olasiz",
+    "jarayon variantlarini va qayta ishlash (rework) holatlarini aniqlay olasiz",
+    "faoliyat oldidagi kutish vaqti bo‘yicha tor joyni topa olasiz",
+    "SLA bajarilishi, mediana va o‘tkazuvchanlikni Python va SQL’da hisoblay olasiz",
+    "Little qonunini amaliy hisob-kitoblarda qo‘llay olasiz",
+    "BAM dashbordida ogohlantirish chegaralarini asoslab sozlay olasiz"
+  ],
+  "z": "Jurnal gapiradi — tinglang",
+  "pyto": "Har bir KPI’ni hisoblashdan oldin uni <b>bir gap bilan</b> yozing: «SLA bajarilishi — 48 soat ichida yetkazilgan buyurtmalarning barcha yetkazilganlarga nisbati». Ta’rif aniq bo‘lsa, kod o‘zi yoziladi."
+}
+-->
+<div class="hook"><b class="q">Hisobotda «o‘rtacha yetkazish — 26 soat». Unda nega mijozlar shikoyat qilyapti?</b><p>Chunki o‘rtacha qiymat yolg‘on gapirishi mumkin: 90 ta buyurtma 20 soatda, 10 tasi esa 80 soatda yetkazilsa ham o‘rtacha 26 soat chiqadi. Shikoyatlarni aynan o‘sha 10 ta «dum» keltirib chiqaradi. Haqiqatni ko‘rish uchun jurnalni turli tomondan «so‘roq» qilish kerak: mediana, SLA ulushi, variantlar, qayta ishlashlar, tor joy. Bugun aynan shu so‘roqni o‘tkazamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Holat (case)","d":"Jarayonning bitta nusxasi: bitta buyurtma, bitta ariza. Jurnalda case_id bilan belgilanadi."},
+   {"t":"Iz (trace)","d":"Bitta holat faoliyatlarining vaqt bo‘yicha tartiblangan ketma-ketligi."},
+   {"t":"Variant","d":"Bir xil izga ega holatlar guruhi. «Buyurtma → To‘lov → Yig‘ish → Yetkazish» — bitta variant."},
+   {"t":"Mediana","d":"Tartiblangan qiymatlarning o‘rtasi. O‘rtachadan farqli ravishda chetki qiymatlarga sezgir emas."},
+   {"t":"Persentil (P90)","d":"Qiymatlarning 90% i undan kichik bo‘lgan chegara. «Holatlarning 90% i 30 soatda tugaydi»."},
+   {"t":"SLA","d":"Service Level Agreement — xizmat darajasi kelishuvi: «buyurtma 48 soat ichida yetkaziladi»."},
+   {"t":"Ogohlantirish qoidasi","d":"BAM’da: shart + harakat. «Agar holat yoshi SLA’ning 80% idan oshsa — menejerga xabar»."},
+   {"t":"Tor joy","d":"Oldida eng uzun kutish to‘planadigan faoliyat yoki eng band resurs."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Hodisalar jurnali asosida biznes jarayonining samaradorlik ko‘rsatkichlarini (sikl vaqti, SLA, o‘tkazuvchanlik, rework, kutish) hisoblash, tor joylarni aniqlash va real vaqt monitoringi uchun ogohlantirish qoidalarini loyihalash ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Kompyuter, brauzer (shu sahifadagi Python va SQLite muhitlari)</li><li>Python: <code>datetime</code>, <code>collections</code>, <code>statistics</code></li><li>Ixtiyoriy: Excel/LibreOffice (grafiklar), <code>pandas</code>, <code>pm4py</code></li><li>14-ma’ruza materiallari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">BAM dashbordi bilan tajriba</div><p>Normal va «inqiroz» rejimini kuzating, ogohlantirish chegaralarini sozlang.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq</div><p>Jurnalni o‘qish va holatlarga ajratishni qadamma-qadam bajaring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–9</div><p>Python va SQL — har biri Tekshirish tugmasidan o‘tsin.</p></li>
+    <li><div class="st-title">Boss: KPI hisoboti</div><p>Barcha ko‘rsatkichlarni bitta dasturda hisoblang.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi talablar bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, buyurtma jarayonining BPMN diagrammasi va KPI ta’riflari jadvali (formula, maqsad, manba)</li>
+    <li data-pts="1">Python topshiriqlari kodi va natijalari (sikl vaqti, variantlar, tor joy, SLA, rework)</li>
+    <li data-pts="1">SQL so‘rovlari va natija jadvallari</li>
+    <li data-pts="1">BAM tajribasi: tanlangan ogohlantirish chegaralari va ularning asoslanishi</li>
+    <li data-pts="1">Boss hisobot natijasi va 3 ta yaxshilash taklifi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">20.1-jadval. Jurnaldan KPI’ga: hisoblash retsepti</div>
+  <table><thead><tr><th>KPI</th><th>Jurnaldan qanday hisoblanadi</th></tr></thead><tbody>
+    <tr><td>Sikl vaqti</td><td>Holatning oxirgi hodisasi vaqti − birinchi hodisasi vaqti</td></tr>
+    <tr><td>Variant</td><td>Holat faoliyatlari ketma-ketligi (vaqt bo‘yicha tartiblangan) — satr sifatida</td></tr>
+    <tr><td>Faoliyat oldidagi kutish</td><td>Faoliyat vaqti − shu holatdagi oldingi hodisa vaqti (o‘rtachasi faoliyat bo‘yicha)</td></tr>
+    <tr><td>Rework</td><td>Holatda biror faoliyat bir martadan ko‘p uchraydi</td></tr>
+    <tr><td>SLA bajarilishi</td><td>Sikl vaqti ≤ SLA bo‘lgan tugallangan holatlar / barcha tugallangan holatlar</td></tr>
+    <tr><td>O‘tkazuvchanlik</td><td>Kun (soat) bo‘yicha tugallangan holatlar soni</td></tr>
+    <tr><td>WIP (Little)</td><td>L = λ · W; yoki har bir vaqt nuqtasida boshlangan, lekin tugamagan holatlar soni</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Python’da vaqt bilan ishlash</span><p><code>datetime.strptime("2026-11-02 09:10", "%Y-%m-%d %H:%M")</code> — satrdan vaqt; ikki vaqt ayirmasi <code>timedelta</code>, undan soat: <code>.total_seconds() / 3600</code>. SQLite’da: <code>(julianday(t2) - julianday(t1)) * 24</code> — soatlar.</p></div>
+
+  <h3>Trenajyor: jonli BAM dashbordi</h3>
+  <p>Simulyatsiya: buyurtmalar oqimi tezlashtirilgan vaqtda (1 soniya ≈ 100 daqiqa). Kanban ustunlarida buyurtmalar bosqichlar bo‘yicha harakatlanadi, rangi — holat «yoshi» (SLA’ga nisbatan). Yuqorida KPI plitkalari, o‘ngda — ogohlantirishlar lentasi. «Inqiroz» tugmasi omborda xodimlar yetishmasligini simulyatsiya qiladi. Chegaralarni o‘zgartirib, ogohlantirishlar haddan ko‘p yoki haddan kam bo‘lmasligiga erishing.</p>
+
+  <div class="card" id="a20-bam">
+    <style>
+      #a20-bam .a20-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+      #a20-bam .a20-k div{padding:8px 10px;border-radius:10px;background:var(--surface);border:1.5px solid var(--line-2);font-size:.75rem;color:var(--muted)}
+      #a20-bam .a20-k b{display:block;font:800 1.25rem var(--f-display);color:var(--text)}
+      #a20-bam .a20-k div.al{border-color:var(--bad)}#a20-bam .a20-k div.al b{color:var(--bad)}
+      #a20-bam .a20-g{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:720px){#a20-bam .a20-g{grid-template-columns:1fr}}
+      #a20-bam .a20-b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+      #a20-bam .a20-col{min-height:140px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);padding:6px}
+      #a20-bam .a20-col h5{margin:0 0 5px;font-size:.74rem;display:flex;justify-content:space-between}
+      #a20-bam .a20-col .cs{display:flex;flex-wrap:wrap;gap:3px}
+      #a20-bam .a20-c{width:13px;height:13px;border-radius:3px}
+      #a20-bam .a20-log{height:190px;overflow:auto;padding:6px 8px;border-radius:10px;background:#05080F;color:#CFFFE3;font:11.5px/1.5 var(--f-mono)}
+      #a20-bam .a20-log .w{color:#FBBF24}#a20-bam .a20-log .e{color:#FB7185}
+      #a20-bam .a20-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px;margin-top:10px;font-size:.82rem}
+      #a20-bam .a20-ctl input[type=range]{width:100%;accent-color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: BAM: «Internet-do‘kon buyurtmalari» (SLA = 48 soat)</h4>
+    <div class="a20-k"></div>
+    <div class="a20-g">
+      <div class="a20-b">
+        <div class="a20-col"><h5><span>To‘lov</span><span class="n"></span></h5><div class="cs"></div></div>
+        <div class="a20-col"><h5><span>Yig‘ish</span><span class="n"></span></h5><div class="cs"></div></div>
+        <div class="a20-col"><h5><span>Jo‘natish</span><span class="n"></span></h5><div class="cs"></div></div>
+        <div class="a20-col"><h5><span>Yetkazish</span><span class="n"></span></h5><div class="cs"></div></div>
+      </div>
+      <div class="a20-log"></div>
+    </div>
+    <div class="a20-ctl">
+      <label>Ogohlantirish: holat yoshi SLA’ning <b class="a20-v1"></b> idan oshsa<input type="range" class="a20-r1" min="50" max="100" value="80"></label>
+      <label>Ogohlantirish: «Yig‘ish» navbati <b class="a20-v2"></b> tadan oshsa<input type="range" class="a20-r2" min="5" max="60" value="25"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a20-go" type="button">:ik-ijro: Boshlash</button><button class="btn sm a20-cr" type="button">:ik-ogoh: Inqiroz: omborda xodimlar yetishmaydi</button><span class="a20-clock" style="font-family:var(--f-mono);font-size:.85rem"></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-bam'); if(!w) return;
+    function $(c){return w.querySelector(c);}
+    var S=null, timer=null, SLA=48*60;
+    var ST=['To‘lov','Yig‘ish','Jo‘natish','Yetkazish'];
+    function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function init(){S={t:0,R:rng(7),id:1000,cases:[],done:[],cap:[6,5,8,40],dur:[10,20,20,120],crisis:false,alerted:{},qAl:false};}
+    function hourOf(t){return Math.floor(t/60)%24;}
+    function step(){
+      var s=S; s.t+=10;
+      var h=hourOf(s.t), lam=(h>=8&&h<23)?2.0:0.3;
+      var L=Math.exp(-lam), k=0, pr=s.R(); while(pr>L&&k<8){k++;pr*=s.R();}
+      for(var i=0;i<k;i++){s.cases.push({id:'B-'+(s.id++),t0:s.t,st:0,busy:0,end:0});}
+      var cap=s.cap.slice(); if(s.crisis) cap[1]=2;
+      var night=!(h>=7&&h<22);
+      for(var st=0;st<4;st++){
+        var inStage=s.cases.filter(function(c){return c.st===st;});
+        inStage.forEach(function(c){ if(c.busy&&c.end<=s.t){ c.busy=0; c.st++; if(c.st===4){c.t1=s.t;s.done.push(c);} } });
+        var busy=s.cases.filter(function(c){return c.st===st&&c.busy;}).length;
+        if(st>=2&&night) continue;
+        s.cases.filter(function(c){return c.st===st&&!c.busy;}).forEach(function(c){ if(busy<cap[st]){ c.busy=1; c.end=s.t+s.dur[st]*(0.5+s.R()); busy++; } });
+      }
+      s.cases=s.cases.filter(function(c){return c.st<4;});
+      var thr=+$('.a20-r1').value/100, qlim=+$('.a20-r2').value;
+      s.cases.forEach(function(c){ var age=s.t-c.t0; if(age>SLA*thr&&!s.alerted[c.id]){s.alerted[c.id]=1;log((age>SLA?'e':'w'),c.id+' yoshi '+(age/60).toFixed(1)+' soat ('+Math.round(age/SLA*100)+'% SLA) — bosqich: '+ST[c.st]);} });
+      var q=s.cases.filter(function(c){return c.st===1&&!c.busy;}).length;
+      if(q>qlim&&!s.qAl){s.qAl=true;log('e','Yig‘ish navbati '+q+' > '+qlim+' — ombor smenasiga xabar yuborildi');} if(q<=qlim*0.6) s.qAl=false;
+    }
+    function log(c,m){var d=Math.floor(S.t/1440)+1,h=hourOf(S.t),mi=S.t%60;var e=document.createElement('div');e.className=c;e.textContent='['+d+'-kun '+(h<10?'0':'')+h+':'+(mi<10?'0':'')+mi+'] '+m;$('.a20-log').appendChild(e);$('.a20-log').scrollTop=1e6;}
+    function draw(){
+      var s=S, cols=w.querySelectorAll('.a20-col');
+      for(var st=0;st<4;st++){ var l=s.cases.filter(function(c){return c.st===st;}); cols[st].querySelector('.n').textContent=l.length;
+        cols[st].querySelector('.cs').innerHTML=l.slice(0,120).map(function(c){var r=(s.t-c.t0)/SLA;var col=r<0.5?'var(--ok)':(r<0.8?'var(--warn)':'var(--bad)');return '<i class="a20-c" title="'+c.id+'" style="background:'+col+';opacity:'+(c.busy?1:.55)+'"></i>';}).join(''); }
+      var last=s.done.filter(function(c){return c.t1>s.t-1440;}), ct=last.length?last.reduce(function(a,c){return a+c.t1-c.t0;},0)/last.length/60:0;
+      var sla=last.length?last.filter(function(c){return c.t1-c.t0<=SLA;}).length/last.length*100:100;
+      var wip=s.cases.length, risk=s.cases.filter(function(c){return s.t-c.t0>SLA*(+$('.a20-r1').value/100);}).length;
+      var q=s.cases.filter(function(c){return c.st===1&&!c.busy;}).length;
+      $('.a20-k').innerHTML='<div>WIP (jarayonda)<b>'+wip+'</b></div><div>24 soatda yetkazildi<b>'+last.length+'</b></div><div>O‘rtacha sikl (24 s)<b>'+ct.toFixed(1)+' s</b></div><div class="'+(sla<90?'al':'')+'">SLA bajarilishi<b>'+sla.toFixed(0)+'%</b></div><div class="'+(risk?'al':'')+'">SLA xavfida<b>'+risk+'</b></div><div class="'+(q>+$('.a20-r2').value?'al':'')+'">Yig‘ish navbati<b>'+q+'</b></div>';
+      var d=Math.floor(s.t/1440)+1,h=hourOf(s.t); $('.a20-clock').textContent=d+'-kun, soat '+(h<10?'0':'')+h+':00'+(s.crisis?' · INQIROZ':'');
+    }
+    function lbl(){$('.a20-v1').textContent=$('.a20-r1').value+'%';$('.a20-v2').textContent=$('.a20-r2').value;}
+    w.querySelectorAll('input[type=range]').forEach(function(r){r.addEventListener('input',lbl);});
+    $('.a20-go').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;$('.a20-go').innerHTML=':ik-ijro: Davom';return;} if(!S){init();$('.a20-log').innerHTML='';log('','Monitoring boshlandi');} $('.a20-go').innerHTML=':ik-pauza: Pauza'; timer=setInterval(function(){step();draw(); if(S.t>=6*1440){clearInterval(timer);timer=null;log('','6 kunlik simulyatsiya tugadi');$('.a20-go').innerHTML=':ik-takror: Qayta';S=null;}},100); });
+    $('.a20-cr').addEventListener('click',function(){ if(!S) return; S.crisis=!S.crisis; log(S.crisis?'e':'',S.crisis?'Hodisa: ombor smenasida xodimlar yetishmaydi (Yig‘ish imkoniyati 2,5 baravar kamaydi)':'Ombor normal rejimga qaytdi'); });
+    lbl(); init(); draw(); S=null;
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Nimaga e’tibor bering</span><p>(1) Tunda kuryerlar ishlamaydi — «Jo‘natish» va «Yetkazish» oldida buyurtmalar to‘planadi va ertalab «to‘lqin» bo‘ladi. (2) Inqiroz yoqilgandan keyin SLA ko‘rsatkichi darhol emas, bir-ikki kundan keyin tushadi — kechikkan ko‘rsatkich (lagging). «Yig‘ish navbati» esa darhol o‘sadi — u <b>ilg‘or</b> (leading) ko‘rsatkich. Yaxshi BAM ikkalasini ham kuzatadi. (3) Chegara 50% bo‘lsa — ogohlantirishlar «shovqin»ga aylanadi; 100% bo‘lsa — kech qoladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Monitoring va KPI" data-sub="20.1-ish">
+  <h2>Biznes jarayonlarini monitoring qilish va samaradorlik ko‘rsatkichlarini aniqlash</h2>
+  <p class="lead-p">Jurnal formati barcha topshiriqlarda bir xil: birinchi qatorda hodisalar soni n, keyin n qatorda <code>case_id,faoliyat,YYYY-MM-DD HH:MM</code>. Holatlar aralash kelishi mumkin, lekin har bir holat ichida hodisalar vaqt bo‘yicha tartiblangan.</p>
+
+  <h3>Namunaviy topshiriq. Jurnalni holatlarga ajratish</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘qish</div><p><code>cid, faol, vaqt = input().split(",")</code> — vergul bilan ajratish; vaqtni <code>strptime</code> bilan <code>datetime</code>ga aylantirish.</p></li>
+    <li><div class="st-title">Guruhlash</div><p><code>holat = {}</code> lug‘ati: kalit — case_id, qiymat — <code>(vaqt, faoliyat)</code> ro‘yxati. <code>setdefault</code> yoki <code>defaultdict(list)</code>.</p></li>
+    <li><div class="st-title">Tartib</div><p>Holatlar birinchi uchragan tartibda chiqariladi — Python 3.7+ lug‘atlari kiritilish tartibini saqlaydi.</p></li>
+    <li><div class="st-title">Hisob</div><p>Har bir holat uchun birinchi va oxirgi hodisa — sikl vaqti; ketma-ket juftliklar — kutish vaqtlari.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: jurnalni o‘qish va guruhlash" data-stdin="6\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 09:30\nB1,Tolov,2026-11-02 09:10\nB2,Tolov,2026-11-02 09:45\nB1,Yetkazish,2026-11-03 10:00\nB2,Yetkazish,2026-11-02 18:00" data-trace data-desc="Qadamma-qadam rejimda holat lug‘ati qanday to‘lishini kuzating.">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    t = datetime.strptime(vaqt, "%Y-%m-%d %H:%M")
+    holat.setdefault(cid, []).append((t, faol))
+for cid, ev in holat.items():
+    soat = (ev[-1][0] - ev[0][0]).total_seconds() / 3600
+    print(cid, [f for _, f in ev], f"{soat:.1f} soat")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"O‘rtacha va mediana","task":"<p>Sikl vaqtlari (soat): 20, 21, 22, 22, 95.</p>","predict":{"q":"O‘rtacha va mediana?","o":["36 va 22","22 va 36","36 va 36","22 va 22"],"a":0},"result":"<b>O‘rtacha 36, mediana 22</b>","why":"Bitta chetki qiymat o‘rtachani ancha tortadi; mediana o‘zgarmaydi.","more":"Shuning uchun SLA hisobotlarida mediana va P90 ham ko‘rsatiladi."},
+   {"t":"SLA ulushi","task":"<p>10 ta yetkazilgan buyurtmadan 8 tasi 48 soat ichida. 2 ta buyurtma hali yetkazilmagan (yoshi 50 soat).</p>","predict":{"q":"«Tugallanganlar bo‘yicha» SLA bajarilishi?","o":["80%","66,7%","100%","83,3%"],"a":0},"result":"<b>80%</b>","why":"8/10. Lekin 2 ta tugallanmagan buyurtma SLA’ni allaqachon buzgan — faqat tugallanganlarga qarash ko‘rsatkichni «chiroyli» qiladi.","more":"Shuning uchun BAM «SLA xavfidagi ochiq holatlar»ni alohida ko‘rsatadi."},
+   {"t":"Rework va variant","task":"<p>B7 izi: Buyurtma → To‘lov → To‘lov → Yig‘ish → Yetkazish.</p>","predict":{"q":"B7 asosiy variant (Buyurtma → To‘lov → Yig‘ish → Yetkazish) bilan bir guruhga kiradimi?","o":["Ha","Yo‘q — bu alohida variant va rework holati","Faqat SLA buzilsa","Jurnal xato"],"a":1},"result":"<b>Yo‘q</b>","why":"Variant — aniq ketma-ketlik; takroriy «To‘lov» uni boshqa variantga aylantiradi va rework belgisi.","more":"Process mining vositalari ko‘pincha takrorlarni «halqa» sifatida ko‘rsatadi."},
+   {"t":"Little qonuni","task":"<p>Kuniga 1200 buyurtma tushadi, o‘rtacha sikl vaqti 1,5 kun.</p>","predict":{"q":"O‘rtacha nechta buyurtma jarayonda (WIP)?","o":["1800","800","1200","2700"],"a":0},"result":"<b>1800</b>","why":"L = λ·W = 1200 × 1,5.","more":"Omborda 3000 ta ochiq buyurtma ko‘rinsa — demak sikl vaqti 2,5 kunga cho‘zilgan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–6 — Python (jurnal stdin’dan), 7–9 — SQL. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Sikl vaqti" data-stdin="8\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 10:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Tolov,2026-11-02 10:05\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20" data-desc="Har bir holat uchun (birinchi uchragan tartibda) «B1: 26.0 soat» ko‘rinishida sikl vaqtini (1 xona kasr), oxirida «O‘rtacha: X soat» chiqaring.">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "8\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 10:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Tolov,2026-11-02 10:05\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "B1: 26.0 soat\nB2: 30.0 soat\nB3: 7.3 soat\nO‘rtacha: 21.1 soat"}, {"in": "3\nK1,Kiritish,2026-12-01 09:00\nK1,Tasdiqlash,2026-12-05 09:00\nK2,Kiritish,2026-12-02 12:00", "out": "K1: 96.0 soat\nK2: 0.0 soat\nO‘rtacha: 48.0 soat", "nom": "bitta hodisali holat — 0 soat"}]</script>
+  <script type="text/plain" class="yechim">
+from datetime import datetime
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    holat.setdefault(cid, []).append(datetime.strptime(vaqt, "%Y-%m-%d %H:%M"))
+jami = 0
+for cid, v in holat.items():
+    s = (v[-1] - v[0]).total_seconds() / 3600
+    jami += s
+    print(f"{cid}: {s:.1f} soat")
+print(f"O‘rtacha: {jami / len(holat):.1f} soat")
+  </script></div>
+
+  <div class="w-py" data-title="2. Variantlar" data-stdin="11\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 09:00" data-desc="Har bir variant uchun «k ta | A > B > C» chiqaring. Tartib: soni bo‘yicha kamayish, teng bo‘lsa variant satri bo‘yicha alifbo. Oxirida «Variantlar soni: m».">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "11\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 09:00", "out": "2 ta | Buyurtma > Tolov > Yetkazish\n1 ta | Buyurtma\n1 ta | Buyurtma > Tolov > Tolov > Yetkazish\nVariantlar soni: 3"}, {"in": "4\nA,X,2026-01-01 10:00\nB,Y,2026-01-01 10:00\nA,Y,2026-01-01 11:00\nB,X,2026-01-01 11:00", "out": "1 ta | X > Y\n1 ta | Y > X\nVariantlar soni: 2", "nom": "teng sonli variantlar — alifbo"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import Counter
+n = int(input())
+iz = {}
+for _ in range(n):
+    cid, faol, _v = input().split(",")
+    iz.setdefault(cid, []).append(faol)
+c = Counter(" > ".join(v) for v in iz.values())
+for v, k in sorted(c.items(), key=lambda x: (-x[1], x[0])):
+    print(f"{k} ta | {v}")
+print("Variantlar soni:", len(c))
+  </script></div>
+
+  <div class="w-py" data-title="3. Tor joyni topish" data-stdin="12\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yigish,2026-11-02 13:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Yigish,2026-11-02 18:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-02 12:00\nB3,Tolov,2026-11-02 12:02\nB3,Yigish,2026-11-03 09:00\nB3,Yetkazish,2026-11-04 10:00" data-desc="Har bir faoliyat (birinchisidan tashqari) oldidagi kutish = shu hodisa vaqti − holatdagi oldingi hodisa vaqti. Har bir faoliyat uchun o‘rtacha kutishni (soat, 1 xona) kamayish tartibida «Yetkazish: 22.8» ko‘rinishida chiqaring (teng bo‘lsa — alifbo), oxirida «Tor joy: …».">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "12\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yigish,2026-11-02 13:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Yigish,2026-11-02 18:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-02 12:00\nB3,Tolov,2026-11-02 12:02\nB3,Yigish,2026-11-03 09:00\nB3,Yetkazish,2026-11-04 10:00", "out": "Yetkazish: 22.8\nYigish: 11.1\nTolov: 0.1\nTor joy: Yetkazish"}, {"in": "6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Tasdiqlash,2026-12-03 10:00\nK2,Kiritish,2026-12-01 11:00\nK2,Tekshiruv,2026-12-02 11:00\nK2,Tasdiqlash,2026-12-02 12:00", "out": "Tasdiqlash: 24.5\nTekshiruv: 12.5\nTor joy: Tasdiqlash", "nom": "kredit jarayoni"}]</script>
+  <script type="text/plain" class="yechim">
+from datetime import datetime
+n = int(input())
+oxirgi = {}
+kutish = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    t = datetime.strptime(vaqt, "%Y-%m-%d %H:%M")
+    if cid in oxirgi:
+        kutish.setdefault(faol, []).append((t - oxirgi[cid]).total_seconds() / 3600)
+    oxirgi[cid] = t
+ort = {f: sum(l) / len(l) for f, l in kutish.items()}
+for f, v in sorted(ort.items(), key=lambda x: (-round(x[1], 1), x[0])):
+    print(f"{f}: {v:.1f}")
+eng = sorted(ort.items(), key=lambda x: (-round(x[1], 1), x[0]))[0][0]
+print("Tor joy:", eng)
+  </script></div>
+
+  <div class="w-py" data-title="4. SLA va mediana" data-stdin="48\n6\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20" data-desc="Birinchi qatorda SLA (soat), keyin jurnal. Tugallangan holat — oxirgi faoliyati «Yetkazish». Faqat tugallanganlar bo‘yicha chiqaring: «Tugallangan: k», «SLA bajarilishi: X%» (1 xona; sikl ≤ SLA), «Mediana: Y soat» (statistics.median, 1 xona). Tugallangan holat bo‘lmasa — faqat «Tugallangan: 0».">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+import statistics
+sla = float(input())
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "48\n6\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "Tugallangan: 3\nSLA bajarilishi: 66.7%\nMediana: 26.0 soat"}, {"in": "24\n5\nA,Buyurtma,2026-11-01 08:00\nA,Yetkazish,2026-11-02 08:00\nB,Buyurtma,2026-11-01 09:00\nB,Tolov,2026-11-01 09:05\nC,Buyurtma,2026-11-01 10:00", "out": "Tugallangan: 1\nSLA bajarilishi: 100.0%\nMediana: 24.0 soat", "nom": "aynan 24 soat — bajarilgan; tugallanmaganlar hisobga olinmaydi"}, {"in": "10\n2\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30", "out": "Tugallangan: 0", "nom": "tugallangan yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+from datetime import datetime
+import statistics
+sla = float(input())
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    holat.setdefault(cid, []).append((datetime.strptime(vaqt, "%Y-%m-%d %H:%M"), faol))
+sikllar = [(ev[-1][0] - ev[0][0]).total_seconds() / 3600 for ev in holat.values() if ev[-1][1] == "Yetkazish"]
+print("Tugallangan:", len(sikllar))
+if sikllar:
+    ok = sum(1 for s in sikllar if s <= sla)
+    print(f"SLA bajarilishi: {ok / len(sikllar) * 100:.1f}%")
+    print(f"Mediana: {statistics.median(sikllar):.1f} soat")
+  </script></div>
+
+  <div class="w-py" data-title="5. Rework ulushi" data-stdin="9\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB3,Buyurtma,2026-11-03 08:00\nB3,Yigish,2026-11-03 09:00\nB3,Yigish,2026-11-03 11:00\nB4,Buyurtma,2026-11-03 09:00" data-desc="Biror faoliyati bir martadan ko‘p uchragan holatlar — rework. Chiqaring: «Rework: B2 (Tolov), B3 (Yigish)» (holatlar birinchi uchragan tartibda, qavsda takrorlangan faoliyatlar alifbo tartibida vergul bilan), keyin «Ulushi: 50.0%». Rework yo‘q bo‘lsa — «Rework: yo‘q» va «Ulushi: 0.0%».">
+  <script type="text/plain" class="kod">
+from collections import Counter
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "9\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB3,Buyurtma,2026-11-03 08:00\nB3,Yigish,2026-11-03 09:00\nB3,Yigish,2026-11-03 11:00\nB4,Buyurtma,2026-11-03 09:00", "out": "Rework: B2 (Tolov), B3 (Yigish)\nUlushi: 50.0%"}, {"in": "7\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Qaytarish,2026-12-01 11:00\nK1,Tekshiruv,2026-12-01 12:00\nK1,Qaytarish,2026-12-01 13:00\nK1,Tekshiruv,2026-12-01 14:00\nK2,Kiritish,2026-12-01 09:30", "out": "Rework: K1 (Qaytarish, Tekshiruv)\nUlushi: 50.0%", "nom": "bir holatda ikki faoliyat takrorlangan"}, {"in": "2\nA,X,2026-01-01 10:00\nA,Y,2026-01-01 11:00", "out": "Rework: yo‘q\nUlushi: 0.0%", "nom": "rework yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import Counter
+n = int(input())
+iz = {}
+for _ in range(n):
+    cid, faol, _v = input().split(",")
+    iz.setdefault(cid, []).append(faol)
+rw = []
+for cid, f in iz.items():
+    takror = sorted(k for k, v in Counter(f).items() if v > 1)
+    if takror:
+        rw.append(f"{cid} ({', '.join(takror)})")
+print("Rework:", ", ".join(rw) if rw else "yo‘q")
+print(f"Ulushi: {len(rw) / len(iz) * 100:.1f}%")
+  </script></div>
+
+  <div class="w-py" data-title="6. Little qonuni kalkulyatori" data-stdin="L\n40\n3" data-desc="Birinchi qatorda nima topilishi kerak: L, LAMBDA yoki W. Keyin qolgan ikkita qiymat qat’iy tartibda: L uchun — λ (holat/kun) va W (kun); LAMBDA uchun — L va W; W uchun — L va λ. Natijani «L = 120.0» / «LAMBDA = 40.0» / «W = 3.0» ko‘rinishida (1 xona) chiqaring. Nolga bo‘lish bo‘lsa — «Hisoblab bo‘lmaydi».">
+  <script type="text/plain" class="kod">
+nima = input()
+a = float(input())
+b = float(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"L\n40\n3","out":"L = 120.0"},{"in":"LAMBDA\n1800\n1.5","out":"LAMBDA = 1200.0"},{"in":"W\n90\n30","out":"W = 3.0"},{"in":"W\n50\n0","out":"Hisoblab bo‘lmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+nima = input()
+a = float(input())
+b = float(input())
+if nima == "L":
+    print(f"L = {a * b:.1f}")
+elif b == 0:
+    print("Hisoblab bo‘lmaydi")
+elif nima == "LAMBDA":
+    print(f"LAMBDA = {a / b:.1f}")
+else:
+    print(f"W = {a / b:.1f}")
+  </script></div>
+
+  <div class="w-sql" data-title="7. SQL: holatlar sikl vaqti" data-desc="Har bir holat uchun case_id va sikl vaqti soatlarda (soat, ROUND(…, 1)). case_id bo‘yicha tartiblang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE log(case_id TEXT, faoliyat TEXT, vaqt TEXT, resurs TEXT);
+INSERT INTO log VALUES
+('B1','Buyurtma','2026-11-02 09:00','web'),('B1','Tolov','2026-11-02 09:10','payme'),('B1','Yigish','2026-11-02 13:10','dilshod'),('B1','Yetkazish','2026-11-03 11:00','kuryer-07'),
+('B2','Buyurtma','2026-11-02 10:00','web'),('B2','Tolov','2026-11-02 10:05','click'),('B2','Tolov','2026-11-02 10:30','click'),('B2','Yigish','2026-11-02 18:30','aziza'),('B2','Yetkazish','2026-11-03 16:00','kuryer-03'),
+('B3','Buyurtma','2026-11-02 12:00','web'),('B3','Tolov','2026-11-02 12:02','payme'),('B3','Yigish','2026-11-03 09:00','dilshod'),('B3','Yetkazish','2026-11-04 10:00','kuryer-07'),
+('B4','Buyurtma','2026-11-03 08:00','mobil'),('B4','Tolov','2026-11-03 08:20','payme'),('B4','Yigish','2026-11-03 10:20','aziza'),('B4','Yetkazish','2026-11-03 15:20','kuryer-03'),
+('B5','Buyurtma','2026-11-03 21:00','mobil'),('B5','Tolov','2026-11-03 21:05','click');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT case_id,
+       ROUND((julianday(MAX(vaqt)) - julianday(MIN(vaqt))) * 24, 1) AS soat
+FROM log
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT case_id,
+       ROUND((julianday(MAX(vaqt)) - julianday(MIN(vaqt))) * 24, 1) AS soat
+FROM log
+GROUP BY case_id
+ORDER BY case_id;
+  </script></div>
+
+  <div class="w-sql" data-title="8. SQL: kunlik o‘tkazuvchanlik" data-desc="Har bir kun (kun = date(vaqt)) uchun «Yetkazish» faoliyatlari sonini (yetkazildi) chiqaring, kun bo‘yicha tartiblang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE log(case_id TEXT, faoliyat TEXT, vaqt TEXT, resurs TEXT);
+INSERT INTO log VALUES
+('B1','Buyurtma','2026-11-02 09:00','web'),('B1','Tolov','2026-11-02 09:10','payme'),('B1','Yigish','2026-11-02 13:10','dilshod'),('B1','Yetkazish','2026-11-03 11:00','kuryer-07'),
+('B2','Buyurtma','2026-11-02 10:00','web'),('B2','Tolov','2026-11-02 10:05','click'),('B2','Tolov','2026-11-02 10:30','click'),('B2','Yigish','2026-11-02 18:30','aziza'),('B2','Yetkazish','2026-11-03 16:00','kuryer-03'),
+('B3','Buyurtma','2026-11-02 12:00','web'),('B3','Tolov','2026-11-02 12:02','payme'),('B3','Yigish','2026-11-03 09:00','dilshod'),('B3','Yetkazish','2026-11-04 10:00','kuryer-07'),
+('B4','Buyurtma','2026-11-03 08:00','mobil'),('B4','Tolov','2026-11-03 08:20','payme'),('B4','Yigish','2026-11-03 10:20','aziza'),('B4','Yetkazish','2026-11-03 15:20','kuryer-03'),
+('B5','Buyurtma','2026-11-03 21:00','mobil'),('B5','Tolov','2026-11-03 21:05','click');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT date(vaqt) AS kun, COUNT(*) AS yetkazildi
+FROM log
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT date(vaqt) AS kun, COUNT(*) AS yetkazildi
+FROM log
+WHERE faoliyat = 'Yetkazish'
+GROUP BY kun
+ORDER BY kun;
+  </script></div>
+
+  <div class="w-sql" data-title="9. SQL: conformance — SoD buzilishi" data-desc="Kredit jarayonida bitta holatda «Kiritish» va «Tasdiqlash»ni BIR XIL resurs bajargan holatlarni toping: case_id va resurs, case_id bo‘yicha tartiblang. Bu — 13-ma’ruzadagi 4 ko‘z tamoyili buzilishining jurnaldagi izi.">
+  <script type="text/plain" class="baza">
+CREATE TABLE log(case_id TEXT, faoliyat TEXT, vaqt TEXT, resurs TEXT);
+INSERT INTO log VALUES
+('K1','Kiritish','2026-12-01 09:00','aziz'),('K1','Tekshiruv','2026-12-01 11:00','bobur'),('K1','Tasdiqlash','2026-12-02 10:00','malika'),
+('K2','Kiritish','2026-12-01 09:30','aziz'),('K2','Tekshiruv','2026-12-01 12:00','bobur'),('K2','Tasdiqlash','2026-12-01 18:40','aziz'),
+('K3','Kiritish','2026-12-01 10:00','sardor'),('K3','Tasdiqlash','2026-12-01 10:05','sardor'),
+('K4','Kiritish','2026-12-02 09:00','malika'),('K4','Tekshiruv','2026-12-02 13:00','bobur'),('K4','Tasdiqlash','2026-12-03 09:00','dilnoza');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT a.case_id, a.resurs
+FROM log a
+JOIN log b ON b.case_id = a.case_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT a.case_id, a.resurs
+FROM log a
+JOIN log b ON b.case_id = a.case_id AND b.resurs = a.resurs
+WHERE a.faoliyat = 'Kiritish' AND b.faoliyat = 'Tasdiqlash'
+ORDER BY a.case_id;
+  </script></div>
+  <div class="callout note"><span class="ct">Kuzating</span><p>K3 holatida tekshiruv bosqichi umuman yo‘q va tasdiq 5 daqiqada berilgan — ikki chetlanish birdaniga. Bunday holatlar odatda monitoringda alohida «qizil bayroq» bo‘ladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Vaqtni satr sifatida ayirish</td><td>TypeError yoki noto‘g‘ri natija</td><td><code>strptime</code> → <code>datetime</code>, so‘ng ayirish</td></tr>
+    <tr><td><code>.seconds</code> bilan soat hisoblash</td><td>Kunlar tashlab yuboriladi (timedelta.seconds — faqat kun ichidagi qism)</td><td><code>.total_seconds()</code></td></tr>
+    <tr><td>Tugallanmagan holatlarni SLA’ga qo‘shish (yoki butunlay unutish)</td><td>KPI buziladi yoki «chiroyli» ko‘rinadi</td><td>Tugallanganlar KPI’si + ochiq holatlar xavfi alohida</td></tr>
+    <tr><td>Holatlarni sort bilan aralashtirib, birinchi uchragan tartibni yo‘qotish</td><td>Testlar mos kelmaydi, hisobot tartibsiz</td><td>Lug‘at kiritilish tartibidan foydalanish</td></tr>
+    <tr><td>Faqat o‘rtacha qiymatni ko‘rsatish</td><td>«Dum» ko‘rinmaydi</td><td>Mediana, P90, SLA ulushi</td></tr>
+    <tr><td>Juda past ogohlantirish chegarasi</td><td>Shovqin — xodimlar ogohlantirishlarni e’tiborsiz qoldiradi</td><td>Chegara + takrorlanishni bostirish + ustuvorlik</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: sikl vaqti hisoblagichi" data-stdin="2\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-04 10:00" data-desc="Dastur holatlarning sikl vaqtini soatda chiqarishi kerak: «B1: 49.0 soat». 3 ta xato bor (biri — faqat ko‘p kunli holatlarda ko‘rinadigan mantiqiy xato).">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split()
+    holat[cid] = [datetime.strptime(vaqt, "%Y-%m-%d %H:%M")]
+for cid, v in holat.items():
+    print(f"{cid}: {(v[-1] - v[0]).seconds / 3600:.1f} soat")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-04 10:00","out":"B1: 49.0 soat"},{"in":"4\nA,X,2026-01-01 10:00\nB,X,2026-01-01 10:00\nA,Y,2026-01-01 12:30\nB,Y,2026-01-02 10:00","out":"A: 2.5 soat\nB: 24.0 soat"}]</script>
+  <script type="text/plain" class="yechim">
+from datetime import datetime
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    holat.setdefault(cid, []).append(datetime.strptime(vaqt, "%Y-%m-%d %H:%M"))
+for cid, v in holat.items():
+    print(f"{cid}: {(v[-1] - v[0]).total_seconds() / 3600:.1f} soat")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: jarayon KPI hisoboti</h3>
+    <p>Birinchi qatorda SLA (soat), keyin jurnal (n va n qator). Bitta dastur quyidagi hisobotni aynan shu tartibda chiqarsin: <span class="xp">+70 XP</span></p>
+    <pre class="code">Holatlar: 4 (tugallangan: 3)
+O‘rtacha sikl: 29.1 soat
+SLA (48 soat): 66.7%
+Eng ko‘p variant: 2 ta | Buyurtma &gt; Tolov &gt; Yetkazish
+Rework: 50.0%
+Tor joy: Yetkazish (28.8 soat)</pre>
+    <p>Qoidalar: tugallangan — oxirgi faoliyati «Yetkazish»; o‘rtacha sikl va SLA — faqat tugallanganlar bo‘yicha (SLA formatida SLA qiymati butun son sifatida); variant va rework — barcha holatlar bo‘yicha (variantlar teng bo‘lsa — alifbo bo‘yicha birinchisi); tor joy — barcha holatlar bo‘yicha o‘rtacha kutishi eng katta faoliyat (teng bo‘lsa alifbo). Tugallangan holat bo‘lmasa, «O‘rtacha sikl» va «SLA» qatorlarida «—» chiqadi.</p>
+    <div class="w-py" data-title="KPI hisoboti" data-rows="24" data-stdin="48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40">
+    <script type="text/plain" class="kod">
+from datetime import datetime
+from collections import Counter
+sla = int(input())
+n = int(input())
+# hisobotni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in": "48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40", "out": "Holatlar: 4 (tugallangan: 3)\nO‘rtacha sikl: 29.1 soat\nSLA (48 soat): 66.7%\nEng ko‘p variant: 2 ta | Buyurtma > Tolov > Yetkazish\nRework: 50.0%\nTor joy: Yetkazish (28.8 soat)", "nom": "namuna"}, {"in": "24\n6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Yetkazish,2026-12-01 12:00\nK2,Kiritish,2026-12-01 09:00\nK2,Tekshiruv,2026-12-02 10:00\nK2,Yetkazish,2026-12-02 11:00", "out": "Holatlar: 2 (tugallangan: 2)\nO‘rtacha sikl: 14.5 soat\nSLA (24 soat): 50.0%\nEng ko‘p variant: 2 ta | Kiritish > Tekshiruv > Yetkazish\nRework: 0.0%\nTor joy: Tekshiruv (13.0 soat)", "nom": "bitta variant, SLA 24 soat"}, {"in": "10\n3\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30\nB,Buyurtma,2026-11-01 09:00", "out": "Holatlar: 2 (tugallangan: 0)\nO‘rtacha sikl: —\nSLA (10 soat): —\nEng ko‘p variant: 1 ta | Buyurtma\nRework: 0.0%\nTor joy: Tolov (0.5 soat)", "nom": "tugallangan yo‘q"}]</script>
+    <script type="text/plain" class="yechim">
+from datetime import datetime
+from collections import Counter
+sla = int(input())
+n = int(input())
+holat = {}
+for _ in range(n):
+    cid, faol, vaqt = input().split(",")
+    holat.setdefault(cid, []).append((datetime.strptime(vaqt, "%Y-%m-%d %H:%M"), faol))
+tug = [ev for ev in holat.values() if ev[-1][1] == "Yetkazish"]
+print(f"Holatlar: {len(holat)} (tugallangan: {len(tug)})")
+if tug:
+    s = [(ev[-1][0] - ev[0][0]).total_seconds() / 3600 for ev in tug]
+    print(f"O‘rtacha sikl: {sum(s) / len(s):.1f} soat")
+    print(f"SLA ({sla} soat): {sum(1 for x in s if x <= sla) / len(s) * 100:.1f}%")
+else:
+    print("O‘rtacha sikl: —")
+    print(f"SLA ({sla} soat): —")
+var = Counter(" > ".join(f for _, f in ev) for ev in holat.values())
+v, k = sorted(var.items(), key=lambda x: (-x[1], x[0]))[0]
+print(f"Eng ko‘p variant: {k} ta | {v}")
+rw = sum(1 for ev in holat.values() if max(Counter(f for _, f in ev).values()) > 1)
+print(f"Rework: {rw / len(holat) * 100:.1f}%")
+kut = {}
+for ev in holat.values():
+    for (t1, _), (t2, f2) in zip(ev, ev[1:]):
+        kut.setdefault(f2, []).append((t2 - t1).total_seconds() / 3600)
+ort = sorted(((sum(l) / len(l), f) for f, l in kut.items()), key=lambda x: (-round(x[0], 1), x[1]))
+if ort:
+    print(f"Tor joy: {ort[0][1]} ({ort[0][0]:.1f} soat)")
+else:
+    print("Tor joy: —")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"timedelta’dan soatlarni to‘g‘ri olish usuli?","o":["td.total_seconds() / 3600","td.seconds / 3600","td.hours","td.days * 24"],"a":0,"e":".seconds faqat kun ichidagi qismni beradi; .days esa soatlarni tashlaydi."},
+   {"q":"SQLite’da ikki vaqt orasidagi soatlar?","o":["(julianday(t2) - julianday(t1)) * 24","t2 - t1","DATEDIFF(hour, t1, t2)","strftime('%H', t2 - t1)"],"a":0,"e":"julianday kunlarni kasr son sifatida qaytaradi."},
+   {"q":"Holatda «Tolov» ikki marta uchrasa, bu nima?","o":["Rework (qayta ishlash) va alohida variant","Parallel ish","Tor joy","SLA bajarilishi"],"a":0,"e":"Takroriy faoliyat — rework izi."},
+   {"q":"Qaysi ko‘rsatkich ilg‘or (leading) hisoblanadi?","o":["Yig‘ish bosqichi oldidagi navbat uzunligi","O‘tgan oydagi SLA bajarilishi","Yillik daromad","Yopilgan shikoyatlar soni"],"a":0,"e":"Navbat muammoni SLA buzilishidan oldin ko‘rsatadi."},
+   {"q":"Bitta holatda «Kiritish» va «Tasdiqlash»ni bir xil xodim bajargani jurnalda topildi. Bu nimaning belgisi?","o":["SoD (4 ko‘z) buzilishi — conformance chetlanishi","Yuqori unumdorlik","Tor joy","Normal holat"],"a":0,"e":"Monitoring xavfsizlik nazorati sifatida ham ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Hodisalar jurnalidan sikl vaqti qanday hisoblanadi?</summary><p>Har bir holat uchun oxirgi va birinchi hodisa vaqtlari ayirmasi (total_seconds / 3600 — soatlarda).</p></details>
+    <details class="qa"><summary>Variant nima va variantlar soni nima haqida gapiradi?</summary><p>Faoliyatlarning aniq ketma-ketligi. Variantlar ko‘p bo‘lsa — jarayon standartlashmagan yoki rework ko‘p.</p></details>
+    <details class="qa"><summary>Faoliyat oldidagi kutish qanday hisoblanadi va u tor joyni qanday ko‘rsatadi?</summary><p>Faoliyat vaqti − holatdagi oldingi hodisa vaqti; o‘rtachasi eng katta faoliyat oldida ish to‘planadi.</p></details>
+    <details class="qa"><summary>Nima uchun SLA hisobotida o‘rtacha bilan birga mediana va P90 ham ko‘rsatiladi?</summary><p>O‘rtacha chetki qiymatlarga sezgir; mediana tipik holatni, P90 esa «dum»ni ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Tugallanmagan holatlar KPI’larda qanday hisobga olinadi?</summary><p>Sikl va SLA — tugallanganlar bo‘yicha; ochiq holatlar uchun alohida: WIP, yoshi, SLA xavfidagilar soni.</p></details>
+    <details class="qa"><summary>Ilg‘or va kechikkan ko‘rsatkichlarga misol keltiring.</summary><p>Ilg‘or — navbat uzunligi, WIP, bandlik; kechikkan — SLA bajarilishi, CSAT, oylik xarajat.</p></details>
+    <details class="qa"><summary>BAM ogohlantirish qoidasini qanday loyihalaysiz?</summary><p>Shart (masalan, yosh &gt; 80% SLA), qabul qiluvchi, kanal, ustuvorlik, takrorlanishni bostirish va eskalatsiya; chegarani tarixiy ma’lumot bo‘yicha sozlash.</p></details>
+    <details class="qa"><summary>Monitoring axborot xavfsizligiga qanday hissa qo‘shadi?</summary><p>Conformance tekshiruvi SoD buzilishlari, tasdiqsiz amallar, g‘ayritabiiy tezlik yoki vaqtdagi amallarni aniqlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxona biznes jarayonlarini monitoring qilish va samaradorlik ko‘rsatkichlarini tahlil qilish loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida <b>monitoring tizimi prototipini</b> yarating:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun realistik hodisalar jurnalini generatsiya qiluvchi Python skript yozing (kamida 200 holat; tasodifiy kutishlar, rework va tunda to‘xtash bilan).</li>
+    <li>KPI hisobotini chiqaruvchi dasturni (boss asosida) kengaytiring: P90, kunlik o‘tkazuvchanlik, resurs yuklamasi, ochiq holatlar va SLA xavfidagilar.</li>
+    <li>Kamida 4 ta ogohlantirish qoidasini loyihalang (shart, qabul qiluvchi, ustuvorlik) va ularni jurnal ustida «orqaga qarab» sinab ko‘ring: qancha ogohlantirish chiqqan bo‘lardi?</li>
+    <li>Kamida bitta conformance qoidasi (masalan, SoD yoki majburiy bosqich) bo‘yicha chetlanishlarni toping.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (monitoring obyekti)"><script type="application/json">
+  ["Internet-do‘kon: buyurtma → to‘lov → yig‘ish → jo‘natish → yetkazish (SLA 48 soat)",
+   "Bank: iste’mol krediti arizasi (SLA 3 ish kuni)",
+   "Call-markaz: murojaat → triaj → hal qilish → yopish (SLA 24 soat)",
+   "Mehmonxona: bron so‘rovi → tasdiq → to‘lov → check-in",
+   "Universitet: ma’lumotnoma arizasi (SLA 2 ish kuni)",
+   "Supermarket ombori: tovar qabuli → sifat nazorati → joylash",
+   "Davlat xizmatlari: litsenziya arizasi → hujjatlar tekshiruvi → qaror",
+   "Klinika: yozilish → qabul → tahlil → xulosa",
+   "Avtoservis: qabul → diagnostika → ehtiyot qism kutish → ta’mir → topshirish",
+   "IT helpdesk: ticket → tayinlash → yechim → mijoz tasdig‘i",
+   "Logistika: yuk qabuli → saralash → tashish → yetkazish",
+   "Sug‘urta: da’vo → baholash → qaror → to‘lov"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Jurnal generatori realistik (kutishlar, rework, ish vaqti)</td><td>1</td></tr>
+    <tr><td>KPI hisoboti to‘liq va to‘g‘ri (P90, o‘tkazuvchanlik, resurslar, ochiq holatlar)</td><td>2</td></tr>
+    <tr><td>Ogohlantirish qoidalari asoslangan va sinovdan o‘tkazilgan</td><td>1</td></tr>
+    <tr><td>Conformance tahlili va xulosalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Jurnal → holatlar</b>case_id bo‘yicha guruhlash, vaqt bo‘yicha tartib — hamma tahlilning boshi.</div>
+    <div><b>Sikl va SLA</b>total_seconds, tugallanganlar va ochiq holatlar alohida.</div>
+    <div><b>O‘rtacha yetarli emas</b>Mediana, P90 va SLA ulushi «dum»ni ko‘rsatadi.</div>
+    <div><b>Variant va rework</b>Takroriy faoliyatlar — jarayon sifati muammosi.</div>
+    <div><b>Tor joy</b>Faoliyat oldidagi o‘rtacha kutish eng katta joy.</div>
+    <div><b>SQL ham yetadi</b>julianday, GROUP BY, self-join — monitoring so‘rovlari.</div>
+    <div><b>BAM</b>Ilg‘or va kechikkan ko‘rsatkichlar, asoslangan ogohlantirish chegaralari.</div>
+  </div>
+</section>

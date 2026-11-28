@@ -1,0 +1,440 @@
+<!--meta
+{
+  "lead": "Bitta jarayonni tahlilchi blok-sxemada, dasturchi UML’da, auditor IDEF0’da, xavfsizlik mutaxassisi esa DFD’da chizadi — va to‘rttasi ham haq. Bu darsda jarayon modellashtirishning asosiy yondashuvlari va standartlarini (BPMN, UML, EPC, IDEF0, DFD, Petri to‘rlari) taqqoslaysiz, vazifaga mos notatsiyani tanlashni va model sifatini o‘lchashni o‘rganasiz.",
+  "goals": [
+    "modellashtirishning funksional, oqimga, ma’lumotga, obyektga va holatga yo‘naltirilgan yondashuvlarini farqlay olasiz",
+    "BPMN, UML, EPC, IDEF0, DFD va Petri to‘rlarining kelib chiqishi, elementlari va qo‘llanish sohasini tushuntira olasiz",
+    "bitta jarayonni turli notatsiyalarda o‘qiy olasiz va ularning kuchli/zaif tomonlarini ayta olasiz",
+    "vazifa va auditoriyaga qarab modellashtirish metodologiyasini mezonlar asosida tanlay olasiz",
+    "model sifatini SEQUAL darajalari va 7PMG qoidalari bo‘yicha baholay olasiz",
+    "model murakkabligini (CFC) hisoblab, diagrammadagi xatolarni topa olasiz"
+  ],
+  "z": "To‘g‘ri tilda chiz",
+  "pyto": "Notatsiyalar — xuddi tillar: ingliz, rus, o‘zbek. Bitta fikrni hammasida aytish mumkin, lekin suhbatdoshingiz qaysi tilni bilishiga qarab tanlaysiz. Modellashtirishda «suhbatdosh» — model kimga mo‘ljallangan bo‘lsa, o‘sha."
+}
+-->
+<style>
+  .m03-svg text{fill:var(--text);font-family:var(--f-body)}
+  .m03-svg .lb{font-size:11px}
+  .m03-svg .sm{font-size:10px;fill:var(--text-2)}
+  .m03-svg .fl{fill:none;stroke:var(--text-2);stroke-width:1.6}
+  .m03-svg .ar{fill:var(--text-2)}
+  .m03-svg .tk{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+  .m03-svg .ev{fill:var(--surface);stroke:var(--ok);stroke-width:2}
+  .m03-svg .en{fill:var(--surface);stroke:var(--bad);stroke-width:4}
+  .m03-svg .gw{fill:var(--surface);stroke:var(--warn);stroke-width:2}
+  .m03-svg .blk{fill:var(--text)}
+  .m03-svg .epc{fill:rgba(236,72,153,.12);stroke:#db2777;stroke-width:1.8}
+  .m03-svg .fn{fill:rgba(34,197,94,.12);stroke:#16a34a;stroke-width:1.8}
+  .m03-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6}
+  .m03-svg .bxa{fill:rgba(var(--accent-rgb),.14);stroke:var(--accent);stroke-width:2}
+  .m03-svg .tb{fill:none;stroke:var(--bad);stroke-width:1.6;stroke-dasharray:6 4}
+  .m03-svg .lane{fill:rgba(var(--accent-rgb),.04);stroke:var(--line-2)}
+</style>
+
+<div class="hook"><b class="q">Nega metro xaritasi hamma shaharda bir xil ko‘rinadi?</b><p>Toshkent, London yoki Tokio metrosining xaritasiga qarang: rangli chiziqlar, doira-bekatlar, almashinish belgilari. Xaritani chizganlar bir-birini tanimaydi, lekin siz istalgan shaharda darhol tushunasiz — chunki <b>standart notatsiya</b> bor. Biznes jarayonlari bilan ham shunday. Agar har bir bo‘lim jarayonni o‘zicha chizsa, bank auditori, dasturchi va xavfsizlik mutaxassisi bir-birini tushunmaydi. Buning uchun xalqaro standartlar — BPMN, UML va boshqalar yaratilgan. Lekin qaysi birini qachon tanlash kerak? Bugungi dars shu haqida.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Metodologiya","d":"Modellashtirishning yaxlit usuli: notatsiya + qadamlar tartibi + qoidalar + vositalar. Masalan, ARIS metodologiyasi EPC notatsiyasidan foydalanadi."},
+   {"t":"Notatsiya","d":"Modelni yozish uchun grafik belgilar va ularni birlashtirish qoidalari (sintaksis) hamda ma’nosi (semantika)."},
+   {"t":"BPMN","d":"Business Process Model and Notation — OMG standarti (BPMN 2.0, 2011; ISO/IEC 19510:2013). Biznes va IT uchun umumiy, bajariladigan jarayon notatsiyasi."},
+   {"t":"UML","d":"Unified Modeling Language — OMG standarti (UML 2.5.1). Dasturiy tizimlarni modellashtirish tili; 14 xil diagramma, jumladan faoliyat (activity) diagrammasi."},
+   {"t":"EPC","d":"Event-driven Process Chain — hodisaga asoslangan jarayon zanjiri (1992, A.-V. Sheer guruhi). Hodisa va funksiyalar navbatma-navbat keladi; ARIS va SAP’da keng ishlatilgan."},
+   {"t":"IDEF0","d":"Funksional modellashtirish standarti (FIPS PUB 183, 1993). Har bir blok to‘rt tomonli: kirish, boshqaruv, chiqish, mexanizm (ICOM)."},
+   {"t":"DFD","d":"Data Flow Diagram — ma’lumotlar oqimi diagrammasi: jarayonlar, oqimlar, ma’lumot omborlari, tashqi obyektlar. Tahdidlarni modellashtirishning asosi."},
+   {"t":"Petri to‘ri","d":"Karl Adam Petri (1962) taklif qilgan formal model: o‘rinlar, o‘tishlar va tokenlar. Jarayon to‘g‘riligini matematik tekshirish uchun ishlatiladi."},
+   {"t":"7PMG","d":"Seven Process Modeling Guidelines — tushunarli jarayon modellari uchun 7 ta qoida (Mendling, Reijers, van der Aalst, 2010)."},
+   {"t":"CFC","d":"Control-Flow Complexity — boshqaruv oqimi murakkabligi metrikasi (J. Kardoso): shlyuzlar hosil qiladigan holatlar soniga asoslanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy yondashuvlar" data-sub="3.1-mavzu">
+  <h2>Biznes jarayonlarini modellashtirishning asosiy yondashuvlari</h2>
+  <p class="lead-p">Jarayonga turli tomondan qarash mumkin: «nima qilinadi?», «qaysi tartibda?», «ma’lumot qayerdan qayerga oqadi?», «obyekt qanday holatlardan o‘tadi?». Har bir savol o‘z yondashuvini tug‘dirgan.</p>
+
+  <div class="table-wrap"><div class="cap">3.1-jadval. Modellashtirishning asosiy yondashuvlari</div>
+  <table><thead><tr><th>Yondashuv</th><th>Asosiy savol</th><th>Notatsiyalar</th><th>Qayerda kuchli</th></tr></thead><tbody>
+    <tr><td><b>Funksional</b> (function-oriented)</td><td>Tashkilot <b>nima</b> qiladi, funksiyalar qanday bo‘linadi?</td><td>IDEF0, SADT, funksiyalar daraxti</td><td>Umumiy tuzilma, funksiyalarni dekompozitsiya qilish</td></tr>
+    <tr><td><b>Oqimga yo‘naltirilgan</b> (process/flow-oriented)</td><td>Ishlar <b>qaysi tartibda</b>, qanday shartlar bilan bajariladi?</td><td>BPMN, EPC, UML faoliyat diagrammasi, blok-sxema</td><td>Biznes jarayonlari, avtomatlashtirish</td></tr>
+    <tr><td><b>Ma’lumotga yo‘naltirilgan</b> (data-oriented)</td><td><b>Ma’lumot</b> qayerdan kelib, qayerda saqlanadi, kim o‘zgartiradi?</td><td>DFD, ER-diagramma</td><td>Axborot tizimlari, maxfiylik va tahdid tahlili</td></tr>
+    <tr><td><b>Obyektga yo‘naltirilgan</b></td><td>Qaysi <b>obyektlar</b> bor va ular qanday o‘zaro ta’sirlashadi?</td><td>UML (sinf, ketma-ketlik, holat diagrammalari)</td><td>Dasturiy ta’minotni loyihalash</td></tr>
+    <tr><td><b>Holatga asoslangan</b> (state-based)</td><td>Obyekt qanday <b>holatlardan</b> o‘tadi?</td><td>Holatlar mashinasi, Petri to‘rlari</td><td>Buyurtma/ariza hayot sikli, formal tekshiruv</td></tr>
+    <tr><td><b>Deklarativ</b> (rule-based)</td><td>Qanday <b>qoidalar</b> buzilmasligi kerak?</td><td>DMN qaror jadvallari, Declare</td><td>Qoidalar ko‘p, ketma-ketlik erkin bo‘lgan jarayonlar</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Imperativ va deklarativ</span><p>Ko‘pchilik notatsiyalar <b>imperativ</b>: «avval A, keyin B, agar X bo‘lsa — C» deb yo‘lni aniq ko‘rsatadi. <b>Deklarativ</b> modellar yo‘lni emas, chegaralarni beradi: «Shartnoma imzolanishidan oldin KYC bajarilgan bo‘lishi shart», «To‘lovni kirituvchi va tasdiqlovchi bir xil bo‘lmasin». Axborot xavfsizligi talablari ko‘pincha aynan deklarativ ko‘rinishda yoziladi.</p></div>
+
+  <div class="w-match" data-title="Savol va yondashuv" data-desc="Har bir savolga mos modellashtirish yondashuvini toping."><script type="application/json">
+  [["«Kredit arizasi qaysi qadamlar orqali, qanday tartibda o‘tadi?»","Oqimga yo‘naltirilgan"],["«Mijozning pasport ma’lumotlari qaysi tizimlarda saqlanadi va kimga uzatiladi?»","Ma’lumotga yo‘naltirilgan"],["«Bank qanday asosiy funksiyalarni bajaradi?»","Funksional"],["«Buyurtma «Yangi»dan «Yetkazildi»gacha qanday holatlardan o‘tadi?»","Holatga asoslangan"],["«Ilovada Buyurtma, Mijoz va To‘lov sinflari qanday bog‘langan?»","Obyektga yo‘naltirilgan"],["«Qaysi qoidalar hech qachon buzilmasligi kerak?»","Deklarativ"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="UML, BPMN va boshqalar" data-sub="3.2-mavzu">
+  <h2>UML, BPMN va boshqa modellashtirish standartlari</h2>
+  <p class="lead-p">Endi asosiy standartlar bilan yaqindan tanishamiz. Eng muhimi — bitta va o‘sha jarayonni ularning har birida ko‘rish. Jarayon: <b>Payme orqali kommunal to‘lov</b> — mijoz hisob raqamini kiritadi, tizim uni tekshiradi, to‘g‘ri bo‘lsa kartadan pul yechadi va chek yuboradi, noto‘g‘ri bo‘lsa xato xabarini ko‘rsatadi.</p>
+
+  <div class="card" id="m03-nt">
+    <style>
+      #m03-nt .m03-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m03-nt .m03-tabs button{padding:6px 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);cursor:pointer;font:600 .85rem var(--f-body)}
+      #m03-nt .m03-tabs button.on{background:var(--accent);color:#0B0D14;border-color:var(--accent)}
+      #m03-nt .m03-view svg{width:100%;height:auto;display:block}
+      #m03-nt .m03-desc{margin-top:8px;font-size:.9rem;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-rasm: Bitta jarayon — olti notatsiya</h4>
+    <div class="m03-tabs"></div>
+    <div class="m03-view"></div>
+    <div class="m03-desc"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-nt'); if(!w) return;
+    var H='<svg class="m03-svg" viewBox="0 0 740 210" role="img"><defs><marker id="m03-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>';
+    function T(x,y,s,c){ return '<text class="'+(c||'lb')+'" x="'+x+'" y="'+y+'" text-anchor="middle">'+s+'</text>'; }
+    function A(d){ return '<path class="fl" d="'+d+'" marker-end="url(#m03-a)"/>'; }
+    function box(x,y,w,h,c,l1,l2,rx){ return '<rect class="'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(rx==null?10:rx)+'"/>'+T(x+w/2,y+h/2-(l2?3:-4),l1)+(l2?T(x+w/2,y+h/2+11,l2):''); }
+    var V={
+      'BPMN':[H+'<circle class="ev" cx="30" cy="80" r="16"/>'+T(30,114,'To‘lov so‘rovi','sm')+A('M46,80 H78')+box(78,52,120,56,'tk','Hisob raqamni','tekshirish')+A('M198,80 H236')+'<polygon class="gw" points="262,54 288,80 262,106 236,80"/>'+T(262,85,'X')+A('M262,54 V30 H318')+T(300,24,'to‘g‘ri','sm')+box(318,4,120,52,'tk','Kartadan','pul yechish')+A('M438,30 H476')+box(476,4,120,52,'tk','Chek','yuborish')+A('M596,30 H646')+'<circle class="en" cx="664" cy="30" r="16"/>'+T(664,64,'To‘landi','sm')+A('M262,106 V140 H318')+T(300,156,'xato','sm')+box(318,114,120,52,'tk','Xato xabarini','ko‘rsatish')+A('M438,140 H646')+'<circle class="en" cx="664" cy="140" r="16"/>'+T(664,174,'Rad etildi','sm')+'</svg>',
+        '<b>BPMN 2.0</b> (OMG, 2011; ISO/IEC 19510:2013). Hodisalar (doira), vazifalar (yumaloq to‘rtburchak), shlyuzlar (romb, X — eksklyuziv tanlov), oqimlar. Kuchli tomoni: biznes uchun tushunarli va ayni paytda XML ko‘rinishida <b>bajariladigan</b> (Camunda kabi dvigatellar ishga tushiradi). Zaif tomoni: ma’lumot oqimlari va saqlash joylarini batafsil ko‘rsatish uchun mo‘ljallanmagan.'],
+      'UML faoliyat':[H+'<circle class="blk" cx="30" cy="80" r="11"/>'+A('M41,80 H78')+box(78,55,120,50,'tk','Hisob raqamni','tekshirish',24)+A('M198,80 H236')+'<polygon class="gw" points="262,60 282,80 262,100 242,80"/>'+A('M262,60 V30 H318')+T(296,22,'[to‘g‘ri]','sm')+box(318,6,120,48,'tk','Kartadan','pul yechish',24)+A('M438,30 H476')+box(476,6,120,48,'tk','Chek','yuborish',24)+A('M596,30 H646')+'<circle cx="664" cy="30" r="14" style="fill:none;stroke:var(--text);stroke-width:2"/><circle class="blk" cx="664" cy="30" r="8"/>'+A('M262,100 V140 H318')+T(296,158,'[xato]','sm')+box(318,116,120,48,'tk','Xato xabarini','ko‘rsatish',24)+A('M438,140 H646')+'<circle cx="664" cy="140" r="14" style="fill:none;stroke:var(--text);stroke-width:2"/><circle class="blk" cx="664" cy="140" r="8"/>'+'</svg>',
+        '<b>UML 2.5.1 faoliyat diagrammasi</b> (OMG). Boshlang‘ich tugun — qora doira, harakatlar — oval burchakli to‘rtburchak, qaror — romb, shartlar kvadrat qavsda <code>[guard]</code>, yakun — «ho‘kiz ko‘zi». Kuchli tomoni: dasturchilarga tanish, sinf va ketma-ketlik diagrammalari bilan bir modelda. Zaif tomoni: biznes hodisalari (taymer, xabar) va tashkilotlararo muloqot uchun BPMN’chalik boy emas.'],
+      'EPC':[H+'<polygon class="epc" points="12,62 28,46 112,46 128,62 112,78 28,78"/>'+T(70,60,'To‘lov so‘rovi','sm')+T(70,72,'kelib tushdi','sm')+A('M128,62 H150')+box(150,40,110,44,'fn','Hisobni','tekshirish',10)+A('M260,62 H282')+'<circle class="gw" cx="298" cy="62" r="16"/>'+T(298,67,'XOR','sm')+A('M298,46 V24 H320')+'<polygon class="epc" points="320,24 334,8 416,8 430,24 416,40 334,40"/>'+T(375,28,'Hisob to‘g‘ri','sm')+A('M430,24 H450')+box(450,4,110,40,'fn','Kartadan','pul yechish',10)+A('M560,24 H580')+'<polygon class="epc" points="580,24 594,8 704,8 718,24 704,40 594,40"/>'+T(649,28,'Pul yechildi','sm')+A('M298,78 V110 H320')+'<polygon class="epc" points="320,110 334,94 416,94 430,110 416,126 334,126"/>'+T(375,114,'Hisob topilmadi','sm')+A('M430,110 H450')+box(450,90,110,40,'fn','Xato xabarini','ko‘rsatish',10)+A('M560,110 H580')+'<polygon class="epc" points="580,110 594,94 704,94 718,110 704,126 594,126"/>'+T(649,114,'Mijoz ogohlantirildi','sm')+T(370,180,'Hodisa (olti burchak) → funksiya (to‘rtburchak) → hodisa … qat’iy navbatma-navbat','sm')+'</svg>',
+        '<b>EPC</b> — hodisaga asoslangan jarayon zanjiri (1992, Saarbryukken universiteti, A.-V. Sheer guruhi; ARIS metodologiyasi). Hodisalar (pushti olti burchak) va funksiyalar (yashil) qat’iy navbatlashadi, mantiqiy bog‘lovchilar: XOR, AND, OR. Kuchli tomoni: SAP ma’lumotnoma modellarida keng ishlatilgan, biznesga tushunarli. Zaif tomoni: rasmiy standart tashkiloti yo‘q, diagrammalar tez kattalashadi; bugun ko‘p tashkilotlar BPMN’ga o‘tgan.'],
+      'IDEF0':[H+box(250,55,240,90,'bxa','A0. Kommunal to‘lovni','amalga oshirish',4)+A('M40,85 H248')+T(140,78,'To‘lov so‘rovi','sm')+A('M40,120 H248')+T(140,113,'Karta ma’lumotlari','sm')+A('M490,85 H700')+T(595,78,'Elektron chek','sm')+A('M490,120 H700')+T(595,113,'Tranzaksiya yozuvi','sm')+A('M320,8 V53')+T(320,6,'','sm')+'<text class="sm" x="230" y="20">Tariflar</text>'+A('M420,8 V53')+'<text class="sm" x="428" y="20">MB qoidalari, PCI DSS</text>'+A('M320,192 V147')+'<text class="sm" x="210" y="200">Payme platformasi</text>'+A('M420,192 V147')+'<text class="sm" x="428" y="200">Bank protsessingi</text>'+T(80,40,'I — kirish (chapdan)','sm')+T(640,40,'O — chiqish (o‘ngga)','sm')+'</svg>',
+        '<b>IDEF0</b> (FIPS PUB 183, 1993; AQSh harbiy-havo kuchlari ICAM dasturida SADT asosida yaratilgan). Blokning to‘rt tomoni qat’iy ma’noga ega — ICOM: <b>I</b>nput (chapdan kirish), <b>C</b>ontrol (yuqoridan boshqaruv: qoidalar, standartlar), <b>O</b>utput (o‘ngga chiqish), <b>M</b>echanism (pastdan mexanizm: odamlar, tizimlar). Kuchli tomoni: funksiyalarni dekompozitsiya qilish va nazorat omillarini (qonun, standart) ko‘rsatish. Zaif tomoni: vaqt va ketma-ketlik ko‘rinmaydi — bu «nima», «qanday tartibda» emas.'],
+      'DFD':[H+box(10,62,100,46,'bx','Mijoz','',0)+A('M110,85 H170')+T(140,78,'hisob №','sm')+'<circle class="tk" cx="215" cy="85" r="44"/>'+T(215,82,'1. Hisobni')+T(215,96,'tekshirish')+'<path class="fl" d="M175,170 H260 M175,196 H260"/>'+T(217,188,'D1 Abonentlar','sm')+A('M215,168 V131')+T(240,152,'abonent','sm')+A('M259,85 H350')+T(305,78,'tasdiqlangan hisob','sm')+'<circle class="tk" cx="395" cy="85" r="44"/>'+T(395,82,'2. To‘lovni')+T(395,96,'o‘tkazish')+A('M439,70 H600')+T(520,63,'yechish so‘rovi','sm')+box(600,46,110,46,'bx','Bank','(tashqi)',0)+A('M600,100 H441')+T(520,114,'tasdiq','sm')+A('M395,129 V168')+'<path class="fl" d="M355,170 H440 M355,196 H440"/>'+T(397,188,'D2 Tranzaksiyalar','sm')+'<path class="tb" d="M560,10 V205"/>'+T(640,200,'ishonch chegarasi','sm')+'</svg>',
+        '<b>DFD</b> — ma’lumotlar oqimi diagrammasi (1970-yillar: Yourdon–DeMarco, Gane–Sarson notatsiyalari). Elementlar: tashqi obyekt (to‘rtburchak), jarayon (doira), ma’lumot ombori (ikki parallel chiziq), oqim (strelka). Kuchli tomoni: <b>xavfsizlik</b> uchun eng foydali — STRIDE tahdid modellashtirishi aynan DFD ustida bajariladi; qizil punktir — <b>ishonch chegarasi</b> (trust boundary): bu yerdan o‘tgan har bir oqim shifrlanishi va autentifikatsiya qilinishi kerak. Zaif tomoni: ketma-ketlik va shartlar ko‘rinmaydi.'],
+      'Petri to‘ri':[H+'<circle class="bx" cx="40" cy="90" r="18"/><circle class="blk" cx="40" cy="90" r="6"/>'+T(40,124,'p1: so‘rov','sm')+A('M58,90 H96')+'<rect class="blk" x="96" y="66" width="10" height="48"/>'+T(101,134,'t1 tekshir','sm')+A('M106,80 L170,40')+A('M106,100 L170,140')+'<circle class="bx" cx="188" cy="36" r="18"/>'+T(188,70,'p2: to‘g‘ri','sm')+'<circle class="bx" cx="188" cy="144" r="18"/>'+T(188,178,'p3: xato','sm')+A('M206,36 H262')+'<rect class="blk" x="262" y="12" width="10" height="48"/>'+T(267,78,'t2 yechish','sm')+A('M272,36 H330')+'<circle class="bx" cx="348" cy="36" r="18"/>'+T(348,70,'p4','sm')+A('M366,36 H420')+'<rect class="blk" x="420" y="12" width="10" height="48"/>'+T(425,78,'t3 chek','sm')+A('M430,36 H600')+'<circle class="bx" cx="618" cy="36" r="18"/>'+T(618,70,'p5: to‘landi','sm')+A('M206,144 H420')+'<rect class="blk" x="420" y="120" width="10" height="48"/>'+T(425,186,'t4 xabar','sm')+A('M430,144 H600')+'<circle class="bx" cx="618" cy="144" r="18"/>'+T(618,178,'p6: rad','sm')+'</svg>',
+        '<b>Petri to‘ri</b> (K. A. Petri, 1962). O‘rinlar (doira), o‘tishlar (qora to‘rtburchak), yoylar va <b>tokenlar</b> (qora nuqta). O‘tish barcha kirish o‘rinlarida token bo‘lganda «yonadi». Kuchli tomoni: qat’iy matematik asos — jarayonda tiqilib qolish (deadlock) yo‘qligini va har bir nusxa to‘g‘ri tugashini (soundness) isbotlash mumkin; BPMN semantikasi ham token g‘oyasiga asoslanadi. Zaif tomoni: biznes foydalanuvchilar uchun o‘qish qiyin.']
+    };
+    var tabs=w.querySelector('.m03-tabs'), view=w.querySelector('.m03-view'), desc=w.querySelector('.m03-desc');
+    Object.keys(V).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.textContent=k; b.addEventListener('click',function(){ tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view.innerHTML=V[k][0]; desc.innerHTML=V[k][1]; }); tabs.appendChild(b); if(i===0) b.click(); });
+  })();
+  </script>
+
+  <h3>Standartlar xronologiyasi</h3>
+  <div class="table-wrap"><div class="cap">3.2-jadval. Asosiy modellashtirish standartlari</div>
+  <table><thead><tr><th>Standart</th><th>Kim / qachon</th><th>Asosiy elementlar</th><th>Bajariladimi?</th></tr></thead><tbody>
+    <tr><td>Petri to‘rlari</td><td>K. A. Petri, 1962</td><td>o‘rin, o‘tish, token</td><td>Formal semantika bor</td></tr>
+    <tr><td>DFD</td><td>Yourdon, DeMarco, Gane–Sarson, 1970-yillar</td><td>jarayon, oqim, ombor, tashqi obyekt</td><td>Yo‘q</td></tr>
+    <tr><td>IDEF0</td><td>AQSh HHK ICAM; FIPS PUB 183 — 1993</td><td>funksiya bloki, ICOM strelkalari</td><td>Yo‘q</td></tr>
+    <tr><td>EPC</td><td>Keller, Nyuttgens, Sheer — 1992 (ARIS)</td><td>hodisa, funksiya, bog‘lovchi</td><td>Odatda yo‘q</td></tr>
+    <tr><td>UML</td><td>OMG — 1997 (1.1), 2.5.1 — 2017; ISO/IEC 19505</td><td>14 diagramma; faoliyat, holat, ketma-ketlik, use case</td><td>Qisman (kod generatsiyasi)</td></tr>
+    <tr><td>BPMN</td><td>BPMI — 2004 (1.0), OMG — 2.0 (2011); ISO/IEC 19510:2013</td><td>hodisa, vazifa, shlyuz, oqim, hovuz, yo‘lak</td><td>Ha — BPMS dvigatellari</td></tr>
+    <tr><td>DMN</td><td>OMG — 2015</td><td>qaror jadvallari, qaror talablari diagrammasi</td><td>Ha — qoidalar dvigatellari</td></tr>
+    <tr><td>CMMN</td><td>OMG — 2014</td><td>ish (case), bosqichlar, nazorat nuqtalari</td><td>Ha (kam qo‘llanadi)</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Xavfsizlik mutaxassisi uchun</span><p>Bitta loyihada odatda bir nechta notatsiya birga ishlatiladi: jarayon oqimi — <b>BPMN</b>, qaror qoidalari (kim nimani tasdiqlay oladi) — <b>DMN</b>, ma’lumot oqimlari va tahdidlar — <b>DFD</b>, dasturiy komponentlar — <b>UML</b>. Microsoft Threat Modeling Tool kabi vositalar ham DFD asosida ishlaydi.</p></div>
+
+  <div class="w-quiz" data-title="Notatsiyani taniy olasizmi?"><script type="application/json">
+  [{"q":"Blokning yuqori tomoniga kiruvchi strelka «boshqaruv» (qoidalar, standartlar)ni bildiradi. Bu qaysi notatsiya?","o":["IDEF0","BPMN","DFD","EPC"],"a":0,"e":"ICOM: Control — yuqoridan."},
+   {"q":"Hodisa va funksiyalar qat’iy navbatlashadigan notatsiya:","o":["EPC","UML faoliyat","Petri to‘ri","IDEF0"],"a":0,"e":"EPC — Event-driven Process Chain."},
+   {"q":"Ishonch chegarasi (trust boundary) odatda qaysi diagrammada chiziladi?","o":["DFD","EPC","IDEF0","UML use case"],"a":0,"e":"Tahdidlarni modellashtirish (STRIDE) DFD ustida."},
+   {"q":"Qaysi standart ISO/IEC 19510 sifatida ham qabul qilingan?","o":["BPMN 2.0","UML 2.5","IDEF0","DMN"],"a":0,"e":"ISO/IEC 19510:2013 — BPMN 2.0.1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tanlash mezonlari" data-sub="3.3-mavzu">
+  <h2>Modellashtirish metodologiyasini tanlash mezonlari</h2>
+  <p class="lead-p">«Eng yaxshi notatsiya» yo‘q — vazifaga eng mos notatsiya bor. Tanlov bir nechta mezon bo‘yicha qilinadi va ko‘pincha <b>vaznli baholash matritsasi</b> bilan rasmiylashtiriladi.</p>
+
+  <div class="table-wrap"><div class="cap">3.3-jadval. Metodologiyani tanlash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Savol</th></tr></thead><tbody>
+    <tr><td><b>Modellashtirish maqsadi</b></td><td>Hujjatlashtirish, tahlil, avtomatlashtirish, audit yoki xavfsizlik tahlili uchunmi?</td></tr>
+    <tr><td><b>Auditoriya</b></td><td>Model kimga mo‘ljallangan: rahbar, ijrochi, dasturchi, auditor?</td></tr>
+    <tr><td><b>Ifodalash imkoniyati</b> (expressiveness)</td><td>Kerakli tushunchalar (hodisalar, ma’lumot, rollar, vaqt) ifodalanadimi?</td></tr>
+    <tr><td><b>Bajariladiganlik</b></td><td>Model BPMS yoki dvigatelda bevosita ishga tushirilishi kerakmi?</td></tr>
+    <tr><td><b>Formal asos</b></td><td>To‘g‘rilikni avtomatik tekshirish (deadlock, soundness) kerakmi?</td></tr>
+    <tr><td><b>Standartlashganlik va vositalar</b></td><td>Xalqaro standart bormi, bepul va tijoriy vositalar, mutaxassislar ko‘pmi?</td></tr>
+    <tr><td><b>Tashkilotdagi amaliyot</b></td><td>Tashkilot allaqachon qaysi notatsiya va vositalardan foydalanadi (ARIS, SAP, Camunda)?</td></tr>
+    <tr><td><b>O‘rganish qiyinligi va xarajat</b></td><td>Xodimlarni o‘qitish, litsenziyalar qancha turadi?</td></tr>
+  </tbody></table></div>
+
+  <h3>Vaznli baholash matritsasi</h3>
+  <p>Har bir mezonga muhimlik vazni bering (0–5) — dastur har bir notatsiyaning umumiy ballini hisoblaydi. Tayyor ssenariylarni ham sinab ko‘ring. Notatsiyalarning mezonlar bo‘yicha ballari (1–5) — o‘quv maqsadidagi ekspert bahosi.</p>
+
+  <div class="card" id="m03-ch">
+    <style>
+      #m03-ch .m03-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      @media (max-width:720px){#m03-ch .m03-g{grid-template-columns:1fr}}
+      #m03-ch .m03-w{display:grid;grid-template-columns:1fr 110px 22px;gap:6px;align-items:center;font-size:.86rem;margin:4px 0}
+      #m03-ch input[type=range]{width:100%}
+      #m03-ch .m03-r{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:.88rem}
+      #m03-ch .m03-bar{height:16px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+      #m03-ch .m03-bar i{display:block;height:100%;background:var(--accent);transition:width .35s}
+      #m03-ch .m03-r.top b{color:var(--accent)}
+      #m03-ch .m03-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #m03-ch .m03-out{margin-top:8px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Notatsiya tanlash matritsasi</h4>
+    <div class="m03-pre"></div>
+    <div class="m03-g"><div class="m03-ws"></div><div class="m03-res"></div></div>
+    <div class="m03-out"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-ch'); if(!w) return;
+    var C=['Biznesga tushunarlilik','Bajariladiganlik','Ma’lumot va tahdid tahlili','Formal tekshiruv','Dasturiy loyiha bilan moslik','Standart va vositalar'];
+    var N={'BPMN':[4,5,2,3,3,5],'UML':[3,2,2,3,5,5],'EPC':[4,1,2,3,2,3],'IDEF0':[3,1,3,2,2,3],'DFD':[3,1,5,1,3,3],'Petri':[1,3,1,5,2,2]};
+    var P={'Bank auditori':[5,0,3,1,0,3],'BPMS joriy etish':[3,5,1,2,3,4],'Tahdid modellash':[2,0,5,1,3,3],'Dasturchilar jamoasi':[2,2,2,2,5,4],'Ilmiy tekshiruv':[0,0,0,5,0,1]};
+    var ws=w.querySelector('.m03-ws'), rs=w.querySelector('.m03-res'), pre=w.querySelector('.m03-pre'), sl=[];
+    C.forEach(function(c,i){ var d=document.createElement('div'); d.className='m03-w'; d.innerHTML='<span>'+c+'</span><input type="range" min="0" max="5" value="3" aria-label="'+c+'"><b>3</b>'; var r=d.querySelector('input'); r.addEventListener('input',function(){ d.querySelector('b').textContent=r.value; upd(); }); sl.push(r); ws.appendChild(d); });
+    Object.keys(P).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=k; b.addEventListener('click',function(){ P[k].forEach(function(v,i){ sl[i].value=v; sl[i].parentNode.querySelector('b').textContent=v; }); upd(k); }); pre.appendChild(b); });
+    function upd(sc){
+      var wv=sl.map(function(s){return +s.value;}), mx=wv.reduce(function(a,b){return a+b;},0)*5||1, R=[];
+      Object.keys(N).forEach(function(n){ var s=0; N[n].forEach(function(v,i){ s+=v*wv[i]; }); R.push([n,s]); });
+      R.sort(function(a,b){return b[1]-a[1];});
+      rs.innerHTML=R.map(function(r,i){ return '<div class="m03-r'+(i===0?' top':'')+'"><b>'+r[0]+'</b><div class="m03-bar"><i style="width:'+Math.round(r[1]*100/mx)+'%"></i></div><span>'+r[1]+'</span></div>'; }).join('');
+      w.querySelector('.m03-out').innerHTML=(sc?'Ssenariy: <b>'+sc+'</b>. ':'')+'Tavsiya: <b>'+R[0][0]+'</b>'+(R[1][1]>=R[0][1]*0.9?', yaqin raqib — <b>'+R[1][0]+'</b> (ikkalasini birga ishlatish mumkin)':'')+'.';
+    }
+    upd();
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">Amaliy maslahat</span><p>Bugungi kunda biznes jarayonlari uchun <b>BPMN 2.0</b> amalda asosiy standart hisoblanadi: u biznes uchun tushunarli, bepul vositalari ko‘p (bpmn.io, Camunda Modeler) va bevosita bajariladi. Shuning uchun bu kursning 4–9-ma’ruzalari va ko‘p laboratoriya ishlari BPMN asosida quriladi. UML esa 3-laboratoriya ishida, dasturiy ta’minotni loyihalashda ishlatiladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Model sifati" data-sub="3.4-mavzu">
+  <h2>Biznes jarayonlari modellarining sifati va samaradorligi</h2>
+  <p class="lead-p">Model chizildi. U yaxshimi? «Chiroyli» degan baho yetarli emas. Model sifatini baholashning bir necha darajasi va o‘lchanadigan metrikalari bor.</p>
+
+  <h3>SEQUAL: sifatning uch darajasi</h3>
+  <p>Lindland, Sindre va Sølvberg (1994) taklif qilgan SEQUAL yondashuvi model sifatini uch darajada ko‘radi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Sintaktik sifat</h4><p>Model notatsiya qoidalariga mosmi? Shlyuzlar to‘g‘ri, oqimlar uzilmagan, har bir yo‘l tugash hodisasiga yetadimi?</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Semantik sifat</h4><p>Model haqiqiy jarayonni to‘g‘ri va to‘liq aks ettiradimi? Ortiqcha yoki yetishmayotgan qadamlar yo‘qmi?</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Pragmatik sifat</h4><p>Model o‘quvchiga tushunarlimi? Uni o‘qib, to‘g‘ri xulosa qilish mumkinmi?</p></div>
+  </div>
+
+  <h3>7PMG: tushunarli modellar uchun 7 qoida</h3>
+  <div class="table-wrap"><div class="cap">3.4-jadval. Seven Process Modeling Guidelines (Mendling, Reijers, van der Aalst, 2010)</div>
+  <table><thead><tr><th>№</th><th>Qoida</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>G1</td><td>Iloji boricha kam element ishlating</td><td>Katta modellarda xatolar ehtimoli ortadi</td></tr>
+    <tr><td>G2</td><td>Har bir elementga kiruvchi/chiquvchi yo‘llar sonini kamaytiring</td><td>Bitta shlyuzdan 6 ta yo‘l — o‘qish qiyin</td></tr>
+    <tr><td>G3</td><td>Bitta boshlanish va bitta tugash hodisasi ishlating</td><td>Bir nechta natija bo‘lsa — ular aniq nomlansin</td></tr>
+    <tr><td>G4</td><td>Model iloji boricha tuzilmali (structured) bo‘lsin</td><td>Har bir ajralish (split) shlyuziga mos birlashish (join) shlyuzi</td></tr>
+    <tr><td>G5</td><td>OR shlyuzlaridan qoching</td><td>OR semantikasi murakkab; XOR va AND tushunarliroq</td></tr>
+    <tr><td>G6</td><td>Vazifalarni «fe’l + obyekt» shaklida nomlang</td><td>O‘zbekchada: «Arizani tekshirish», «Chekni yuborish»</td></tr>
+    <tr><td>G7</td><td>Model 50 tadan ortiq elementga ega bo‘lsa, bo‘laklarga ajrating</td><td>Kichik jarayonlar (sub-process) bilan dekompozitsiya</td></tr>
+  </tbody></table></div>
+
+  <h3>«Diagrammani tuzating» o‘yini</h3>
+  <p>Quyidagi BPMN modeli — do‘konda tovarni qaytarish (refund) jarayoni. Unda <b>6 ta xato</b> bor: sintaktik, 7PMG qoidalariga zid va bitta <b>xavfsizlik</b> xatosi. Xato deb o‘ylagan elementni bosing.</p>
+
+  <div class="card" id="m03-fx">
+    <style>
+      #m03-fx svg{width:100%;height:auto;display:block}
+      #m03-fx .hit{cursor:pointer}
+      #m03-fx .hit:hover rect,#m03-fx .hit:hover circle,#m03-fx .hit:hover polygon{stroke-width:3.4}
+      #m03-fx .hit.found rect,#m03-fx .hit.found circle,#m03-fx .hit.found polygon{stroke:var(--bad)!important;fill:rgba(239,68,68,.15)!important}
+      #m03-fx .m03-l{margin-top:8px;font-size:.9rem}
+      #m03-fx .m03-l li{margin:4px 0}
+      #m03-fx .m03-msg{min-height:22px;font-size:.9rem;color:var(--text-2);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Xatolarni toping: <span class="m03-c">0</span> / 6</h4>
+    <svg class="m03-svg" viewBox="0 0 760 280" role="img" aria-label="Xatoli BPMN modeli">
+      <defs><marker id="m03-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="lane" x="4" y="4" width="752" height="134"/><text class="lb" x="14" y="76" transform="rotate(-90 14 76)" text-anchor="middle">Mijoz</text>
+      <rect class="lane" x="4" y="138" width="752" height="138"/><text class="lb" x="14" y="207" transform="rotate(-90 14 207)" text-anchor="middle">Kassir</text>
+      <path class="fl" d="M68,70 H100" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M68,120 Q90,120 100,90" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M220,70 H262" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M288,96 V200 H330" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M288,44 V30 H520" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M450,200 H490" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M610,200 H650" marker-end="url(#m03-b)"/>
+      <path class="fl" d="M640,30 H690" marker-end="url(#m03-b)"/>
+      <g class="hit" data-b="1"><circle class="ev" cx="50" cy="70" r="16"/><text class="sm" x="50" y="102" text-anchor="middle">Mijoz keldi</text></g>
+      <g class="hit" data-b="1b"><circle class="ev" cx="50" cy="120" r="14"/><text class="sm" x="50" y="132" text-anchor="middle" dy="18">Qo‘ng‘iroq</text></g>
+      <g class="hit" data-b="0"><rect class="tk" x="100" y="44" width="120" height="52" rx="10"/><text class="lb" x="160" y="66" text-anchor="middle">Qaytarish arizasini</text><text class="lb" x="160" y="80" text-anchor="middle">to‘ldirish</text></g>
+      <g class="hit" data-b="2"><polygon class="gw" points="288,44 314,70 288,96 262,70"/><text class="lb" x="288" y="76" text-anchor="middle">O</text></g>
+      <g class="hit" data-b="3"><rect class="tk" x="330" y="174" width="120" height="52" rx="10"/><text class="lb" x="390" y="204" text-anchor="middle">Ma’lumotlar</text></g>
+      <g class="hit" data-b="4"><rect class="tk" x="490" y="174" width="120" height="52" rx="10"/><text class="lb" x="550" y="196" text-anchor="middle">Qaytarishni</text><text class="lb" x="550" y="210" text-anchor="middle">tasdiqlash</text></g>
+      <g class="hit" data-b="5"><rect class="tk" x="650" y="174" width="90" height="52" rx="10"/><text class="lb" x="695" y="196" text-anchor="middle">Pulni</text><text class="lb" x="695" y="210" text-anchor="middle">qaytarish</text></g>
+      <g class="hit" data-b="6"><rect class="tk" x="520" y="4" width="120" height="52" rx="10"/><text class="lb" x="580" y="26" text-anchor="middle">Chekni</text><text class="lb" x="580" y="40" text-anchor="middle">tekshirish</text></g>
+      <g class="hit" data-b="0"><circle class="en" cx="708" cy="30" r="16"/><text class="sm" x="708" y="62" text-anchor="middle">Yakun</text></g>
+    </svg>
+    <div class="m03-msg">Elementni bosing…</div>
+    <ol class="m03-l"></ol>
+    <button class="btn sm m03-rs" type="button">:ik-takror: Qayta</button>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-fx'); if(!w) return;
+    var B={
+      '1':'Ikkita boshlanish hodisasi («Mijoz keldi» va «Qo‘ng‘iroq») bir vazifaga noaniq qo‘shilgan — G3 qoidasi buzilgan. Bitta boshlanish hodisasi yoki aniq nomlangan xabar hodisalari bo‘lsin.',
+      '2':'OR shlyuzi (O) — G5 ga zid: qaysi tarmoqlar ishlashi noaniq. XOR shlyuzi ishlating.',
+      '3':'Vazifa nomi «Ma’lumotlar» — faqat ot, harakat yo‘q (G6). To‘g‘risi: «Qaytarish ma’lumotlarini kiritish».',
+      '4':'Xavfsizlik xatosi: qaytarishni kiritgan kassirning o‘zi uni tasdiqlaydi — vakolatlar ajratilmagan (SoD). Tasdiqlash boshqa rolga (smena boshlig‘i) o‘tkazilishi kerak.',
+      '5':'«Pulni qaytarish» vazifasidan hech qanday oqim chiqmaydi — o‘lik nuqta (dead end), sintaktik xato. Har bir yo‘l tugash hodisasida tugashi kerak.',
+      '6':'«Chekni tekshirish» shlyuzdan keyingi alohida tarmoqda turibdi va tarmoqlar birlashtirilmagan (G4). Natijada pul chek tekshirilmasdan qaytarilishi mumkin — semantik va nazorat xatosi. Chek qaror qabul qilishdan oldin tekshirilishi kerak.'
+    };
+    var found={}, ol=w.querySelector('.m03-l'), msg=w.querySelector('.m03-msg');
+    function cnt(){ return Object.keys(found).length; }
+    w.querySelectorAll('.hit').forEach(function(g){
+      g.addEventListener('click',function(){
+        var b=g.dataset.b; if(b==='1b') b='1';
+        if(b==='0'){ msg.innerHTML=':ik-ok: Bu element to‘g‘ri chizilgan. Boshqasini qidiring.'; return; }
+        if(found[b]){ msg.textContent='Bu xato allaqachon topilgan.'; return; }
+        found[b]=1; w.querySelectorAll('.hit[data-b="'+b+'"]'+(b==='1'?',.hit[data-b="1b"]':'')).forEach(function(x){x.classList.add('found');});
+        var li=document.createElement('li'); li.innerHTML=B[b]; ol.appendChild(li);
+        w.querySelector('.m03-c').textContent=cnt();
+        msg.innerHTML=cnt()>=6?':ik-kubok: Barcha 6 xato topildi! Bu modelni 5-laboratoriya ishida to‘g‘ri chizib ko‘ring.':':ik-xato: Xato topildi!';
+      });
+    });
+    w.querySelector('.m03-rs').addEventListener('click',function(){ found={}; ol.innerHTML=''; msg.textContent='Elementni bosing…'; w.querySelector('.m03-c').textContent=0; w.querySelectorAll('.hit').forEach(function(x){x.classList.remove('found');}); });
+  })();
+  </script>
+
+  <h3>Murakkablik metrikasi: CFC</h3>
+  <p>Model murakkabligini raqam bilan o‘lchash uchun J. Kardoso taklif qilgan <b>boshqaruv oqimi murakkabligi</b> (CFC, Control-Flow Complexity) ishlatiladi. U har bir ajralish (split) shlyuzi hosil qiladigan mumkin bo‘lgan holatlar sonini yig‘adi:</p>
+  <div class="table-wrap"><div class="cap">3.5-jadval. CFC hisoblash qoidalari (n — shlyuzdan chiquvchi yo‘llar soni)</div>
+  <table><thead><tr><th>Shlyuz turi</th><th>Hissasi</th><th>Nega</th></tr></thead><tbody>
+    <tr><td>XOR-split</td><td>n</td><td>n ta yo‘ldan faqat bittasi tanlanadi — n ta holat</td></tr>
+    <tr><td>OR-split</td><td>2ⁿ − 1</td><td>istalgan bo‘sh bo‘lmagan to‘plam tanlanishi mumkin</td></tr>
+    <tr><td>AND-split</td><td>1</td><td>barcha yo‘llar doim birga — bitta holat</td></tr>
+  </tbody></table></div>
+  <p>Ko‘rinib turibdiki, 4 yo‘lli OR-shlyuz 15 ball qo‘shadi, 4 yo‘lli XOR esa faqat 4. G5 qoidasining matematik asosi shu.</p>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: CFC kalkulyatori</h3>
+    <p>Birinchi qatorda ajralish shlyuzlari soni <code>k</code>, keyingi <code>k</code> qatorda har biri: turi (<code>xor</code>, <code>or</code>, <code>and</code>) va chiquvchi yo‘llar soni. Dastur birinchi qatorda <code>CFC = X</code> deb chiqarsin. Ikkinchi qatorda: agar modelda kamida bitta OR shlyuzi bo‘lsa — <code>G5: OR shlyuzlarini XOR yoki AND bilan almashtiring</code>, aks holda <code>G5: bajarildi</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="CFC kalkulyatori" data-stdin="3\nxor 2\nand 3\nor 3">
+    <script type="text/plain" class="kod">
+k = int(input())
+cfc = 0
+# shlyuzlarni o‘qing va CFC ni hisoblang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nxor 2\nand 3\nor 3","out":"CFC = 10\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring","nom":"OR bor"},{"in":"2\nxor 3\nand 2","out":"CFC = 4\nG5: bajarildi","nom":"OR yo‘q"},{"in":"1\nor 4","out":"CFC = 15\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring"},{"in":"0","out":"CFC = 0\nG5: bajarildi","nom":"shlyuzsiz model"}]</script>
+    <script type="text/plain" class="yechim">
+k = int(input())
+cfc = 0
+or_bor = False
+for _ in range(k):
+    tur, n = input().split()
+    n = int(n)
+    if tur == "xor":
+        cfc += n
+    elif tur == "or":
+        cfc += 2 ** n - 1
+        or_bor = True
+    elif tur == "and":
+        cfc += 1
+print(f"CFC = {cfc}")
+if or_bor:
+    print("G5: OR shlyuzlarini XOR yoki AND bilan almashtiring")
+else:
+    print("G5: bajarildi")
+    </script></div>
+  </div>
+
+  <h3>Model samaradorligi</h3>
+  <p>Sifatli model o‘z-o‘zidan maqsad emas. Modellashtirish <b>samarali</b> deyiladi, agar unga sarflangan kuch natija bilan oqlansa: model qarorlar qabul qilishda ishlatilsa, xodimlarni o‘qitishga yordam bersa, axborot tizimi talablariga aylansa, audit tekshiruvlarini tezlashtirsa. Amaliy ko‘rsatkichlar: modeldan foydalanuvchilar soni, model asosida topilgan va tuzatilgan muammolar soni, modelni yangilash muddati (eskirgan model — zararli model), modeldan avtomatik yaratilgan artefaktlar (BPMS jarayoni, test ssenariylari).</p>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Notatsiyalarni aralashtirish: BPMN modelida UML belgilari</td><td>Model sintaktik noto‘g‘ri, vosita uni ochmaydi</td><td>Bitta diagrammada — bitta notatsiya</td></tr>
+    <tr><td>IDEF0 da ketma-ketlikni ko‘rsatishga urinish</td><td>Strelkalar noto‘g‘ri tushuniladi</td><td>Tartib kerak bo‘lsa — BPMN yoki UML faoliyat diagrammasi</td></tr>
+    <tr><td>DFD dagi oqimni «boshqaruv oqimi» deb o‘qish</td><td>Ma’lumot va ish tartibi chalkashadi</td><td>DFD — <b>nima</b> oqadi, BPMN — <b>qachon</b> bajariladi</td></tr>
+    <tr><td>Notatsiyani «moda»ga qarab tanlash</td><td>Auditoriya modelni tushunmaydi</td><td>Mezonlar va vaznli matritsa bilan tanlang</td></tr>
+    <tr><td>OR shlyuzlarini ko‘p ishlatish</td><td>CFC keskin oshadi, xatolar ko‘payadi</td><td>XOR yoki AND bilan ifodalang (G5)</td></tr>
+    <tr><td>Modelni bir marta chizib, yangilamaslik</td><td>Eskirgan model noto‘g‘ri qarorlarga olib keladi</td><td>Model egasi va yangilash davriyligini belgilang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Yondashuvlar: funksional (IDEF0), oqim (BPMN, EPC, UML AD), ma’lumot (DFD), obyekt (UML), holat (Petri), deklarativ (DMN).</li>
+    <li>BPMN 2.0 — OMG va ISO/IEC 19510; biznes uchun tushunarli va bajariladigan.</li>
+    <li>IDEF0 — ICOM; DFD — ishonch chegaralari va tahdid tahlili; Petri — formal tekshiruv.</li>
+    <li>Tanlov: maqsad, auditoriya, ifodalash, bajariladiganlik, formallik, vositalar, xarajat.</li>
+    <li>SEQUAL: sintaktik, semantik, pragmatik sifat; 7PMG — 7 qoida; CFC — murakkablik.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Bank</b>Jarayonlar BPMN’da, kredit qoidalari DMN jadvallarida, xavfsizlik bo‘limi esa DFD bilan tahdidlarni modellashtiradi.</div>
+    <div><span class="e">:ik-kod:</span><b>IT kompaniya</b>Dasturchilar UML sinf va ketma-ketlik diagrammalari bilan ishlaydi, analitiklar — BPMN bilan.</div>
+    <div><span class="e">:ik-zavod:</span><b>Sanoat</b>ERP joriy etishda EPC va ARIS modellari hali ham ko‘p uchraydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"IDEF0 diagrammasida blokning pastki tomoniga mexanizm (odamlar, tizimlar) strelkasi kiradi.","a":true,"e":"ICOM: Mechanism — pastdan."},
+   {"s":"DFD jarayon qadamlarining bajarilish tartibini aniq ko‘rsatadi.","a":false,"e":"DFD ma’lumot oqimlarini ko‘rsatadi, tartibni emas."},
+   {"s":"3 yo‘lli OR-split CFC ga 7 ball qo‘shadi.","a":true,"e":"2³ − 1 = 7."},
+   {"s":"7PMG ga ko‘ra, 50 dan ortiq elementli modelni kichik jarayonlarga ajratish tavsiya etiladi.","a":true,"e":"G7 qoidasi."},
+   {"s":"Pragmatik sifat — model notatsiya qoidalariga mosligi.","a":false,"e":"Bu sintaktik sifat. Pragmatik — tushunarlilik."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"«Ma’lumot qayerdan kelib, qayerda saqlanadi?» savoliga qaysi yondashuv javob beradi?","o":["Ma’lumotga yo‘naltirilgan (DFD)","Funksional (IDEF0)","Holatga asoslangan","Oqimga yo‘naltirilgan"],"a":0,"e":"DFD — ma’lumot oqimlari diagrammasi."},
+   {"q":"BPMN 2.0 qaysi tashkilot standarti?","o":["OMG","IEEE","W3C","IETF"],"a":0,"e":"Object Management Group; keyinchalik ISO/IEC 19510."},
+   {"q":"IDEF0 dagi «C» harfi nimani bildiradi?","o":["Control — boshqaruv","Customer — mijoz","Cost — xarajat","Case — nusxa"],"a":0,"e":"Input, Control, Output, Mechanism."},
+   {"q":"Hodisa va funksiyalar navbatma-navbat keladigan notatsiya:","o":["EPC","DFD","IDEF0","DMN"],"a":0,"e":"Event-driven Process Chain."},
+   {"q":"Jarayonda deadlock yo‘qligini matematik isbotlash uchun eng mos model:","o":["Petri to‘ri","IDEF0","Blok-sxema","Use case diagrammasi"],"a":0,"e":"Formal semantikali Petri to‘rlari (workflow nets)."},
+   {"q":"Tahdidlarni modellashtirish (STRIDE) uchun odatda qaysi diagramma asos bo‘ladi?","o":["DFD","EPC","UML holat diagrammasi","IDEF0"],"a":0,"e":"DFD va ishonch chegaralari."},
+   {"q":"7PMG ning G5 qoidasi:","o":["OR shlyuzlaridan qoching","Bitta boshlanish va tugash hodisasi","Fe’l + obyekt nomlash","50 dan ortiq elementni bo‘ling"],"a":0,"e":"G5 — avoid OR routing elements."},
+   {"q":"Bitta XOR (3 yo‘l) va bitta AND (2 yo‘l) split. CFC = ?","o":["4","5","3","8"],"a":0,"e":"3 + 1 = 4."},
+   {"q":"«Model haqiqiy jarayonni to‘g‘ri aks ettiradimi?» — sifatning qaysi darajasi?","o":["Semantik","Sintaktik","Pragmatik","Iqtisodiy"],"a":0,"e":"Semantik sifat — haqiqatga moslik."},
+   {"q":"Jarayonni BPMS dvigatelida bevosita ishga tushirish kerak. Eng mos notatsiya:","o":["BPMN 2.0","IDEF0","DFD","EPC"],"a":0,"e":"BPMN 2.0 XML — bajariladigan format."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Modellashtirishning qanday asosiy yondashuvlarini bilasiz?</summary><p>Funksional, oqimga yo‘naltirilgan, ma’lumotga yo‘naltirilgan, obyektga yo‘naltirilgan, holatga asoslangan va deklarativ (qoidaga asoslangan).</p></details>
+    <details class="qa"><summary>Imperativ va deklarativ modellarning farqi nimada?</summary><p>Imperativ model bajarilish yo‘lini aniq ko‘rsatadi; deklarativ model faqat buzilmasligi kerak bo‘lgan qoidalar va cheklovlarni beradi.</p></details>
+    <details class="qa"><summary>BPMN va UML faoliyat diagrammasini taqqoslang.</summary><p>Ikkalasi ham oqimga yo‘naltirilgan. BPMN biznes uchun boyroq (hodisa turlari, hovuz va yo‘laklar, xabarlar) va bajariladigan; UML dasturiy ta’minot modellari bilan uyg‘un.</p></details>
+    <details class="qa"><summary>IDEF0 dagi ICOM nimani anglatadi?</summary><p>Input — kirish (chapdan), Control — boshqaruv (yuqoridan), Output — chiqish (o‘ngga), Mechanism — mexanizm (pastdan).</p></details>
+    <details class="qa"><summary>DFD ning asosiy elementlari qaysilar va u nima uchun xavfsizlikda muhim?</summary><p>Tashqi obyekt, jarayon, ma’lumot ombori, ma’lumot oqimi. Ishonch chegaralarini kesib o‘tgan oqimlar tahdidlar tahlili (STRIDE) uchun asos bo‘ladi.</p></details>
+    <details class="qa"><summary>EPC notatsiyasining o‘ziga xosligi nimada?</summary><p>Hodisalar va funksiyalar qat’iy navbatlashadi; mantiqiy bog‘lovchilar (AND, OR, XOR) ishlatiladi; ARIS va SAP modellarida keng tarqalgan.</p></details>
+    <details class="qa"><summary>Notatsiyani tanlashda qaysi mezonlar hisobga olinadi?</summary><p>Maqsad, auditoriya, ifodalash imkoniyati, bajariladiganlik, formal asos, standart va vositalar, tashkilot amaliyoti, o‘rganish qiyinligi va xarajat.</p></details>
+    <details class="qa"><summary>SEQUAL bo‘yicha model sifatining uch darajasini tushuntiring.</summary><p>Sintaktik — notatsiya qoidalariga moslik; semantik — haqiqatga moslik va to‘liqlik; pragmatik — o‘quvchi uchun tushunarlilik.</p></details>
+    <details class="qa"><summary>7PMG qoidalaridan kamida beshtasini ayting.</summary><p>Kam element; kam kirish/chiqish yo‘llari; bitta boshlanish va tugash; tuzilmali model; OR’dan qochish; fe’l + obyekt nomlash; 50+ element bo‘lsa ajratish.</p></details>
+    <details class="qa"><summary>CFC qanday hisoblanadi?</summary><p>Har bir split shlyuzi hissasi yig‘iladi: XOR — n, OR — 2ⁿ − 1, AND — 1 (n — chiquvchi yo‘llar soni).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Bu darsdan keyin quyidagilarni bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi universitet jarayonini ikki xil notatsiyada modellashtiring: BPMN (oqim) va DFD (ma’lumot oqimi, ishonch chegaralari bilan).</li>
+    <li>3.3-jadvaldagi mezonlar bo‘yicha vaznli matritsa tuzib, nega aynan shu notatsiyalarni tanlaganingizni asoslang.</li>
+    <li>BPMN modelingizni 7PMG qoidalari bo‘yicha tekshiring va CFC ni hisoblang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: universitet jarayoni"><script type="application/json">
+  ["Abituriyent hujjatlarini qabul qilish va talabalikka qabul buyrug‘i","Talabani HEMIS tizimida ro‘yxatga olish va guruhga biriktirish","Kontrakt to‘lovini nazorat qilish va qarzdorlarni aniqlash","Fan tanlash (tanlov fanlari) va dars jadvalini tuzish","Oraliq va yakuniy nazorat natijalarini HEMIS’ga kiritish","Akademik qarzdorlikni qayta topshirish (otrabotka) jarayoni","Talabani bir yo‘nalishdan boshqasiga ko‘chirish","Akademik ta’til berish va o‘qishga qayta tiklash","Talabalar turar joyiga (TTJ) joylashtirish","Bitiruv malakaviy ishini himoyaga tayyorlash va himoya","Diplom va ilovani rasmiylashtirib berish","Talabalarga stipendiya tayinlash va to‘lash"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modeli sintaktik to‘g‘ri va jarayonni to‘liq aks ettiradi</td><td>1</td></tr>
+    <tr><td>DFD da tashqi obyektlar, omborlar, oqimlar va ishonch chegaralari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Notatsiya tanlovi vaznli matritsa bilan asoslangan</td><td>1</td></tr>
+    <tr><td>7PMG bo‘yicha tekshiruv va CFC hisobi</td><td>1</td></tr>
+    <tr><td>Shaxsiy ma’lumotlar oqimlari va ularni himoyalash bo‘yicha xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Yondashuvlar</b>Funksional, oqim, ma’lumot, obyekt, holat, deklarativ — har biri o‘z savoliga javob beradi.</div>
+    <div><b>BPMN 2.0</b>Biznes jarayonlari uchun asosiy standart: tushunarli va bajariladigan.</div>
+    <div><b>UML</b>Dasturiy ta’minot tili; faoliyat, holat, ketma-ketlik diagrammalari jarayonlarda ham foydali.</div>
+    <div><b>IDEF0, EPC</b>Funksiyalar dekompozitsiyasi va hodisa zanjirlari; ARIS/SAP an’anasi.</div>
+    <div><b>DFD</b>Ma’lumot oqimlari va ishonch chegaralari — xavfsizlik tahlilining asosi.</div>
+    <div><b>Tanlov</b>Mezonlar + vaznli matritsa; ko‘pincha bir nechta notatsiya birga.</div>
+    <div><b>Sifat</b>SEQUAL: sintaktik, semantik, pragmatik; 7PMG qoidalari.</div>
+    <div><b>Metrika</b>CFC: XOR — n, OR — 2ⁿ − 1, AND — 1.</div>
+  </div>
+</section>

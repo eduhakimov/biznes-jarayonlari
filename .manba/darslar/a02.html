@@ -1,0 +1,530 @@
+<!--meta
+{
+  "lead": "Bugun siz jarayon «tergovchisi»siz. Bank filialida kredit arizalari to‘planib qolyapti, yetkazish xizmatiga shikoyatlar ko‘paydi — qayerda muammo? Navbatlar simulyatorida <b>tor joyni</b> topasiz, Little qonuni va yuklanganlik formulasi bilan hisoblaysiz, Pareto tahlili bilan asosiy sabablarni ajratasiz, hodisalar jurnalini Python va SQL’da «qazib», qayta ishlash va <b>vakolatlar ajratilishi buzilgan</b> holatlarni aniqlaysiz.",
+  "goals": [
+    "yuklanganlik (ρ = λ·t / c) va Little qonuni (WIP = λ·CT) yordamida jarayonning tor joyini hisoblay olasiz",
+    "navbatlar simulyatorida resurslarni qayta taqsimlab, tor joyni bartaraf eta olasiz",
+    "hodisalar jurnalidan sikl vaqti, kutish vaqti va qayta ishlash holatlarini hisoblay olasiz",
+    "Pareto tahlili bilan muammolarning «hal qiluvchi ozchiligini» ajrata olasiz",
+    "SQL so‘rovi bilan jurnalda vakolatlar ajratilishi (SoD) buzilishini topa olasiz",
+    "muammolar reyestrini tuzib, muammolarni ta’siri bo‘yicha ustuvorlashtira olasiz"
+  ],
+  "z": "Tor joyni top, keyin tuzat",
+  "pyto": "Eng keng tarqalgan xato — tor joy bo‘lmagan bosqichga xodim qo‘shish. Zanjir eng zaif halqasidan uziladi: avval <b>yuklanganligi eng yuqori</b> bosqichni toping."
+}
+-->
+<div class="hook"><b class="q">Kuniga 40 ta ariza keladi, 32 tasi ko‘rib chiqiladi. Qolgan 8 tasi qayerga ketadi?</b><p>Filial boshlig‘i hayron: operatorlar bo‘sh o‘tiradi, skoring bo‘limi «hammasi joyida» deydi, lekin mijozlar bir haftadan beri javob kutyapti. Har kuni 8 ta ariza navbatga qo‘shiladi va navbat o‘sib boradi — chunki jarayonning bitta bosqichi talabga ulgurmaydi. Bu bosqich <b>tor joy</b> (bottleneck). Uni ko‘z bilan emas, raqam bilan topish kerak. Shuningdek, shikoyatlar va tizim jurnallari ichida yashiringan boshqa muammolarni — jumladan, xavfsizlik muammolarini — topamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Kelish intensivligi (λ, arrival rate)","d":"Vaqt birligida keladigan nusxalar soni: soatiga 6 ta ariza, kuniga 40 ta buyurtma."},
+   {"t":"Xizmat vaqti (t) va xodimlar soni (c)","d":"Bitta nusxaga bitta xodim sarflaydigan o‘rtacha vaqt va bosqichdagi parallel ishlovchilar soni."},
+   {"t":"Yuklanganlik (ρ, utilization)","d":"ρ = λ · t / c (bir xil vaqt birligida). ρ ≥ 1 bo‘lsa, bosqich ulgurmaydi va navbat cheksiz o‘sadi; ρ 1 ga yaqinlashganda kutish keskin oshadi."},
+   {"t":"Tor joy (bottleneck)","d":"Yuklanganligi eng yuqori bosqich. Butun jarayon o‘tkazuvchanligini aynan u cheklaydi."},
+   {"t":"Little qonuni","d":"WIP = λ · CT: jarayondagi o‘rtacha nusxalar soni = kelish intensivligi × o‘rtacha sikl vaqti (J. Little, 1961)."},
+   {"t":"Hodisalar jurnali (event log)","d":"Har bir qator: holat (case) ID, faoliyat, boshlanish/tugash vaqti, ijrochi. Process mining va auditning xom ashyosi."},
+   {"t":"Pareto tamoyili (80/20)","d":"Ko‘p hollarda muammolarning katta qismi (taxminan 80%) oz sonli sabablardan (taxminan 20%) kelib chiqadi."},
+   {"t":"Muammolar reyestri","d":"Muammo, uning dalili, ta’siri (vaqt, pul, risk), ildiz sababi, ustuvorligi va mas’ul shaxs yozilgan jadval."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayonini miqdoriy va sifat usullari bilan tahlil qilib, tor joylar, isroflar, qayta ishlash va nazorat (xavfsizlik) muammolarini aniqlash hamda ularni muammolar reyestrida ustuvorlashtirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer; shu sahifadagi navbatlar simulyatori, Python (Pyodide) va SQLite vidjetlari; ixtiyoriy: Excel yoki Google Sheets (Pareto diagrammasi), Python 3 + pandas, DB Browser for SQLite, bpmn.io (AS-IS modelda muammolarni belgilash).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi formulalarni takrorlang (10 daqiqa).</li>
+    <li>Namunaviy topshiriq 1: navbatlar simulyatorida tor joyni toping va topshiriq shartini bajaring.</li>
+    <li>Namunaviy topshiriq 2: hodisalar jurnalidan sikl va kutish vaqtlarini hisoblang.</li>
+    <li>Namunaviy topshiriq 3: shikoyatlarning Pareto tahlilini bajaring va muammolar reyestrini to‘ldiring.</li>
+    <li>Mustaqil topshiriqlar (7 ta) va Boss level — mini process mining dasturi.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Simulyator: boshlang‘ich va yakuniy konfiguratsiya, ρ jadvali, tor joy va o‘zgarish asoslanishi (ekran rasmi)</li>
+    <li data-pts="1">Hodisalar jurnali tahlili: CT, kutish vaqtlari, qayta ishlash holatlari (kod va natija)</li>
+    <li data-pts="1">Pareto diagrammasi va kamida 5 qatorli muammolar reyestri (kamida 1 ta xavfsizlik muammosi bilan)</li>
+    <li data-pts="1">SQL so‘rovlari (SoD buzilishini topish) va xulosa: 3 ta eng muhim muammo va taklif qilinadigan choralar</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Miqdoriy tahlilning asosiy formulalari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Yuklanganlik</td><td>ρ = λ · t / c</td><td>λ = 6 ta/soat = 0,1 ta/daq; t = 18 daq; c = 1 → ρ = 1,8 (ulgurmaydi!)</td></tr>
+    <tr><td>Bosqich o‘tkazuvchanligi</td><td>c / t</td><td>2 xodim, 12 daq → soatiga 10 ta</td></tr>
+    <tr><td>Jarayon o‘tkazuvchanligi</td><td>min(λ, eng sekin bosqich o‘tkazuvchanligi)</td><td>bosqichlar 7,5 / 10 / 3,3 / 12 → soatiga 3,3 ta</td></tr>
+    <tr><td>Little qonuni</td><td>WIP = λ · CT ⇒ CT = WIP / λ</td><td>navbatda 240 ariza, kuniga 40 ta kelsa → CT = 6 kun</td></tr>
+    <tr><td>Sikl vaqti (jurnaldan)</td><td>CT = oxirgi faoliyat tugashi − birinchi faoliyat boshlanishi</td><td>09:00 → 10:35 = 95 daq</td></tr>
+    <tr><td>Kutish (jurnaldan)</td><td>faoliyat boshlanishi − oldingi faoliyat tugashi</td><td>09:10 → 09:40 = 30 daq</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Yuklanganlik 1 dan kichik bo‘lsa ham kutish katta bo‘lishi mumkin. Navbatlar nazariyasiga ko‘ra, ρ = 0,9 da kutish ρ = 0,5 dagiga qaraganda bir necha barobar ko‘p (bitta xodimli eng sodda modelda o‘rtacha navbatda kutish ρ/(1−ρ) xizmat vaqtiga teng: 0,5 da — 1 baravar, 0,9 da — 9 baravar). Shuning uchun xodimlarni 100% «band» qilish samaradorlik emas — bu cheksiz navbat retseptidir.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"ρ = 1,2 bo‘lgan bosqichda navbat vaqt o‘tishi bilan o‘sib boradi.","a":true,"e":"Bosqich keladigan oqimga ulgurmaydi."},
+   {"s":"Tor joy bo‘lmagan bosqichga xodim qo‘shish jarayon o‘tkazuvchanligini sezilarli oshiradi.","a":false,"e":"O‘tkazuvchanlikni eng sekin bosqich belgilaydi."},
+   {"s":"Navbatda 100 ta buyurtma, kuniga 50 ta keladi — o‘rtacha sikl vaqti 2 kun.","a":true,"e":"Little: CT = 100 / 50 = 2."},
+   {"s":"Hodisalar jurnalida ijrochi ustuni faqat xavfsizlik uchun kerak, tahlilga foydasi yo‘q.","a":false,"e":"U resurslar yuklanganligi, qo‘ldan-qo‘lga o‘tishlar va SoD tahlili uchun ham kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tahlil va muammolar" data-sub="2-laboratoriya">
+  <h2>Biznes jarayonlarini tahlil qilish va muammoli nuqtalarni aniqlash</h2>
+  <p class="lead-p">Uch namunaviy topshiriq: navbatlar simulyatsiyasi (tor joy), hodisalar jurnali tahlili (vaqt va qayta ishlash) va Pareto tahlili (sabablar ustuvorligi).</p>
+
+  <h3>Namunaviy topshiriq 1. Kredit jarayonidagi tor joy</h3>
+  <p><b>Shart:</b> filialga soatiga o‘rtacha 6 ta kredit arizasi keladi. Jarayon 4 bosqichdan iborat: qabul (operator), skoring (risk tahlilchilari), yuridik tekshiruv (yurist), tasdiqlash (bo‘lim boshlig‘i). Simulyator har bir takrorda 160 ta ariza o‘tkazadi (λ = 6 ta/soat bo‘lganda bu taxminan 27 soat, ya’ni 3–4 ish kuni; tasodifiy kelish va xizmat vaqtlari, 5 ta takror bo‘yicha o‘rtacha).</p>
+  <ol class="steps">
+    <li><div class="st-title">ρ ni hisoblang</div><p>λ = 6/60 = 0,1 ta/daq. Qabul: 0,1·8/1 = 0,8; skoring: 0,1·12/2 = 0,6; yuridik: 0,1·18/1 = 1,8; tasdiqlash: 0,1·5/1 = 0,5. Yuridik tekshiruv — tor joy va u ulgurmaydi (ρ &gt; 1).</p></li>
+    <li><div class="st-title">Simulyatorni ishga tushiring</div><p>Boshlang‘ich holatda o‘rtacha sikl vaqti yuzlab daqiqa — navbat yuridik bo‘limda to‘planadi.</p></li>
+    <li><div class="st-title">Noto‘g‘ri yechimni sinang</div><p>Qabul bosqichiga xodim qo‘shing. Natija deyarli o‘zgarmaydi — bu tor joy emas.</p></li>
+    <li><div class="st-title">To‘g‘ri yechim</div><p>Yuristlar sonini oshiring. Maqsad: <b>o‘rtacha CT ≤ 90 daqiqa, jami xodimlar ≤ 7</b>.</p></li>
+  </ol>
+
+  <div class="card" id="a02-sim">
+    <style>
+      #a02-sim .a02-st{display:grid;grid-template-columns:150px 120px 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:.86rem}
+      @media (max-width:700px){#a02-sim .a02-st{grid-template-columns:1fr 1fr}}
+      #a02-sim .a02-st.bn b{color:var(--bad)}
+      #a02-sim .a02-cnt{display:flex;align-items:center;gap:6px}
+      #a02-sim .a02-cnt button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);cursor:pointer;font-weight:700}
+      #a02-sim .a02-bar{height:16px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line);position:relative}
+      #a02-sim .a02-bar i{display:block;height:100%;transition:width .4s}
+      #a02-sim .a02-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+      #a02-sim .a02-kpi div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+      #a02-sim .a02-kpi b{display:block;font:700 1.05rem var(--f-mono);color:var(--accent)}
+      #a02-sim .a02-kpi small{color:var(--text-2)}
+      #a02-sim .a02-msg{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:.9rem}
+      #a02-sim input[type=range]{width:160px}
+    </style>
+    <h4 style="margin-top:0">:ik-zavod: Navbatlar simulyatori: kredit arizalari</h4>
+    <div class="row"><span>Kelish intensivligi λ:</span><input type="range" class="a02-lam" min="2" max="10" value="6" aria-label="lambda"><b class="a02-lv">6</b><span>ta/soat</span><button class="btn sm a02-new" type="button">:ik-aralash: Boshqa hafta</button></div>
+    <div class="a02-st" style="color:var(--text-2);font-size:.78rem"><span>Bosqich (xizmat vaqti)</span><span>Xodimlar</span><span>Yuklanganlik ρ · o‘rtacha kutish</span><span>ρ</span></div>
+    <div class="a02-list"></div>
+    <div class="a02-kpi"></div>
+    <div class="a02-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-sim'); if(!w) return;
+    var S=[['Qabul (operator)',8,1],['Skoring (risk)',12,2],['Yuridik tekshiruv',18,1],['Tasdiqlash (boshliq)',5,1]], seed=7, list=w.querySelector('.a02-list');
+    function rng(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+    function run(lam,sd){
+      var R=rng(sd), N=160, t=0, arr=[], i, k; for(i=0;i<N;i++){ t+=-Math.log(1-R())*60/lam; arr.push(t); }
+      var cur=arr.slice(), wt=S.map(function(){return 0;});
+      S.forEach(function(s,si){ var fr=[]; for(k=0;k<s[2];k++) fr.push(0);
+        var idx=cur.map(function(_,j){return j;}).sort(function(a,b){return cur[a]-cur[b];});
+        idx.forEach(function(j){ var m=0; for(k=1;k<fr.length;k++) if(fr[k]<fr[m]) m=k; var st=Math.max(cur[j],fr[m]), sv=-Math.log(1-R())*s[1]; fr[m]=st+sv; wt[si]+=st-cur[j]; cur[j]=st+sv; }); });
+      var ct=0, end=0; for(i=0;i<N;i++){ ct+=cur[i]-arr[i]; if(cur[i]>end) end=cur[i]; }
+      return {ct:ct/N, wt:wt.map(function(x){return x/N;}), th:N/((end-arr[0])/60)};
+    }
+    function upd(){
+      var lam=+w.querySelector('.a02-lam').value; w.querySelector('.a02-lv').textContent=lam;
+      var acc={ct:0,th:0,wt:S.map(function(){return 0;})}, K=5;
+      for(var r=0;r<K;r++){ var o=run(lam,seed*100+r); acc.ct+=o.ct/K; acc.th+=o.th/K; o.wt.forEach(function(x,i){acc.wt[i]+=x/K;}); }
+      var rho=S.map(function(s){ return lam/60*s[1]/s[2]; }), mx=0; rho.forEach(function(x,i){ if(x>rho[mx]) mx=i; });
+      list.innerHTML='';
+      S.forEach(function(s,i){
+        var d=document.createElement('div'); d.className='a02-st'+(i===mx?' bn':'');
+        var col=rho[i]>=1?'var(--bad)':rho[i]>=0.85?'var(--warn)':'var(--ok)';
+        d.innerHTML='<b>'+s[0]+' ('+s[1]+' daq)</b><div class="a02-cnt"><button type="button" data-d="-1" aria-label="kamaytirish">−</button><span>'+s[2]+'</span><button type="button" data-d="1" aria-label="oshirish">+</button></div><div class="a02-bar" title="o‘rtacha kutish '+Math.round(acc.wt[i])+' daq"><i style="width:'+Math.min(100,rho[i]*100)+'%;background:'+col+'"></i></div><span>'+rho[i].toFixed(2)+' · '+Math.round(acc.wt[i])+'′</span>';
+        d.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ s[2]=Math.max(1,Math.min(5,s[2]+(+b.dataset.d))); upd(); }); });
+        list.appendChild(d);
+      });
+      var staff=S.reduce(function(a,s){return a+s[2];},0);
+      var k=[['O‘rtacha sikl vaqti',Math.round(acc.ct)+' daq'],['O‘tkazuvchanlik',acc.th.toFixed(1)+' ta/soat'],['Tor joy',S[mx][0].split(' (')[0]],['Jami xodimlar',staff+' ta'],['Oylik fond (6 mln/xodim)',(staff*6)+' mln so‘m']];
+      w.querySelector('.a02-kpi').innerHTML=k.map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join('');
+      var m=w.querySelector('.a02-msg');
+      if(rho[mx]>=1) m.innerHTML=':ik-ogoh: <b>'+S[mx][0]+'</b> ulgurmaydi (ρ = '+rho[mx].toFixed(2)+' ≥ 1): navbat har kuni o‘sadi. Boshqa bosqichlarga xodim qo‘shish yordam bermaydi.';
+      else if(acc.ct<=90&&staff<=7&&lam===6) m.innerHTML=':ik-kubok: Topshiriq bajarildi! CT ≈ '+Math.round(acc.ct)+' daq, xodimlar '+staff+' ta. Hisobotga ρ jadvalini va nega aynan shu bosqichlarni o‘zgartirganingizni yozing.';
+      else m.innerHTML=':ik-info: Barcha bosqichlarda ρ &lt; 1 — tizim barqaror. Tor joy: <b>'+S[mx][0]+'</b> (ρ = '+rho[mx].toFixed(2)+'). '+(lam===6?'Maqsad: CT ≤ 90 daq va xodimlar ≤ 7.':'Topshiriq λ = 6 uchun berilgan.')+(staff>7?' Xodimlar soni limitdan oshdi — ortiqchasini qaysi bosqichdan olish mumkin?':'');
+    }
+    w.querySelector('.a02-lam').addEventListener('input',upd);
+    w.querySelector('.a02-new').addEventListener('click',function(){ seed++; upd(); });
+    upd();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Hodisalar jurnalidan vaqtlarni hisoblash</h3>
+  <p>Axborot tizimi har bir faoliyatni jurnalga yozadi. Pastdagi kod jurnalni holatlar (case) bo‘yicha guruhlaydi, har bir holat uchun sikl vaqtini va har bir faoliyat oldidagi kutishni hisoblaydi. Ishga tushirib, natijani tahlil qiling: qaysi faoliyat oldida eng ko‘p kutiladi?</p>
+  <ol class="steps">
+    <li><div class="st-title">Guruhlash</div><p>Lug‘at: <code>holat → [(boshlanish, tugash, faoliyat), …]</code>.</p></li>
+    <li><div class="st-title">Saralash</div><p>Har bir holat ichida faoliyatlar boshlanish vaqti bo‘yicha saralanadi — jurnal tartibsiz bo‘lishi mumkin.</p></li>
+    <li><div class="st-title">Hisoblash</div><p>CT = oxirgi tugash − birinchi boshlanish; kutish = boshlanish − oldingi tugash.</p></li>
+  </ol>
+  <div class="w-py" data-title="Jurnal tahlili (namuna)" data-desc="Vaqtlar daqiqada (ish kuni boshidan). Jurnalga o‘zingiz yangi qator qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+jurnal = [
+    ("K-101", "Qabul",     0,   8),
+    ("K-101", "Skoring",  25,  40),
+    ("K-101", "Yuridik", 130, 150),
+    ("K-101", "Tasdiq",  160, 165),
+    ("K-102", "Qabul",    10,  20),
+    ("K-102", "Skoring",  30,  41),
+    ("K-102", "Yuridik", 150, 171),
+    ("K-102", "Tasdiq",  175, 181),
+]
+holatlar = {}
+for h, f, s, e in jurnal:
+    holatlar.setdefault(h, []).append((s, e, f))
+
+kutish = {}
+for h, q in holatlar.items():
+    q.sort()
+    ct = q[-1][1] - q[0][0]
+    print(f"{h}: sikl vaqti {ct} daq")
+    for i in range(1, len(q)):
+        kutish.setdefault(q[i][2], []).append(q[i][0] - q[i - 1][1])
+
+print("O‘rtacha kutish (faoliyatdan oldin):")
+for f, v in kutish.items():
+    print(f"  {f:8} {sum(v) / len(v):6.1f} daq")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Shikoyatlarning Pareto tahlili</h3>
+  <p>Ovqat yetkazish xizmatiga bir oyda 867 ta shikoyat kelgan (o‘quv ma’lumotlari). Diagramma sabablarni kamayish tartibida saralaydi va jamlanma foizni chizadi. Chegara slayderini suring: qaysi sabablar shikoyatlarning 80 foizini beradi?</p>
+  <div class="card" id="a02-par">
+    <style>
+      #a02-par svg{width:100%;height:auto;display:block}
+      #a02-par svg text{fill:var(--text-2);font:10px var(--f-body)}
+      #a02-par .b{fill:rgba(var(--accent-rgb),.35);stroke:var(--accent)}
+      #a02-par .b.v{fill:var(--accent)}
+      #a02-par .ln{fill:none;stroke:var(--bad);stroke-width:2}
+      #a02-par .th{stroke:var(--warn);stroke-dasharray:5 4;stroke-width:1.5}
+      #a02-par .ax{stroke:var(--line-2)}
+      #a02-par .a02-o{font-size:.9rem;margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Pareto diagrammasi</h4>
+    <div class="row"><span>Chegara:</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="chegara"><b class="a02-tv">80%</b></div>
+    <svg viewBox="0 0 720 260" role="img" aria-label="Pareto diagrammasi"><g class="a02-g"></g></svg>
+    <div class="a02-o"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-par'); if(!w) return;
+    var D=[['Kechikish',412],['Noto‘g‘ri buyurtma',168],['Sovuq ovqat',121],['Kuryer muomalasi',64],['To‘lov xatosi',38],['Ilova xatosi',27],['Qadoq buzilgan',22],['Boshqa',15]];
+    var tot=D.reduce(function(a,d){return a+d[1];},0), g=w.querySelector('.a02-g');
+    function upd(){
+      var th=+w.querySelector('.a02-th').value; w.querySelector('.a02-tv').textContent=th+'%';
+      var h='<line class="ax" x1="40" y1="220" x2="700" y2="220"/><line class="ax" x1="40" y1="20" x2="40" y2="220"/><line class="ax" x1="700" y1="20" x2="700" y2="220"/>';
+      var bw=72, cum=0, pts=[], vital=[], reached=false, y80=220-th*2;
+      D.forEach(function(d,i){ var x=48+i*81, bh=d[1]/D[0][1]*190; var isV=!reached; cum+=d[1]; var pc=cum*100/tot; if(isV) vital.push(d[0]); if(pc>=th) reached=true;
+        h+='<rect class="b'+(isV?' v':'')+'" x="'+x+'" y="'+(220-bh)+'" width="'+bw+'" height="'+bh+'" rx="3"/><text x="'+(x+bw/2)+'" y="'+(214-bh)+'" text-anchor="middle">'+d[1]+'</text><text x="'+(x+bw/2)+'" y="236" text-anchor="middle">'+(d[0].length>13?d[0].slice(0,12)+'…':d[0])+'</text>';
+        pts.push((x+bw/2)+','+(220-pc*2)); });
+      h+='<polyline class="ln" points="'+pts.join(' ')+'"/>'+pts.map(function(p){var q=p.split(',');return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" style="fill:var(--bad)"/>';}).join('')+'<line class="th" x1="40" y1="'+y80+'" x2="700" y2="'+y80+'"/><text x="704" y="'+(y80+4)+'">'+th+'%</text><text x="704" y="24">100%</text>';
+      g.innerHTML=h;
+      var vs=0; D.slice(0,vital.length).forEach(function(d){vs+=d[1];});
+      w.querySelector('.a02-o').innerHTML='Hal qiluvchi ozchilik: <b>'+vital.join(', ')+'</b> — '+vital.length+' ta sabab ('+Math.round(vital.length*100/D.length)+'% sabablar) shikoyatlarning '+(vs*100/tot).toFixed(1)+'% ini beradi.';
+    }
+    w.querySelector('.a02-th').addEventListener('input',upd); upd();
+  })();
+  </script>
+
+  <h3>Muammolar reyestri (namuna)</h3>
+  <div class="table-wrap"><div class="cap">2.2-jadval. Kredit jarayoni muammolar reyestri</div>
+  <table><thead><tr><th>№</th><th>Muammo</th><th>Dalil</th><th>Ta’sir</th><th>Ildiz sabab</th><th>Ustuvorlik</th></tr></thead><tbody>
+    <tr><td>1</td><td>Yuridik tekshiruvda navbat</td><td>ρ = 1,8; o‘rtacha kutish 8+ soat</td><td>CT oshgan, mijozlar ketmoqda</td><td>1 ta yurist, 18 daqiqalik qo‘lda tekshiruv</td><td>Yuqori</td></tr>
+    <tr><td>2</td><td>Arizalarning 15% i qaytariladi</td><td>Jurnalda «Qabul» qayta uchraydi</td><td>Qayta ishlash, +20 daq/ariza</td><td>Anketa maydonlari tekshirilmaydi</td><td>O‘rta</td></tr>
+    <tr><td>3</td><td>SoD buzilishi: 2 ta holatda kirituvchi = tasdiqlovchi</td><td>SQL so‘rovi natijasi</td><td>Firibgarlik xavfi, audit talabiga zid</td><td>Tizimda rol cheklovi yo‘q</td><td>Yuqori</td></tr>
+    <tr><td>4</td><td>Pasport nusxalari umumiy papkada</td><td>Kuzatish</td><td>Shaxsiy ma’lumotlar sizishi xavfi</td><td>Elektron arxiv va kirish huquqlari yo‘q</td><td>Yuqori</td></tr>
+    <tr><td>5</td><td>Kutish vaqti KPI sifatida o‘lchanmaydi</td><td>Hisobotlarda faqat «ariza soni»</td><td>Muammolar kech aniqlanadi</td><td>Monitoring tizimi yo‘q</td><td>O‘rta</td></tr>
+  </tbody></table></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Noto‘g‘ri joyga xodim","task":"<p>Simulyatorda boshlang‘ich holatda <b>Qabul</b> bosqichiga 2 ta xodim qo‘shing (jami 3).</p>","predict":{"q":"O‘rtacha sikl vaqti qanday o‘zgaradi?","o":["Ikki baravar kamayadi","Deyarli o‘zgarmaydi","Ikki baravar oshadi","Nolga tushadi"],"a":1},"result":"Deyarli o‘zgarmaydi (yuzlab daqiqa)","why":"Tor joy — yuridik tekshiruv (ρ = 1,8). Qabul tezlashsa ham arizalar yuristning navbatida yotaveradi.","more":"Bu holat «tor joy qonuni» deyiladi: tor joyda yo‘qotilgan bir soat — butun tizimning yo‘qotilgan soati."},
+   {"t":"ρ = 0,9 dagi kutish","task":"<p>Yuristlar sonini 2 ga yetkazing (ρ = 0,9).</p>","predict":{"q":"Yuridik bosqich oldidagi kutish qanday bo‘ladi?","o":["Deyarli nol","Sezilarli (o‘nlab daqiqa)","Cheksiz","Manfiy"],"a":1},"result":"O‘nlab daqiqa kutish saqlanadi","why":"ρ 1 ga yaqin bo‘lsa, tasodifiy tebranishlar navbat hosil qiladi. ρ = 0,6 bilan solishtiring."},
+   {"t":"Little qonuni","task":"<p>Call-markazda bir vaqtda o‘rtacha 30 ta murojaat ochiq turadi, soatiga 60 ta murojaat keladi.</p>","predict":{"q":"Murojaatning o‘rtacha «umri» qancha?","o":["30 daqiqa","2 soat","30 soat","0,5 daqiqa"],"a":0},"result":"CT = 30 / 60 = 0,5 soat = 30 daqiqa","why":"Little qonuni: CT = WIP / λ. U taqsimotga bog‘liq emas — barqaror tizim uchun har doim o‘rinli."},
+   {"t":"Pareto chegarasi","task":"<p>Pareto diagrammasida chegarani 60% ga tushiring.</p>","predict":{"q":"«Hal qiluvchi ozchilik»da nechta sabab qoladi?","o":["1 ta","2 ta","3 ta","5 ta"],"a":1},"result":"2 ta: kechikish va noto‘g‘ri buyurtma (66,9%)","why":"Birinchi sabab 47,5% beradi — 60 ga yetmaydi; ikkinchisi bilan 66,9% — chegaradan o‘tadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: hisob-kitob (Python), jurnal tahlili (Python va SQL) va xavfsizlik nazorati. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Little qonuni: arizalar qancha yotadi?" data-desc="Birinchi qatorda kuniga keladigan arizalar soni λ (kasr bo‘lishi mumkin), ikkinchida tizimdagi ochiq arizalar soni WIP. «Sikl vaqti: X kun» (1 kasr xonasi) chiqaring. Keyingi qatorda: CT 5 kundan oshsa «Me’yordan oshgan», aks holda «Me’yorda»." data-stdin="40\n240">
+  <script type="text/plain" class="kod">
+lam = float(input())
+wip = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"40\n240","out":"Sikl vaqti: 6.0 kun\nMe’yordan oshgan"},{"in":"50\n100","out":"Sikl vaqti: 2.0 kun\nMe’yorda"},{"in":"32\n160","out":"Sikl vaqti: 5.0 kun\nMe’yorda","nom":"chegara: aynan 5 kun"}]</script>
+  <script type="text/plain" class="yechim">
+lam = float(input())
+wip = float(input())
+ct = wip / lam
+print(f"Sikl vaqti: {ct:.1f} kun")
+if ct > 5:
+    print("Me’yordan oshgan")
+else:
+    print("Me’yorda")
+  </script></div>
+
+  <div class="w-py" data-title="2. Tor joyni hisoblash" data-desc="Birinchi qatorda bosqichlar soni n, keyin «nom;xizmat_daq;xodimlar», oxirgi qatorda λ (ta/soat). Har bir bosqich uchun «nom: ρ» (2 kasr xonasi), so‘ng «Tor joy: nom» (teng bo‘lsa — birinchisi) va «Holat: barqaror» yoki «Holat: navbat cheksiz o‘sadi» (max ρ ≥ 1)." data-stdin="4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6">
+  <script type="text/plain" class="kod">
+n = int(input())
+bosqichlar = []
+for _ in range(n):
+    nom, t, c = input().split(";")
+    bosqichlar.append((nom, float(t), int(c)))
+lam = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 1.80\nTasdiq: 0.50\nTor joy: Yuridik\nHolat: navbat cheksiz o‘sadi"},{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;3\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 0.60\nTasdiq: 0.50\nTor joy: Qabul\nHolat: barqaror","nom":"yuristlar 3 ta"},{"in":"2\nYig‘ish;6;2\nQadoqlash;3;1\n20","out":"Yig‘ish: 1.00\nQadoqlash: 1.00\nTor joy: Yig‘ish\nHolat: navbat cheksiz o‘sadi","nom":"ρ = 1 va tenglik"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+bosqichlar = []
+for _ in range(n):
+    nom, t, c = input().split(";")
+    bosqichlar.append((nom, float(t), int(c)))
+lam = float(input())
+eng, eng_r = "", -1
+for nom, t, c in bosqichlar:
+    r = lam * t / (60 * c)
+    print(f"{nom}: {r:.2f}")
+    if r > eng_r:
+        eng, eng_r = nom, r
+print("Tor joy:", eng)
+if eng_r >= 1:
+    print("Holat: navbat cheksiz o‘sadi")
+else:
+    print("Holat: barqaror")
+  </script></div>
+
+  <div class="w-py" data-title="3. Holatlar bo‘yicha sikl vaqti" data-desc="Birinchi qatorda n, keyin «holat;faoliyat;HH:MM;HH:MM» (boshlanish va tugash, bir kun ichida). Har bir holat uchun «holat: X daq» (holat nomi bo‘yicha alifbo tartibida), oxirida «O‘rtacha: Y daq» (1 kasr xonasi)." data-stdin="5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30">
+  <script type="text/plain" class="kod">
+n = int(input())
+def daqiqa(hhmm):
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30","out":"C1: 95 daq\nC2: 135 daq\nO‘rtacha: 115.0 daq"},{"in":"3\nB7;Qabul;14:00;14:05\nA3;Qabul;08:30;08:45\nB7;Yopish;14:20;14:22","out":"A3: 15 daq\nB7: 22 daq\nO‘rtacha: 18.5 daq","nom":"tartibsiz jurnal"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+def daqiqa(hhmm):
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+bosh, oxir = {}, {}
+for _ in range(n):
+    h, f, s, e = input().split(";")
+    s, e = daqiqa(s), daqiqa(e)
+    bosh[h] = min(bosh.get(h, s), s)
+    oxir[h] = max(oxir.get(h, e), e)
+cts = []
+for h in sorted(bosh):
+    ct = oxir[h] - bosh[h]
+    cts.append(ct)
+    print(f"{h}: {ct} daq")
+print(f"O‘rtacha: {sum(cts) / len(cts):.1f} daq")
+  </script></div>
+
+  <div class="w-py" data-title="4. Pareto tahlili" data-desc="Birinchi qatorda n, keyin «sabab;soni». Sabablarni soni bo‘yicha kamayish tartibida (teng bo‘lsa — kiritilgan tartibda) «sabab: soni — jamlanma%» ko‘rinishida chiqaring (1 kasr xonasi). Oxirida «Asosiy sabablar: …» — jamlanma 80% ga yetguncha (shu jumladan yetkazgan sabab)." data-stdin="8\nTo‘lov xatosi;38\nKechikish;412\nIlova xatosi;27\nNoto‘g‘ri buyurtma;168\nQadoq buzilgan;22\nSovuq ovqat;121\nBoshqa;15\nKuryer muomalasi;64">
+  <script type="text/plain" class="kod">
+n = int(input())
+royxat = []
+for _ in range(n):
+    sabab, soni = input().split(";")
+    royxat.append((sabab, int(soni)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\nTo‘lov xatosi;38\nKechikish;412\nIlova xatosi;27\nNoto‘g‘ri buyurtma;168\nQadoq buzilgan;22\nSovuq ovqat;121\nBoshqa;15\nKuryer muomalasi;64","out":"Kechikish: 412 — 47.5%\nNoto‘g‘ri buyurtma: 168 — 66.9%\nSovuq ovqat: 121 — 80.9%\nKuryer muomalasi: 64 — 88.2%\nTo‘lov xatosi: 38 — 92.6%\nIlova xatosi: 27 — 95.7%\nQadoq buzilgan: 22 — 98.3%\nBoshqa: 15 — 100.0%\nAsosiy sabablar: Kechikish, Noto‘g‘ri buyurtma, Sovuq ovqat"},{"in":"3\nA;10\nB;30\nC;60","out":"C: 60 — 60.0%\nB: 30 — 90.0%\nA: 10 — 100.0%\nAsosiy sabablar: C, B"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+royxat = []
+for _ in range(n):
+    sabab, soni = input().split(";")
+    royxat.append((sabab, int(soni)))
+royxat.sort(key=lambda x: -x[1])
+jami = sum(s for _, s in royxat)
+kum = 0
+asosiy = []
+for sabab, soni in royxat:
+    if kum * 100 / jami < 80:
+        asosiy.append(sabab)
+    kum += soni
+    print(f"{sabab}: {soni} — {kum * 100 / jami:.1f}%")
+print("Asosiy sabablar:", ", ".join(asosiy))
+  </script></div>
+
+  <p>Keyingi ikki topshiriqda hodisalar jurnali SQLite jadvalida: <code>jurnal(holat, faoliyat, boshlanish, tugash, xodim)</code>, vaqtlar daqiqada.</p>
+  <div class="w-sql" data-title="5. Qaysi faoliyat eng uzoq bajariladi?" data-desc="Har bir faoliyat uchun o‘rtacha ishlov vaqtini (tugash − boshlanish) «ishlov» nomli ustunda chiqaring, eng kattasidan boshlab saralang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE jurnal (holat TEXT, faoliyat TEXT, boshlanish INTEGER, tugash INTEGER, xodim TEXT);
+INSERT INTO jurnal VALUES
+('K1','Kiritish',0,10,'aziz'),('K1','Skoring',30,42,'risk1'),('K1','Yuridik',120,140,'yurist'),('K1','Tasdiqlash',150,155,'bobur'),
+('K2','Kiritish',5,13,'malika'),('K2','Skoring',40,50,'risk2'),('K2','Yuridik',140,158,'yurist'),('K2','Tasdiqlash',170,176,'malika'),
+('K3','Kiritish',20,32,'aziz'),('K3','Skoring',60,74,'risk1'),('K3','Yuridik',158,174,'yurist'),('K3','Tasdiqlash',180,184,'aziz'),
+('K4','Kiritish',30,40,'dilnoza'),('K4','Skoring',75,86,'risk2'),('K4','Yuridik',174,196,'yurist'),('K4','Tasdiqlash',200,205,'bobur');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT faoliyat, AVG(tugash - boshlanish) AS ishlov
+FROM jurnal
+-- guruhlang va saralang
+;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT faoliyat, AVG(tugash - boshlanish) AS ishlov
+FROM jurnal
+GROUP BY faoliyat
+ORDER BY ishlov DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="6. SoD buzilishlarini topish" data-desc="Arizani kiritgan xodimning o‘zi uni tasdiqlagan holatlarni toping: holat va xodim ustunlari, holat bo‘yicha saralangan. Maslahat: jadvalni o‘zi bilan birlashtiring (self-join).">
+  <script type="text/plain" class="baza">
+CREATE TABLE jurnal (holat TEXT, faoliyat TEXT, boshlanish INTEGER, tugash INTEGER, xodim TEXT);
+INSERT INTO jurnal VALUES
+('K1','Kiritish',0,10,'aziz'),('K1','Skoring',30,42,'risk1'),('K1','Yuridik',120,140,'yurist'),('K1','Tasdiqlash',150,155,'bobur'),
+('K2','Kiritish',5,13,'malika'),('K2','Skoring',40,50,'risk2'),('K2','Yuridik',140,158,'yurist'),('K2','Tasdiqlash',170,176,'malika'),
+('K3','Kiritish',20,32,'aziz'),('K3','Skoring',60,74,'risk1'),('K3','Yuridik',158,174,'yurist'),('K3','Tasdiqlash',180,184,'aziz'),
+('K4','Kiritish',30,40,'dilnoza'),('K4','Skoring',75,86,'risk2'),('K4','Yuridik',174,196,'yurist'),('K4','Tasdiqlash',200,205,'bobur');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT a.holat, a.xodim
+FROM jurnal a
+JOIN jurnal b ON a.holat = b.holat
+-- shartlarni davom ettiring
+;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT a.holat, a.xodim
+FROM jurnal a
+JOIN jurnal b ON a.holat = b.holat AND a.xodim = b.xodim
+WHERE a.faoliyat = 'Kiritish' AND b.faoliyat = 'Tasdiqlash'
+ORDER BY a.holat;
+  </script></div>
+
+  <div class="w-match" data-title="7. Bankdagi isrof turlari" data-desc="Kuzatuvda topilgan har bir holatni Lean isrof turiga moslang."><script type="application/json">
+  [["Ariza papkasi bino ichida 3 marta bo‘limdan bo‘limga olib boriladi","Transport"],["Risk bo‘limi stolida 60 ta ko‘rilmagan ariza turibdi","Zaxira (inventory)"],["Operator bitta mijoz uchun 4 ta dasturga kirib chiqadi","Ortiqcha harakat"],["Kredit qo‘mitasi faqat seshanba kuni yig‘iladi","Kutish"],["5 mln so‘mlik arizaga ham 4 ta imzo talab qilinadi","Ortiqcha ishlov"],["Arizalarning 15 foizi xato to‘ldirilgani uchun qaytariladi","Nuqson (defect)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>λ va t ni turli birlikda olish (soatiga ta va daqiqa)</td><td>ρ 60 baravar xato chiqadi</td><td>Bir birlikka keltiring: λ/60 · t</td></tr>
+    <tr><td>Tor joyni xizmat vaqti eng katta bosqich deb olish</td><td>Xodimlar sonini hisobga olmaysiz</td><td>Tor joy — ρ (t / c hisobga olingan) eng katta bosqich</td></tr>
+    <tr><td>Jurnalni saralamasdan kutish hisoblash</td><td>Manfiy kutish vaqtlari</td><td>Har holat ichida boshlanish vaqti bo‘yicha saralang</td></tr>
+    <tr><td>O‘rtacha qiymatga ishonish</td><td>Kam uchraydigan, lekin juda uzoq holatlar ko‘rinmaydi</td><td>Median, maksimum va taqsimotni ham ko‘ring</td></tr>
+    <tr><td>Xavfsizlik muammolarini reyestrga yozmaslik</td><td>SoD buzilishi, ma’lumot sizishi «ko‘rinmas» qoladi</td><td>Jurnalni nazorat qoidalariga ham tekshiring</td></tr>
+    <tr><td>Pareto chegarasini qat’iy 80 deb qabul qilish</td><td>Mexanik xulosa</td><td>80/20 — evristika; ta’sir (pul, risk) bo‘yicha ham baholang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini process mining va audit</h3>
+    <p>Hodisalar jurnali kiritiladi: birinchi qatorda <code>n</code>, keyin <code>holat;faoliyat;boshlanish;tugash;xodim</code> (vaqtlar — butun daqiqalar, qatorlar tartibsiz bo‘lishi mumkin). Dastur quyidagilarni chiqarsin:</p>
+    <ol class="num-list">
+      <li><code>Holatlar: k</code></li>
+      <li><code>O‘rtacha sikl vaqti: X daq</code> — holat CT = oxirgi tugash − birinchi boshlanish (1 kasr xonasi);</li>
+      <li><code>Eng uzoq kutish: faoliyat (Y daq)</code> — har bir faoliyat oldidagi kutish (boshlanish − holatdagi oldingi faoliyat tugashi) o‘rtachasi eng katta bo‘lgan faoliyat;</li>
+      <li><code>Qayta ishlash: m holat</code> — kamida bitta faoliyati takrorlangan holatlar soni;</li>
+      <li><code>SoD buzilishi: …</code> — «Kiritish» va «Tasdiqlash»ni bir xil xodim bajargan holatlar (alifbo tartibida, vergul bilan) yoki <code>yo‘q</code>.</li>
+    </ol>
+    <p><span class="xp">+70 XP</span></p>
+    <div class="w-py" data-title="Mini process mining" data-stdin="9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+log = []
+for _ in range(n):
+    c, a, s, e, r = input().split(";")
+    log.append((c, a, int(s), int(e), r))
+# 1) holatlar bo‘yicha guruhlang  2) har birini vaqt bo‘yicha saralang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur","out":"Holatlar: 3\nO‘rtacha sikl vaqti: 141.7 daq\nEng uzoq kutish: Tasdiqlash (81.7 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: C2","nom":"asosiy jurnal"},{"in":"4\nA2;Tasdiqlash;30;35;y\nA1;Kiritish;0;5;x\nA2;Kiritish;10;20;z\nA1;Tasdiqlash;65;70;y","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 47.5 daq\nEng uzoq kutish: Tasdiqlash (35.0 daq)\nQayta ishlash: 0 holat\nSoD buzilishi: yo‘q","nom":"tartibsiz jurnal, buzilishsiz"},{"in":"5\nK2;Kiritish;0;10;vali\nK1;Kiritish;0;10;ali\nK2;Kiritish;30;40;vali\nK1;Tasdiqlash;20;25;ali\nK2;Tasdiqlash;50;55;vali","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 40.0 daq\nEng uzoq kutish: Kiritish (20.0 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: K1, K2","nom":"ikki buzilish"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+log = []
+for _ in range(n):
+    c, a, s, e, r = input().split(";")
+    log.append((c, a, int(s), int(e), r))
+holatlar = {}
+for c, a, s, e, r in log:
+    holatlar.setdefault(c, []).append((s, e, a, r))
+ct = []
+kutish = {}
+qayta = 0
+sod = []
+for c in sorted(holatlar):
+    q = sorted(holatlar[c])
+    ct.append(max(x[1] for x in q) - q[0][0])
+    for i in range(1, len(q)):
+        kutish.setdefault(q[i][2], []).append(q[i][0] - q[i - 1][1])
+    nomlar = [x[2] for x in q]
+    if len(nomlar) != len(set(nomlar)):
+        qayta += 1
+    kirit = {x[3] for x in q if x[2] == "Kiritish"}
+    tasdiq = {x[3] for x in q if x[2] == "Tasdiqlash"}
+    if kirit & tasdiq:
+        sod.append(c)
+print("Holatlar:", len(holatlar))
+print(f"O‘rtacha sikl vaqti: {sum(ct) / len(ct):.1f} daq")
+orta = {a: sum(v) / len(v) for a, v in kutish.items()}
+eng = max(orta, key=lambda a: orta[a])
+print(f"Eng uzoq kutish: {eng} ({orta[eng]:.1f} daq)")
+print("Qayta ishlash:", qayta, "holat")
+print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"λ = 12 ta/soat, t = 10 daq, c = 3. ρ = ?","o":["0,67","2,0","0,4","1,2"],"a":0,"e":"12/60 · 10 / 3 = 0,2 · 10 / 3 ≈ 0,67."},
+   {"q":"Jarayonning o‘tkazuvchanligini nima belgilaydi?","o":["Eng sekin (eng yuklangan) bosqich","Eng tez bosqich","Bosqichlar soni","Birinchi bosqich"],"a":0,"e":"Zanjir eng zaif halqasidan uziladi."},
+   {"q":"Tizimda o‘rtacha 90 ta buyurtma, kuniga 30 ta keladi. O‘rtacha sikl vaqti?","o":["3 kun","2700 kun","0,33 kun","60 kun"],"a":0,"e":"CT = WIP / λ = 90 / 30."},
+   {"q":"Jurnalda bir holat uchun «Kiritish» va «Tasdiqlash» xodimi bir xil. Bu nima?","o":["Vakolatlar ajratilishi (SoD) buzilishi","Qayta ishlash","Tor joy","Pareto sababi"],"a":0,"e":"Bitta shaxs operatsiyani ham kiritib, ham tasdiqlagan."},
+   {"q":"Pareto tahlilining maqsadi:","o":["Ta’siri eng katta oz sonli sabablarni ajratish","Barcha sabablarni teng hal qilish","Jarayon vaqtini hisoblash","Xodimlarni baholash"],"a":0,"e":"«Hal qiluvchi ozchilik»ga e’tibor qaratish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Yuklanganlik qanday hisoblanadi va ρ ≥ 1 nimani bildiradi?</summary><p>ρ = λ · t / c (bir xil birlikda). ρ ≥ 1 — bosqich keladigan oqimga ulgurmaydi, navbat cheksiz o‘sadi.</p></details>
+    <details class="qa"><summary>Tor joy qanday aniqlanadi?</summary><p>Barcha bosqichlar uchun ρ hisoblanadi; eng kattasi tor joy. Simulyatsiya va jurnaldagi kutish vaqtlari bilan tasdiqlanadi.</p></details>
+    <details class="qa"><summary>Little qonunini ifodalang va misol keltiring.</summary><p>WIP = λ · CT. Masalan, kuniga 40 ta ariza va 240 ta ochiq ariza bo‘lsa, o‘rtacha CT = 6 kun.</p></details>
+    <details class="qa"><summary>Nega ρ = 0,95 ham yomon hisoblanadi?</summary><p>Tasodifiy tebranishlar tufayli ρ 1 ga yaqinlashganda kutish keskin oshadi; zaxira quvvat yo‘q.</p></details>
+    <details class="qa"><summary>Hodisalar jurnalidan qanday ko‘rsatkichlarni olish mumkin?</summary><p>Holatlar soni, sikl vaqti, faoliyatlar ishlov va kutish vaqtlari, qayta ishlash holatlari, resurslar yuklanganligi, SoD buzilishlari, jarayon variantlari.</p></details>
+    <details class="qa"><summary>Pareto tahlili qanday bajariladi?</summary><p>Sabablar chastotasi bo‘yicha kamayish tartibida saralanadi, jamlanma foiz hisoblanadi va chegaraga (odatda 80%) yetguncha bo‘lgan sabablar ajratiladi.</p></details>
+    <details class="qa"><summary>Muammolar reyestrida qanday ustunlar bo‘ladi?</summary><p>Muammo tavsifi, dalil, ta’sir (vaqt, pul, risk), ildiz sabab, ustuvorlik, mas’ul, taklif qilingan chora.</p></details>
+    <details class="qa"><summary>SoD buzilishini SQL bilan qanday topasiz?</summary><p>Jurnal jadvalini o‘zi bilan holat va xodim bo‘yicha birlashtirib, bir tomonda «Kiritish», ikkinchisida «Tasdiqlash» faoliyatini shart qilib qo‘yish orqali.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxona biznes jarayonlarini monitoring qilish va samaradorlik ko‘rsatkichlarini tahlil qilish loyihalash»</b> (12 soat). Variantingizdagi jarayon uchun kamida 30 qatorli hodisalar jurnalini (o‘quv ma’lumotlari) tuzing, uni Boss level dasturingiz va SQL so‘rovlari bilan tahlil qiling, tor joyni ρ formulasi bilan asoslang, shikoyatlar yoki xatolar bo‘yicha Pareto tahlilini bajaring va muammolar reyestrini tuzing.</p>
+  <div class="w-variant" data-title="Individual topshiriq: jarayon"><script type="application/json">
+  ["Bank: plastik karta buyurtma qilish va topshirish","Universitet: talabaga ma’lumotnoma berish (HEMIS)","Mehmonxona: bron qilish va joylashtirish","Internet-do‘kon: tovar qaytarish va pulni qaytarish","Call-markaz: mijoz murojaatini hal qilish","Davlat xizmatlari markazi: tug‘ilganlik guvohnomasi berish","Klinika: tahlil topshirish va natijani olish","Taksi xizmati: haydovchini ro‘yxatdan o‘tkazish","Logistika: yukni omborga qabul qilish","Sug‘urta: avtohalokat bo‘yicha to‘lov arizasi","IT xizmati: parolni tiklash va kirish huquqi berish so‘rovi","Kutubxona: kitob berish va qaytarish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hodisalar jurnali realistik va to‘liq (holat, faoliyat, vaqt, xodim)</td><td>1</td></tr>
+    <tr><td>CT, kutish, qayta ishlash va SoD tahlili kod bilan bajarilgan</td><td>1</td></tr>
+    <tr><td>Tor joy ρ formulasi bilan asoslangan, yechim taklif qilingan</td><td>1</td></tr>
+    <tr><td>Pareto tahlili va diagrammasi</td><td>1</td></tr>
+    <tr><td>Muammolar reyestri (kamida 5 ta, ulardan 1 tasi xavfsizlik muammosi)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Yuklanganlik</b>ρ = λ · t / c; ρ ≥ 1 — cheksiz navbat, ρ → 1 — keskin kutish.</div>
+    <div><b>Tor joy</b>O‘tkazuvchanlikni eng yuklangan bosqich belgilaydi — resursni o‘sha yerga.</div>
+    <div><b>Little qonuni</b>WIP = λ · CT: navbatdan sikl vaqtini bilib olish mumkin.</div>
+    <div><b>Jurnal</b>Holat, faoliyat, vaqt, xodim — tahlil va auditning xom ashyosi.</div>
+    <div><b>Pareto</b>Oz sonli sabablar — muammolarning katta qismi.</div>
+    <div><b>Reyestr</b>Muammo, dalil, ta’sir, ildiz sabab, ustuvorlik, mas’ul.</div>
+    <div><b>Xavfsizlik</b>SoD buzilishlari va ma’lumot sizishi ham «muammoli nuqtalar».</div>
+  </div>
+</section>

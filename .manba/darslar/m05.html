@@ -1,0 +1,582 @@
+<!--meta
+{
+  "lead": "Payme to‘lovi 15 daqiqada kelmasa, Uzum buyurtmani bekor qiladi. Bankda uchta tekshiruv bir vaqtda ketadi va hammasi tugamaguncha qaror chiqmaydi. Bunday mantiqni BPMN’da qanday chizish kerak? Bugun BPMN «grammatikasi»ning yuragi — <b>hodisalar, vazifalar, shlyuzlar va oqimlar</b>ni chuqur o‘rganamiz. Hodisalar matritsasini o‘zingiz ochasiz, shlyuz simulyatorida tokenlarni yurgizib <b>deadlock</b>ni ko‘rasiz va bog‘lanish qoidalarini validator bilan tekshirasiz.",
+  "goals": [
+    "hodisalarni joylashuvi (boshlang‘ich, oraliq, chegara, yakuniy), sababi (trigger) va yo‘nalishi (kutuvchi/yuboruvchi) bo‘yicha farqlay olasiz",
+    "13 ta trigger turidan vaziyatga mosini tanlay va to‘xtatuvchi va to‘xtatmaydigan chegara hodisalarini to‘g‘ri qo‘llay olasiz",
+    "vazifa turlarini (foydalanuvchi, xizmat, skript, qo‘lda, yuborish, qabul qilish, biznes qoidasi) va faoliyat belgilarini aniqlay olasiz",
+    "kichik jarayon, hodisa kichik jarayoni, tranzaksiya va chaqiruv faoliyatini farqlay olasiz",
+    "XOR, AND, OR va hodisaga asoslangan shlyuzlarning tarmoqlash va birlashtirish semantikasini tokenlar orqali tushuntira olasiz",
+    "ketma-ketlik, xabar, assotsiatsiya va ma’lumot assotsiatsiyasining bog‘lanish qoidalarini qo‘llab, xatoli ulanishlarni topa olasiz"
+  ],
+  "z": "BPMN grammatikasi",
+  "pyto": "Shlyuzlar bilan ishlashning oltin qoidasi: <b>qanday tarmoqlagan bo‘lsangiz, shunday birlashtiring</b>. XOR bilan ajratib, AND bilan yig‘sangiz — jarayon abadiy kutib qoladi. Buni bugun simulyatorda o‘z ko‘zingiz bilan ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Buyurtma 15 daqiqa «osilib» qolsa, nima bo‘ladi?</b><p>Siz Uzum’da buyurtma berdingiz, lekin Payme’da to‘lashni unutdingiz. Tizim abadiy kutmaydi: 15 daqiqadan keyin buyurtma bekor qilinadi va mahsulot boshqa xaridor uchun bo‘shatiladi. Agar shu vaqt ichida «Bekor qilish» tugmasini bossangiz — darhol bekor bo‘ladi. BPMN’da bu bir nechta kichik belgi bilan chiziladi: <b>hodisaga asoslangan shlyuz</b>, <b>xabar</b> va <b>taymer</b> hodisalari. Bitta noto‘g‘ri belgi — va jarayon yoki to‘xtab qoladi, yoki mahsulot ikki marta sotiladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Trigger (sabab)","d":"Hodisani yuzaga keltiruvchi omil: xabar, taymer, xato, signal, shart va h.k. Doira ichidagi belgi bilan ko‘rsatiladi."},
+   {"t":"Kutuvchi / yuboruvchi (catch / throw)","d":"Kutuvchi hodisa trigger kelishini kutadi (bo‘sh belgi), yuboruvchi hodisa triggerni o‘zi chiqaradi (to‘ldirilgan belgi)."},
+   {"t":"Chegara hodisasi (Boundary Event)","d":"Faoliyat chegarasiga «yopishtirilgan» oraliq kutuvchi hodisa. Faoliyat bajarilayotganda trigger kelsa, ishga tushadi."},
+   {"t":"To‘xtatuvchi / to‘xtatmaydigan","d":"Interrupting — faoliyatni to‘xtatib, yangi yo‘lga o‘tadi (yaxlit chegara). Non-interrupting — faoliyat davom etadi, parallel yo‘l ochiladi (shtrix chegara)."},
+   {"t":"Xizmat vazifasi (Service Task)","d":"Avtomatik bajariladigan vazifa: veb-xizmat yoki API chaqiruvi (masalan, Click to‘lov API’si)."},
+   {"t":"Foydalanuvchi vazifasi (User Task)","d":"Inson dastur yordamida bajaradigan vazifa: HEMIS’da baho qo‘yish, arizani tasdiqlash."},
+   {"t":"Chaqiruv faoliyati (Call Activity)","d":"Alohida aniqlangan global jarayonni chaqiruvchi faoliyat. Qalin chegarali. Qayta ishlatish uchun."},
+   {"t":"Tranzaksiya (Transaction)","d":"Ikki chiziqli chegarali kichik jarayon: ichidagi ishlar yoki hammasi muvaffaqiyatli, yoki hammasi bekor qilinadi (kompensatsiya)."},
+   {"t":"Standart oqim (Default Flow)","d":"XOR/OR shlyuzdan chiquvchi, boshqa shartlar bajarilmaganda tanlanadigan oqim. Boshida qiya chiziqcha bor."},
+   {"t":"Deadlock (tiqilish)","d":"Birlashtiruvchi shlyuz hech qachon kelmaydigan tokenni kutib, jarayon abadiy to‘xtab qolishi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hodisalar va turlari" data-sub="5.1-mavzu">
+  <h2>BPMN hodisalari va ularning turlari</h2>
+  <p class="lead-p">Hodisa (event) — jarayon davomida <b>sodir bo‘ladigan</b> narsa: buyurtma keldi, 15 daqiqa o‘tdi, to‘lov rad etildi. Vazifadan farqli, hodisa vaqt sarflamaydi — u lahzalik.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Hodisa</strong> — jarayon oqimiga ta’sir qiluvchi va odatda sababga (trigger) yoki natijaga (result) ega bo‘lgan holat. Har bir hodisa uchta o‘lchov bilan tavsiflanadi: <b>joylashuvi</b> (boshlang‘ich, oraliq, yakuniy), <b>trigger turi</b> (xabar, taymer…) va <b>yo‘nalishi</b> (kutuvchi yoki yuboruvchi).</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">○</div><h4>Boshlang‘ich</h4><p>Ingichka chegara. Jarayonni boshlaydi; doim <b>kutuvchi</b>. Kiruvchi oqim yo‘q.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Oraliq</h4><p>Ikki chiziqli chegara. Oqim o‘rtasida yoki faoliyat chegarasida. Kutuvchi ham, yuboruvchi ham bo‘ladi.</p></div>
+    <div class="feature"><div class="ic">●</div><h4>Yakuniy</h4><p>Qalin chegara. Yo‘lni yakunlaydi; doim <b>yuboruvchi</b>. Chiquvchi oqim yo‘q.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">5.1-jadval. Hodisa triggerlari (BPMN 2.0)</div>
+  <table><thead><tr><th>Trigger</th><th>Belgi</th><th>Ma’nosi</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><b>Oddiy</b> (None)</td><td>bo‘sh</td><td>Sabab ko‘rsatilmagan</td><td>Qo‘lda boshlanadigan jarayon; oddiy yakun</td></tr>
+    <tr><td><b>Xabar</b> (Message)</td><td>konvert</td><td>Aniq ishtirokchidan xabar keladi/ketadi</td><td>Mijozdan buyurtma keldi; Payme’ga to‘lov so‘rovi</td></tr>
+    <tr><td><b>Taymer</b> (Timer)</td><td>soat</td><td>Sana, muddat yoki davriylik</td><td>Har oyning 1-sanasi; 15 daqiqa o‘tdi</td></tr>
+    <tr><td><b>Xato</b> (Error)</td><td>chaqmoq</td><td>Biznes xatosi, faoliyatni to‘xtatadi</td><td>«Kartada mablag‘ yetarli emas»</td></tr>
+    <tr><td><b>Eskalatsiya</b> (Escalation)</td><td>yuqoriga strelka</td><td>Muammoni yuqori darajaga yetkazish (odatda to‘xtatmasdan)</td><td>SLA buzilsa, rahbarga xabar</td></tr>
+    <tr><td><b>Bekor qilish</b> (Cancel)</td><td>X</td><td>Faqat tranzaksiya kichik jarayonida</td><td>Mehmonxona broni + aviachipta paketi bekor qilindi</td></tr>
+    <tr><td><b>Kompensatsiya</b> (Compensation)</td><td>ikki uchburchak (orqaga)</td><td>Bajarilgan ishni «qaytarish»</td><td>To‘lovni qaytarish (refund)</td></tr>
+    <tr><td><b>Shartli</b> (Conditional)</td><td>chiziqli varaq</td><td>Biznes sharti rost bo‘lganda</td><td>Ombor qoldig‘i 10 donadan kamaydi</td></tr>
+    <tr><td><b>Bog‘lovchi</b> (Link)</td><td>o‘ngga strelka</td><td>Bitta jarayon ichida «o‘tish» (sahifa ulagichi)</td><td>Katta diagrammani ikki qismga bo‘lish</td></tr>
+    <tr><td><b>Signal</b></td><td>uchburchak</td><td>Hammaga e’lon (broadcast), qabul qiluvchi aniq emas</td><td>«Tizimda texnik ishlar boshlandi»</td></tr>
+    <tr><td><b>Terminatsiya</b> (Terminate)</td><td>to‘la doira</td><td>Jarayon nusxasidagi barcha tokenlarni darhol to‘xtatadi</td><td>Firibgarlik aniqlandi — hammasini to‘xtat</td></tr>
+    <tr><td><b>Ko‘p</b> (Multiple)</td><td>beshburchak</td><td>Bir nechta triggerdan istalgan biri (kutishda) / hammasi (yuborishda)</td><td>Buyurtma ilovadan yoki call-markazdan keldi</td></tr>
+    <tr><td><b>Parallel ko‘p</b> (Parallel Multiple)</td><td>plyus</td><td>Barcha triggerlar kelishi shart</td><td>Ham to‘lov, ham hujjat kelganda boshlash</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Xabar va signal farqi</span><p><b>Xabar</b> — aniq manzilga yuborilgan xat (Uzum → aynan shu mijoz). <b>Signal</b> — radio e’loni: kim eshitsa, o‘sha reaksiya qiladi (masalan, «Valyuta kursi yangilandi» signalini bir nechta jarayon birdan ushlaydi).</p></div>
+
+  <h3>Chegara hodisalari: to‘xtatuvchi va to‘xtatmaydigan</h3>
+  <p>Faoliyat ustiga «yopishtirilgan» oraliq hodisa — <b>chegara hodisasi</b> (boundary event). U faqat faoliyat bajarilayotgan paytda «tinglaydi». Ikki xil bo‘ladi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘xtatuvchi (yaxlit chegara)</h4><p style="margin:0">«To‘lovni kutish» vazifasiga <b>15 daqiqalik taymer</b> yopishtirilgan. Vaqt tugasa — vazifa <b>to‘xtatiladi</b>, token taymer yo‘liga o‘tadi: «Buyurtmani bekor qilish».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘xtatmaydigan (shtrix chegara)</h4><p style="margin:0">«Arizani ko‘rib chiqish» vazifasiga <b>2 kunlik shtrixli taymer</b>. Vaqt o‘tsa — vazifa <b>davom etadi</b>, lekin parallel yangi token chiqadi: «Rahbarga eslatma yuborish».</p></div>
+  </div>
+
+  <h3>Laboratoriya: hodisalar matritsasi</h3>
+  <p>BPMN 2.0 da hamma trigger hamma joyda ishlatilavermaydi: masalan, taymerni «yuborib» bo‘lmaydi, xato bilan jarayonni boshlab bo‘lmaydi. Jadvaldagi istalgan katakni bosing — belgi chiziladi va u <b>ruxsat etilganmi</b>, nima uchun ekani tushuntiriladi. Yashil kataklar — standart ruxsat bergan birikmalar.</p>
+  <div class="card" id="m05-ev">
+    <style>
+      #m05-ev .ev-wrap{overflow-x:auto}
+      #m05-ev table{border-collapse:collapse;width:100%;min-width:640px;font-size:.82rem}
+      #m05-ev th,#m05-ev td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+      #m05-ev th{background:var(--surface-2);font-weight:600;font-size:.76rem}
+      #m05-ev td.n{text-align:left;font-weight:600;white-space:nowrap}
+      #m05-ev td.c{cursor:pointer;transition:.15s;font-family:var(--f-mono)}
+      #m05-ev td.c.y{background:rgba(52,211,153,.14)}
+      #m05-ev td.c.x{background:rgba(251,113,133,.07);color:var(--muted)}
+      #m05-ev td.c:hover{outline:2px solid var(--accent);outline-offset:-2px}
+      #m05-ev td.c.on{outline:3px solid var(--accent-2);outline-offset:-3px}
+      #m05-ev .ev-out{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+      @media (max-width:560px){#m05-ev .ev-out{grid-template-columns:1fr}}
+      #m05-ev .ev-out svg{width:130px;height:130px}
+      #m05-ev .ev-out b.h{color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Hodisa = joylashuv × trigger × yo‘nalish</h4>
+    <div class="ev-wrap"><table class="ev-t"></table></div>
+    <div class="ev-out"><div class="ev-svg"></div><div class="ev-txt"><b class="h">Katakni tanlang</b><p style="margin:.3em 0 0">Masalan, «Taymer» qatoridagi «Chegara (to‘xtatuvchi)» katagini bosing.</p></div></div>
+    <p class="ev-cnt" style="margin:8px 0 0;font-size:.88rem;color:var(--text-2)">Ko‘rilgan kataklar: 0</p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-ev'); if(!w) return;
+    var COLS=['Boshl. (jarayon)','Boshl. (hodisa k.j., to‘xt.)','Boshl. (hodisa k.j., to‘xtatmas)','Oraliq kutuvchi','Oraliq yuboruvchi','Chegara to‘xtatuvchi','Chegara to‘xtatmas','Yakuniy'];
+    var CN=['jarayonni boshlovchi','hodisa kichik jarayonini boshlovchi (to‘xtatuvchi)','hodisa kichik jarayonini boshlovchi (to‘xtatmaydigan)','oraliq kutuvchi','oraliq yuboruvchi','chegara (to‘xtatuvchi)','chegara (to‘xtatmaydigan)','yakuniy'];
+    var T=[
+      ['none','Oddiy',[1,0,0,0,1,0,0,1],'Sababi ko‘rsatilmagan hodisa. Boshlang‘ich — jarayon qo‘lda yoki noma’lum sabab bilan boshlanadi; oraliq yuboruvchi — «bosqichga yetdi» belgisi (milestone); yakuniy — oddiy tugash.','Oddiy hodisani kutib bo‘lmaydi (nimani kutadi?) va u chegara yoki hodisa kichik jarayoni triggeri bo‘la olmaydi.'],
+      ['msg','Xabar',[1,1,1,1,1,1,1,1],'Aniq ishtirokchi bilan xabar almashinuvi. Barcha joylarda ruxsat. Misol: «Payme’dan to‘lov tasdig‘i keldi» (kutuvchi), «Mijozga SMS yuborildi» (yuboruvchi).',''],
+      ['tim','Taymer',[1,1,1,1,0,1,1,0],'Vaqt asosidagi trigger: aniq sana («2026-12-31»), muddat («15 daqiqa») yoki davriylik («har dushanba 9:00»). Misol: to‘lov 15 daqiqada kelmasa — buyurtmani bekor qilish.','Taymerni «yuborib» ham, u bilan jarayonni «yakunlab» ham bo‘lmaydi — vaqt o‘zi keladi, uni jarayon chiqarmaydi.'],
+      ['err','Xato',[0,1,0,0,0,1,0,1],'Biznes xatosi: yakuniy xato hodisasi xato «tashlaydi», uni o‘rab turgan kichik jarayon chegarasidagi xato hodisasi «ushlaydi». Misol: «Mablag‘ yetarli emas».','Xato har doim faoliyatni to‘xtatadi: shuning uchun to‘xtatmaydigan varianti yo‘q. Xato bilan jarayonni boshlash yoki oqim o‘rtasida «kutish» mumkin emas.'],
+      ['esc','Eskalatsiya',[0,1,1,0,1,1,1,1],'Muammoni yuqori darajaga bildirish, odatda ishni to‘xtatmasdan. Misol: operator 2 soatda javob bermasa, smena boshlig‘iga eskalatsiya.','Eskalatsiya ichki (jarayon darajalari orasidagi) mexanizm: u bilan yuqori darajadagi jarayonni boshlab yoki oqim o‘rtasida kutib bo‘lmaydi.'],
+      ['can','Bekor qilish',[0,0,0,0,0,1,0,1],'Faqat <b>tranzaksiya</b> kichik jarayoni bilan: ichida yakuniy bekor qilish hodisasi, chegarasida to‘xtatuvchi bekor qilish hodisasi. Misol: tur paketi (avia + mehmonxona) to‘liq bekor qilinadi.','Bekor qilish faqat tranzaksiya chegarasida (to‘xtatuvchi) va uning ichidagi yakuniy hodisa sifatida ishlatiladi.'],
+      ['cmp','Kompensatsiya',[0,1,0,0,1,1,0,1],'Bajarib bo‘lingan ishni qaytarish. Chegaradagi kompensatsiya hodisasi assotsiatsiya orqali kompensatsiya faoliyatiga (masalan, «To‘lovni qaytarish») bog‘lanadi.','Kompensatsiyani tashqaridan «kutish» yoki u bilan jarayonni boshlash mumkin emas; to‘xtatmaydigan varianti ham yo‘q.'],
+      ['cnd','Shartli',[1,1,1,1,0,1,1,0],'Biznes sharti rost bo‘lganda ishga tushadi. Misol: «Ombordagi qoldiq &lt; 10» — xarid jarayonini boshlash.','Shartni «yuborib» bo‘lmaydi — u ma’lumotlarga qarab o‘zi rost bo‘ladi.'],
+      ['lnk','Bog‘lovchi',[0,0,0,1,1,0,0,0],'Faqat oraliq hodisa: yuboruvchi (manba) va kutuvchi (manzil) juftligi bir jarayon darajasida «sahifa ulagichi» vazifasini bajaradi.','Bog‘lovchi hodisa jarayonni boshlay ham, tugata ham olmaydi va chegarada turmaydi — u faqat diagramma ichidagi «go-to».'],
+      ['sig','Signal',[1,1,1,1,1,1,1,1],'Keng eshittirish (broadcast): yuboruvchi kimga ekanini bilmaydi, eshitgan barcha jarayonlar reaksiya qiladi. Misol: «Texnik ishlar boshlandi» — barcha to‘lov jarayonlari pauzaga.',''],
+      ['ter','Terminatsiya',[0,0,0,0,0,0,0,1],'Faqat yakuniy: shu jarayon nusxasidagi <b>barcha</b> faol tokenlar darhol yo‘q qilinadi. Misol: firibgarlik aniqlansa, parallel tekshiruvlar ham to‘xtaydi.','Terminatsiya — faqat yakuniy hodisa.'],
+      ['mul','Ko‘p',[1,1,1,1,1,1,1,1],'Bir nechta trigger: kutishda — istalgan biri yetarli, yuborishda — hammasi yuboriladi. Misol: ariza portal yoki pochta orqali kelishi mumkin.',''],
+      ['par','Parallel ko‘p',[1,1,1,1,0,1,1,0],'Barcha triggerlar kelishi shart (faqat kutishda). Misol: ham to‘lov, ham imzolangan shartnoma kelgach boshlash.','Parallel ko‘p faqat kutuvchi bo‘ladi: yuboruvchi va yakuniy variantlari yo‘q.']
+    ];
+    var tb=w.querySelector('.ev-t'), out=w.querySelector('.ev-txt'), svgBox=w.querySelector('.ev-svg'), cnt=w.querySelector('.ev-cnt'), seen={};
+    var h='<thead><tr><th>Trigger</th>'+COLS.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>';
+    T.forEach(function(r,i){ h+='<tr><td class="n">'+r[1]+'</td>'+r[2].map(function(a,j){ return '<td class="c '+(a?'y':'x')+'" data-i="'+i+'" data-j="'+j+'">'+(a?'✓':'✕')+'</td>'; }).join('')+'</tr>'; });
+    tb.innerHTML=h+'</tbody>';
+    function icon(k,fill){
+      var f=fill?'var(--text)':'none', s='stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round"';
+      switch(k){
+        case 'msg': return '<rect x="44" y="50" width="32" height="22" fill="'+f+'" '+s+'/><path d="M44 50l16 12 16-12" fill="none" stroke="'+(fill?'var(--bg-2)':'var(--text)')+'" stroke-width="2"/>';
+        case 'tim': return '<circle cx="60" cy="60" r="20" fill="none" '+s+'/><path d="M60 60V46M60 60l10 6" fill="none" '+s+'/><path d="M60 42v3M60 75v3M42 60h3M75 60h3" '+s+'/>';
+        case 'err': return '<path d="M44 76L52 47L62 63L70 44L68 74L59 58Z" fill="'+f+'" '+s+'/>';
+        case 'esc': return '<path d="M60 40L74 76L60 63L46 76Z" fill="'+f+'" '+s+'/>';
+        case 'can': return '<path d="M47 51l4-4 9 9 9-9 4 4-9 9 9 9-4 4-9-9-9 9-4-4 9-9z" fill="'+f+'" '+s+'/>';
+        case 'cmp': return '<path d="M59 48L43 60L59 72ZM77 48L61 60L77 72Z" fill="'+f+'" '+s+'/>';
+        case 'cnd': return '<rect x="47" y="43" width="26" height="34" fill="none" '+s+'/><path d="M52 50h16M52 57h16M52 64h16M52 71h16" '+s+'/>';
+        case 'lnk': return '<path d="M43 54h18v-9l15 15-15 15v-9H43z" fill="'+f+'" '+s+'/>';
+        case 'sig': return '<path d="M60 41L78 73H42Z" fill="'+f+'" '+s+'/>';
+        case 'ter': return '<circle cx="60" cy="60" r="20" fill="var(--text)"/>';
+        case 'mul': return '<path d="M60 42L78 55L71 76H49L42 55Z" fill="'+f+'" '+s+'/>';
+        case 'par': return '<path d="M54 42h12v12h12v12H66v12H54V66H42V54h12z" fill="none" '+s+'/>';
+      } return '';
+    }
+    function draw(i,j){
+      var dash=(j===2||j===6)?' stroke-dasharray="7 5"':'';
+      var b='<circle cx="60" cy="60" r="38" fill="var(--bg-2)" stroke="var(--text)" stroke-width="'+(j===7?6:2)+'"'+dash+'/>';
+      if(j>=3&&j<=6) b+='<circle cx="60" cy="60" r="32" fill="none" stroke="var(--text)" stroke-width="2"'+dash+'/>';
+      var fill=(j===4||j===7);
+      return '<svg viewBox="0 0 120 120">'+b+icon(T[i][0],fill)+'</svg>';
+    }
+    tb.addEventListener('click',function(e){
+      var td=e.target.closest('td.c'); if(!td) return;
+      tb.querySelectorAll('td.on').forEach(function(x){x.classList.remove('on');}); td.classList.add('on');
+      var i=+td.dataset.i, j=+td.dataset.j, r=T[i], ok=r[2][j];
+      seen[i+'-'+j]=1; cnt.textContent='Ko‘rilgan kataklar: '+Object.keys(seen).length+' / '+(T.length*COLS.length);
+      if(ok){ svgBox.innerHTML=draw(i,j); out.innerHTML='<b class="h">'+r[1]+' hodisasi — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--ok)"><b>✓ BPMN 2.0 da ruxsat etilgan.</b> '+(j===4||j===7?'Belgi <b>to‘ldirilgan</b> — hodisa triggerni yuboradi (throw).':(r[0]==='none'||r[0]==='ter')?'':'Belgi <b>bo‘sh</b> — hodisa triggerni kutadi (catch).')+(j===2||j===6?' Chegara <b>shtrix</b> — to‘xtatmaydigan.':'')+'</p><p style="margin:0">'+r[3]+'</p>'; }
+      else { svgBox.innerHTML='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="4 6"/><path d="M40 40l40 40M80 40l-40 40" stroke="var(--bad)" stroke-width="5"/></svg>'; out.innerHTML='<b class="h">'+r[1]+' — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--bad)"><b>✕ Bunday birikma standartda yo‘q.</b></p><p style="margin:0">'+(r[4]||'')+'</p>'; }
+    });
+  })();
+  </script>
+
+  <div class="w-quiz" data-title="Qaysi hodisa kerak?"><script type="application/json">
+  [{"q":"my.gov.uz arizasi 3 ish kunida ko‘rib chiqilmasa, ariza egasiga «muddat uzaytirildi» xabari yuborilishi, lekin ko‘rib chiqish davom etishi kerak.","o":["To‘xtatmaydigan taymer chegara hodisasi","To‘xtatuvchi taymer chegara hodisasi","Taymer boshlang‘ich hodisasi","Xato yakuniy hodisasi"],"a":0,"e":"Vazifa to‘xtamaydi, parallel eslatma yo‘li ochiladi — shtrix chegarali (non-interrupting) taymer."},
+   {"q":"Korzinka ombori: mahsulot qoldig‘i belgilangan minimumdan tushganda, yetkazib beruvchiga buyurtma jarayoni boshlanishi kerak.","o":["Shartli boshlang‘ich hodisa","Signal yakuniy hodisasi","Bog‘lovchi hodisa","Oddiy oraliq hodisa"],"a":0,"e":"Trigger — ma’lumotlar asosidagi shart (qoldiq < minimum)."},
+   {"q":"Firibgarlik aniqlanganda jarayondagi BARCHA parallel ishlar darhol to‘xtatilishi kerak.","o":["Terminatsiya yakuniy hodisasi","Oddiy yakuniy hodisa","Eskalatsiya oraliq hodisasi","Kompensatsiya oraliq hodisasi"],"a":0,"e":"Oddiy yakun faqat bitta tokenni tugatadi; terminatsiya — barcha tokenlarni."},
+   {"q":"Mijoz pulni to‘ladi, lekin keyin mahsulot yo‘qligi ma’lum bo‘ldi. Bajarilgan to‘lovni «orqaga qaytarish» kerak.","o":["Kompensatsiya","Bekor qilish","Taymer","Signal"],"a":0,"e":"Kompensatsiya — tugallangan faoliyat natijasini qaytaruvchi mexanizm (refund)."},
+   {"q":"Markaziy bank kursi o‘zgarganda bir nechta mustaqil jarayon (kredit, depozit, valyuta ayirboshlash) birdan reaksiya qilishi kerak.","o":["Signal","Xabar","Xato","Bog‘lovchi"],"a":0,"e":"Qabul qiluvchilar aniq emas va ko‘p — broadcast, ya’ni signal."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Vazifalar va kichik jarayonlar" data-sub="5.2-mavzu">
+  <h2>Vazifalar va kichik jarayonlardan foydalanish</h2>
+  <p class="lead-p">Faoliyat (activity) — jarayonda bajariladigan ish. U ikki xil: <b>vazifa</b> (task) — bo‘linmaydigan atomar ish va <b>kichik jarayon</b> (sub-process) — ichida o‘z diagrammasi bo‘lgan murakkab ish.</p>
+  <h3>Vazifa turlari</h3>
+  <p>Vazifaning chap yuqori burchagidagi kichik belgi uni <b>kim yoki nima</b> bajarishini ko‘rsatadi. Bu belgilar BPMS uchun juda muhim: foydalanuvchi vazifasi ish ro‘yxatiga (tasklist) tushadi, xizmat vazifasi esa kodni chaqiradi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 230" role="img" aria-label="BPMN vazifa turlari">
+      <style>
+        .m05t-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6}
+        .m05t-i{fill:none;stroke:var(--text);stroke-width:1.5;stroke-linejoin:round}
+        .m05t-f{fill:var(--text)}
+        .m05t-t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+        .m05t-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+      </style>
+      <g transform="translate(10 10)"><rect class="m05t-s" width="200" height="90" rx="12"/><circle class="m05t-i" cx="18" cy="15" r="5"/><path class="m05t-i" d="M9 30a9 8 0 0 1 18 0z"/><text class="m05t-t" x="100" y="50">Foydalanuvchi (User)</text><text class="m05t-m" x="100" y="70">HEMIS’da bahoni tasdiqlash</text></g>
+      <g transform="translate(230 10)"><rect class="m05t-s" width="200" height="90" rx="12"/><path class="m05t-i" d="M8 24h6l4-8h3v8h8v4h-8l-1 4H8z"/><text class="m05t-t" x="100" y="50">Qo‘lda (Manual)</text><text class="m05t-m" x="100" y="70">Qutini qadoqlash</text></g>
+      <g transform="translate(450 10)"><rect class="m05t-s" width="200" height="90" rx="12"/><circle class="m05t-i" cx="16" cy="18" r="7"/><circle class="m05t-i" cx="16" cy="18" r="2.5"/><path class="m05t-i" d="M16 8v3M16 25v3M6 18h3M23 18h3"/><text class="m05t-t" x="100" y="50">Xizmat (Service)</text><text class="m05t-m" x="100" y="70">Click API orqali to‘lov</text></g>
+      <g transform="translate(670 10)"><rect class="m05t-s" width="200" height="90" rx="12"/><path class="m05t-i" d="M9 10h12c-3 4 3 8 0 14H9c3-6-3-10 0-14zM11 14h8M11 18h8"/><text class="m05t-t" x="100" y="50">Skript (Script)</text><text class="m05t-m" x="100" y="70">Chegirmani hisoblash</text></g>
+      <g transform="translate(10 120)"><rect class="m05t-s" width="200" height="90" rx="12"/><rect class="m05t-f" x="8" y="10" width="20" height="14"/><path d="M8 10l10 7 10-7" fill="none" stroke="var(--bg-2)" stroke-width="1.5"/><text class="m05t-t" x="100" y="50">Yuborish (Send)</text><text class="m05t-m" x="100" y="70">Mijozga SMS yuborish</text></g>
+      <g transform="translate(230 120)"><rect class="m05t-s" width="200" height="90" rx="12"/><rect class="m05t-i" x="8" y="10" width="20" height="14"/><path class="m05t-i" d="M8 10l10 7 10-7"/><text class="m05t-t" x="100" y="50">Qabul qilish (Receive)</text><text class="m05t-m" x="100" y="70">Bank javobini olish</text></g>
+      <g transform="translate(450 120)"><rect class="m05t-s" width="200" height="90" rx="12"/><rect class="m05t-i" x="8" y="10" width="22" height="16"/><path class="m05t-i" d="M8 15h22M15 15v11"/><text class="m05t-t" x="100" y="50">Biznes qoidasi (Business Rule)</text><text class="m05t-m" x="100" y="70">Skoring jadvalini qo‘llash (DMN)</text></g>
+      <g transform="translate(670 120)"><rect class="m05t-s" width="200" height="90" rx="12"/><text class="m05t-t" x="100" y="50">Oddiy (Abstract)</text><text class="m05t-m" x="100" y="70">Bajaruvchi turi ko‘rsatilmagan</text></g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> BPMN 2.0 dagi vazifa turlari va ularning belgilari</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>Vazifa turi kirishni boshqarish talablarini belgilaydi: <b>foydalanuvchi vazifasi</b> — kim bajarishi mumkin (rol, RBAC), <b>xizmat vazifasi</b> — qaysi texnik hisob (service account) va qaysi API kaliti bilan chaqiriladi, <b>skript vazifasi</b> — dvigatel ichida bajariladigan kod (kodni kim o‘zgartira olishi nazorat qilinishi kerak).</p></div>
+
+  <h3>Faoliyat belgilari (markerlar)</h3>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Faoliyatning pastki qismidagi belgilar</div>
+  <table><thead><tr><th>Belgi</th><th>Nomi</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>↻</td><td>Standart sikl (Loop)</td><td>Shart bajarilguncha qaytariladi</td><td>Parol to‘g‘ri kiritilguncha so‘rash (ko‘pi bilan 3 marta)</td></tr>
+    <tr><td>|||</td><td>Parallel ko‘p nusxali (MI parallel)</td><td>Ro‘yxatning har bir elementi uchun bir vaqtda</td><td>Buyurtmadagi har bir mahsulotni turli omborchilar bir vaqtda yig‘adi</td></tr>
+    <tr><td>≡</td><td>Ketma-ket ko‘p nusxali (MI sequential)</td><td>Har bir element uchun birin-ketin</td><td>Kredit qo‘mitasi a’zolari navbat bilan ovoz beradi</td></tr>
+    <tr><td>⊞</td><td>Yig‘ilgan kichik jarayon</td><td>Ichida batafsil diagramma bor</td><td>«Yetkazib berish» kichik jarayoni</td></tr>
+    <tr><td>◁◁</td><td>Kompensatsiya</td><td>Bu faoliyat boshqasini qaytarish uchun</td><td>«To‘lovni qaytarish»</td></tr>
+    <tr><td>~</td><td>Ad-hoc</td><td>Ichki vazifalar ixtiyoriy tartibda</td><td>Shifokor ko‘rigida tekshiruvlar tartibi erkin</td></tr>
+  </tbody></table></div>
+
+  <h3>Kichik jarayon turlari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Ichki (embedded) kichik jarayon</h4><p style="margin:0">Yumaloq to‘rtburchak, yig‘ilganda [+]. Ota jarayonning bir qismi, uning ma’lumotlarini ko‘radi. Diagrammani soddalashtirish va chegara hodisalarini bir nechta vazifaga birdan «yopishtirish» uchun.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Hodisa kichik jarayoni (event sub-process)</h4><p style="margin:0">Nuqtali ingichka chegara, kiruvchi/chiquvchi oqimsiz. O‘z boshlang‘ich hodisasi kelganda ishga tushadi. Misol: jarayon istalgan paytida «Mijoz bekor qildi» xabari kelsa — bekor qilish mantig‘i.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Tranzaksiya (transaction)</h4><p style="margin:0">Ikki chiziqli chegara. Ichidagi ishlar «hammasi yoki hech biri»: bekor bo‘lsa, bajarilganlar kompensatsiya qilinadi. Misol: aviachipta + mehmonxona + transfer paketi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Chaqiruv faoliyati (call activity)</h4><p style="margin:0">Qalin chegara. Alohida saqlangan global jarayonni chaqiradi — qayta ishlatish uchun. Misol: «Shaxsni tasdiqlash (OneID)» jarayoni ko‘plab davlat xizmatlarida chaqiriladi.</p></div>
+  </div>
+  <div class="w-match" data-title="Vaziyat va vazifa turi"><script type="application/json">
+  [["Dekan HEMIS’da talabaning ta’til arizasini «Tasdiqlash» tugmasi bilan imzolaydi","Foydalanuvchi vazifasi"],["Tizim Click API’ga to‘lov so‘rovini yuboradi va javobni oladi","Xizmat vazifasi"],["Omborchi qutini qo‘lda qadoqlaydi, kompyuter ishlatilmaydi","Qo‘lda bajariladigan vazifa"],["Skoring qoidalari jadvali asosida kredit limiti aniqlanadi","Biznes qoidasi vazifasi"],["Jarayon KATM’dan kredit tarixi javobini kutadi","Qabul qilish vazifasi"],["Har bir talaba uchun stipendiya bir vaqtda hisoblanadi","Parallel ko‘p nusxali faoliyat"],["OneID orqali shaxsni tasdiqlash jarayoni ko‘p xizmatlarda qayta ishlatiladi","Chaqiruv faoliyati"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shlyuzlar va qarorlar" data-sub="5.3-mavzu">
+  <h2>Shlyuzlar va qarorlarni modellashtirish</h2>
+  <p class="lead-p">Shlyuz (gateway) — yo‘l chorrahasidagi svetofor: tokenlarni qaysi yo‘llarga yuborishni (tarmoqlash, split) va qaysi tokenlarni qanday kutib yig‘ishni (birlashtirish, join/merge) boshqaradi. Shlyuz <b>ish bajarmaydi va qaror qabul qilmaydi</b> — u oldingi vazifada olingan ma’lumotga qarab yo‘naltiradi.</p>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Shlyuz turlari semantikasi</div>
+  <table><thead><tr><th>Shlyuz</th><th>Tarmoqlash (split)</th><th>Birlashtirish (join)</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Istisno qiluvchi, XOR</b> (romb, X yoki bo‘sh)</td><td>Shartlardan birinchi rost bo‘lgan <b>bitta</b> yo‘l; hech biri rost bo‘lmasa — standart oqim</td><td>Kelgan har bir token kutmasdan o‘tadi</td><td>To‘lov usuli: Payme / Click / naqd</td></tr>
+    <tr><td><b>Parallel, AND</b> (+)</td><td><b>Barcha</b> yo‘llarga shartsiz token</td><td>Barcha kiruvchi yo‘llardan token kelishini <b>kutadi</b> (sinxronizatsiya)</td><td>Bankda KATM, daromad va xavfsizlik tekshiruvi bir vaqtda</td></tr>
+    <tr><td><b>Inklyuziv, OR</b> (O)</td><td>Sharti rost bo‘lgan <b>bir yoki bir nechta</b> yo‘l</td><td>Faqat <b>haqiqatan faollashgan</b> yo‘llardagi tokenlarni kutadi</td><td>Bildirishnoma: SMS va/yoki Telegram va/yoki email</td></tr>
+    <tr><td><b>Hodisaga asoslangan</b> (beshburchakli ikki doira)</td><td>Ortidan keladigan hodisalardan <b>birinchi sodir bo‘lgani</b> yo‘lni tanlaydi, qolganlari bekor</td><td>— (birlashtirish uchun XOR ishlatiladi)</td><td>Payme javobi / 15 daqiqa taymer / mijoz bekor qildi</td></tr>
+    <tr><td><b>Murakkab</b> (Complex, *)</td><td>Murakkab qoida bo‘yicha</td><td>Masalan, «3 ta tekshiruvdan 2 tasi tugasa — davom et»</td><td>Kamdan-kam ishlatiladi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Muhim qoidalar</span><p>1) XOR va OR shlyuzlarda <b>standart (default) oqim</b> bo‘lmasa va hech bir shart rost bo‘lmasa — jarayonda istisno (xato) yuz beradi. 2) Hodisaga asoslangan shlyuzdan keyin faqat <b>oraliq kutuvchi hodisalar</b> (xabar, taymer, signal, shartli) yoki <b>qabul qilish vazifalari</b> turadi. 3) Tarmoqlagan shlyuz turiga mos birlashtiruvchi ishlating — aks holda <b>deadlock</b> yoki <b>takroriy bajarilish</b> yuz beradi.</p></div>
+
+  <h3>Laboratoriya: shlyuz simulyatori</h3>
+  <p>Tarmoqlovchi (split) va birlashtiruvchi (join) shlyuz turini alohida tanlang, shartlarni belgilang va <b>«Tokenlarni yurgizish»</b>ni bosing. To‘q sariq doiralar — tokenlar. Kuzating: qaysi yo‘llar faollashdi, birlashtiruvchi nima qildi va oxirgi vazifa necha marta bajarildi. Keyin ataylab <b>XOR split + AND join</b>ni sinab ko‘ring.</p>
+  <div class="card" id="m05-gw">
+    <style>
+      #m05-gw svg{width:100%;height:auto;display:block}
+      #m05-gw .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6}
+      #m05-gw .t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+      #m05-gw .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+      #m05-gw .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #m05-gw .act{fill:rgba(var(--accent-rgb),.3)}
+      #m05-gw .dead{stroke:var(--bad)!important;stroke-width:3!important}
+      #m05-gw .tok{fill:var(--accent-2);stroke:#fff;stroke-width:2}
+      #m05-gw .evt{display:none}
+      #m05-gw.ebg .evt{display:inline}
+      #m05-gw .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:640px){#m05-gw .ctl{grid-template-columns:1fr}}
+      #m05-gw .ctl>div{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #m05-gw label{margin-right:12px;font-size:.9rem;white-space:nowrap}
+      #m05-gw .gw-out{margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);min-height:54px}
+      #m05-gw .gw-out.bad{border-color:var(--bad)} #m05-gw .gw-out.ok{border-color:var(--ok)} #m05-gw .gw-out.warn{border-color:var(--warn)}
+    </style>
+    <h4 style="margin-top:0">:ik-aralash: Tarmoqlash va birlashtirish: tokenlar o‘yini</h4>
+    <svg viewBox="0 0 900 300" role="img" aria-label="Shlyuz simulyatori diagrammasi">
+      <defs><marker id="m05g-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <circle class="s" cx="50" cy="150" r="17"/><text class="tm" x="50" y="186">Buyurtma</text><text class="tm" x="50" y="199">tasdiqlandi</text>
+      <line class="ln" x1="67" y1="150" x2="126" y2="150" marker-end="url(#m05g-ar)"/>
+      <g class="g1"><path class="s" d="M150 126L174 150L150 174L126 150Z"/><g class="g1m"></g></g>
+      <text class="tm g1l" x="150" y="114"></text>
+      <path class="ln" d="M150 126V60H258" marker-end="url(#m05g-ar)"/><path class="ln" d="M174 150H258" marker-end="url(#m05g-ar)"/><path class="ln" d="M150 174V240H258" marker-end="url(#m05g-ar)"/>
+      <path class="ln dflt" d="M158 236l10 8" style="stroke-width:2"/>
+      <text class="tm c1" x="200" y="52"></text><text class="tm c2" x="214" y="142"></text><text class="tm c3" x="200" y="232"></text>
+      <g class="evt"><circle class="s" cx="215" cy="60" r="15"/><circle cx="215" cy="60" r="11" fill="none" stroke="var(--text)"/><path d="M207 55h16v11h-16zM207 55l8 6 8-6" fill="none" stroke="var(--text)"/>
+        <circle class="s" cx="215" cy="150" r="15"/><circle cx="215" cy="150" r="11" fill="none" stroke="var(--text)"/><circle cx="215" cy="150" r="7" fill="none" stroke="var(--text)"/><path d="M215 150v-5M215 150l4 2" stroke="var(--text)"/>
+        <circle class="s" cx="215" cy="240" r="15"/><circle cx="215" cy="240" r="11" fill="none" stroke="var(--text)"/><path d="M207 235h16v11h-16zM207 235l8 6 8-6" fill="none" stroke="var(--text)"/></g>
+      <g class="tA"><rect class="s" x="260" y="34" width="130" height="52" rx="10"/><text class="t a1" x="325" y="57"></text><text class="t a2" x="325" y="73"></text></g>
+      <g class="tB"><rect class="s" x="260" y="124" width="130" height="52" rx="10"/><text class="t b1" x="325" y="147"></text><text class="t b2" x="325" y="163"></text></g>
+      <g class="tC"><rect class="s" x="260" y="214" width="130" height="52" rx="10"/><text class="t d1" x="325" y="237"></text><text class="t d2" x="325" y="253"></text></g>
+      <path class="ln" d="M390 60H490V124" marker-end="url(#m05g-ar)"/><path class="ln" d="M390 150H464" marker-end="url(#m05g-ar)"/><path class="ln" d="M390 240H490V176" marker-end="url(#m05g-ar)"/>
+      <g class="g2"><path class="s" d="M490 126L514 150L490 174L466 150Z"/><g class="g2m"></g></g>
+      <text class="tm g2w" x="490" y="200"></text>
+      <line class="ln" x1="514" y1="150" x2="568" y2="150" marker-end="url(#m05g-ar)"/>
+      <g class="tD"><rect class="s" x="570" y="124" width="140" height="52" rx="10"/><text class="t" x="640" y="147">Buyurtmani</text><text class="t" x="640" y="163">yakunlash</text><text class="tm dcnt" x="640" y="196"></text></g>
+      <line class="ln" x1="710" y1="150" x2="781" y2="150" marker-end="url(#m05g-ar)"/>
+      <g class="tE"><circle class="s" cx="800" cy="150" r="17" style="stroke-width:4"/><text class="tm" x="800" y="186">Tugadi</text></g>
+      <g class="toks"></g>
+    </svg>
+    <div class="ctl">
+      <div><b>Tarmoqlovchi shlyuz:</b><br><span class="seg gw-split"><button type="button" class="on" data-v="X">XOR</button><button type="button" data-v="A">AND</button><button type="button" data-v="O">OR</button><button type="button" data-v="E">Hodisaga asoslangan</button></span>
+        <div class="gw-conds" style="margin-top:8px"></div></div>
+      <div><b>Birlashtiruvchi shlyuz:</b><br><span class="seg gw-join"><button type="button" class="on" data-v="X">XOR</button><button type="button" data-v="A">AND</button><button type="button" data-v="O">OR</button></span>
+        <div class="row" style="margin-top:10px"><button class="btn sm primary gw-run" type="button">:ik-ijro: Tokenlarni yurgizish</button><button class="btn sm gw-fix" type="button">:ik-yechim: Mos juftlik</button></div></div>
+    </div>
+    <div class="gw-out">Shlyuzlarni tanlang va tokenlarni yurgizing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-gw'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg';
+    var LBL={X:{g:'To‘lov usuli?',a:['Payme bilan','to‘lash'],b:['Click bilan','to‘lash'],c:['Naqd: kuryerga','to‘lash'],cs:['Payme','Click','standart']},
+             A:{g:'',a:['Mahsulotni','qadoqlash'],b:['Elektron chek','yaratish'],c:['Kuryer','chaqirish'],cs:['','','']},
+             O:{g:'Qaysi kanallar?',a:['SMS','yuborish'],b:['Telegram’ga','yuborish'],c:['Email','yuborish'],cs:['SMS yoqilgan','Telegram yoqilgan','Email yoqilgan']},
+             E:{g:'',a:['Buyurtmani','tayyorlash'],b:['Buyurtmani','bekor qilish'],c:['Mablag‘ni','qaytarish'],cs:['To‘lov keldi','15 daqiqa','Mijoz bekor qildi']}};
+    var split='X', join='X', cond=[true,false,true], ev=0, busy=false;
+    function mark(g,t){
+      var m=w.querySelector(g), cx=g==='.g1m'?150:490;
+      if(t==='X') m.innerHTML='<path d="M'+(cx-9)+' 141l18 18M'+(cx+9)+' 141l-18 18" stroke="var(--text)" stroke-width="3.5"/>';
+      else if(t==='A') m.innerHTML='<path d="M'+cx+' 137v26M'+(cx-13)+' 150h26" stroke="var(--text)" stroke-width="3.5"/>';
+      else if(t==='O') m.innerHTML='<circle cx="'+cx+'" cy="150" r="10" fill="none" stroke="var(--text)" stroke-width="3"/>';
+      else m.innerHTML='<circle cx="'+cx+'" cy="150" r="12" fill="none" stroke="var(--text)"/><circle cx="'+cx+'" cy="150" r="9" fill="none" stroke="var(--text)"/><path d="M'+cx+' 143l6 4-2 7h-8l-2-7z" fill="none" stroke="var(--text)"/>';
+    }
+    function render(){
+      var L=LBL[split]; mark('.g1m',split); mark('.g2m',join);
+      w.classList.toggle('ebg',split==='E');
+      w.querySelector('.g1l').textContent=L.g;
+      [['a',L.a],['b',L.b],['d',L.c]].forEach(function(p){ w.querySelector('.'+p[0]+'1').textContent=p[1][0]; w.querySelector('.'+p[0]+'2').textContent=p[1][1]; });
+      ['c1','c2','c3'].forEach(function(c,i){ w.querySelector('.'+c).textContent=split==='E'?'':L.cs[i]; });
+      w.querySelector('.dflt').style.display=split==='X'?'':'none';
+      var cd=w.querySelector('.gw-conds');
+      if(split==='X'||split==='O'){ cd.innerHTML='Shartlar: '+[0,1,2].map(function(i){ if(split==='X'&&i===2) return '<label style="color:var(--muted)">3-yo‘l — standart oqim (default)</label>'; return '<label><input type="checkbox" data-i="'+i+'" '+(cond[i]?'checked':'')+'> '+L.cs[i]+'</label>'; }).join(''); }
+      else if(split==='E'){ cd.innerHTML='Birinchi sodir bo‘ladigan hodisa: '+[0,1,2].map(function(i){ return '<label><input type="radio" name="m05ev" data-e="'+i+'" '+(ev===i?'checked':'')+'> '+L.cs[i]+'</label>'; }).join(''); }
+      else cd.innerHTML='<span style="color:var(--text-2)">AND shartsiz: barcha yo‘llar faollashadi.</span>';
+      cd.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.addEventListener('change',function(){ cond[+c.dataset.i]=c.checked; }); });
+      cd.querySelectorAll('input[type=radio]').forEach(function(c){ c.addEventListener('change',function(){ ev=+c.dataset.e; }); });
+      w.querySelector('.g2w').textContent=''; w.querySelector('.dcnt').textContent='';
+      w.querySelectorAll('.dead').forEach(function(x){x.classList.remove('dead');});
+    }
+    function seg(sel,cb){ w.querySelectorAll(sel+' button').forEach(function(b){ b.addEventListener('click',function(){ if(busy) return; w.querySelectorAll(sel+' button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); cb(b.dataset.v); render(); }); }); }
+    seg('.gw-split',function(v){ split=v; }); seg('.gw-join',function(v){ join=v; });
+    function tok(){ var c=document.createElementNS(NS,'circle'); c.setAttribute('r',9); c.setAttribute('class','tok'); w.querySelector('.toks').appendChild(c); return c; }
+    function walk(c,pts,ms,cb){ var i=0; function seg2(){ if(i>=pts.length-1){ cb&&cb(); return; } var a=pts[i], b=pts[i+1], t0=Date.now(), d=ms*(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]))/300; (function f(){ var k=Math.min(1,(Date.now()-t0)/Math.max(d,60)); c.setAttribute('cx',a[0]+(b[0]-a[0])*k); c.setAttribute('cy',a[1]+(b[1]-a[1])*k); if(k<1) setTimeout(f,16); else { i++; seg2(); } })(); } seg2(); }
+    var PATH=[[[150,150],[150,60],[325,60]],[[150,150],[325,150]],[[150,150],[150,240],[325,240]]];
+    var BACK=[[[325,60],[490,60],[490,150]],[[325,150],[490,150]],[[325,240],[490,240],[490,150]]];
+    var TASK=['.tA','.tB','.tC'];
+    function out(cls,html){ var o=w.querySelector('.gw-out'); o.className='gw-out '+cls; o.innerHTML=html; }
+    w.querySelector('.gw-fix').addEventListener('click',function(){ if(busy) return; var j=split==='A'?'A':split==='O'?'O':'X'; join=j; w.querySelectorAll('.gw-join button').forEach(function(x){x.classList.toggle('on',x.dataset.v===j);}); render(); out('ok','Mos juftlik tanlandi: '+(split==='E'?'hodisaga asoslangan shlyuzdan keyingi yo‘llar <b>XOR</b> bilan birlashtiriladi.':'<b>'+({X:'XOR',A:'AND',O:'OR'})[j]+'</b> → <b>'+({X:'XOR',A:'AND',O:'OR'})[j]+'</b>.')); });
+    w.querySelector('.gw-run').addEventListener('click',function(){
+      if(busy) return; render(); w.querySelector('.toks').innerHTML='';
+      var act=[];
+      if(split==='A') act=[0,1,2];
+      else if(split==='X'){ act=[cond[0]?0:cond[1]?1:2]; }
+      else if(split==='O'){ act=[0,1,2].filter(function(i){return cond[i];}); if(!act.length){ out('bad','<b>:ik-xato: Istisno!</b> OR shlyuzda hech bir shart rost emas va standart oqim yo‘q — dvigatel xato beradi, token oldinga yurolmaydi. Yechim: kamida bitta shartni belgilang yoki standart oqim qo‘shing.'); w.querySelector('.g1 path').classList.add('dead'); return; } }
+      else act=[ev];
+      busy=true; var start=tok(); out('','Token tarmoqlovchi shlyuzga keldi…');
+      walk(start,[[50,150],[150,150]],300,function(){
+        start.remove(); var arrived=0, passed=0, done=0, need=act.length;
+        if(split==='E') out('','Hodisaga asoslangan shlyuz <b>kutmoqda</b>… birinchi bo‘lib «'+LBL.E.cs[ev]+'» sodir bo‘ldi — qolgan ikki kutish bekor qilindi.');
+        act.forEach(function(i,n){ var c=tok(); setTimeout(function(){ walk(c,PATH[i],300+n*90,function(){ w.querySelector(TASK[i]+' rect').classList.add('act'); setTimeout(function(){ w.querySelector(TASK[i]+' rect').classList.remove('act'); walk(c,BACK[i],300,function(){ arrived++; c.remove(); atJoin(); }); },500+n*350); }); },n*120); });
+        function finish(){ done++; if(done===passed){ busy=false; verdict(); } }
+        function pass(){ passed++; w.querySelector('.dcnt').textContent='bajarildi: '+passed+' marta'; var c=tok(); walk(c,[[490,150],[640,150]],300,function(){ w.querySelector('.tD rect').classList.add('act'); setTimeout(function(){ w.querySelector('.tD rect').classList.remove('act'); walk(c,[[640,150],[800,150]],250,function(){ c.remove(); finish(); }); },350); }); }
+        function atJoin(){
+          var J=split==='E'?'X':join;
+          w.querySelector('.g2w').textContent='keldi: '+arrived+' token';
+          if(J==='X'){ pass(); }
+          else if(J==='A'){ if(arrived===3) pass(); else if(arrived===need){ busy=false; w.querySelector('.g2 path').classList.add('dead'); out('bad','<b>:ik-taqiq: DEADLOCK!</b> AND birlashtiruvchi <b>3 ta</b> kiruvchi yo‘ldan token kutadi, lekin faqat '+need+' ta yo‘l faollashgan. Qolgan token hech qachon kelmaydi — jarayon nusxasi abadiy «osilib» qoladi. Yechim: XOR bilan tarmoqlangan bo‘lsa, XOR bilan birlashtiring.'); } }
+          else { if(arrived===need) pass(); }
+        }
+        function verdict(){
+          var J=split==='E'?'X':join;
+          if(passed>1) out('warn','<b>:ik-ogoh: Sinxronizatsiya yo‘q!</b> Birlashtiruvchi '+({X:'XOR'})[J]+' har bir kelgan tokenni kutmasdan o‘tkazdi, shuning uchun «Buyurtmani yakunlash» <b>'+passed+' marta</b> bajarildi — mijozga '+passed+' ta «buyurtma yakunlandi» xabari ketadi. Parallel (AND) yoki inklyuziv (OR) tarmoqni mos shlyuz bilan birlashtiring.');
+          else out('ok','<b>:ik-ok: To‘g‘ri ishladi.</b> Faollashgan yo‘llar: '+act.map(function(i){return (i+1)+'-yo‘l';}).join(', ')+'. Birlashtiruvchi '+(J==='A'?'barcha 3 tokenni kutib, bitta token chiqardi':J==='O'?'faqat faollashgan '+need+' ta yo‘lni kutib, bitta token chiqardi':'kelgan tokenni o‘tkazdi')+'; oxirgi vazifa 1 marta bajarildi.');
+        }
+      });
+    });
+    render();
+  })();
+  </script>
+  <div class="w-tf" data-title="Shlyuzlar: to‘g‘rimi?"><script type="application/json">
+  [{"s":"XOR shlyuzda bir nechta shart rost bo‘lsa, ularning hammasiga token yuboriladi.","a":false,"e":"XOR faqat bitta yo‘l tanlaydi — shartlar tartibida birinchi rost bo‘lganini. Bir nechta yo‘l kerak bo‘lsa — OR shlyuz."},
+   {"s":"AND birlashtiruvchi shlyuz barcha kiruvchi yo‘llardan token kelishini kutadi.","a":true,"e":"Bu sinxronizatsiya: hamma parallel ish tugamaguncha davom etilmaydi."},
+   {"s":"Hodisaga asoslangan shlyuzdan keyin oddiy vazifa (masalan, foydalanuvchi vazifasi) turishi mumkin.","a":false,"e":"Undan keyin faqat kutuvchi oraliq hodisalar yoki qabul qilish vazifalari turadi — ular «poyga» qiladi."},
+   {"s":"Shlyuz nomi savol bo‘ladi, qaror esa oldingi vazifada qabul qilinadi.","a":true,"e":"Masalan: vazifa «Skoringni hisoblash» → shlyuz «Skoring bali qanday?»."},
+   {"s":"OR birlashtiruvchi har doim barcha kiruvchi yo‘llarni kutadi.","a":false,"e":"OR join faqat shu jarayon nusxasida haqiqatan faollashgan yo‘llardan tokenlarni kutadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Oqimlar va bog‘lanishlar" data-sub="5.4-mavzu">
+  <h2>Oqimlar va jarayon elementlari o‘rtasidagi bog‘lanishlar</h2>
+  <p class="lead-p">Bog‘lovchi obyektlar diagrammaning «grammatik bog‘lovchilari». To‘rt turi bor va har birining <b>qat’iy ulanish qoidalari</b> mavjud.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 200" role="img" aria-label="Bog‘lovchi obyektlar turlari">
+      <style>
+        .m05f-l{fill:none;stroke:var(--text);stroke-width:1.8}
+        .m05f-t{fill:var(--text);font:600 13px var(--f-body)}
+        .m05f-m{fill:var(--muted);font:12px var(--f-body)}
+      </style>
+      <defs><marker id="m05f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+      <marker id="m05f-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+      <marker id="m05f-op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="var(--text)" stroke-width="1.5"/></marker></defs>
+      <line class="m05f-l" x1="20" y1="24" x2="200" y2="24" marker-end="url(#m05f-ar)"/><text class="m05f-t" x="220" y="20">Ketma-ketlik oqimi</text><text class="m05f-m" x="220" y="36">bir hovuz ichida bajarilish tartibi</text>
+      <line class="m05f-l" x1="34" y1="64" x2="200" y2="64" marker-end="url(#m05f-ar)"/><path d="M34 64l-10-7l-10 7l10 7z" fill="var(--bg)" stroke="var(--text)" stroke-width="1.4" transform="translate(10 0)"/><text class="m05f-t" x="220" y="60">Shartli oqim</text><text class="m05f-m" x="220" y="76">faoliyatdan chiquvchi, shart bilan (boshida kichik romb)</text>
+      <line class="m05f-l" x1="20" y1="104" x2="200" y2="104" marker-end="url(#m05f-ar)"/><line x1="30" y1="96" x2="40" y2="112" stroke="var(--text)" stroke-width="2"/><text class="m05f-t" x="220" y="100">Standart (default) oqim</text><text class="m05f-m" x="220" y="116">boshqa shartlar bajarilmasa (boshida qiya chiziqcha)</text>
+      <circle cx="24" cy="144" r="5" fill="var(--bg)" stroke="var(--text)" stroke-width="1.5"/><line class="m05f-l" x1="30" y1="144" x2="200" y2="144" stroke-dasharray="8 5" marker-end="url(#m05f-ho)"/><text class="m05f-t" x="220" y="140">Xabar oqimi</text><text class="m05f-m" x="220" y="156">turli hovuzlar orasida</text>
+      <line class="m05f-l" x1="560" y1="24" x2="740" y2="24" stroke-dasharray="2 5" stroke-linecap="round"/><text class="m05f-t" x="760" y="20">Assotsiatsiya</text><text class="m05f-m" x="760" y="36">izoh, artefakt</text>
+      <line class="m05f-l" x1="560" y1="64" x2="740" y2="64" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#m05f-op)"/><text class="m05f-t" x="760" y="60">Ma’lumot</text><text class="m05f-m" x="760" y="76">assotsiatsiyasi</text>
+      <text class="m05f-m" x="560" y="120">Ma’lumot assotsiatsiyasi yo‘nalishi:</text><text class="m05f-m" x="560" y="138">ma’lumot → vazifa = kirish (o‘qiydi),</text><text class="m05f-m" x="560" y="156">vazifa → ma’lumot = chiqish (yozadi)</text>
+    </svg>
+    <figcaption><b>5.2-rasm.</b> BPMN 2.0 dagi bog‘lovchi obyektlar</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">5.4-jadval. Bog‘lanish qoidalari</div>
+  <table><thead><tr><th>Bog‘lovchi</th><th>Qayerdan → qayerga</th><th>Taqiqlar</th></tr></thead><tbody>
+    <tr><td>Ketma-ketlik oqimi</td><td>Hodisa, faoliyat, shlyuz → hodisa, faoliyat, shlyuz (bitta hovuz ichida)</td><td>Hovuz chegarasidan o‘tmaydi; boshlang‘ich hodisaga kirmaydi; yakuniy hodisadan chiqmaydi; chegara hodisasiga kirmaydi</td></tr>
+    <tr><td>Xabar oqimi</td><td>Hovuz, faoliyat, yuboruvchi hodisa → boshqa hovuzdagi hovuz, faoliyat, kutuvchi hodisa</td><td>Bir hovuz ichida bo‘lmaydi; shlyuzga ulanmaydi</td></tr>
+    <tr><td>Assotsiatsiya</td><td>Artefakt (izoh) ↔ istalgan element; kompensatsiya hodisasi → kompensatsiya faoliyati</td><td>Oqim tartibini bildirmaydi</td></tr>
+    <tr><td>Ma’lumot assotsiatsiyasi</td><td>Ma’lumot obyekti/ombori ↔ faoliyat yoki hodisa</td><td>Shlyuzga ulanmaydi (shlyuz ma’lumot «iste’mol qilmaydi»)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Yashirin (implicit) tarmoqlash</span><p>Vazifadan shlyuzsiz ikkita oddiy ketma-ketlik oqimi chiqsa — bu <b>parallel</b> tarmoqlash (yashirin AND). Vazifaga ikkita oqim kirsa — bu <b>XOR birlashtirish</b> (har kelgan token vazifani alohida ishga tushiradi). Standart bunga ruxsat beradi, lekin o‘qilishi qiyin — aniq shlyuz chizish tavsiya etiladi.</p></div>
+
+  <h3>Laboratoriya: bog‘lanish validatori</h3>
+  <p>Manba, manzil va bog‘lovchi turini tanlang — validator BPMN 2.0 qoidalari bo‘yicha ulanish to‘g‘ri yoki noto‘g‘ri ekanini aytadi. Topshiriq: kamida <b>3 ta to‘g‘ri</b> va <b>3 ta noto‘g‘ri</b> ulanish topib, sababini tushuning.</p>
+  <div class="card" id="m05-flow">
+    <style>
+      #m05-flow .fv-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+      @media (max-width:700px){#m05-flow .fv-g{grid-template-columns:1fr}}
+      #m05-flow select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:.88rem var(--f-body)}
+      #m05-flow label{font-size:.82rem;color:var(--text-2)}
+      #m05-flow .fv-out{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:56px}
+      #m05-flow .fv-out.ok{border-color:var(--ok)} #m05-flow .fv-out.bad{border-color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-havola: Bu ulanish mumkinmi?</h4>
+    <p style="margin:0 0 8px;font-size:.9rem;color:var(--text-2)">Kontekst: «Uzum Market» va «Payme» — ikki hovuz.</p>
+    <div class="fv-g">
+      <div><label>Manba</label><select class="fv-s"></select></div>
+      <div><label>Bog‘lovchi</label><select class="fv-c"><option value="seq">Ketma-ketlik oqimi</option><option value="msg">Xabar oqimi</option><option value="as">Assotsiatsiya</option><option value="da">Ma’lumot assotsiatsiyasi</option></select></div>
+      <div><label>Manzil</label><select class="fv-t"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary fv-go" type="button">:ik-tekshir: Tekshirish</button><span class="chip fv-sc">To‘g‘ri: <b>0</b> · Noto‘g‘ri: <b>0</b></span></div>
+    <div class="fv-out">Elementlarni tanlab, «Tekshirish»ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-flow'); if(!w) return;
+    var E=[
+      ['t1','Uzum: vazifa «Buyurtmani tekshirish»','task','U'],
+      ['t2','Uzum: vazifa «To‘lov so‘rovini yuborish»','task','U'],
+      ['st','Uzum: boshlang‘ich hodisa «Buyurtma keldi»','start','U'],
+      ['en','Uzum: yakuniy hodisa «Buyurtma yakunlandi»','end','U'],
+      ['gw','Uzum: XOR shlyuz «To‘langanmi?»','gw','U'],
+      ['p1','Payme: vazifa «To‘lovni o‘tkazish»','task','P'],
+      ['pst','Payme: boshlang‘ich hodisa «So‘rov keldi»','start','P'],
+      ['pp','Payme hovuzining o‘zi (qora quti)','pool','P'],
+      ['do','Ma’lumot obyekti «Elektron chek»','data',''],
+      ['an','Matnli izoh «SLA: 15 daqiqa»','ann','']
+    ];
+    var s=w.querySelector('.fv-s'), t=w.querySelector('.fv-t'), c=w.querySelector('.fv-c'), out=w.querySelector('.fv-out'), sc=w.querySelector('.fv-sc'), good={}, bad={};
+    E.forEach(function(e,i){ s.add(new Option(e[1],i)); t.add(new Option(e[1],i)); }); t.selectedIndex=1;
+    var FLOW={task:1,start:1,end:1,gw:1};
+    function check(a,b,k){
+      if(a===b) return [0,'Element o‘ziga ulanmaydi. Takrorlash kerak bo‘lsa, vazifaga sikl belgisi (loop) qo‘yiladi yoki oldinga XOR shlyuz orqali qaytiladi.'];
+      if(k==='seq'){
+        if(!FLOW[a[2]]||!FLOW[b[2]]) return [0,'Ketma-ketlik oqimi faqat oqim obyektlarini (hodisa, faoliyat, shlyuz) bog‘laydi. Ma’lumot, izoh yoki hovuzga ulanmaydi.'];
+        if(a[3]!==b[3]) return [0,'Ketma-ketlik oqimi <b>hovuz chegarasidan o‘tmaydi</b>. Uzum va Payme — alohida ishtirokchilar, ular faqat xabar oqimi bilan bog‘lanadi.'];
+        if(a[2]==='end') return [0,'Yakuniy hodisadan ketma-ketlik oqimi <b>chiqmaydi</b>.'];
+        if(b[2]==='start') return [0,'Boshlang‘ich hodisaga ketma-ketlik oqimi <b>kirmaydi</b>.'];
+        return [1,'To‘g‘ri: bitta hovuz ichida bajarilish tartibi.'+(a[2]==='gw'?' Shlyuzdan chiquvchi oqimga shart yorlig‘ini yozishni unutmang.':'')];
+      }
+      if(k==='msg'){
+        if(b[2]==='data'||a[2]==='data'||a[2]==='ann'||b[2]==='ann') return [0,'Xabar oqimi ma’lumot obyekti yoki izohga ulanmaydi.'];
+        if(!a[3]||!b[3]||a[3]===b[3]) return [0,'Xabar oqimi <b>faqat turli hovuzlar</b> orasida bo‘ladi. Bir hovuz ichida — ketma-ketlik oqimi.'];
+        if(a[2]==='gw'||b[2]==='gw') return [0,'Shlyuz xabar yubormaydi va qabul qilmaydi — xabar oqimi unga ulanmaydi. Xabarni oldingi yoki keyingi vazifa/hodisa yuboradi.'];
+        if(a[2]==='start') return [0,'Boshlang‘ich hodisa — doim kutuvchi; u xabar <b>yubora olmaydi</b>, faqat qabul qiladi.'];
+        if(b[2]==='end') return [0,'Yakuniy hodisa — doim yuboruvchi; unga xabar <b>kira olmaydi</b>.'];
+        return [1,'To‘g‘ri: ikki ishtirokchi o‘rtasidagi xabar almashinuvi.'+(b[2]==='start'?' Payme jarayonini aynan shu xabar boshlaydi (xabar boshlang‘ich hodisasi).':'')];
+      }
+      if(k==='as'){
+        if(a[2]==='ann'||b[2]==='ann') return [1,'To‘g‘ri: izoh istalgan elementga assotsiatsiya bilan bog‘lanadi. U jarayon bajarilishiga ta’sir qilmaydi.'];
+        return [0,'Ikki oqim obyekti orasidagi assotsiatsiya tartibni bildirmaydi — bu yerda ketma-ketlik yoki xabar oqimi kerak. (Istisno: kompensatsiya chegara hodisasi → kompensatsiya faoliyati.)'];
+      }
+      if(k==='da'){
+        var d=a[2]==='data'?b:b[2]==='data'?a:null;
+        if(!d) return [0,'Ma’lumot assotsiatsiyasining bir uchi ma’lumot obyekti yoki ombori bo‘lishi kerak.'];
+        if(d[2]==='gw') return [0,'Shlyuz ma’lumotni o‘qimaydi va yozmaydi — ma’lumot assotsiatsiyasi unga ulanmaydi. Ma’lumotni shlyuzdan oldingi vazifaga ulang.'];
+        if(d[2]==='ann'||d[2]==='pool') return [0,'Ma’lumot obyekti faoliyat yoki hodisaga ulanadi, izoh yoki hovuzga emas.'];
+        if(d[2]==='start'&&b[2]==='data') return [1,'To‘g‘ri: kutuvchi hodisa ma’lumot chiqaradi (masalan, kelgan xabar mazmuni).'];
+        if(d[2]==='start') return [0,'Boshlang‘ich hodisa kutuvchi — u ma’lumotni faqat chiqaradi, kirish sifatida olmaydi.'];
+        if(d[2]==='end'&&a[2]==='data') return [1,'To‘g‘ri: yuboruvchi hodisa ma’lumotni kirish sifatida oladi (yuboriladigan xabar mazmuni).'];
+        if(d[2]==='end') return [0,'Yakuniy (yuboruvchi) hodisa ma’lumotni kirish sifatida oladi, chiqarmaydi.'];
+        return [1,'To‘g‘ri: '+(a[2]==='data'?'vazifa ma’lumotni <b>o‘qiydi</b> (kirish).':'vazifa ma’lumotni <b>yaratadi/yozadi</b> (chiqish).')];
+      }
+    }
+    w.querySelector('.fv-go').addEventListener('click',function(){
+      var a=E[+s.value], b=E[+t.value], k=c.value, r=check(a,b,k), key=a[0]+k+b[0];
+      if(r[0]) good[key]=1; else bad[key]=1;
+      out.className='fv-out '+(r[0]?'ok':'bad'); out.innerHTML='<b>'+(r[0]?'✓ Ruxsat etilgan.':'✕ BPMN qoidasi buziladi.')+'</b> '+r[1];
+      var g=Object.keys(good).length, b2=Object.keys(bad).length;
+      sc.innerHTML='To‘g‘ri: <b>'+g+'</b> · Noto‘g‘ri: <b>'+b2+'</b>'+(g>=3&&b2>=3?' · :ik-kubok: topshiriq bajarildi':'');
+    });
+  })();
+  </script>
+  <div class="w-order" data-title="Kredit jarayonida token yo‘li" data-desc="Bank kredit jarayonida token qaysi tartibda elementlardan o‘tadi? Tartibga keltiring."><script type="application/json">
+  ["Xabar boshlang‘ich hodisasi «Ariza keldi»","Foydalanuvchi vazifasi «Hujjatlarni tekshirish»","Parallel shlyuz (tarmoqlash): KATM so‘rovi va daromad tekshiruvi","Parallel shlyuz (birlashtirish): ikkala tekshiruv tugadi","Biznes qoidasi vazifasi «Skoringni hisoblash»","XOR shlyuz «Skoring bali qanday?»","Yuborish vazifasi «Qaror xabarini yuborish»","Yakuniy hodisa «Ariza ko‘rib chiqildi»"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>XOR bilan tarmoqlab, AND bilan birlashtirish</td><td>Deadlock: AND kelmaydigan tokenni kutadi</td><td>XOR → XOR, AND → AND, OR → OR</td></tr>
+    <tr><td>AND bilan tarmoqlab, XOR bilan birlashtirish (yoki shlyuzsiz)</td><td>Keyingi vazifa bir necha marta bajariladi</td><td>Parallel yo‘llarni AND bilan yig‘ish</td></tr>
+    <tr><td>XOR/OR da standart oqim yo‘q</td><td>Hech bir shart rost bo‘lmasa — istisno</td><td>«Aks holda» yo‘lini standart oqim qilib belgilash</td></tr>
+    <tr><td>Taymerni yakuniy hodisa qilish</td><td>Standartda yo‘q belgi</td><td>Taymer — boshlang‘ich, oraliq kutuvchi yoki chegara</td></tr>
+    <tr><td>Hodisaga asoslangan shlyuzdan keyin foydalanuvchi vazifasi</td><td>Poyga ma’nosiz: vazifa «sodir bo‘lmaydi»</td><td>Kutuvchi hodisalar yoki qabul qilish vazifalari</td></tr>
+    <tr><td>Bitta yakuniy hodisa barcha yo‘llar uchun</td><td>Natijalar farqlanmaydi (muvaffaqiyat va rad etish bitta)</td><td>Har bir natija uchun nomlangan yakuniy hodisa</td></tr>
+    <tr><td>Oddiy yakun o‘rniga terminatsiya «har ehtimolga»</td><td>Parallel ishlar (masalan, chek yuborish) kutilmaganda to‘xtaydi</td><td>Terminatsiyani faqat haqiqatan «hammasini to‘xtat» kerak bo‘lganda</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Hodisa = joylashuv (ingichka/ikki chiziqli/qalin) × trigger (belgi) × yo‘nalish (bo‘sh — kutadi, to‘la — yuboradi).</li>
+    <li>Chegara hodisasi: yaxlit — faoliyatni to‘xtatadi, shtrix — parallel yo‘l ochadi.</li>
+    <li>Vazifa turlari: foydalanuvchi, qo‘lda, xizmat, skript, yuborish, qabul qilish, biznes qoidasi.</li>
+    <li>Kichik jarayonlar: ichki, hodisa kichik jarayoni (nuqtali), tranzaksiya (ikki chiziqli), chaqiruv (qalin).</li>
+    <li>XOR — bitta yo‘l, AND — hammasi, OR — bir yoki bir nechta, hodisaga asoslangan — birinchi kelgan hodisa.</li>
+    <li>Ketma-ketlik oqimi — hovuz ichida, xabar oqimi — hovuzlar orasida; shlyuzga ma’lumot ulanmaydi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme to‘lovi</b>Hodisaga asoslangan shlyuz: to‘lov keldi / 15 daqiqa / bekor qilindi — birinchi kelgani g‘olib.</div>
+    <div><span class="e">:ik-bino:</span><b>Bank skoringi</b>KATM, daromad va xavfsizlik tekshiruvlari AND bilan parallel, AND bilan sinxron yig‘iladi.</div>
+    <div><span class="e">:ik-uy:</span><b>Mehmonxona broni</b>Bron + to‘lov + transfer — tranzaksiya: bittasi bekor bo‘lsa, qolganlari kompensatsiya qilinadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Yakuniy hodisa doim yuboruvchi (throw) hodisa hisoblanadi.","a":true,"e":"Yakuniy hodisa natijani «chiqaradi»; shuning uchun belgisi to‘ldirilgan."},
+   {"s":"Xato chegara hodisasi to‘xtatmaydigan (shtrix) bo‘lishi mumkin.","a":false,"e":"Xato har doim faoliyatni to‘xtatadi."},
+   {"s":"Chaqiruv faoliyati qalin chegara bilan chiziladi va global jarayonni chaqiradi.","a":true,"e":"Call activity — qayta ishlatiladigan jarayon yoki vazifani chaqiradi."},
+   {"s":"Bekor qilish hodisasini istalgan kichik jarayon chegarasiga qo‘yish mumkin.","a":false,"e":"Faqat tranzaksiya kichik jarayoni bilan ishlatiladi."},
+   {"s":"Signal hodisasi aniq bitta qabul qiluvchiga yuboriladi.","a":false,"e":"Aniq manzilga — xabar. Signal — keng eshittirish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Ikki chiziqli shtrix chegarali, ichida soat belgisi bo‘lgan doira vazifa chegarasida turibdi. Bu nima?","o":["To‘xtatmaydigan taymer chegara hodisasi","To‘xtatuvchi taymer chegara hodisasi","Taymer boshlang‘ich hodisasi","Taymer yakuniy hodisasi"],"a":0,"e":"Ikki chiziq — oraliq, shtrix — to‘xtatmaydigan, chegarada — boundary."},
+   {"q":"Qaysi trigger faqat yakuniy hodisa sifatida ishlatiladi?","o":["Terminatsiya","Xabar","Signal","Eskalatsiya"],"a":0,"e":"Terminatsiya faqat yakuniy hodisa."},
+   {"q":"Bajarib bo‘lingan to‘lovni qaytarish uchun qaysi mexanizm ishlatiladi?","o":["Kompensatsiya","Bog‘lovchi hodisa","Shartli hodisa","Eskalatsiya"],"a":0,"e":"Kompensatsiya bajarilgan ish natijasini qaytaradi."},
+   {"q":"Vazifa Click API’ni avtomatik chaqiradi. Bu qaysi vazifa turi?","o":["Xizmat vazifasi (Service)","Foydalanuvchi vazifasi (User)","Qo‘lda bajariladigan vazifa (Manual)","Qabul qilish vazifasi (Receive)"],"a":0,"e":"Avtomatik tizim/API chaqiruvi — service task."},
+   {"q":"Ichidagi ishlar «hammasi yoki hech biri» tamoyili bilan bajariladigan kichik jarayon:","o":["Tranzaksiya","Hodisa kichik jarayoni","Ad-hoc kichik jarayon","Chaqiruv faoliyati"],"a":0,"e":"Transaction — ikki chiziqli chegara; bekor bo‘lsa kompensatsiya."},
+   {"q":"AND bilan 3 ta yo‘lga tarmoqlangan oqim XOR bilan birlashtirildi. Natija?","o":["Keyingi vazifa 3 marta bajariladi","Deadlock","Keyingi vazifa 1 marta bajariladi","Xato chiqadi va jarayon to‘xtaydi"],"a":0,"e":"XOR join har kelgan tokenni kutmasdan o‘tkazadi."},
+   {"q":"XOR bilan tarmoqlangan oqim AND bilan birlashtirildi. Natija?","o":["Deadlock — jarayon to‘xtab qoladi","Hammasi to‘g‘ri ishlaydi","Vazifa ikki marta bajariladi","AND shartlarni qayta tekshiradi"],"a":0,"e":"AND barcha yo‘llardan token kutadi, lekin faqat bittasi faollashgan."},
+   {"q":"Hodisaga asoslangan shlyuzdan keyin nimalar turishi mumkin?","o":["Kutuvchi oraliq hodisalar yoki qabul qilish vazifalari","Istalgan vazifalar","Faqat yakuniy hodisalar","Faqat boshqa shlyuzlar"],"a":0,"e":"Ular «poyga» qiladi: qaysi biri birinchi sodir bo‘lsa, o‘sha yo‘l tanlanadi."},
+   {"q":"Qaysi ulanish BPMN qoidalariga ZID?","o":["Ikki hovuz orasidagi ketma-ketlik oqimi","Ikki hovuz orasidagi xabar oqimi","Izoh va vazifa orasidagi assotsiatsiya","Ma’lumot obyektidan vazifaga ma’lumot assotsiatsiyasi"],"a":0,"e":"Ketma-ketlik oqimi hovuz chegarasidan o‘tmaydi."},
+   {"q":"XOR shlyuzdan chiquvchi oqim boshidagi qiya chiziqcha nimani bildiradi?","o":["Standart (default) oqim","Shartli oqim","Xabar oqimi","Bekor qilingan oqim"],"a":0,"e":"Default flow — boshqa shartlar bajarilmaganda tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Hodisalar joylashuvi bo‘yicha qanday turlarga bo‘linadi va qanday chiziladi?</summary><p>Boshlang‘ich (ingichka chegara), oraliq (ikki chiziqli) va yakuniy (qalin chegara). Oraliq hodisalar oqim ichida yoki faoliyat chegarasida bo‘ladi.</p></details>
+    <details class="qa"><summary>Kutuvchi va yuboruvchi hodisalar qanday farqlanadi?</summary><p>Kutuvchi (catch) hodisa triggerni kutadi — belgisi bo‘sh; yuboruvchi (throw) triggerni chiqaradi — belgisi to‘ldirilgan. Boshlang‘ich hodisa doim kutuvchi, yakuniy — doim yuboruvchi.</p></details>
+    <details class="qa"><summary>To‘xtatuvchi va to‘xtatmaydigan chegara hodisalarining farqi nimada? Misol keltiring.</summary><p>To‘xtatuvchi (yaxlit) faoliyatni to‘xtatib, token yangi yo‘lga o‘tadi (15 daqiqada to‘lov kelmasa — bekor qilish). To‘xtatmaydigan (shtrix) faoliyat davom etadi, parallel yo‘l ochiladi (2 kun o‘tsa — rahbarga eslatma).</p></details>
+    <details class="qa"><summary>Xabar va signal hodisalarining farqi nimada?</summary><p>Xabar — aniq qabul qiluvchiga (nuqtadan nuqtaga), signal — keng eshittirish, uni istalgan jarayon ushlashi mumkin.</p></details>
+    <details class="qa"><summary>Vazifa turlarini sanab, har biriga misol keltiring.</summary><p>Foydalanuvchi (HEMIS’da tasdiqlash), qo‘lda (qadoqlash), xizmat (Click API), skript (chegirma hisoblash), yuborish (SMS), qabul qilish (bank javobi), biznes qoidasi (skoring jadvali).</p></details>
+    <details class="qa"><summary>Ichki kichik jarayon, tranzaksiya va chaqiruv faoliyati qanday farqlanadi?</summary><p>Ichki — ota jarayonning bir qismi; tranzaksiya — ikki chiziqli, «hammasi yoki hech biri»; chaqiruv faoliyati — qalin chegara, alohida global jarayonni qayta ishlatadi.</p></details>
+    <details class="qa"><summary>XOR, AND va OR shlyuzlarining tarmoqlash va birlashtirish semantikasini tushuntiring.</summary><p>XOR: bitta yo‘l / har bir token o‘tadi. AND: barcha yo‘llar / hammasini kutadi. OR: rost shartli yo‘llar / faollashganlarini kutadi.</p></details>
+    <details class="qa"><summary>Hodisaga asoslangan shlyuz qachon ishlatiladi?</summary><p>Jarayon bir nechta tashqi hodisadan qaysi biri birinchi sodir bo‘lishini kutganda: to‘lov keladimi, muddat o‘tadimi yoki mijoz bekor qiladimi.</p></details>
+    <details class="qa"><summary>Deadlock nima va u BPMN diagrammasida qanday paydo bo‘ladi?</summary><p>Birlashtiruvchi shlyuz hech qachon kelmaydigan tokenni kutishi. Odatda XOR/OR bilan tarmoqlab, AND bilan birlashtirilganda.</p></details>
+    <details class="qa"><summary>Ketma-ketlik oqimi va xabar oqimining ulanish qoidalarini ayting.</summary><p>Ketma-ketlik: bir hovuz ichida, boshlang‘ich hodisaga kirmaydi, yakuniydan chiqmaydi. Xabar: faqat turli hovuzlar orasida, shlyuzga ulanmaydi, boshlang‘ichdan chiqmaydi, yakuniyga kirmaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet-do‘kon uchun buyurtma, to‘lov va yetkazib berish jarayonlarini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu ma’ruza bo‘yicha loyihaning BPMN qismini bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi do‘kon uchun «Buyurtma → to‘lov → yetkazib berish» jarayonini hamkorlik diagrammasi ko‘rinishida chizing (kamida 2 ta hovuz).</li>
+    <li>Diagrammada kamida: 1 ta hodisaga asoslangan shlyuz (to‘lov / taymer / bekor qilish), 1 ta AND juftligi, 1 ta to‘xtatmaydigan chegara hodisasi, 1 ta xizmat va 1 ta foydalanuvchi vazifasi bo‘lsin.</li>
+    <li>Har bir shlyuz uchun tokenlar yo‘lini jadvalda tahlil qiling: qaysi holatda qaysi yo‘llar faollashadi, deadlock xavfi yo‘qligini isbotlang.</li>
+    <li>Xavfsizlik nuqtai nazaridan: qaysi vazifalarda to‘lov ma’lumotlari ishlatiladi va ularni kim (qaysi rol/servis) bajaradi — izohda ko‘rsating.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: elektronika buyurtmasi, Payme/Click to‘lovi, kuryer yetkazishi","Express24: restoran taomi buyurtmasi, onlayn to‘lov, 45 daqiqalik yetkazish SLA","Korzinka Go: oziq-ovqat buyurtmasi, mahsulot almashtirishga rozilik so‘rash","Kitob do‘koni: kitob buyurtmasi, oldindan to‘lov yoki naqd, BTS pochta orqali yetkazish","Gul do‘koni: aniq vaqtga yetkazish, kartochka matni, rasmli tasdiq","Dorixona: retseptli dori buyurtmasi, retseptni tekshirish, kuryer","Maishiy texnika: muddatli to‘lov (rassrochka) arizasi, bank tasdig‘i, o‘rnatish xizmati","Kiyim do‘koni: buyurtma, qaytarish (return) va pulni qaytarish jarayoni","Qurilish mollari: katta hajmli buyurtma, yuk mashinasi rejalashtirish","Elektron chiptalar: konsert chiptasi, 10 daqiqalik band qilish, QR-kod yuborish","Avtoehtiyot qismlar: buyurtma, omborda yo‘q bo‘lsa yetkazib beruvchidan so‘rash","Sovg‘a qutilari: ko‘p manzilga yetkazish, har bir manzil uchun parallel yetkazish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hodisa, vazifa va shlyuz turlari vaziyatga to‘g‘ri tanlangan</td><td>2</td></tr>
+    <tr><td>Shlyuzlar juftligi to‘g‘ri, deadlock va takroriy bajarilish yo‘q (token tahlili bilan)</td><td>1</td></tr>
+    <tr><td>Oqim va bog‘lanish qoidalari buzilmagan (hovuzlar, xabar oqimlari)</td><td>1</td></tr>
+    <tr><td>To‘lov ma’lumotlari va rollar bo‘yicha xavfsizlik izohi berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Hodisa — 3 o‘lchov</b>Joylashuv (chegara qalinligi), trigger (belgi), yo‘nalish (bo‘sh/to‘la).</div>
+    <div><b>13 trigger</b>Oddiy, xabar, taymer, xato, eskalatsiya, bekor qilish, kompensatsiya, shartli, bog‘lovchi, signal, terminatsiya, ko‘p, parallel ko‘p.</div>
+    <div><b>Chegara hodisalari</b>Yaxlit — to‘xtatadi; shtrix — parallel yo‘l. Muddatlar va istisnolar uchun asosiy vosita.</div>
+    <div><b>Vazifa turlari</b>Kim/nima bajaradi: inson, inson+dastur, xizmat, skript, xabar, qoida.</div>
+    <div><b>Kichik jarayonlar</b>Ichki, hodisa k.j., tranzaksiya, chaqiruv faoliyati — murakkablikni boshqarish.</div>
+    <div><b>Shlyuzlar</b>XOR — bitta, AND — hammasi, OR — bir nechta, hodisaga asoslangan — birinchi kelgan.</div>
+    <div><b>Juftlik qoidasi</b>Qanday tarmoqlansa, shunday birlashtiriladi — aks holda deadlock yoki takror.</div>
+    <div><b>Bog‘lanishlar</b>Ketma-ketlik — hovuz ichida; xabar — hovuzlar orasida; ma’lumot shlyuzga ulanmaydi.</div>
+  </div>
+</section>

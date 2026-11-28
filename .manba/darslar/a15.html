@@ -1,0 +1,874 @@
+<!--meta
+{
+  "lead": "Bugun qog‘ozdagi BPMN diagramma jonlanadi: restoran buyurtmasi jarayonini to‘liq web-ilova sifatida yig‘asiz — menyu, buyurtma formasi, brauzer va server validatsiyasi, fetch orqali yuborish, buyurtma holatini kuzatish sahifasi. Backend’ni Python Flask’da yozasiz, frontend vazifalarini esa shu sahifadagi muharrirlarda avtomatik tekshiruv bilan bajarasiz. Bonus: DevTools Network emulyatorida sekin tarmoq, server xatosi va «ikki marta bosish» ilovangizni qanday sindirishini ko‘rasiz.",
+  "goals": [
+    "BPMN jarayonini ekranlar, API endpoint’lari va holatlar ro‘yxatiga ajrata olasiz",
+    "Flask’da JSON API (GET, POST, PATCH) yozib, server tomonida validatsiya va holatlar mashinasini amalga oshira olasiz",
+    "HTML formasini atributli validatsiya bilan tuzib, JS’da maydonlarni tekshira olasiz",
+    "fetch() bilan buyurtmani yuborib, javob kodlariga (201, 422, 500) mos reaksiya qila olasiz",
+    "buyurtma holati sahifasini (timeline) server ma’lumoti asosida chiza olasiz",
+    "takroriy yuborish, sekin tarmoq va XSS kabi xavflardan himoyalangan interfeys yarata olasiz"
+  ],
+  "z": "BPMN → ishlaydigan ilova",
+  "pyto": "Ishni doim <b>serverdan</b> boshlang: avval API’ni curl yoki Postman bilan tekshiring, keyin interfeysni ulang. API to‘g‘ri ishlasa, frontend xatosini topish ikki barobar osonlashadi."
+}
+-->
+<div class="hook"><b class="q">Nega «Buyurtma berish» tugmasini ikki marta bosgan mijoz ikki xil osh oladi?</b><p>Chunki tarmoq sekin edi, birinchi bosishdan keyin hech narsa o‘zgarmadi, mijoz yana bosdi — va server ikkita alohida <code>POST</code> oldi. Bu kichik «UX xatosi» emas: kuryer ikki marta boradi, kartadan ikki marta pul yechiladi, restoran ikki porsiya tayyorlaydi. Bugungi laboratoriyada siz jarayonni web-ilovaga aylantirasiz va uni aynan shunday real hayot muammolaridan himoyalaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Marshrut (route)","d":"URL va metodni funksiyaga bog‘lash. Flask’da: <code>@app.post(\"/api/orders\")</code>."},
+   {"t":"JSON API","d":"Server HTML emas, JSON qaytaradigan endpoint’lar to‘plami. Frontend uni fetch bilan chaqiradi."},
+   {"t":"submit hodisasi","d":"Forma yuborilganda ishga tushadi. <code>e.preventDefault()</code> sahifa qayta yuklanishini to‘xtatadi."},
+   {"t":"Validatsiya","d":"Kiritilgan ma’lumotning to‘g‘riligini tekshirish: brauzerda (qulaylik) va serverda (majburiy)."},
+   {"t":"DOM","d":"Sahifaning JS orqali o‘zgartiriladigan daraxt modeli: <code>document.getElementById</code>, <code>textContent</code>."},
+   {"t":"Idempotentlik kaliti","d":"Har bir buyurtma urinishiga noyob ID (<code>Idempotency-Key</code>). Server takroriy so‘rovni tanib, yangi buyurtma yaratmaydi."},
+   {"t":"Timeline (holat lentasi)","d":"Buyurtma bosqichlarini ketma-ket ko‘rsatuvchi element: bajarilgan, joriy, kutilayotgan."},
+   {"t":"DevTools → Network","d":"Brauzerning ishlab chiquvchi panelidagi yorliq: har bir HTTP so‘rov, status, vaqt va tanani ko‘rsatadi; tarmoqni sekinlashtirish imkoni bor."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Restoran buyurtmasi biznes jarayonini (BPMN) web-ilova sifatida amalga oshirish: Flask’da JSON API va holatlar mashinasini, brauzerda buyurtma formasi, validatsiya, fetch orqali yuborish va holatni kuzatish sahifasini yaratish; ilovani takroriy yuborish, tarmoq xatolari va XSS’dan himoyalash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; zamonaviy brauzer (Chrome yoki Firefox, DevTools bilan); VS Code; Python 3.10+ va Flask (<code>pip install flask</code>); Postman yoki <code>curl</code>; ushbu sahifadagi muharrirlar. Ixtiyoriy: Docker (ilovani konteynerda ishga tushirish uchun).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va namunaviy topshiriqni o‘qing; BPMN → ekranlar → endpoint’lar jadvalini daftaringizga ko‘chiring.</li>
+    <li>Kompyuteringizda Flask loyihasini yarating, <code>app.py</code> ni ishga tushiring va API’ni curl/Postman bilan sinang (kamida 5 ta so‘rov: 201, 422, 400, 404, 409).</li>
+    <li>DevTools Network emulyatorida 4 ta ssenariyni bajaring va «yomon kod» bilan «to‘g‘ri kod» farqini yozib oling.</li>
+    <li>8 ta mustaqil topshiriqni bajaring (har biri avtomatik tekshiriladi), so‘ng Boss level’dagi to‘liq mini-ilovani yig‘ing.</li>
+    <li>Frontend kodingizni Flask loyihasining <code>static/</code> papkasiga joylab, haqiqiy server bilan ishlating; ekran rasmlarini oling.</li>
+    <li>Hisobot tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, BPMN diagramma va «BPMN element → ekran / endpoint» jadvali</li>
+    <li data-pts="1">Flask <code>app.py</code> kodi va 5 ta curl/Postman so‘rovi natijasi (status kodlari bilan ekran rasmlari)</li>
+    <li data-pts="1">Network emulyatori tajribalari: 4 ssenariy, yomon va to‘g‘ri kod natijalari jadvali</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss level kodi, tekshiruv natijalari ekran rasmlari</li>
+    <li data-pts="1">Xulosa: jarayonning qaysi qadamlari avtomatlashdi, qanday xavflar va qanday himoyalar qo‘llandi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Restoran buyurtmasi: BPMN dan web-ilovaga</div>
+  <table><thead><tr><th>BPMN elementi</th><th>Ekran / komponent</th><th>Endpoint</th><th>Holat</th></tr></thead><tbody>
+    <tr><td>Mijoz menyuni ko‘radi (user task)</td><td>Menyu sahifasi</td><td><code>GET /api/menu</code></td><td>—</td></tr>
+    <tr><td>Buyurtma beradi (start event)</td><td>Savat va forma</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
+    <tr><td>Validatsiya va narx (service task)</td><td>Serverdagi <code>tekshir()</code></td><td>(ichki)</td><td>—</td></tr>
+    <tr><td>Restoran qabul qiladi (user task)</td><td>Restoran paneli</td><td><code>PATCH /api/orders/{id}/status</code></td><td>qabul</td></tr>
+    <tr><td>Taom tayyor (user task)</td><td>Restoran paneli</td><td><code>PATCH …/status</code></td><td>tayyor</td></tr>
+    <tr><td>Kuryer olib ketdi / topshirdi</td><td>Kuryer ilovasi</td><td><code>PATCH …/status</code></td><td>yolda → yetkazildi</td></tr>
+    <tr><td>Mijoz holatni kuzatadi</td><td>Holat sahifasi (timeline)</td><td><code>GET /api/orders/{id}</code></td><td>—</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Frontend vazifalari</h4><p style="margin:0">Ma’lumotni qulay kiritish, darhol fikr-mulohaza (xato maydon yonida), yuklanish holati, tugmani bloklash, server javobini ko‘rsatish. <b>Hech narsaga «ishonmaydi»</b> — bu faqat qulaylik qatlami.</p></div>
+    <div class="card"><h4 style="margin-top:0">Backend vazifalari</h4><p style="margin:0">Qayta validatsiya, narxni bazadan hisoblash, holatlar mashinasi, idempotentlik, ruxsatlar, saqlash. <b>Haqiqat manbai</b> — server.</p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>e.preventDefault()</code> chaqirilmasa, forma yuborilganda sahifa qayta yuklanadi.","a":true,"e":"Brauzerning standart xatti-harakati — formani yuborib, yangi sahifaga o‘tish."},
+   {"s":"Narxni frontend hisoblab yuborsa, server uni qayta hisoblashi shart emas.","a":false,"e":"Mijoz narxni o‘zgartirib yuborishi mumkin. Server faqat taom ID va soniga ishonadi, narxni bazadan oladi."},
+   {"s":"Server 422 qaytarsa, frontend xatolarni foydalanuvchiga ko‘rsatishi kerak.","a":true,"e":"422 tanasida odatda xatolar ro‘yxati keladi."},
+   {"s":"Buyurtma holatini o‘zgartirish uchun <code>GET /api/orders/5?status=yolda</code> qulay va to‘g‘ri yo‘l.","a":false,"e":"GET holatni o‘zgartirmasligi kerak. PATCH ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Web-ilova orqali jarayon" data-sub="15.1-mavzu">
+  <h2>Web-ilova orqali biznes jarayonini amalga oshirish</h2>
+  <p class="lead-p">Namunaviy loyiha — «Oshxona24»: kichik restoranning onlayn buyurtma tizimi. Avval backend, keyin frontend, oxirida ularni bog‘lab sinaymiz.</p>
+
+  <h3>Namunaviy topshiriq. «Oshxona24» buyurtma tizimi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Loyiha tuzilmasi va muhit</div><p>Alohida papka, virtual muhit va Flask o‘rnatiladi. Frontend fayllari <code>static/</code> papkasida bo‘ladi — Flask ularni o‘zi tarqatadi.</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — loyihani tayyorlash</span></div><pre>C:\lab15&gt; python -m venv .venv
+C:\lab15&gt; .venv\Scripts\activate
+(.venv) C:\lab15&gt; pip install flask
+(.venv) C:\lab15&gt; mkdir static
+(.venv) C:\lab15&gt; code .
+<span class="tc">lab15/
+├── app.py            # backend: API + holatlar mashinasi
+└── static/
+    ├── index.html    # menyu, savat, forma, holat sahifasi
+    └── app.js        # fetch, validatsiya, DOM</span></pre></div></li>
+    <li><div class="st-title">Backend: API va biznes qoidalari</div><p>To‘rtta endpoint, validatsiya, narx serverda, idempotentlik kaliti va holatlar mashinasi. Ma’lumotlar soddalik uchun xotirada (keyingi qadamda — SQLite/PostgreSQL).</p>
+    <pre class="code"><span class="code-cap">app.py</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+
+app = Flask(__name__, static_folder=<span class="ts">"static"</span>, static_url_path=<span class="ts">""</span>)
+
+MENYU = {<span class="tn">1</span>: {<span class="ts">"nom"</span>: <span class="ts">"Osh"</span>, <span class="ts">"narx"</span>: <span class="tn">35000</span>}, <span class="tn">2</span>: {<span class="ts">"nom"</span>: <span class="ts">"Lag‘mon"</span>, <span class="ts">"narx"</span>: <span class="tn">30000</span>},
+         <span class="tn">3</span>: {<span class="ts">"nom"</span>: <span class="ts">"Somsa"</span>, <span class="ts">"narx"</span>: <span class="tn">8000</span>}, <span class="tn">4</span>: {<span class="ts">"nom"</span>: <span class="ts">"Choy"</span>, <span class="ts">"narx"</span>: <span class="tn">5000</span>}}
+BUYURTMALAR = {}
+KALITLAR = {}                                   <span class="tc"># Idempotency-Key -> buyurtma id</span>
+OTISH = {<span class="ts">"yangi"</span>: [<span class="ts">"qabul"</span>, <span class="ts">"bekor"</span>], <span class="ts">"qabul"</span>: [<span class="ts">"tayyor"</span>],
+         <span class="ts">"tayyor"</span>: [<span class="ts">"yolda"</span>], <span class="ts">"yolda"</span>: [<span class="ts">"yetkazildi"</span>]}
+
+<span class="tb">@app.get</span>(<span class="ts">"/"</span>)
+<span class="tk">def</span> <span class="tb">bosh</span>():
+    <span class="tk">return</span> app.send_static_file(<span class="ts">"index.html"</span>)
+
+<span class="tb">@app.get</span>(<span class="ts">"/api/menu"</span>)
+<span class="tk">def</span> <span class="tb">menyu</span>():
+    <span class="tk">return</span> jsonify([{<span class="ts">"id"</span>: k, **v} <span class="tk">for</span> k, v <span class="tk">in</span> MENYU.items()])
+
+<span class="tk">def</span> <span class="tb">tekshir</span>(d):
+    x = []
+    <span class="tk">if</span> <span class="tb">len</span>(<span class="tb">str</span>(d.get(<span class="ts">"ism"</span>, <span class="ts">""</span>)).strip()) &lt; <span class="tn">2</span>:
+        x.append(<span class="ts">"ism: kamida 2 ta belgi"</span>)
+    taomlar = d.get(<span class="ts">"taomlar"</span>)
+    <span class="tk">if not</span> <span class="tb">isinstance</span>(taomlar, <span class="tb">list</span>) <span class="tk">or not</span> taomlar:
+        x.append(<span class="ts">"taomlar: savat bo‘sh"</span>)
+    <span class="tk">else</span>:
+        <span class="tk">for</span> t <span class="tk">in</span> taomlar:
+            <span class="tk">if</span> t.get(<span class="ts">"id"</span>) <span class="tk">not in</span> MENYU:
+                x.append(<span class="ts">f"taomlar: noma’lum id {t.get('id')}"</span>)
+            <span class="tk">elif not</span> (<span class="tb">isinstance</span>(t.get(<span class="ts">"soni"</span>), <span class="tb">int</span>) <span class="tk">and</span> <span class="tn">1</span> &lt;= t[<span class="ts">"soni"</span>] &lt;= <span class="tn">10</span>):
+                x.append(<span class="ts">"taomlar: soni 1–10"</span>)
+    <span class="tk">return</span> x
+
+<span class="tb">@app.post</span>(<span class="ts">"/api/orders"</span>)
+<span class="tk">def</span> <span class="tb">yarat</span>():
+    d = request.get_json(silent=<span class="tk">True</span>)
+    <span class="tk">if not</span> <span class="tb">isinstance</span>(d, <span class="tb">dict</span>):
+        <span class="tk">return</span> jsonify(xato=<span class="ts">"JSON obyekt kutilgan"</span>), <span class="tn">400</span>
+    kalit = request.headers.get(<span class="ts">"Idempotency-Key"</span>)
+    <span class="tk">if</span> kalit <span class="tk">in</span> KALITLAR:                          <span class="tc"># takroriy so‘rov</span>
+        <span class="tk">return</span> jsonify(BUYURTMALAR[KALITLAR[kalit]]), <span class="tn">200</span>
+    xatolar = tekshir(d)
+    <span class="tk">if</span> xatolar:
+        <span class="tk">return</span> jsonify(xatolar=xatolar), <span class="tn">422</span>
+    jami = <span class="tb">sum</span>(MENYU[t[<span class="ts">"id"</span>]][<span class="ts">"narx"</span>] * t[<span class="ts">"soni"</span>] <span class="tk">for</span> t <span class="tk">in</span> d[<span class="ts">"taomlar"</span>])
+    yetkazish = <span class="tn">0</span> <span class="tk">if</span> jami &gt;= <span class="tn">100000</span> <span class="tk">else</span> <span class="tn">12000</span>
+    oid = <span class="tn">1001</span> + <span class="tb">len</span>(BUYURTMALAR)
+    BUYURTMALAR[oid] = {<span class="ts">"id"</span>: oid, <span class="ts">"ism"</span>: d[<span class="ts">"ism"</span>].strip(), <span class="ts">"taomlar"</span>: d[<span class="ts">"taomlar"</span>],
+                        <span class="ts">"jami"</span>: jami, <span class="ts">"yetkazish"</span>: yetkazish, <span class="ts">"status"</span>: <span class="ts">"yangi"</span>}
+    <span class="tk">if</span> kalit:
+        KALITLAR[kalit] = oid
+    <span class="tk">return</span> jsonify(BUYURTMALAR[oid]), <span class="tn">201</span>, {<span class="ts">"Location"</span>: <span class="ts">f"/api/orders/{oid}"</span>}
+
+<span class="tb">@app.get</span>(<span class="ts">"/api/orders/&lt;int:oid&gt;"</span>)
+<span class="tk">def</span> <span class="tb">olish</span>(oid):
+    b = BUYURTMALAR.get(oid)
+    <span class="tk">return</span> (jsonify(b), <span class="tn">200</span>) <span class="tk">if</span> b <span class="tk">else</span> (jsonify(xato=<span class="ts">"topilmadi"</span>), <span class="tn">404</span>)
+
+<span class="tb">@app.patch</span>(<span class="ts">"/api/orders/&lt;int:oid&gt;/status"</span>)
+<span class="tk">def</span> <span class="tb">holat</span>(oid):
+    b = BUYURTMALAR.get(oid)
+    <span class="tk">if not</span> b:
+        <span class="tk">return</span> jsonify(xato=<span class="ts">"topilmadi"</span>), <span class="tn">404</span>
+    yangi = (request.get_json(silent=<span class="tk">True</span>) <span class="tk">or</span> {}).get(<span class="ts">"status"</span>)
+    <span class="tk">if</span> yangi <span class="tk">not in</span> OTISH.get(b[<span class="ts">"status"</span>], []):
+        <span class="tk">return</span> jsonify(xato=<span class="ts">f"{b['status']} → {yangi} mumkin emas"</span>), <span class="tn">409</span>
+    b[<span class="ts">"status"</span>] = yangi
+    <span class="tk">return</span> jsonify(b), <span class="tn">200</span>
+
+<span class="tk">if</span> __name__ == <span class="ts">"__main__"</span>:
+    app.run(debug=<span class="tk">True</span>)                     <span class="tc"># http://127.0.0.1:5000</span></pre>
+    <div class="callout warn"><span class="ct">Xavfsizlik</span><p><code>debug=True</code> faqat o‘z kompyuteringizda! Debug rejimidagi Flask xato sahifasi interaktiv konsolni ochishi mumkin — internetga chiqarilgan serverda bu masofadan kod bajarishga yo‘l ochadi. Ishlab chiqarish (production) muhitida Gunicorn/Waitress kabi WSGI-server va Nginx orqasida ishlating.</p></div></li>
+    <li><div class="st-title">API’ni brauzersiz sinash</div><p>Server ishga tushgach (<code>python app.py</code>), ikkinchi terminalda so‘rovlar yuboring. Har birida status kodiga e’tibor bering (<code>-i</code> — sarlavhalarni ham ko‘rsatadi).</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — curl bilan sinov</span></div><pre>C:\lab15&gt; curl -i http://127.0.0.1:5000/api/menu
+HTTP/1.1 200 OK
+Content-Type: application/json
+[{"id":1,"narx":35000,"nom":"Osh"}, ...]
+
+C:\lab15&gt; curl -i -X POST http://127.0.0.1:5000/api/orders -H "Content-Type: application/json" -H "Idempotency-Key: t-001" -d "{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2}]}"
+HTTP/1.1 201 CREATED
+Location: /api/orders/1001
+{"id":1001,"jami":70000,"status":"yangi","yetkazish":12000, ...}
+
+C:\lab15&gt; curl -i -X POST http://127.0.0.1:5000/api/orders -H "Content-Type: application/json" -d "{\"ism\":\"A\",\"taomlar\":[]}"
+HTTP/1.1 422 UNPROCESSABLE ENTITY
+{"xatolar":["ism: kamida 2 ta belgi","taomlar: savat bo‘sh"]}
+
+C:\lab15&gt; curl -i -X PATCH http://127.0.0.1:5000/api/orders/1001/status -H "Content-Type: application/json" -d "{\"status\":\"yolda\"}"
+HTTP/1.1 409 CONFLICT
+{"xato":"yangi → yolda mumkin emas"}</pre></div>
+    <p>Diqqat: Flask (Werkzeug) status izohlarini katta harflarda yozadi va 422 uchun eski nom «UNPROCESSABLE ENTITY» ni ishlatadi — muhimi raqam, izoh matni emas.</p></li>
+    <li><div class="st-title">Frontend: forma, fetch, holat</div><p><code>static/index.html</code> da menyu ro‘yxati, savat, ism maydoni va holat bloki; <code>static/app.js</code> da quyidagi asosiy funksiya. Uni keyingi mustaqil topshiriqlarda bo‘laklab yozasiz.</p>
+    <pre class="code"><span class="code-cap">static/app.js (asosiy qism)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
+  <span class="tk">const</span> btn = document.getElementById(<span class="ts">"btn"</span>);
+  btn.disabled = <span class="tk">true</span>;                                   <span class="tc">// 1) ikki marta bosishga yo‘l yo‘q</span>
+  <span class="tk">const</span> kalit = crypto.randomUUID();                     <span class="tc">// 2) idempotentlik kaliti</span>
+  <span class="tk">try</span> {
+    <span class="tk">const</span> res = <span class="tk">await</span> <span class="tb">fetch</span>(<span class="ts">"/api/orders"</span>, {
+      method: <span class="ts">"POST"</span>,
+      headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span>, <span class="ts">"Idempotency-Key"</span>: kalit },
+      body: JSON.<span class="tb">stringify</span>({ ism, taomlar: savat })     <span class="tc">// 3) narx YUBORILMAYDI</span>
+    });
+    <span class="tk">const</span> data = <span class="tk">await</span> res.<span class="tb">json</span>();
+    <span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> <span class="tb">Error</span>((data.xatolar || [data.xato]).<span class="tb">join</span>(<span class="ts">"; "</span>));
+    <span class="tb">korsat</span>(data);                                       <span class="tc">// 4) textContent bilan</span>
+  } <span class="tk">catch</span> (e) {
+    document.getElementById(<span class="ts">"xato"</span>).textContent = e.message;
+  } <span class="tk">finally</span> {
+    btn.disabled = <span class="tk">false</span>;
+  }
+}</pre></li>
+    <li><div class="st-title">Bog‘lash va kuzatish</div><p>Brauzerda <code>http://127.0.0.1:5000</code> ni oching, F12 → Network → Fetch/XHR filtri. Buyurtma bering va <code>POST /api/orders</code> so‘rovining Headers, Payload va Response yorliqlarini ko‘ring. So‘ng Network’da «Slow 3G» rejimini yoqib, tugmani tez-tez bosib ko‘ring.</p></li>
+  </ol>
+
+  <h3>Tajriba: DevTools Network emulyatori</h3>
+  <p>Quyida kichik buyurtma ilovasi va uning «Network» paneli. Tarmoq va server sharoitini tanlang, kod versiyasini almashtiring va buyurtma bering. <b>Yomon kod</b> — tugmani bloklamaydi, <code>res.ok</code> ni tekshirmaydi va idempotentlik kalitini yubormaydi. Sekin tarmoqda tugmani 3 marta bosing va «Bazadagi buyurtmalar» soniga qarang; keyin xuddi shuni to‘g‘ri kod bilan takrorlang.</p>
+  <div class="card" id="a15-net">
+    <style>
+      #a15-net .ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+      @media (max-width:700px){#a15-net .ctl{grid-template-columns:1fr}}
+      #a15-net .ctl fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:0;font-size:.85rem}
+      #a15-net .ctl legend{font-weight:700;font-size:.8rem;color:var(--text-2)}
+      #a15-net .ctl label{display:block;cursor:pointer}
+      #a15-net .app{display:grid;grid-template-columns:240px 1fr;gap:12px}
+      @media (max-width:700px){#a15-net .app{grid-template-columns:1fr}}
+      #a15-net .ph{border:2px solid var(--line-2);border-radius:18px;padding:12px;background:var(--surface)}
+      #a15-net .ph h5{margin:0 0 8px;font:700 1rem var(--f-display);color:var(--accent)}
+      #a15-net .ph input,#a15-net .ph select{width:100%;box-sizing:border-box;margin:3px 0 8px;padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a15-net .ph button{width:100%}
+      #a15-net .ph button:disabled{opacity:.5;cursor:wait}
+      #a15-net .msg{min-height:42px;margin-top:8px;font-size:.84rem;font-weight:600}
+      #a15-net .msg.ok{color:var(--ok)} #a15-net .msg.no{color:var(--bad)} #a15-net .msg.wt{color:var(--info)}
+      #a15-net table{width:100%;border-collapse:collapse;font:.76rem var(--f-mono)}
+      #a15-net th,#a15-net td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+      #a15-net th{color:var(--text-2);font-weight:700}
+      #a15-net td.s2{color:var(--ok)} #a15-net td.s4{color:var(--warn)} #a15-net td.s5,#a15-net td.sf{color:var(--bad)} #a15-net td.sp{color:var(--info)}
+      #a15-net .nw{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:6px;max-height:230px;overflow:auto}
+      #a15-net .db{margin-top:8px;font-size:.88rem}
+      #a15-net .db b{font-family:var(--f-mono);color:var(--accent-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: DevTools Network emulyatori</h4>
+    <div class="ctl">
+      <fieldset><legend>Tarmoq</legend><label><input type="radio" name="a15n" value="fast" checked> Tez (≈120 ms)</label><label><input type="radio" name="a15n" value="slow"> Sekin 3G (≈2,5 s)</label><label><input type="radio" name="a15n" value="off"> Oflayn</label></fieldset>
+      <fieldset><legend>Server</legend><label><input type="radio" name="a15s" value="ok" checked> Normal</label><label><input type="radio" name="a15s" value="422"> Taom tugagan (422)</label><label><input type="radio" name="a15s" value="500"> Ichki xato (500)</label></fieldset>
+      <fieldset><legend>Frontend kodi</legend><label><input type="radio" name="a15k" value="good" checked> To‘g‘ri kod</label><label><input type="radio" name="a15k" value="bad"> Yomon kod</label><label style="color:var(--muted);font-size:.78rem">yomon: bloklash yo‘q, res.ok yo‘q, kalit yo‘q</label></fieldset>
+    </div>
+    <div class="app">
+      <div class="ph"><h5>Oshxona24</h5>
+        <label>Ism<input class="ism" value="Aziz"></label>
+        <label>Taom<select class="taom"><option value="1">Osh — 35 000</option><option value="2">Lag‘mon — 30 000</option><option value="3">Somsa — 8 000</option></select></label>
+        <label>Soni<input class="soni" type="number" value="2" min="1" max="10"></label>
+        <button class="btn sm primary go" type="button">Buyurtma berish</button>
+        <div class="msg"></div>
+      </div>
+      <div>
+        <div class="nw"><table><thead><tr><th>#</th><th>Metod</th><th>URL</th><th>Status</th><th>Vaqt</th><th>Izoh</th></tr></thead><tbody></tbody></table></div>
+        <div class="db">Bazadagi buyurtmalar: <b class="cnt">0</b> · <span class="lst" style="color:var(--muted)"></span></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm clr" type="button">Tozalash</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a15-net'); if(!w) return;
+    var Q=function(s){return w.querySelector(s);}, n=0, orders=[], keys={}, busy=false;
+    function v(name){ var r=w.querySelector('input[name='+name+']:checked'); return r?r.value:''; }
+    function row(m,u){ n++; var tr=document.createElement('tr'); tr.innerHTML='<td>'+n+'</td><td>'+m+'</td><td>'+u+'</td><td class="sp">(kutilmoqda)</td><td>…</td><td></td>'; Q('tbody').appendChild(tr); Q('.nw').scrollTop=1e6; return tr; }
+    function fin(tr,st,ms,iz){ var c=tr.children; c[3].textContent=st; c[3].className=st==='failed'?'sf':'s'+String(st)[0]; c[4].textContent=ms+' ms'; c[5].textContent=iz; }
+    function server(body,key){
+      var s=v('a15s'); if(s==='500') return {status:500,body:{xato:"Server ichki xatosi"},iz:"server xatosi"};
+      if(s==='422') return {status:422,body:{xatolar:["Bu taom tugagan"]},iz:"validatsiya"};
+      if(!body.ism||body.ism.trim().length<2) return {status:422,body:{xatolar:["ism: kamida 2 ta belgi"]},iz:"validatsiya"};
+      if(key&&keys[key]) return {status:200,body:keys[key],iz:"takroriy kalit — yangi buyurtma yaratilmadi"};
+      var o={id:1001+orders.length,status:"yangi"}; orders.push(o); if(key) keys[key]=o; draw();
+      return {status:201,body:o,iz:key?"yaratildi (kalit: "+key+")":"yaratildi (kalitsiz!)"};
+    }
+    function fakeFetch(body,key){
+      var tr=row('POST','/api/orders'), net=v('a15n'), t0=Date.now();
+      return new Promise(function(ok,no){
+        if(net==='off'){ setTimeout(function(){ fin(tr,'failed',Date.now()-t0,'net::ERR_INTERNET_DISCONNECTED'); no(new TypeError('Failed to fetch')); },300); return; }
+        setTimeout(function(){ var r=server(body,key); fin(tr,r.status,Date.now()-t0,r.iz);
+          ok({ok:r.status>=200&&r.status<300,status:r.status,json:function(){return Promise.resolve(r.body);}}); }, net==='slow'?2500:120);
+      });
+    }
+    function draw(){ Q('.cnt').textContent=orders.length; Q('.lst').textContent=orders.map(function(o){return '#'+o.id;}).join(', '); }
+    function msg(t,c){ var m=Q('.msg'); m.textContent=t; m.className='msg '+(c||''); }
+    function dat(){ return {ism:Q('.ism').value,taomlar:[{id:+Q('.taom').value,soni:+Q('.soni').value}]}; }
+    Q('.go').addEventListener('click',function(){
+      var d=dat(), b=Q('.go');
+      if(v('a15k')==='bad'){
+        msg('Yuborilmoqda…','wt');
+        fakeFetch(d,null).then(function(res){ return res.json().then(function(j){ msg('Buyurtma qabul qilindi! №'+(j.id||'undefined'),'ok'); }); })
+          .catch(function(){ msg('Yuborilmoqda…','wt'); });
+        return;
+      }
+      if(busy) return; busy=true; b.disabled=true; msg('Yuborilmoqda… (tugma bloklangan)','wt');
+      var key='k-'+Math.random().toString(36).slice(2,8);
+      fakeFetch(d,key).then(function(res){ return res.json().then(function(j){
+          if(!res.ok) throw new Error(res.status+': '+(j.xatolar?j.xatolar.join('; '):j.xato));
+          msg('Buyurtma №'+j.id+' qabul qilindi. Holati: '+j.status,'ok'); }); })
+        .catch(function(e){ msg(e instanceof TypeError?'Internet aloqasi yo‘q. Ulanishni tekshirib, qayta urinib ko‘ring.':'Xato '+e.message,'no'); })
+        .then(function(){ busy=false; b.disabled=false; });
+    });
+    Q('.clr').addEventListener('click',function(){ n=0; orders=[]; keys={}; Q('tbody').innerHTML=''; draw(); msg(''); });
+    draw();
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Emulyatorda nimani kuzatishingiz kerak (hisobotga kiriting)</div>
+  <table><thead><tr><th>Ssenariy</th><th>Yomon kod</th><th>To‘g‘ri kod</th></tr></thead><tbody>
+    <tr><td>Sekin 3G + 3 marta bosish</td><td>3 ta POST, bazada 3 ta buyurtma</td><td>1 ta POST (tugma bloklangan), 1 ta buyurtma</td></tr>
+    <tr><td>Server 500</td><td>«Qabul qilindi! №undefined» — yolg‘on muvaffaqiyat</td><td>«Xato 500: …» — foydalanuvchi haqiqatni ko‘radi</td></tr>
+    <tr><td>Taom tugagan (422)</td><td>Yana yolg‘on muvaffaqiyat</td><td>Server sababi ko‘rsatiladi</td></tr>
+    <tr><td>Oflayn</td><td>«Yuborilmoqda…» abadiy osilib qoladi</td><td>Tushunarli xabar, tugma qayta faollashadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"await’siz fetch","task":"<pre class=\"code\">const res = fetch(\"/api/menu\");\nconsole.log(res.status);</pre>","predict":{"q":"Konsolda nima chiqadi?","o":["200","undefined","Xato: fetch is not defined","[object Response]"],"a":1},"result":"<code>undefined</code>","why":"fetch Promise qaytaradi; Promise’da <code>status</code> xossasi yo‘q. <code>await fetch(…)</code> yoki <code>.then(res =&gt; …)</code> kerak.","more":"Bu async kodning eng ko‘p uchraydigan xatosi."},
+   {"t":"preventDefault unutildi","task":"<pre class=\"code\">form.addEventListener(\"submit\", e =&gt; {\n  yubor();          // fetch chaqiradi\n});</pre>","predict":{"q":"Tugma bosilganda nima bo‘ladi?","o":["Hammasi to‘g‘ri ishlaydi","Sahifa qayta yuklanadi va fetch natijasi yo‘qoladi","Forma umuman yuborilmaydi","Xato chiqadi"],"a":1},"result":"Sahifa qayta yuklanadi (yoki formaning action manziliga o‘tadi)","why":"Formaning standart xatti-harakati ishlaydi. Birinchi qatorda <code>e.preventDefault()</code> bo‘lishi kerak.","more":"DevTools Network’da so‘rov «(canceled)» bo‘lib qolishi mumkin."},
+   {"t":"Bo‘sh maydon songa","task":"<pre class=\"code\">// soni maydoni bo‘sh qoldirildi\nconst soni = Number(document.getElementById(\"soni\").value);\nconsole.log(soni, soni &gt;= 1);</pre>","predict":{"q":"Nima chiqadi?","o":["NaN false","0 false","undefined false","\"\" false"],"a":1},"result":"<code>0 false</code>","why":"<code>Number(\"\")</code> → 0. Bo‘sh qiymat jimgina 0 ga aylanadi; shuning uchun validatsiyada chegaralarni tekshiring (soni ≥ 1).","more":"<code>Number(\"abc\")</code> esa NaN beradi — <code>Number.isInteger</code> NaN ni ushlaydi, lekin 0 ni emas (Number.isInteger(0) — true), shuning uchun <code>soni &gt;= 1</code> tekshiruvi ham kerak."},
+   {"t":"innerHTML va foydalanuvchi ismi","task":"<pre class=\"code\">// ism: &lt;img src=x onerror=alert(1)&gt;\nholat.innerHTML = \"Rahmat, \" + ism;</pre>","predict":{"q":"Nima sodir bo‘ladi?","o":["Matn sifatida chiqadi","Brauzer rasm tegini yaratadi va onerror’dagi skript ishlaydi","Xato chiqadi, hech narsa ko‘rinmaydi","Brauzer avtomatik bloklaydi"],"a":1},"result":"Skript ishga tushadi — XSS","why":"innerHTML satrni HTML sifatida talqin qiladi. Foydalanuvchi ma’lumoti uchun <code>textContent</code>.","more":"Agar bu ism operator panelida ko‘rsatilsa, hujumchi operator sessiyasi nomidan amallar bajarishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida. Web topshiriqlarida funksiya nomlari aynan shartdagidek bo‘lsin — <b>Tekshirish</b> tugmasi ularni turli ma’lumotlar bilan chaqiradi. «Soxta server» qismiga tegmang.</p>
+
+  <div class="w-web" data-title="1. Buyurtma formasi (HTML validatsiya)" data-height="300" data-desc="form#buyurtma ichida: input#ism (required, minlength=2), input#tel (type=tel, pattern=&quot;\+998\d{9}&quot;, required), select#taom (bo‘sh birinchi option + kamida 3 ta taom), input#soni (type=number, min=1, max=10), textarea#izoh (maxlength=200), submit tugma. Har maydonga label.">
+  <script type="text/plain" class="html">
+<form id="buyurtma">
+  <!-- maydonlarni shu yerga qo‘shing -->
+</form>
+  </script>
+  <script type="application/json" class="talablar">[
+    {"sel":"form#buyurtma #ism[required][minlength='2']","nom":"#ism: required va minlength=2"},
+    {"sel":"form#buyurtma input#tel[type='tel'][pattern][required]","nom":"#tel: type=tel, pattern, required"},
+    {"js":"var p=document.getElementById('tel'); if(!p) return false; var r=new RegExp('^(?:'+p.getAttribute('pattern')+')$'); return r.test('+998901234567') && !r.test('901234567') && !r.test('+99890123456')","nom":"pattern +998 va aynan 9 raqamni talab qiladi"},
+    {"sel":"form#buyurtma select#taom option[value='']","nom":"#taom: bo‘sh «tanlang» varianti"},
+    {"js":"return document.querySelectorAll('#taom option:not([value=\"\"])').length>=3","nom":"#taom: kamida 3 ta taom"},
+    {"sel":"form#buyurtma input#soni[type='number'][min='1'][max='10']","nom":"#soni: number, 1–10"},
+    {"sel":"form#buyurtma textarea#izoh[maxlength='200']","nom":"#izoh: maxlength=200"},
+    {"sel":"form#buyurtma button[type='submit'], form#buyurtma input[type='submit']","nom":"submit tugmasi"},
+    {"js":"var ids=['ism','tel','taom','soni','izoh']; return ids.every(function(i){return document.querySelector('label[for=\"'+i+'\"]') || (document.getElementById(i) && document.getElementById(i).closest('label'));})","nom":"har bir maydonning label’i bor"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<form id="buyurtma">
+  <p><label for="ism">Ism</label> <input id="ism" required minlength="2"></p>
+  <p><label for="tel">Telefon</label> <input id="tel" type="tel" pattern="\+998\d{9}" placeholder="+998901234567" required></p>
+  <p><label for="taom">Taom</label>
+    <select id="taom" required>
+      <option value="">— tanlang —</option>
+      <option value="1">Osh</option>
+      <option value="2">Lag‘mon</option>
+      <option value="3">Somsa</option>
+    </select></p>
+  <p><label for="soni">Soni</label> <input id="soni" type="number" min="1" max="10" value="1"></p>
+  <p><label for="izoh">Izoh</label> <textarea id="izoh" maxlength="200"></textarea></p>
+  <button type="submit">Buyurtma berish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="2. Savat summasi" data-height="120" data-desc="function hisobla(savat) — savat: [{narx, soni}, …]. Qaytaradi: {jami, yetkazish, tolov}. jami — narx×soni yig‘indisi; yetkazish: savat bo‘sh bo‘lsa 0, jami ≥ 100000 bo‘lsa 0 (bepul), aks holda 12000; tolov = jami + yetkazish.">
+  <script type="text/plain" class="html">
+<p>hisobla([{narx:35000,soni:2},{narx:8000,soni:3}]) → <b id="n">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function hisobla(savat) {
+
+}
+document.getElementById("n").textContent = JSON.stringify(hisobla([{narx: 35000, soni: 2}, {narx: 8000, soni: 3}]));
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var r=window.hisobla([{narx:35000,soni:2},{narx:8000,soni:3}]); return r.jami===94000 && r.yetkazish===12000 && r.tolov===106000","nom":"94 000 → yetkazish 12 000, to‘lov 106 000"},
+    {"js":"var r=window.hisobla([{narx:35000,soni:2},{narx:30000,soni:1}]); return r.jami===100000 && r.yetkazish===0 && r.tolov===100000","nom":"aynan 100 000 → yetkazish bepul (chegara)"},
+    {"js":"var r=window.hisobla([]); return r.jami===0 && r.yetkazish===0 && r.tolov===0","nom":"bo‘sh savat → hammasi 0"},
+    {"js":"var r=window.hisobla([{narx:5000,soni:1}]); return r.tolov===17000","nom":"choy 5 000 → to‘lov 17 000"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+function hisobla(savat) {
+  const jami = savat.reduce((s, t) => s + t.narx * t.soni, 0);
+  const yetkazish = (jami === 0 || jami >= 100000) ? 0 : 12000;
+  return {jami: jami, yetkazish: yetkazish, tolov: jami + yetkazish};
+}
+document.getElementById("n").textContent = JSON.stringify(hisobla([{narx: 35000, soni: 2}, {narx: 8000, soni: 3}]));
+  </script></div>
+
+  <div class="w-web" data-title="3. Maydonlar bo‘yicha validatsiya" data-height="120" data-desc="function tekshir(d) — d: {ism, tel, taom, soni}. Xatolar obyektini qaytaradi: kalit — maydon nomi, qiymat — xabar. Qoidalar: ism (bo‘sh joylarsiz) kamida 2 belgi; tel — +998 va 9 raqam; taom — bo‘sh emas; soni — 1–10 oralig‘idagi butun son. Xato bo‘lmasa — bo‘sh obyekt {}.">
+  <script type="text/plain" class="html">
+<p>tekshir({ism:" A ", tel:"90 123", taom:"", soni:0}) → <b id="n">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function tekshir(d) {
+  const x = {};
+
+  return x;
+}
+document.getElementById("n").textContent = JSON.stringify(tekshir({ism: " A ", tel: "90 123", taom: "", soni: 0}));
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return Object.keys(window.tekshir({ism:'Aziz',tel:'+998901234567',taom:'1',soni:2})).length===0","nom":"to‘g‘ri ma’lumot → {}"},
+    {"js":"var x=window.tekshir({ism:' A ',tel:'90 123',taom:'',soni:0}); return ['ism','tel','taom','soni'].every(function(k){return typeof x[k]==='string' && x[k].length>0;})","nom":"4 ta xato — har biri o‘z kaliti bilan"},
+    {"js":"var t=window.tekshir; return !('soni' in t({ism:'Aziz',tel:'+998901234567',taom:'1',soni:10})) && ('soni' in t({ism:'Aziz',tel:'+998901234567',taom:'1',soni:11})) && ('soni' in t({ism:'Aziz',tel:'+998901234567',taom:'1',soni:2.5}))","nom":"soni: 10 — ha, 11 va 2.5 — yo‘q"},
+    {"js":"var t=window.tekshir; return ('tel' in t({ism:'Aziz',tel:'+998 90 123 45 67',taom:'1',soni:1})) && !('ism' in t({ism:'  Al ',tel:'+998901234567',taom:'1',soni:1}))","nom":"tel bo‘sh joylarsiz; ism trim qilinadi"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+function tekshir(d) {
+  const x = {};
+  if (String(d.ism || "").trim().length < 2) x.ism = "Ism kamida 2 ta belgi";
+  if (!/^\+998\d{9}$/.test(d.tel || "")) x.tel = "Telefon: +998XXXXXXXXX";
+  if (!d.taom) x.taom = "Taom tanlanmagan";
+  if (!(Number.isInteger(d.soni) && d.soni >= 1 && d.soni <= 10)) x.soni = "Soni 1–10";
+  return x;
+}
+document.getElementById("n").textContent = JSON.stringify(tekshir({ism: " A ", tel: "90 123", taom: "", soni: 0}));
+  </script></div>
+
+  <div class="w-web" data-title="4. Xavfsiz yuborish: fetch + bloklash + kalit" data-height="150" data-desc="function yubor(d): darhol #btn ni bloklasin (disabled) va #holat ga «Yuborilmoqda…» yozsin; fetch bilan POST /api/orders yuborsin — sarlavhalarda Content-Type: application/json va bo‘sh bo‘lmagan Idempotency-Key, tana — JSON.stringify(d). Javob ok bo‘lsa #holat: «Qabul qilindi: №ID», aks holda «Xato: …». Oxirida tugma qayta faollashsin.">
+  <script type="text/plain" class="html">
+<button id="btn" onclick="yubor({ism:'Aziz', taomlar:[{id:1, soni:2}]})">Buyurtma berish</button>
+<p id="holat"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  let h = opt.headers || {};
+  if (h instanceof Headers) h = Object.fromEntries(h.entries());
+  window.__log.push({url: url, method: opt.method || "GET", headers: h, body: opt.body});
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify({id: 1001, status: "yangi"}),
+    {status: 201, headers: {"Content-Type": "application/json"}})), 600));
+};
+// ===== Sizning kodingiz =====
+function yubor(d) {
+
+}
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"window.yubor({ism:'Aziz',taomlar:[{id:1,soni:2}]}); return document.getElementById('btn').disabled===true","nom":"chaqirilganda tugma darhol bloklanadi"},
+    {"js":"return /Yuborilmoqda/.test(document.getElementById('holat').textContent)","nom":"#holat: «Yuborilmoqda…»"},
+    {"js":"var x=window.__log[window.__log.length-1]; return !!x && x.method==='POST' && x.url==='/api/orders'","nom":"POST /api/orders yuborildi"},
+    {"js":"var x=window.__log[window.__log.length-1]; if(!x) return false; var h={}; Object.keys(x.headers).forEach(function(k){h[k.toLowerCase()]=x.headers[k];}); return /application\\/json/.test(h['content-type']||'') && String(h['idempotency-key']||'').length>0","nom":"Content-Type va Idempotency-Key sarlavhalari"},
+    {"js":"var x=window.__log[window.__log.length-1]; return !!x && JSON.parse(x.body).taomlar[0].soni===2","nom":"tana — JSON.stringify(d)"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  let h = opt.headers || {};
+  if (h instanceof Headers) h = Object.fromEntries(h.entries());
+  window.__log.push({url: url, method: opt.method || "GET", headers: h, body: opt.body});
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify({id: 1001, status: "yangi"}),
+    {status: 201, headers: {"Content-Type": "application/json"}})), 600));
+};
+// ===== Yechim =====
+function yubor(d) {
+  const btn = document.getElementById("btn");
+  const holat = document.getElementById("holat");
+  btn.disabled = true;
+  holat.textContent = "Yuborilmoqda…";
+  const kalit = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  return fetch("/api/orders", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Idempotency-Key": kalit},
+    body: JSON.stringify(d)
+  })
+    .then(res => res.json().then(j => {
+      holat.textContent = res.ok ? "Qabul qilindi: №" + j.id : "Xato: " + (j.xatolar || [j.xato]).join("; ");
+    }))
+    .catch(() => { holat.textContent = "Xato: tarmoq bilan aloqa yo‘q"; })
+    .finally(() => { btn.disabled = false; });
+}
+  </script></div>
+
+  <div class="w-web" data-title="5. Holat lentasi (timeline)" data-height="200" data-desc="function timeline(holat) — ol#tl ichini tozalab, BOSQICH dagi har bir bosqich uchun li yaratsin (matni — NOMLAR dan). Joriy bosqichdan oldingilari class=&quot;done&quot;, joriysi class=&quot;cur&quot;, keyingilari classsiz. holat === &quot;bekor&quot; bo‘lsa — faqat bitta li class=&quot;bekor&quot;, matni «Buyurtma bekor qilindi».">
+  <script type="text/plain" class="html">
+<ol id="tl"></ol>
+<button onclick="timeline('qabul')">qabul</button>
+<button onclick="timeline('yolda')">yolda</button>
+<button onclick="timeline('bekor')">bekor</button>
+  </script>
+  <script type="text/plain" class="css">
+#tl li { color: #999; }
+#tl li.done { color: #059669; }
+#tl li.cur { color: #EA580C; font-weight: bold; }
+#tl li.bekor { color: #DC2626; }
+  </script>
+  <script type="text/plain" class="js">
+const BOSQICH = ["yangi", "qabul", "tayyor", "yolda", "yetkazildi"];
+const NOMLAR = {yangi: "Yangi", qabul: "Qabul qilindi", tayyor: "Tayyor", yolda: "Yo‘lda", yetkazildi: "Yetkazildi"};
+
+function timeline(holat) {
+
+}
+timeline("tayyor");
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"window.timeline('tayyor'); var l=document.querySelectorAll('#tl li'); return l.length===5","nom":"5 ta bosqich chiziladi"},
+    {"js":"window.timeline('tayyor'); var l=document.querySelectorAll('#tl li'); return l[0].className==='done' && l[1].className==='done' && l[2].className==='cur' && l[3].className==='' && l[4].className===''","nom":"tayyor: 2 ta done, 1 ta cur, 2 ta bo‘sh"},
+    {"js":"window.timeline('yangi'); window.timeline('yetkazildi'); var l=document.querySelectorAll('#tl li'); return l.length===5 && l[4].className==='cur' && l[4].textContent==='Yetkazildi' && document.querySelectorAll('#tl li.done').length===4","nom":"qayta chaqirilganda eski ro‘yxat tozalanadi; yetkazildi — cur"},
+    {"js":"window.timeline('bekor'); var l=document.querySelectorAll('#tl li'); return l.length===1 && l[0].className==='bekor' && /bekor qilindi/.test(l[0].textContent)","nom":"bekor: bitta li.bekor"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+const BOSQICH = ["yangi", "qabul", "tayyor", "yolda", "yetkazildi"];
+const NOMLAR = {yangi: "Yangi", qabul: "Qabul qilindi", tayyor: "Tayyor", yolda: "Yo‘lda", yetkazildi: "Yetkazildi"};
+
+function timeline(holat) {
+  const ol = document.getElementById("tl");
+  ol.innerHTML = "";
+  if (holat === "bekor") {
+    const li = document.createElement("li");
+    li.className = "bekor";
+    li.textContent = "Buyurtma bekor qilindi";
+    ol.appendChild(li);
+    return;
+  }
+  const k = BOSQICH.indexOf(holat);
+  BOSQICH.forEach((b, i) => {
+    const li = document.createElement("li");
+    li.textContent = NOMLAR[b];
+    if (i < k) li.className = "done";
+    else if (i === k) li.className = "cur";
+    ol.appendChild(li);
+  });
+}
+timeline("tayyor");
+  </script></div>
+
+  <div class="w-web" data-title="6. Holatni serverdan kuzatish" data-height="190" data-desc="function kuzat(id) — fetch bilan GET /api/orders/{id} so‘rasin; javob ok bo‘lsa timeline(data.status) ni chaqirsin, 404 bo‘lsa #xato ga «Buyurtma topilmadi» yozsin. Sahifa yuklanganda ikkita chaqiruv bo‘lsin: kuzat(1042) (mavjud) va kuzat(5) (mavjud emas — xato xabarini sinash uchun). timeline() tayyor.">
+  <script type="text/plain" class="html">
+<h4>Buyurtma №1042</h4>
+<ol id="tl"></ol>
+<p id="xato" style="color:#c00"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET"});
+  const m = String(url).match(/^\/api\/orders\/(\d+)$/);
+  const bor = m && m[1] === "1042";
+  return Promise.resolve(new Response(JSON.stringify(bor ? {id: 1042, status: "tayyor"} : {xato: "topilmadi"}),
+    {status: bor ? 200 : 404, headers: {"Content-Type": "application/json"}}));
+};
+const BOSQICH = ["yangi", "qabul", "tayyor", "yolda", "yetkazildi"];
+const NOMLAR = {yangi: "Yangi", qabul: "Qabul qilindi", tayyor: "Tayyor", yolda: "Yo‘lda", yetkazildi: "Yetkazildi"};
+function timeline(holat) {
+  const ol = document.getElementById("tl"); ol.innerHTML = "";
+  const k = BOSQICH.indexOf(holat);
+  BOSQICH.forEach((b, i) => { const li = document.createElement("li"); li.textContent = NOMLAR[b];
+    if (i < k) li.className = "done"; else if (i === k) li.className = "cur"; ol.appendChild(li); });
+}
+// ===== Sizning kodingiz =====
+function kuzat(id) {
+
+}
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.__log.some(function(x){return x.url==='/api/orders/1042' && x.method==='GET';})","nom":"yuklanishda GET /api/orders/1042"},
+    {"js":"var c=document.querySelector('#tl li.cur'); return !!c && c.textContent==='Tayyor'","nom":"server holati (tayyor) lentada ko‘rinadi"},
+    {"js":"return window.__log.some(function(x){return x.url==='/api/orders/5';})","nom":"kuzat(5) URL’ni id bilan tuzadi"},
+    {"js":"return /topilmadi/i.test(document.getElementById('xato').textContent)","nom":"404 → «Buyurtma topilmadi»"},
+    {"js":"var n=window.__log.length; window.kuzat(77); return window.__log.length===n+1 && window.__log[n].url==='/api/orders/77'","nom":"kuzat() funksiya sifatida qayta chaqiriladi"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET"});
+  const m = String(url).match(/^\/api\/orders\/(\d+)$/);
+  const bor = m && m[1] === "1042";
+  return Promise.resolve(new Response(JSON.stringify(bor ? {id: 1042, status: "tayyor"} : {xato: "topilmadi"}),
+    {status: bor ? 200 : 404, headers: {"Content-Type": "application/json"}}));
+};
+const BOSQICH = ["yangi", "qabul", "tayyor", "yolda", "yetkazildi"];
+const NOMLAR = {yangi: "Yangi", qabul: "Qabul qilindi", tayyor: "Tayyor", yolda: "Yo‘lda", yetkazildi: "Yetkazildi"};
+function timeline(holat) {
+  const ol = document.getElementById("tl"); ol.innerHTML = "";
+  const k = BOSQICH.indexOf(holat);
+  BOSQICH.forEach((b, i) => { const li = document.createElement("li"); li.textContent = NOMLAR[b];
+    if (i < k) li.className = "done"; else if (i === k) li.className = "cur"; ol.appendChild(li); });
+}
+// ===== Yechim =====
+function kuzat(id) {
+  return fetch("/api/orders/" + id)
+    .then(res => res.json().then(d => {
+      if (res.ok) timeline(d.status);
+      else document.getElementById("xato").textContent = "Buyurtma topilmadi";
+    }));
+}
+kuzat(1042);
+kuzat(5);
+  </script></div>
+
+  <div class="w-py" data-title="7. Server validatsiyasi (Flask funksiyasi mantiqi)" data-desc="Bir qatorda buyurtma JSON’i kiritiladi: {&quot;ism&quot;:…, &quot;taomlar&quot;:[{&quot;id&quot;:…,&quot;soni&quot;:…}]}. MENYU kodda berilgan. Xato bo‘lsa — «422» va har bir xato alohida qatorda (tartib: ism, keyin taomlar bo‘yicha). Xato bo‘lmasa — «201», «Jami: X», «Yetkazish: Y» (jami ≥ 100000 bo‘lsa 0, aks holda 12000)." data-stdin='{"ism":"Aziz","taomlar":[{"id":1,"soni":2},{"id":3,"soni":3}]}'>
+  <script type="text/plain" class="kod">
+import json
+MENYU = {1: 35000, 2: 30000, 3: 8000, 4: 5000}
+d = json.loads(input())
+xatolar = []
+# 1) ism: kamida 2 belgi (strip) -> "ism: kamida 2 ta belgi"
+# 2) taomlar bo‘sh -> "taomlar: savat bo‘sh"
+#    noma’lum id -> "taomlar: noma’lum id X"; soni 1..10 emas -> "taomlar: soni 1–10"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":3,\"soni\":3}]}","out":"201\nJami: 94000\nYetkazish: 12000","nom":"94 000"},{"in":"{\"ism\":\"Dilnoza\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":2,\"soni\":1}]}","out":"201\nJami: 100000\nYetkazish: 0","nom":"chegara 100 000"},{"in":"{\"ism\":\" A \",\"taomlar\":[]}","out":"422\nism: kamida 2 ta belgi\ntaomlar: savat bo‘sh","nom":"ikki xato"},{"in":"{\"ism\":\"Jasur\",\"taomlar\":[{\"id\":9,\"soni\":1},{\"id\":2,\"soni\":0}]}","out":"422\ntaomlar: noma’lum id 9\ntaomlar: soni 1–10","nom":"noto‘g‘ri taomlar"},{"in":"{\"taomlar\":[{\"id\":4,\"soni\":1}]}","out":"422\nism: kamida 2 ta belgi","nom":"ism yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+MENYU = {1: 35000, 2: 30000, 3: 8000, 4: 5000}
+d = json.loads(input())
+xatolar = []
+if len(str(d.get("ism", "")).strip()) < 2:
+    xatolar.append("ism: kamida 2 ta belgi")
+taomlar = d.get("taomlar") or []
+if not taomlar:
+    xatolar.append("taomlar: savat bo‘sh")
+for t in taomlar:
+    if t.get("id") not in MENYU:
+        xatolar.append(f"taomlar: noma’lum id {t.get('id')}")
+    elif not (isinstance(t.get("soni"), int) and 1 <= t["soni"] <= 10):
+        xatolar.append("taomlar: soni 1–10")
+if xatolar:
+    print(422)
+    for x in xatolar:
+        print(x)
+else:
+    jami = sum(MENYU[t["id"]] * t["soni"] for t in taomlar)
+    print(201)
+    print("Jami:", jami)
+    print("Yetkazish:", 0 if jami >= 100000 else 12000)
+  </script></div>
+
+  <div class="w-py" data-title="8. Holatlar jurnali: har bosqich necha daqiqa?" data-desc="Bir qatorda buyurtma hodisalari jurnali (JSON massiv, vaqt tartibida): [{&quot;holat&quot;:…,&quot;vaqt&quot;:&quot;HH:MM&quot;}, …]. Har bir holat uchun keyingi hodisagacha o‘tgan daqiqalarni «holat: N daqiqa» ko‘rinishida chiqaring (oxirgi holat — yakuniy, chiqarilmaydi), so‘ng «Jami: N daqiqa». Bu monitoring uchun asosiy KPI." data-stdin='[{"holat":"yangi","vaqt":"12:00"},{"holat":"qabul","vaqt":"12:04"},{"holat":"tayyor","vaqt":"12:31"},{"holat":"yolda","vaqt":"12:35"},{"holat":"yetkazildi","vaqt":"12:58"}]'>
+  <script type="text/plain" class="kod">
+import json
+jurnal = json.loads(input())
+
+def daqiqa(s):
+    soat, minut = s.split(":")
+    return int(soat) * 60 + int(minut)
+
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"12:00\"},{\"holat\":\"qabul\",\"vaqt\":\"12:04\"},{\"holat\":\"tayyor\",\"vaqt\":\"12:31\"},{\"holat\":\"yolda\",\"vaqt\":\"12:35\"},{\"holat\":\"yetkazildi\",\"vaqt\":\"12:58\"}]","out":"yangi: 4 daqiqa\nqabul: 27 daqiqa\ntayyor: 4 daqiqa\nyolda: 23 daqiqa\nJami: 58 daqiqa","nom":"to‘liq jurnal"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"23:50\"},{\"holat\":\"bekor\",\"vaqt\":\"23:59\"}]","out":"yangi: 9 daqiqa\nJami: 9 daqiqa","nom":"bekor qilingan"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"09:15\"}]","out":"Jami: 0 daqiqa","nom":"bitta hodisa"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+jurnal = json.loads(input())
+
+def daqiqa(s):
+    soat, minut = s.split(":")
+    return int(soat) * 60 + int(minut)
+
+jami = 0
+for a, b in zip(jurnal, jurnal[1:]):
+    d = daqiqa(b["vaqt"]) - daqiqa(a["vaqt"])
+    jami += d
+    print(f"{a['holat']}: {d} daqiqa")
+print(f"Jami: {jami} daqiqa")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>Flask’da <code>request.json</code> ishlatildi, so‘rov esa Content-Type’siz</td><td>415 Unsupported Media Type yoki 400</td><td>Frontend’da <code>Content-Type: application/json</code>; serverda <code>get_json(silent=True)</code> va tekshiruv</td></tr>
+    <tr><td>HTML faylni <code>file://</code> dan ochib, API’ga murojaat</td><td>Brauzer konsolida CORS yoki «Failed to fetch»</td><td>Sahifani Flask orqali (<code>http://127.0.0.1:5000</code>) oching — bir xil manba (origin)</td></tr>
+    <tr><td><code>soni</code> satr sifatida yuboriladi (<code>"2"</code>)</td><td>Server 422: «soni 1–10»</td><td><code>Number(input.value)</code> yoki <code>valueAsNumber</code></td></tr>
+    <tr><td>Har o‘zgarishda butun ro‘yxatni <code>innerHTML +=</code> bilan qo‘shish</td><td>Sekinlik, hodisa ishlovchilari yo‘qoladi, XSS xavfi</td><td><code>createElement</code> + <code>textContent</code> + <code>appendChild</code></td></tr>
+    <tr><td><code>finally</code>siz tugma bloklash</td><td>Xatodan keyin tugma abadiy o‘chiq qoladi</td><td>Qayta faollashtirishni <code>finally</code> ga qo‘ying</td></tr>
+    <tr><td>Serverni qayta ishga tushirgach «buyurtmalar yo‘qoldi»</td><td>Ma’lumot lug‘atda (xotirada) edi</td><td>SQLite/PostgreSQL’ga saqlang (13–14-laboratoriyalar)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Oshxona24» bir sahifali ilovasi</h3>
+    <p>To‘liq jarayon bitta sahifada: menyu serverdan yuklanadi (<code>GET /api/menu</code>), mijoz taomlarni savatga qo‘shadi, jami ko‘rinadi, buyurtma beradi (<code>POST /api/orders</code>), natija ko‘rsatiladi. Talablar:</p>
+    <ol class="num-list">
+      <li>Sahifa yuklanganda menyu <code>#menyu</code> ichida <code>li</code> lar sifatida chiziladi, har birida «Qo‘shish» tugmasi.</li>
+      <li><code>var savat = []</code> — global massiv, elementlari <code>{id, soni}</code>. <code>qosh(id)</code> taomni qo‘shadi; bor bo‘lsa soni oshadi. <code>#jami</code> da savat summasi (menyu narxlari bo‘yicha).</li>
+      <li><code>buyurtmaBer()</code>: savat bo‘sh bo‘lsa <code>#xato</code> ga «Savat bo‘sh» va so‘rov yuborilmaydi. Aks holda <code>#btn</code> bloklanadi va <code>POST /api/orders</code> ga <code>{ism, taomlar: savat}</code> yuboriladi — <b>narx yuborilmaydi</b>.</li>
+      <li><code>korsat(javob)</code> — <code>#holat</code> ga «№ID — holat» (textContent).</li>
+    </ol>
+    <p><span class="xp">+60 XP</span></p>
+    <div class="w-web" data-title="Oshxona24 SPA" data-height="330" data-rows="16">
+    <script type="text/plain" class="html">
+<h3>Oshxona24</h3>
+<ul id="menyu"></ul>
+<p>Jami: <b id="jami">0</b> so‘m</p>
+<p><input id="ism" placeholder="Ismingiz" value="Aziz">
+<button id="btn" onclick="buyurtmaBer()">Buyurtma berish</button></p>
+<p id="xato" style="color:#c00"></p>
+<p id="holat" style="font-weight:bold"></p>
+    </script>
+    <script type="text/plain" class="js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+const _MENYU = [{id: 1, nom: "Osh", narx: 35000}, {id: 2, nom: "Lag‘mon", narx: 30000},
+                {id: 3, nom: "Somsa", narx: 8000}, {id: 4, nom: "Choy", narx: 5000}];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET", body: opt.body, headers: opt.headers || {}});
+  const javob = (s, b) => Promise.resolve(new Response(JSON.stringify(b), {status: s, headers: {"Content-Type": "application/json"}}));
+  if (url === "/api/menu") return javob(200, _MENYU);
+  if (url === "/api/orders" && opt.method === "POST") return javob(201, {id: 1001, status: "yangi"});
+  return javob(404, {xato: "topilmadi"});
+};
+// ===== Sizning kodingiz =====
+var savat = [];
+var menyu = [];
+
+function qosh(id) {
+
+}
+
+function buyurtmaBer() {
+
+}
+
+function korsat(javob) {
+
+}
+
+// sahifa yuklanganda menyuni oling va chizing
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return document.querySelectorAll('#menyu li').length===4 && document.querySelectorAll('#menyu li button').length===4","nom":"menyu serverdan yuklandi: 4 ta li, har birida tugma"},
+      {"js":"return window.__log.some(function(x){return x.url==='/api/menu';})","nom":"GET /api/menu chaqirildi"},
+      {"js":"window.savat.length=0; window.qosh(1); window.qosh(1); window.qosh(3); var a=window.savat.filter(function(x){return x.id===1;})[0]; return window.savat.length===2 && a && a.soni===2","nom":"qosh(): takroriy taom soni oshadi"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\D/g,'')==='78000'","nom":"#jami: 2×Osh + Somsa = 78 000"},
+      {"js":"window.savat.length=0; var n=window.__log.length; window.buyurtmaBer(); return /bo.sh/i.test(document.getElementById('xato').textContent) && window.__log.length===n","nom":"bo‘sh savat: xabar, so‘rov yo‘q"},
+      {"js":"window.qosh(2); window.buyurtmaBer(); var x=window.__log[window.__log.length-1]; if(!x||x.method!=='POST'||x.url!=='/api/orders') return false; var b=JSON.parse(x.body); return Array.isArray(b.taomlar) && b.taomlar[0].id===2 && b.ism==='Aziz' && x.body.indexOf('narx')<0","nom":"POST: ism + taomlar [{id, soni}], narxsiz"},
+      {"js":"return document.getElementById('btn').disabled===true","nom":"yuborish vaqtida #btn bloklangan"},
+      {"js":"window.korsat({id:1001,status:'yangi'}); var t=document.getElementById('holat').textContent; return t.indexOf('1001')>=0 && t.indexOf('yangi')>=0","nom":"korsat(): №ID va holat"}
+    ]</script>
+    <script type="text/plain" class="yechim-js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+const _MENYU = [{id: 1, nom: "Osh", narx: 35000}, {id: 2, nom: "Lag‘mon", narx: 30000},
+                {id: 3, nom: "Somsa", narx: 8000}, {id: 4, nom: "Choy", narx: 5000}];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET", body: opt.body, headers: opt.headers || {}});
+  const javob = (s, b) => Promise.resolve(new Response(JSON.stringify(b), {status: s, headers: {"Content-Type": "application/json"}}));
+  if (url === "/api/menu") return javob(200, _MENYU);
+  if (url === "/api/orders" && opt.method === "POST") return javob(201, {id: 1001, status: "yangi"});
+  return javob(404, {xato: "topilmadi"});
+};
+// ===== Yechim =====
+var savat = [];
+var menyu = [];
+
+function chizJami() {
+  const jami = savat.reduce((s, t) => {
+    const m = menyu.find(x => x.id === t.id);
+    return s + (m ? m.narx * t.soni : 0);
+  }, 0);
+  document.getElementById("jami").textContent = jami.toLocaleString("ru-RU");
+}
+
+function qosh(id) {
+  const t = savat.find(x => x.id === id);
+  if (t) t.soni++;
+  else savat.push({id: id, soni: 1});
+  chizJami();
+}
+
+function buyurtmaBer() {
+  const xato = document.getElementById("xato");
+  xato.textContent = "";
+  if (savat.length === 0) { xato.textContent = "Savat bo‘sh"; return; }
+  const btn = document.getElementById("btn");
+  btn.disabled = true;
+  fetch("/api/orders", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Idempotency-Key": String(Date.now())},
+    body: JSON.stringify({ism: document.getElementById("ism").value.trim(), taomlar: savat})
+  })
+    .then(res => res.json().then(j => {
+      if (!res.ok) throw new Error((j.xatolar || [j.xato]).join("; "));
+      korsat(j);
+    }))
+    .catch(e => { xato.textContent = e.message; })
+    .finally(() => { btn.disabled = false; });
+}
+
+function korsat(javob) {
+  document.getElementById("holat").textContent = "№" + javob.id + " — " + javob.status;
+}
+
+fetch("/api/menu").then(r => r.json()).then(data => {
+  menyu = data;
+  const ul = document.getElementById("menyu");
+  data.forEach(m => {
+    const li = document.createElement("li");
+    li.textContent = m.nom + " — " + m.narx.toLocaleString("ru-RU") + " so‘m ";
+    const b = document.createElement("button");
+    b.textContent = "Qo‘shish";
+    b.onclick = () => qosh(m.id);
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+});
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Nega buyurtma narxi frontend’dan yuborilmasligi kerak?","o":["Mijoz uni DevTools orqali o‘zgartirib yuborishi mumkin; narx serverda bazadan hisoblanadi","JSON narxni saqlay olmaydi","fetch sonlarni yubora olmaydi","Narx juda uzun bo‘ladi"],"a":0,"e":"Server faqat ishonchli ma’lumotga (o‘z bazasiga) tayanadi."},
+   {"q":"Tarmoq sekin bo‘lganda ikki buyurtma yaratilishining oldini olishning eng ishonchli usuli?","o":["Tugmani bloklash + serverda idempotentlik kaliti","Faqat tugmani bloklash","Foydalanuvchidan ehtiyot bo‘lishni so‘rash","GET metodini ishlatish"],"a":0,"e":"Tugma bloklash UX darajasida, kalit esa server darajasida himoya qiladi (masalan, qayta urinishlarda ham)."},
+   {"q":"Server 500 qaytardi. To‘g‘ri yozilgan frontend nima qiladi?","o":["res.ok ni tekshirib, foydalanuvchiga xato haqida aytadi va tugmani qayta faollashtiradi","«Qabul qilindi» deb yozadi","Sahifani yopadi","Hech narsa qilmaydi"],"a":0,"e":"fetch 500 da ham resolve bo‘ladi — res.ok tekshiruvi majburiy."},
+   {"q":"Flask’da yangi buyurtma muvaffaqiyatli yaratilganda qaytarish to‘g‘ri bo‘lgan javob?","o":["jsonify(b), 201, {\"Location\": f\"/api/orders/{oid}\"}","jsonify(b), 200","\"OK\", 500","redirect(\"/\")"],"a":0,"e":"201 Created + yangi resurs manzili."},
+   {"q":"Buyurtma «yangi» holatda. Restoran PATCH bilan «yolda» yubordi. Server javobi?","o":["409 Conflict","200 OK","201 Created","404 Not Found"],"a":0,"e":"Holatlar mashinasi: yangi → qabul yoki bekor. Boshqasi — ziddiyat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BPMN jarayonini web-ilovaga o‘tkazishda qaysi uchta ro‘yxat tuziladi?</summary><p>Ekranlar (user task’lar uchun), API endpoint’lari (har bir start/service task va holat o‘zgarishi uchun) va obyekt holatlari (holatlar mashinasi).</p></details>
+    <details class="qa"><summary>Flask’da marshrut qanday e’lon qilinadi va JSON qanday qaytariladi?</summary><p><code>@app.get("/api/menu")</code>, <code>@app.post(…)</code>, <code>@app.patch(…)</code> dekoratorlari; <code>return jsonify(data), status, headers</code>.</p></details>
+    <details class="qa"><summary>Nega validatsiya ham brauzerda, ham serverda bajariladi?</summary><p>Brauzerdagi — tezkor fikr-mulohaza (UX); serverdagi — majburiy himoya, chunki so‘rovni brauzerni chetlab yuborish mumkin.</p></details>
+    <details class="qa"><summary>HTML formada qaysi atributlar validatsiyaga yordam beradi?</summary><p><code>required</code>, <code>minlength</code>/<code>maxlength</code>, <code>pattern</code>, <code>type</code> (email, tel, number), <code>min</code>/<code>max</code>, <code>step</code>.</p></details>
+    <details class="qa"><summary>fetch bilan POST yuborishda qaysi uch narsa majburiy?</summary><p><code>method: "POST"</code>, <code>Content-Type: application/json</code> sarlavhasi va <code>body: JSON.stringify(obj)</code>; javobda <code>res.ok</code> ni tekshirish.</p></details>
+    <details class="qa"><summary>Idempotentlik kaliti qayerda yaratiladi va server uni qanday ishlatadi?</summary><p>Mijoz har bir yangi buyurtma urinishi uchun yaratadi (masalan, <code>crypto.randomUUID()</code>), qayta urinishda o‘shani yuboradi. Server kalit → natija jadvalini saqlaydi va takroriy so‘rovga eski natijani qaytaradi.</p></details>
+    <details class="qa"><summary>Holat sahifasi (timeline) qanday ma’lumot asosida chiziladi?</summary><p>Serverdan <code>GET /api/orders/{id}</code> orqali olingan joriy holat va bosqichlar ro‘yxati asosida: oldingilari bajarilgan, joriysi ajratilgan, keyingilari kutilmoqda.</p></details>
+    <details class="qa"><summary>DevTools Network panelida nimalarni tekshirish mumkin?</summary><p>Har bir so‘rovning metodi, URL, status kodi, vaqti, sarlavhalari, yuborilgan tana (Payload) va javob; tarmoqni sekinlashtirish (throttling) va oflayn rejim.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Savdo korxonasida buyurtmalarni qabul qilish va qayta ishlash biznes jarayonini avtomatlashtirish loyihalash»</b> (12 soat). Laboratoriyada yaratgan ilovani variantingizdagi korxona jarayoniga moslang.</p>
+  <ol class="num-list">
+    <li>Korxona jarayonining BPMN diagrammasi va «BPMN → ekran → endpoint → holat» jadvali.</li>
+    <li>Flask backend: kamida 4 ta endpoint, server validatsiyasi, holatlar mashinasi (409), idempotentlik kaliti.</li>
+    <li>Frontend: forma (HTML validatsiya), JS validatsiya, fetch, xatolarni ko‘rsatish, tugmani bloklash, holat lentasi.</li>
+    <li>Variantdagi maxsus qoidani (pastda) backend’da amalga oshiring va uni curl yoki Postman bilan sinang.</li>
+    <li>DevTools Network’da sekin tarmoq va server xatosi bilan sinov o‘tkazib, ekran rasmlarini hisobotga kiriting.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (korxona va maxsus qoida)"><script type="application/json">
+  ["Pitseriya: diametr (25/30/35 sm) narxga ta’sir qiladi; 2 ta pitsa olinsa ichimlik bepul.","Gul do‘koni: yetkazish vaqti buyurtmadan kamida 2 soat keyin bo‘lishi kerak (serverda tekshiring).","Dorixona: retseptli dori bo‘lsa holatlar zanjiriga «farmatsevt tasdig‘i» bosqichi qo‘shiladi.","Kitob do‘koni: omborda yo‘q kitob uchun «oldindan buyurtma» holati, qoldiq paydo bo‘lganda «yangi»ga o‘tadi.","Qurilish mollari: summasi 50 mln so‘mdan oshsa — «menejer tasdig‘i» holati majburiy.","Non sexi: soat 18:00 dan keyin berilgan buyurtma avtomatik ertangi sanaga yoziladi.","Avtoehtiyot qismlar: VIN-kod (17 belgi, I, O, Q harflarisiz) validatsiyasi serverda.","Maishiy texnika: 3 mln so‘mdan yuqori buyurtmada «muddatli to‘lov» varianti va bank tasdig‘i holati.","Kiyim do‘koni: o‘lcham (XS–XXL) majburiy; «qaytarish» holati faqat yetkazilgandan keyin 14 kun ichida.","Kafe (olib ketish): tayyorlanish vaqti taomlar soniga qarab hisoblanadi va javobda qaytariladi.","Kanselyariya: yuridik shaxs uchun STIR (9 raqam) majburiy, to‘lov — hisob-faktura orqali.","Telefon aksessuarlari: promokod (masalan, TALABA10 — 10%) serverda tekshiriladi, bitta kod bir marta."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN va «BPMN → ekran → endpoint → holat» jadvali to‘liq</td><td>1</td></tr>
+    <tr><td>Backend ishlaydi: endpoint’lar, server validatsiyasi, 409, idempotentlik</td><td>1</td></tr>
+    <tr><td>Frontend: validatsiya, fetch, xatolarni ko‘rsatish, bloklash, holat lentasi</td><td>1</td></tr>
+    <tr><td>Variantdagi maxsus qoida serverda to‘g‘ri amalga oshirilgan va sinalgan</td><td>1</td></tr>
+    <tr><td>Network sinovlari va xulosa (xavflar va himoyalar)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>BPMN → ilova</b>User task — ekran, start/service task — endpoint, holatlar — holatlar mashinasi.</div>
+    <div><b>Flask API</b>GET menyu, POST buyurtma (201 + Location), GET holat, PATCH holat (409).</div>
+    <div><b>Ikki qavatli validatsiya</b>HTML atributlar + JS — qulaylik; server — majburiy himoya.</div>
+    <div><b>Narx serverda</b>Mijozdan faqat ID va soni; summa bazadagi narxdan hisoblanadi.</div>
+    <div><b>fetch to‘g‘ri</b>Content-Type, JSON.stringify, res.ok, catch, finally.</div>
+    <div><b>Takrorga qarshi</b>Tugmani bloklash + Idempotency-Key.</div>
+    <div><b>Holat lentasi</b>Server holati asosida done / cur / kutilmoqda; bekor — alohida.</div>
+    <div><b>Xavfsizlik</b>textContent (XSS yo‘q), debug=False production’da, HTTPS.</div>
+  </div>
+</section>

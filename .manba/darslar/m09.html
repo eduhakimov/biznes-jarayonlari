@@ -1,0 +1,556 @@
+<!--meta
+{
+  "lead": "BPMN diagrammasi qog‘ozda qolsa — bu shunchaki chiroyli rasm. Uni <b>jonli jarayonga</b> aylantiradigan dastur — BPMS (Business Process Management System). U arizalarni kerakli xodimga yo‘naltiradi, muddatni sanaydi, har bir harakatni jurnalga yozadi va rahbarga «hozir qaysi bosqichda nechta ish turibdi» degan savolga soniyada javob beradi. Bugun BPMS ichiga kirib, uning dvigateli, vazifalar ro‘yxati va monitoringi qanday ishlashini simulyatorda ko‘rasiz.",
+  "goals": [
+    "BPMS tushunchasini, uning workflow, ERP va RPA tizimlaridan farqini tushuntira olasiz",
+    "BPM hayot siklini (loyihalash → modellash → bajarish → monitoring → optimallash) va BPMS vazifalarini sanab bera olasiz",
+    "BPMS arxitekturasining komponentlarini (modeler, repozitoriy, jarayon dvigateli, tasklist, integratsiya, monitoring, identifikatsiya) va ularning bog‘lanishini chizib bera olasiz",
+    "jarayon ta’rifi (definition), nusxasi (instance), token va jarayon o‘zgaruvchilari tushunchalarini farqlay olasiz",
+    "diagrammani BPMS’da bajariladigan holatga keltirish, deploy qilish, ishga tushirish va kuzatish bosqichlarini bajara olasiz",
+    "Camunda, Bizagi, Bonita, ELMA va Pega platformalarini maqsadga ko‘ra taqqoslay olasiz",
+    "BPMS’da audit jurnali, rollar va vakolatlarni ajratish (segregation of duties) qanday ta’minlanishini tushuntira olasiz"
+  ],
+  "z": "Diagramma jonlanadi",
+  "pyto": "Bugungi asosiy fikr: <b>BPMN — nota, BPMS — orkestr</b>. Nota musiqani yozib qo‘yadi, orkestr esa uni ijro etadi. Simulyatorda o‘zingiz «dirijyor» bo‘lasiz: arizalar oqimini boshqarasiz, rollarni almashtirasiz va audit jurnalini kuzatasiz."
+}
+-->
+<div class="hook"><b class="q">Arizangiz hozir qayerda?</b><p>Talabalar turar joyiga (TTJ) joy so‘rab ariza berdingiz. Bir hafta o‘tdi — javob yo‘q. Dekanatga borsangiz: «Bizda yo‘q, TTJ mudiriga o‘tgan». Mudir: «Menga kelmagan». Tanish manzarami? Endi tasavvur qiling: tizim aytadi — <b>«Ariza №1427: Dekanatda, 3 soat 20 daqiqadan beri, mas’ul: D. Karimova, muddat tugashiga 4 soat qoldi»</b>. Bunday shaffoflikni BPMS beradi. Bank kredit arizalari, my.gov.uz xizmatlari, sug‘urta to‘lovlari, telekom ulanishlari — hammasi ortida shunday «jarayon dvigatellari» ishlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"BPMS (Business Process Management System)","d":"Biznes jarayonlarini modellashtirish, bajarish, kuzatish va takomillashtirishni bitta muhitda ta’minlaydigan dasturiy platforma."},
+   {"t":"Jarayon dvigateli (process engine)","d":"BPMS yuragi: BPMN modelini o‘qiydi, har bir nusxaning holatini saqlaydi va keyingi qadamni ishga tushiradi."},
+   {"t":"Jarayon ta’rifi (process definition)","d":"Deploy qilingan BPMN modeli — «andoza». Masalan, «TTJ arizasi, 3-versiya»."},
+   {"t":"Jarayon nusxasi (process instance)","d":"Andozaning bitta aniq ishga tushirilishi: «Ariza №1427, talaba Aziz Valiyev». Bitta ta’rifdan minglab nusxa yaratiladi."},
+   {"t":"Token","d":"Nusxa diagrammaning qaysi elementida turganini bildiruvchi «belgi». Parallel shlyuzdan keyin token bir nechta bo‘ladi."},
+   {"t":"Jarayon o‘zgaruvchilari (process variables)","d":"Nusxaga bog‘langan ma’lumotlar: summa, ball, qaror. Shlyuz shartlari aynan shularga qarab tanlanadi."},
+   {"t":"Vazifalar ro‘yxati (tasklist, inbox)","d":"Xodimning «kiruvchi ishlari» oynasi: unga yoki uning guruhiga tayinlangan foydalanuvchi vazifalari."},
+   {"t":"Deploy (joylashtirish)","d":"Modelni dvigatelga yuklash. Shundan keyingina undan nusxalar yaratish mumkin. Har bir yangi deploy yangi versiya hosil qiladi."},
+   {"t":"Insident (incident)","d":"Avtomatik qadam xato bilan tugagan va qayta urinishlar tugagan holat. Administrator aralashuvini talab qiladi."},
+   {"t":"Audit jurnali (audit trail, history)","d":"Kim, qachon, qaysi nusxada qanday amal bajarganining o‘zgarmas yozuvi. Nazorat va tergov uchun asosiy manba."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMS tushunchasi" data-sub="9.1-mavzu">
+  <h2>BPMS tushunchasi va vazifalari</h2>
+  <p class="lead-p">Oldingi darslarda jarayonni <b>chizdingiz</b> (BPMN) va <b>algoritmini yozdingiz</b> (8-ma’ruza). Endi savol: jarayonni har kuni yuzlab marta, o‘nlab xodimlar ishtirokida, xatosiz va nazorat ostida qanday «aylantirish» mumkin? Javob — BPMS.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>BPMS (Business Process Management System — biznes jarayonlarini boshqarish tizimi)</strong> — biznes jarayonlarini grafik modellashtirish, modelni bevosita bajarish (ijro etish), ishtirokchilar o‘rtasida vazifalarni taqsimlash, tashqi tizimlar bilan integratsiyalash, jarayonni real vaqtda kuzatish va tahlil qilish imkonini beruvchi dasturiy platforma. Asosiy g‘oya: <b>model = dastur</b>. Diagramma o‘zgarsa — jarayon ham o‘zgaradi.</p></div>
+
+  <h3>BPM hayot sikli va BPMS’ning o‘rni</h3>
+  <p>Biznes jarayonlarini boshqarish (BPM) — bir martalik loyiha emas, aylanma sikl. Dumas va hammualliflarning «Fundamentals of Business Process Management» darsligida u jarayonni aniqlash, kashf etish, tahlil, qayta loyihalash, joriy etish va monitoring bosqichlaridan iborat deb ko‘rsatiladi. BPMS shu siklning deyarli har bir bosqichini qo‘llab-quvvatlaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="BPM hayot sikli">
+      <style>
+        .m09c-b{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+        .m09c-t{fill:var(--text);font:600 13px Inter,sans-serif}
+        .m09c-s{fill:var(--muted);font:12px Inter,sans-serif}
+        .m09c-a{stroke:var(--accent-2);stroke-width:2.4;fill:none}
+        .m09c-c{fill:var(--accent);font:800 15px Outfit,sans-serif}
+      </style>
+      <defs><marker id="m09c-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
+      <rect class="m09c-b" x="250" y="10" width="180" height="50" rx="12"/><text class="m09c-t" x="340" y="32" text-anchor="middle">1. Loyihalash</text><text class="m09c-s" x="340" y="49" text-anchor="middle">maqsad, KPI, rollar</text>
+      <rect class="m09c-b" x="480" y="80" width="180" height="50" rx="12"/><text class="m09c-t" x="570" y="102" text-anchor="middle">2. Modellashtirish</text><text class="m09c-s" x="570" y="119" text-anchor="middle">BPMN + DMN, formalar</text>
+      <rect class="m09c-b" x="400" y="185" width="180" height="50" rx="12"/><text class="m09c-t" x="490" y="207" text-anchor="middle">3. Bajarish</text><text class="m09c-s" x="490" y="224" text-anchor="middle">dvigatel, tasklist, API</text>
+      <rect class="m09c-b" x="100" y="185" width="180" height="50" rx="12"/><text class="m09c-t" x="190" y="207" text-anchor="middle">4. Monitoring</text><text class="m09c-s" x="190" y="224" text-anchor="middle">dashbord, SLA, insident</text>
+      <rect class="m09c-b" x="20" y="80" width="180" height="50" rx="12"/><text class="m09c-t" x="110" y="102" text-anchor="middle">5. Optimallashtirish</text><text class="m09c-s" x="110" y="119" text-anchor="middle">tahlil, process mining</text>
+      <path class="m09c-a" d="M430,40 C470,45 520,55 560,78" marker-end="url(#m09c-ar)"/>
+      <path class="m09c-a" d="M570,132 C570,160 560,180 545,185" marker-end="url(#m09c-ar)"/>
+      <path class="m09c-a" d="M398,210 L284,210" marker-end="url(#m09c-ar)"/>
+      <path class="m09c-a" d="M150,183 C120,165 110,150 110,133" marker-end="url(#m09c-ar)"/>
+      <path class="m09c-a" d="M120,78 C150,55 200,42 247,36" marker-end="url(#m09c-ar)"/>
+      <text class="m09c-c" x="340" y="135" text-anchor="middle">BPMS</text><text class="m09c-s" x="340" y="155" text-anchor="middle">siklning har bir bosqichi uchun vosita</text>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> BPM hayot sikli: BPMS modeldan ijroga va ijrodan tahlilga uzluksiz ko‘prik quradi</figcaption>
+  </figure>
+
+  <h3>BPMS’ning asosiy vazifalari</h3>
+  <div class="table-wrap"><div class="cap">9.1-jadval. BPMS vazifalari: TTJ arizasi misolida</div>
+  <table><thead><tr><th>Vazifa</th><th>Nimani anglatadi</th><th>TTJ arizasida</th></tr></thead><tbody>
+    <tr><td>Modellashtirish</td><td>Jarayonni BPMN’da chizish, formalar va qoidalarni (DMN) qo‘shish</td><td>«Ariza → tekshiruv → dekanat → TTJ mudiri» sxemasi</td></tr>
+    <tr><td>Bajarish (orkestratsiya)</td><td>Har bir nusxani modelga qat’iy mos ravishda qadamma-qadam yurgizish</td><td>Ariza o‘z-o‘zidan dekanatga, so‘ng mudirga o‘tadi</td></tr>
+    <tr><td>Vazifalarni taqsimlash</td><td>Foydalanuvchi vazifalarini shaxsga yoki guruhga (rolga) yo‘naltirish</td><td>«Dekanat» guruhidagi istalgan xodim olishi mumkin</td></tr>
+    <tr><td>Integratsiya</td><td>Tashqi tizimlarni chaqirish: REST API, ma’lumotlar bazasi, xabar navbatlari</td><td>HEMIS’dan talaba maqomini so‘rash, SMS yuborish</td></tr>
+    <tr><td>Qoidalar (biznes-qoidalar)</td><td>Qarorlarni koddan ajratib, jadval ko‘rinishida saqlash (DMN)</td><td>«Uzoq viloyatdan + ijtimoiy himoyada → ustuvor»</td></tr>
+    <tr><td>Muddat va eskalatsiya</td><td>Taymerlar, SLA, muddati o‘tganda rahbarga xabar</td><td>8 soatda ko‘rilmasa — dekan o‘rinbosariga</td></tr>
+    <tr><td>Monitoring va tahlil</td><td>Real vaqt dashbordi, o‘rtacha bajarilish vaqti, tor joylar</td><td>«Dekanatda o‘rtacha 2,5 kun turibdi»</td></tr>
+    <tr><td>Audit va nazorat</td><td>Har bir amalning o‘zgarmas tarixi, rollar va huquqlar</td><td>Kim tasdiqlagani, qachon — nizoli holatda dalil</td></tr>
+  </tbody></table></div>
+
+  <h3>BPMS — workflow, ERP va RPA emas</h3>
+  <p>Bu atamalar ko‘p chalkashtiriladi. Farqni bilish — to‘g‘ri vositani tanlashning birinchi sharti.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-takror: Workflow tizimi</h4><p style="margin:0">Hujjatni bir xodimdan boshqasiga «yurgizadi» (masalan, elektron hujjat aylanishi). Odatda oddiy marshrutlar, integratsiya va tahlil cheklangan. BPMS — workflow’ning kengaytirilgan, standartga (BPMN) asoslangan avlodi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-bino: ERP tizimi</h4><p style="margin:0">Buxgalteriya, ombor, kadrlar kabi <b>funksional modullar</b> to‘plami (SAP, 1C, Oracle). Jarayonlar ERP ichida «qotirilgan». BPMS esa bir nechta tizim (ERP, CRM, bank) ustidan jarayonni <b>orkestrlaydi</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-robot: RPA (Robotic Process Automation)</h4><p style="margin:0">Dastur-robot inson kabi ekrandagi tugmalarni bosadi, ma’lumot ko‘chiradi. API’si yo‘q eski tizimlar uchun qulay. BPMS’da RPA-robot — jarayonning bitta avtomatik qadami bo‘lishi mumkin.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kod: Oddiy dastur kodi</h4><p style="margin:0">Jarayon <code>if/else</code> ichida «yashirin»: rahbar uni ko‘ra olmaydi, o‘zgartirish uchun dasturchi kerak, nusxa holati server qayta ishga tushsa yo‘qolishi mumkin. BPMS’da jarayon ko‘rinadi, holat bazada saqlanadi.</p></div>
+  </div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>BPMN 2.0 standartining eng katta yangiligi — modelni <b>bajariladigan</b> (executable) qilish: unga XML asosidagi formal sxema va ijro semantikasi qo‘shildi. Standartni OMG konsorsiumi 2011-yilda chiqargan, keyinchalik u ISO/IEC 19510 xalqaro standarti sifatida ham qabul qilingan. Aynan shu sababli bitta BPMN faylini turli BPMS’lar o‘qiy oladi.</p></div>
+
+  <div class="callout warn"><span class="ct">Axborot xavfsizligi nigohi</span><p>BPMS — tashkilotning eng sezgir ma’lumotlari (pasport, daromad, kredit tarixi) oqadigan «magistral». Shuning uchun u <b>maxfiylik</b> (kim nimani ko‘radi), <b>yaxlitlik</b> (jarayonni chetlab o‘tib bo‘lmaydi), <b>mavjudlik</b> (dvigatel to‘xtasa — butun biznes to‘xtaydi) va <b>audit</b> talablariga javob berishi shart. Bu mavzuni 13-ma’ruzada chuqurlashtiramiz.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 9.1-mavzu"><script type="application/json">
+  [{"s":"BPMS’da diagramma faqat hujjatlashtirish uchun chiziladi, ijro alohida dasturda yoziladi.","a":false,"e":"BPMS’ning asosiy g‘oyasi — model bevosita bajariladi: dvigatel BPMN faylini o‘qib, jarayonni yurgizadi."},
+   {"s":"RPA-robot BPMS jarayonining bitta avtomatik qadami bo‘lishi mumkin.","a":true,"e":"BPMS orkestrlaydi, RPA esa API’si yo‘q tizimdagi qo‘l mehnatini bajaradi."},
+   {"s":"ERP va BPMS — bir xil narsa.","a":false,"e":"ERP — funksional modullar to‘plami, BPMS — bir nechta tizim ustidan jarayonni boshqaruvchi qatlam."},
+   {"s":"Audit jurnali BPMS’ning ixtiyoriy, «chiroyli qo‘shimcha» funksiyasi.","a":false,"e":"Audit — nazorat, nizolarni hal qilish va xavfsizlik tergovining asosi. Bank va davlat sektorida majburiy talab."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMS arxitekturasi" data-sub="9.2-mavzu">
+  <h2>BPMS tizimlarining arxitekturasi</h2>
+  <p class="lead-p">Turli ishlab chiqaruvchilarning BPMS’lari tashqi ko‘rinishda farq qilsa ham, ichida deyarli bir xil «qavatlar» bor. Ularni restoran misolida tasavvur qiling: <b>menyu</b> (modeler va repozitoriy), <b>oshxona boshlig‘i</b> (dvigatel), <b>ofitsiantlar</b> (tasklist va formalar), <b>yetkazib beruvchilar</b> (integratsiya), <b>kassa jurnali</b> (tarix va audit), <b>qo‘riqchi</b> (identifikatsiya).</p>
+
+  <p>Quyidagi sxemadagi istalgan blokni bosing — uning vazifasi, Camunda’dagi nomi va xavfsizlik jihati ko‘rsatiladi.</p>
+  <div class="card" id="m09-arx">
+    <style>
+      #m09-arx svg{width:100%;height:auto;display:block}
+      #m09-arx .m09a-k{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6;cursor:pointer;transition:fill .15s}
+      #m09-arx .m09a-k:hover{fill:rgba(var(--accent-rgb),.12)}
+      #m09-arx .m09a-k.on{fill:rgba(var(--accent-rgb),.22);stroke:var(--accent);stroke-width:2.4}
+      #m09-arx .m09a-t{fill:var(--text);font:600 13px Inter,sans-serif;pointer-events:none}
+      #m09-arx .m09a-s{fill:var(--muted);font:11px Inter,sans-serif;pointer-events:none}
+      #m09-arx .m09a-l{stroke:var(--accent-2);stroke-width:1.8;fill:none;stroke-dasharray:5 4}
+      #m09-arx .m09a-info{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--accent);min-height:70px}
+      #m09-arx .m09a-info b{color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: BPMS arxitekturasi: interaktiv sxema</h4>
+    <svg viewBox="0 0 700 330" role="img" aria-label="BPMS arxitekturasi">
+      <path class="m09a-l" d="M120,62 L120,96"/><path class="m09a-l" d="M350,62 L350,96"/><path class="m09a-l" d="M580,62 L580,96"/>
+      <path class="m09a-l" d="M235,130 L265,130"/><path class="m09a-l" d="M435,130 L465,130"/>
+      <path class="m09a-l" d="M350,164 L350,198"/><path class="m09a-l" d="M200,240 L265,240"/><path class="m09a-l" d="M435,240 L500,240"/>
+      <path class="m09a-l" d="M350,282 L350,290"/>
+      <g data-k="modeler"><rect class="m09a-k" x="20" y="12" width="200" height="50" rx="10"/><text class="m09a-t" x="120" y="34" text-anchor="middle">Modeler</text><text class="m09a-s" x="120" y="51" text-anchor="middle">BPMN/DMN muharriri</text></g>
+      <g data-k="tasklist"><rect class="m09a-k" x="250" y="12" width="200" height="50" rx="10"/><text class="m09a-t" x="350" y="34" text-anchor="middle">Tasklist va formalar</text><text class="m09a-s" x="350" y="51" text-anchor="middle">xodimlar interfeysi</text></g>
+      <g data-k="monitor"><rect class="m09a-k" x="480" y="12" width="200" height="50" rx="10"/><text class="m09a-t" x="580" y="34" text-anchor="middle">Monitoring va tahlil</text><text class="m09a-s" x="580" y="51" text-anchor="middle">dashbord, insidentlar</text></g>
+      <g data-k="repo"><rect class="m09a-k" x="20" y="98" width="215" height="64" rx="10"/><text class="m09a-t" x="127" y="125" text-anchor="middle">Repozitoriy</text><text class="m09a-s" x="127" y="143" text-anchor="middle">ta’riflar va versiyalar</text></g>
+      <g data-k="engine"><rect class="m09a-k" x="265" y="98" width="170" height="64" rx="10"/><text class="m09a-t" x="350" y="125" text-anchor="middle">Jarayon dvigateli</text><text class="m09a-s" x="350" y="143" text-anchor="middle">tokenlar, taymerlar</text></g>
+      <g data-k="rules"><rect class="m09a-k" x="465" y="98" width="215" height="64" rx="10"/><text class="m09a-t" x="572" y="125" text-anchor="middle">Qoidalar dvigateli</text><text class="m09a-s" x="572" y="143" text-anchor="middle">DMN qaror jadvallari</text></g>
+      <g data-k="identity"><rect class="m09a-k" x="20" y="200" width="180" height="80" rx="10"/><text class="m09a-t" x="110" y="235" text-anchor="middle">Identifikatsiya</text><text class="m09a-s" x="110" y="253" text-anchor="middle">foydalanuvchi, guruh, rol</text></g>
+      <g data-k="api"><rect class="m09a-k" x="265" y="200" width="170" height="80" rx="10"/><text class="m09a-t" x="350" y="235" text-anchor="middle">API va integratsiya</text><text class="m09a-s" x="350" y="253" text-anchor="middle">REST, konnektorlar</text></g>
+      <g data-k="ext"><rect class="m09a-k" x="500" y="200" width="180" height="80" rx="10"/><text class="m09a-t" x="590" y="235" text-anchor="middle">Tashqi tizimlar</text><text class="m09a-s" x="590" y="253" text-anchor="middle">HEMIS, bank, SMS, ERP</text></g>
+      <g data-k="db"><rect class="m09a-k" x="150" y="290" width="400" height="36" rx="10"/><text class="m09a-t" x="350" y="313" text-anchor="middle">Ma’lumotlar bazasi: runtime + tarix (audit)</text></g>
+    </svg>
+    <div class="m09a-info">Blokni tanlang…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-arx'); if(!w) return;
+    var D={
+      modeler:['Modeler (modellashtirish muhiti)','Tahlilchi va dasturchi BPMN diagrammasini, DMN qaror jadvallarini va formalarni shu yerda yaratadi. Camunda’da: <b>Camunda Modeler</b> (desktop) va <b>Web Modeler</b>; brauzerda — bpmn.io. Bizagi’da — Bizagi Modeler.','Xavfsizlik: modelga kim o‘zgartirish kiritishi mumkinligini cheklang; modellar Git kabi versiya nazoratida saqlansin.'],
+      tasklist:['Tasklist va formalar','Xodimning «kiruvchi ishlar» oynasi: unga yoki guruhiga tayinlangan vazifalar, ularni olish (claim), formani to‘ldirish va yakunlash. Camunda 7’da — <b>Tasklist</b> veb-ilovasi, Camunda 8’da — <b>Tasklist</b>. Ko‘pincha tashkilot o‘z portalini API orqali quradi.','Xavfsizlik: xodim faqat o‘z guruhining vazifalarini ko‘rishi kerak (eng kam imtiyoz tamoyili).'],
+      monitor:['Monitoring va tahlil','Faol nusxalar, har bir elementdagi tokenlar soni, insidentlar, o‘rtacha bajarilish vaqti. Camunda 7’da — <b>Cockpit</b>, Camunda 8’da — <b>Operate</b> (operatsion kuzatuv) va <b>Optimize</b> (biznes tahlili).','Xavfsizlik: monitoring ekranlari ham shaxsiy ma’lumot ko‘rsatadi — kirish huquqini alohida bering.'],
+      repo:['Repozitoriy','Deploy qilingan jarayon ta’riflari, ularning versiyalari, DMN jadvallar va resurslar shu yerda saqlanadi. Yangi deploy — yangi versiya; ishlayotgan nusxalar odatda eski versiyada davom etadi. Camunda 7 bazasida bu <code>ACT_RE_*</code> jadvallari (masalan, ACT_RE_PROCDEF).','Xavfsizlik: deploy huquqi faqat CI/CD yoki mas’ul administratorda bo‘lsin — aks holda kimdir «tasdiqlash» qadamini olib tashlangan modelni yuklashi mumkin.'],
+      engine:['Jarayon dvigateli (process engine)','Yurak. Har bir nusxa uchun tokenning qayerdaligini, o‘zgaruvchilarni, taymerlarni saqlaydi; shlyuz shartlarini hisoblaydi; avtomatik vazifalarni chaqiradi. Holat bazaga yoziladi, shuning uchun server qayta ishga tushsa ham jarayon yo‘qolmaydi. Camunda 7 — Java dvigatel (relyatsion baza bilan), Camunda 8 — <b>Zeebe</b> (taqsimlangan, hodisalar oqimiga asoslangan).','Xavfsizlik: dvigatel jarayonni chetlab o‘tishga yo‘l qo‘ymaydi — bu yaxlitlik kafolati.'],
+      rules:['Qoidalar dvigateli (DMN)','«Agar ball ≥ 600 va daromad ≥ 5 mln bo‘lsa — avtomatik tasdiq» kabi qoidalar koddan ajratilib, jadval ko‘rinishida saqlanadi. Biznes-tahlilchi qoidani dasturchisiz o‘zgartira oladi. DMN — OMG standarti.','Xavfsizlik: qoida o‘zgarishi ham audit qilinsin — limitni bitta katakda o‘zgartirish katta moliyaviy oqibatga olib kelishi mumkin.'],
+      identity:['Identifikatsiya va huquqlar','Foydalanuvchilar, guruhlar (rollar), avtorizatsiya qoidalari. Ko‘pincha tashkilot katalogiga ulanadi (LDAP/Active Directory, Keycloak kabi SSO). Camunda 7’da — <code>ACT_ID_*</code> jadvallari, Camunda 8’da — Identity komponenti.','Xavfsizlik: vakolatlarni ajratish (SoD) — arizani yaratgan odam uni tasdiqlay olmasligi shu qatlamda va modelda ta’minlanadi.'],
+      api:['API va integratsiya qatlami','Tashqi ilovalar REST API orqali nusxa boshlaydi, vazifani yakunlaydi, holatni so‘raydi. Avtomatik qadamlar uchun: ichki kod, <b>external task</b> (tashqi ishchi dastur vazifani o‘zi olib ketadi) yoki tayyor <b>konnektorlar</b> (REST, e-mail, Kafka va h.k.).','Xavfsizlik: API autentifikatsiyasiz qoldirilmasin; tashqi ishchilar faqat o‘z topic’larini ko‘rsin.'],
+      ext:['Tashqi tizimlar','Jarayon chaqiradigan tizimlar: HEMIS, bank protsessingi (Payme/Click), SMS-shlyuz, ERP, my.gov.uz idoralararo integratsiya xizmatlari. BPMS ularni o‘zi almashtirmaydi — ular o‘rtasidagi ish tartibini boshqaradi.','Xavfsizlik: tashqi chaqiruvlar shifrlangan kanal (TLS) orqali, maxfiy kalitlar esa modelda emas, xavfsiz saqlovchida turishi kerak.'],
+      db:['Ma’lumotlar bazasi','Ikki qism: <b>runtime</b> (hozir ishlayotgan nusxalar, vazifalar, o‘zgaruvchilar — masalan, Camunda 7’dagi <code>ACT_RU_TASK</code>, <code>ACT_RU_VARIABLE</code>) va <b>tarix</b> (yakunlangan qadamlar, kim nima qilgani — <code>ACT_HI_PROCINST</code>, <code>ACT_HI_TASKINST</code>, <code>ACT_HI_OP_LOG</code>). Camunda 8 holatni Zeebe’ning o‘z jurnalida saqlaydi va tarixni Elasticsearch/OpenSearch’ga eksport qiladi.','Xavfsizlik: tarix jadvallari — tergov dalili. Ularni o‘chirish yoki tahrirlash huquqi hech kimga oddiy tartibda berilmasin; saqlash muddati siyosatini belgilang.']
+    };
+    var info=w.querySelector('.m09a-info'), seen={};
+    w.querySelectorAll('g[data-k]').forEach(function(g){
+      g.addEventListener('click',function(){
+        w.querySelectorAll('.m09a-k').forEach(function(r){r.classList.remove('on');});
+        g.querySelector('.m09a-k').classList.add('on');
+        var d=D[g.dataset.k]; seen[g.dataset.k]=1;
+        info.innerHTML='<b>'+d[0]+'</b><br>'+d[1]+'<br><span style="color:var(--warn)">:ik-qalqon:</span> '+d[2]+'<br><small style="color:var(--muted)">Ko‘rilgan bloklar: '+Object.keys(seen).length+' / 10</small>';
+        if(window.KG&&window.KG.setScore) window.KG.setScore('m09-arx',Object.keys(seen).length,10,'BPMS arxitekturasi sxemasi');
+      });
+    });
+  })();
+  </script>
+
+  <h3>Dvigatel ichida: ta’rif, nusxa va token</h3>
+  <p>Arxitekturadagi eng muhim g‘oyani tushunib oling: <b>bitta ta’rif — ko‘p nusxa</b>. Bu OYD’dagi «sinf va obyekt» munosabatiga o‘xshaydi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">D</div><h4>Ta’rif (definition)</h4><p>«TTJ arizasi» BPMN modeli, kaliti <code>ttj-ariza</code>, versiya 3. Bitta.</p></div>
+    <div class="feature"><div class="ic">I</div><h4>Nusxa (instance)</h4><p>Ariza №1427 (Aziz), №1428 (Malika)… Har biri o‘z o‘zgaruvchilari bilan. Minglab.</p></div>
+    <div class="feature"><div class="ic">T</div><h4>Token</h4><p>Nusxa hozir qaysi elementda: №1427 — «Dekanat ko‘rib chiqishi»da, №1428 — yakunlangan.</p></div>
+  </div>
+
+  <h3>Camunda 7 bazasi: arxitektura jadvallar nomida</h3>
+  <p>Camunda 7 (Activiti dvigatelidan kelib chiqqan) o‘z holatini relyatsion bazada saqlaydi va jadval nomlarining prefiksi arxitektura qatlamlarini aynan takrorlaydi. Bu axborot xavfsizligi mutaxassisi uchun muhim: qaysi jadvalda nima borligini bilsangiz, zaxira nusxa, shifrlash va kirish huquqlarini to‘g‘ri rejalashtirasiz.</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Camunda 7 jadval prefikslari</div>
+  <table><thead><tr><th>Prefiks</th><th>Qatlam</th><th>Misollar</th><th>Xavfsizlik izohi</th></tr></thead><tbody>
+    <tr><td><code>ACT_RE_</code></td><td>Repository — ta’riflar</td><td>ACT_RE_PROCDEF, ACT_RE_DEPLOYMENT</td><td>model yaxlitligi: kim deploy qilgani</td></tr>
+    <tr><td><code>ACT_RU_</code></td><td>Runtime — ishlayotgan nusxalar</td><td>ACT_RU_EXECUTION, ACT_RU_TASK, ACT_RU_VARIABLE, ACT_RU_INCIDENT</td><td>o‘zgaruvchilarda shaxsiy ma’lumot bo‘lishi mumkin</td></tr>
+    <tr><td><code>ACT_HI_</code></td><td>History — tarix</td><td>ACT_HI_PROCINST, ACT_HI_ACTINST, ACT_HI_TASKINST, ACT_HI_OP_LOG</td><td>audit dalili, saqlash muddati</td></tr>
+    <tr><td><code>ACT_ID_</code></td><td>Identity — foydalanuvchilar</td><td>ACT_ID_USER, ACT_ID_GROUP</td><td>parol xeshlari: alohida himoya</td></tr>
+    <tr><td><code>ACT_GE_</code></td><td>General — umumiy</td><td>ACT_GE_BYTEARRAY, ACT_GE_PROPERTY</td><td>BPMN fayllari va katta qiymatlar</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Komponent va uning vazifasi"><script type="application/json">
+  [["Jarayon dvigateli","Tokenni yurgizadi va nusxa holatini saqlaydi"],["Tasklist","Xodimga tayinlangan vazifalarni ko‘rsatadi"],["Repozitoriy","Ta’riflar va ularning versiyalarini saqlaydi"],["DMN dvigateli","Qaror jadvali bo‘yicha natija qaytaradi"],["Cockpit / Operate","Nusxalar va insidentlarni kuzatadi"],["Identifikatsiya","Foydalanuvchi, guruh va huquqlarni boshqaradi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMS’da yaratish va boshqarish" data-sub="9.3-mavzu">
+  <h2>Biznes jarayonlarini BPMS orqali yaratish va boshqarish</h2>
+  <p class="lead-p">Chizilgan diagrammadan ishlab turgan jarayongacha — yetti qadam. Har birida tahlilchi, dasturchi va administratorning o‘z ishi bor.</p>
+
+  <ol class="steps">
+    <li><div class="st-title">Modellashtirish</div><p>Modeler’da BPMN diagrammasi chiziladi: boshlanish hodisasi, vazifalar, shlyuzlar, yakun. Har bir elementga tushunarli nom va <b>texnik ID</b> beriladi (<code>Task_Dekanat</code>).</p></li>
+    <li><div class="st-title">Bajariladigan qilish (executable)</div><p>Diagrammaga texnik tafsilotlar qo‘shiladi: foydalanuvchi vazifasining <b>mas’uli</b> yoki <b>nomzod guruhi</b>, forma, avtomatik vazifaning <b>turi</b> (kod, external task, konnektor), shlyuz <b>shartlari</b> (ifodalar), taymer muddatlari.</p></li>
+    <li><div class="st-title">Deploy</div><p>Model dvigatelga yuklanadi. Repozitoriyda yangi ta’rif yoki mavjudining yangi versiyasi paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Nusxani ishga tushirish</div><p>Forma, REST so‘rovi, xabar yoki taymer orqali. Odatda <b>biznes kaliti</b> (business key) beriladi: ariza raqami, buyurtma raqami — keyin qidirish oson bo‘ladi.</p></li>
+    <li><div class="st-title">Vazifalarni bajarish</div><p>Xodimlar tasklist’da vazifani oladi (claim), formani to‘ldiradi, yakunlaydi (complete). Avtomatik qadamlarni dvigatel yoki tashqi ishchilar bajaradi.</p></li>
+    <li><div class="st-title">Kuzatish va aralashish</div><p>Administrator insidentlarni hal qiladi (qayta urinish, o‘zgaruvchini tuzatish), muddati o‘tganlarni ko‘radi, kerak bo‘lsa nusxani to‘xtatadi.</p></li>
+    <li><div class="st-title">Versiyalash va takomillashtirish</div><p>Tahlil natijasida model yaxshilanadi va qayta deploy qilinadi. Eski nusxalar odatda eski versiyada tugaydi yoki maxsus <b>migratsiya</b> bilan yangisiga o‘tkaziladi.</p></li>
+  </ol>
+
+  <h3>Bajariladigan model: XML ichida nima bor?</h3>
+  <p>BPMN fayli — oddiy XML. Modeler’da «Properties» panelida kiritgan sozlamalaringiz unga atributlar sifatida yoziladi. Quyida Camunda 7 uslubidagi fragment (soddalashtirilgan):</p>
+  <pre class="code"><span class="code-cap">ttj-ariza.bpmn (fragment)</span>&lt;bpmn:process id=<span class="ts">"ttj-ariza"</span> name=<span class="ts">"TTJ arizasi"</span> isExecutable=<span class="ts">"true"</span>&gt;
+  &lt;bpmn:startEvent id=<span class="ts">"Start"</span> camunda:formKey=<span class="ts">"embedded:app:forms/ariza.html"</span>/&gt;
+  &lt;bpmn:serviceTask id=<span class="ts">"Task_Tekshiruv"</span> name=<span class="ts">"HEMIS orqali tekshirish"</span>
+       camunda:type=<span class="ts">"external"</span> camunda:topic=<span class="ts">"hemis-tekshiruv"</span>/&gt;      <span class="tc">&lt;!-- tashqi ishchi bajaradi --&gt;</span>
+  &lt;bpmn:userTask id=<span class="ts">"Task_Dekanat"</span> name=<span class="ts">"Dekanat ko‘rib chiqadi"</span>
+       camunda:candidateGroups=<span class="ts">"dekanat"</span>/&gt;                              <span class="tc">&lt;!-- rol bo‘yicha --&gt;</span>
+  &lt;bpmn:exclusiveGateway id=<span class="ts">"GW_Qaror"</span>/&gt;
+  &lt;bpmn:sequenceFlow id=<span class="ts">"Flow_Ha"</span> sourceRef=<span class="ts">"GW_Qaror"</span> targetRef=<span class="ts">"Task_Mudir"</span>&gt;
+    &lt;bpmn:conditionExpression xsi:type=<span class="ts">"bpmn:tFormalExpression"</span>&gt;<span class="tn">${qaror == 'tasdiq'}</span>&lt;/bpmn:conditionExpression&gt;
+  &lt;/bpmn:sequenceFlow&gt;
+&lt;/bpmn:process&gt;</pre>
+  <div class="callout note"><span class="ct">Camunda 8 da</span><p>Camunda 8 (Zeebe) xuddi shu BPMN’ni ishlatadi, faqat kengaytmalar boshqacha: avtomatik vazifa <code>&lt;zeebe:taskDefinition type="hemis-tekshiruv"/&gt;</code> bilan belgilanadi, shartlar esa <b>FEEL</b> tilida yoziladi: <code>= qaror = "tasdiq"</code>. Ya’ni «nima» (BPMN) standart, «qanday» (kengaytmalar) — platformaga xos.</p></div>
+
+  <h3>Dasturdan boshqarish: REST API</h3>
+  <p>Talabalar portali (yoki mobil ilova) BPMS bilan REST API orqali gaplashadi. Camunda 7 REST API’sidan haqiqiy so‘rovlar:</p>
+  <pre class="code"><span class="code-cap">HTTP</span><span class="tc"># 1) Yangi nusxa: talaba ariza topshirdi</span>
+<span class="tk">POST</span> /engine-rest/process-definition/key/ttj-ariza/start
+{ <span class="ts">"businessKey"</span>: <span class="ts">"ARZ-1427"</span>,
+  <span class="ts">"variables"</span>: { <span class="ts">"talaba"</span>: {<span class="ts">"value"</span>: <span class="ts">"Aziz Valiyev"</span>, <span class="ts">"type"</span>: <span class="ts">"String"</span>},
+                 <span class="ts">"viloyat"</span>: {<span class="ts">"value"</span>: <span class="ts">"Xorazm"</span>, <span class="ts">"type"</span>: <span class="ts">"String"</span>} } }
+
+<span class="tc"># 2) Dekanat guruhining vazifalari</span>
+<span class="tk">GET</span>  /engine-rest/task?candidateGroup=dekanat
+
+<span class="tc"># 3) Xodim vazifani oladi va yakunlaydi</span>
+<span class="tk">POST</span> /engine-rest/task/{id}/claim      { <span class="ts">"userId"</span>: <span class="ts">"dkarimova"</span> }
+<span class="tk">POST</span> /engine-rest/task/{id}/complete   { <span class="ts">"variables"</span>: { <span class="ts">"qaror"</span>: {<span class="ts">"value"</span>: <span class="ts">"tasdiq"</span>} } }</pre>
+  <p>Avtomatik qadamni esa alohida <b>tashqi ishchi</b> (external task worker) bajaradi. U dvigateldan «menga <code>hemis-tekshiruv</code> mavzusidagi ish bormi?» deb so‘raydi, ishni olib ketadi va natijani qaytaradi. Python’da buning uchun ochiq kodli <code>camunda-external-task-client-python3</code> kutubxonasi bor:</p>
+  <pre class="code"><span class="code-cap">worker.py</span><span class="tk">from</span> camunda.external_task.external_task_worker <span class="tk">import</span> ExternalTaskWorker
+
+<span class="tk">def</span> <span class="tb">hemis_tekshiruv</span>(task):
+    talaba = task.get_variable(<span class="ts">"talaba"</span>)
+    faol = hemis_api_sorov(talaba)          <span class="tc"># sizning funksiyangiz</span>
+    <span class="tk">return</span> task.complete({<span class="ts">"faol_talaba"</span>: faol})
+
+ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class="ts">"http://localhost:8080/engine-rest"</span>) \
+    .subscribe(<span class="ts">"hemis-tekshiruv"</span>, hemis_tekshiruv)</pre>
+  <div class="callout tip"><span class="ct">Nega «tashqi ishchi»?</span><p>Ishchi dvigatelga o‘zi ulanadi (pull), dvigatel esa uni chaqirmaydi. Natijada: ishchi istalgan tilda yozilishi mumkin; HEMIS’ga kirish kalitlari faqat ishchida turadi (dvigatelda emas); ishchilar sonini yuklamaga qarab ko‘paytirish oson. Bu — <b>eng kam imtiyoz</b> va <b>mas’uliyatni ajratish</b> tamoyillarining amaliy ko‘rinishi.</p></div>
+
+  <h3>Simulyator: BPMS konsoli — jarayon xaritasi va kanban doska</h3>
+  <p>Quyida soddalashtirilgan BPMS. Yuqorida — «TTJ arizasi» jarayon xaritasi (har bir elementdagi tokenlar soni bilan), pastda — kanban doska: har bir ustun — jarayonning bitta qadami, har bir kartochka — bitta nusxa. Siz bir vaqtda dirijyor va turli xodimsiz: rolni tanlang, vazifalarni bajaring, vaqtni oldinga suring va <b>audit jurnalini</b> kuzating.</p>
+  <div class="card" id="m09-sim">
+    <style>
+      #m09-sim .m09-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m09-sim select{padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit}
+      #m09-sim .m09-map{width:100%;height:auto;display:block;margin:6px 0 10px}
+      #m09-sim .m09-n{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6}
+      #m09-sim .m09-n.hot{fill:rgba(var(--accent-rgb),.18);stroke:var(--accent)}
+      #m09-sim .m09-n.vhot{fill:rgba(251,146,60,.25);stroke:var(--accent-2)}
+      #m09-sim .m09-tx{fill:var(--text);font:600 11px Inter,sans-serif}
+      #m09-sim .m09-bd{fill:var(--accent-2);font:800 12px JetBrains Mono,monospace}
+      #m09-sim .m09-ln{stroke:var(--muted);stroke-width:1.6;fill:none}
+      #m09-sim .m09-kb{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;overflow-x:auto}
+      #m09-sim .m09-col{background:var(--surface-2);border-radius:12px;padding:8px;min-height:120px}
+      #m09-sim .m09-col h5{margin:0 0 6px;font:700 .78rem var(--f-mono);color:var(--text-2)}
+      #m09-sim .m09-cd{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 7px;margin-bottom:6px;font-size:.8rem;line-height:1.35}
+      #m09-sim .m09-cd.late{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+      #m09-sim .m09-cd b{font-family:var(--f-mono);font-size:.75rem}
+      #m09-sim .m09-cd .btn{margin-top:4px;padding:2px 7px;font-size:.72rem}
+      #m09-sim .m09-st{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+      #m09-sim .m09-st span{padding:5px 10px;border-radius:999px;background:var(--surface-2);font:600 .8rem var(--f-mono)}
+      #m09-sim .m09-log{max-height:170px;overflow:auto;font:.76rem/1.5 var(--f-mono);background:var(--code-bg);color:#CFE3E8;border-radius:12px;padding:8px 10px}
+      #m09-sim .m09-log .d{color:#FB7185}
+      #m09-sim .m09-ms{list-style:none;padding:0;margin:8px 0 0;font-size:.86rem}
+      #m09-sim .m09-ms li{padding:3px 0;color:var(--text-2)}
+      #m09-sim .m09-ms li.ok{color:var(--ok);font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: BPMS konsoli: «TTJ arizasi» jarayoni</h4>
+    <div class="m09-top">
+      <button class="btn sm primary m09-new" type="button">+ Yangi ariza</button>
+      <button class="btn sm m09-tick" type="button">:ik-vaqt: Vaqt +1 soat</button>
+      <label>Siz kimsiz: <select class="m09-role"><option value="dekanat">D. Karimova (dekanat)</option><option value="mudir">R. Tursunov (TTJ mudiri)</option><option value="talaba">A. Valiyev (talaba)</option></select></label>
+      <span style="font:600 .85rem var(--f-mono)">Bo‘sh joylar: <b class="m09-beds">3</b></span>
+    </div>
+    <svg class="m09-map" viewBox="0 0 700 120" role="img" aria-label="TTJ arizasi jarayon xaritasi">
+      <circle cx="25" cy="50" r="14" class="m09-n" data-n="start"/><text class="m09-tx" x="25" y="85" text-anchor="middle">Ariza</text>
+      <path class="m09-ln" d="M39,50 L70,50"/>
+      <rect class="m09-n" data-n="tek" x="70" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="125" y="47" text-anchor="middle">HEMIS</text><text class="m09-tx" x="125" y="61" text-anchor="middle">tekshiruvi</text>
+      <path class="m09-ln" d="M180,50 L210,50"/>
+      <rect class="m09-n" data-n="dek" x="210" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="265" y="47" text-anchor="middle">Dekanat</text><text class="m09-tx" x="265" y="61" text-anchor="middle">ko‘rib chiqadi</text>
+      <path class="m09-ln" d="M320,50 L350,50"/>
+      <path class="m09-n" d="M370,30 L390,50 L370,70 L350,50 Z"/><text class="m09-tx" x="370" y="54" text-anchor="middle">X</text>
+      <path class="m09-ln" d="M390,50 L425,50"/><path class="m09-ln" d="M370,70 L370,95 L560,95"/>
+      <rect class="m09-n" data-n="mud" x="425" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="480" y="47" text-anchor="middle">TTJ mudiri</text><text class="m09-tx" x="480" y="61" text-anchor="middle">joy ajratadi</text>
+      <path class="m09-ln" d="M535,50 L600,50"/>
+      <circle cx="615" cy="50" r="14" class="m09-n" data-n="ok" style="stroke-width:3"/><text class="m09-tx" x="615" y="85" text-anchor="middle">Ajratildi</text>
+      <circle cx="575" cy="95" r="12" class="m09-n" data-n="rad" style="stroke-width:3"/><text class="m09-tx" x="640" y="112" text-anchor="middle">Rad etildi</text>
+      <text class="m09-bd" data-b="tek" x="125" y="20" text-anchor="middle"></text><text class="m09-bd" data-b="dek" x="265" y="20" text-anchor="middle"></text><text class="m09-bd" data-b="mud" x="480" y="20" text-anchor="middle"></text><text class="m09-bd" data-b="ok" x="615" y="24" text-anchor="middle"></text><text class="m09-bd" data-b="rad" x="545" y="99" text-anchor="middle"></text>
+    </svg>
+    <div class="m09-kb"></div>
+    <div class="m09-st"></div>
+    <b style="font-size:.85rem">Audit jurnali (ACT_HI_OP_LOG kabi):</b>
+    <div class="m09-log"></div>
+    <b style="font-size:.85rem;display:block;margin-top:10px">Missiyalar:</b>
+    <ul class="m09-ms">
+      <li data-m="1">1. Kamida 4 ta ariza boshlang</li>
+      <li data-m="2">2. Vaqtni suring — HEMIS tekshiruvi avtomatik o‘tsin</li>
+      <li data-m="3">3. Noto‘g‘ri rol bilan vazifani bajarishga urinib ko‘ring (audit jurnalida rad etilgan urinishni toping)</li>
+      <li data-m="4">4. Kamida bitta arizani «Ajratildi» holatigacha olib boring</li>
+      <li data-m="5">5. SLA buzilishini yuzaga keltiring: dekanatda 8 soatdan ortiq turgan ariza (qizil chegara)</li>
+      <li data-m="6">6. Bo‘sh joy tugaganda nima bo‘lishini ko‘ring (mudir ajrata olmaydi → rad)</li>
+    </ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-sim'); if(!w) return;
+    var ISM=['Aziz Valiyev','Malika Karimova','Sardor Aliyev','Nodira Yusupova','Bekzod Ergashev','Laylo Rahimova','Jasur Tojiyev','Dilnoza Qodirova','Shohruh Nazarov','Madina Saidova'];
+    var VIL=['Xorazm','Surxondaryo','Qoraqalpog‘iston','Namangan','Andijon','Jizzax','Navoiy','Farg‘ona'];
+    var COL=[['tek','HEMIS tekshiruvi (avto)'],['dek','Dekanat'],['mud','TTJ mudiri'],['ok','Yakun: ajratildi'],['rad','Yakun: rad etildi']];
+    var S={t:0,seq:1427,beds:3,list:[],log:[],ms:{}};
+    var role=w.querySelector('.m09-role'), kb=w.querySelector('.m09-kb'), lg=w.querySelector('.m09-log'), st=w.querySelector('.m09-st');
+    function hh(t){return 'T+'+(t<10?'0':'')+t+':00';}
+    function log(s,deny){S.log.unshift('<span'+(deny?' class="d"':'')+'>'+hh(S.t)+'  '+s+'</span>'); if(S.log.length>60)S.log.pop();}
+    function ms(k){ if(S.ms[k]) return; S.ms[k]=1; var li=w.querySelector('.m09-ms li[data-m="'+k+'"]'); if(li){li.className='ok'; li.innerHTML=':ik-ok: '+li.textContent;} var n=Object.keys(S.ms).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m09-sim',n,6,'BPMS konsoli missiyalari'); if(n===6&&window.KG) window.KG.toast(':ik-tabrik: Barcha 6 missiya bajarildi!'); }
+    function yangi(){
+      var i=S.seq++, p={id:i,ism:ISM[(i*7)%ISM.length],vil:VIL[(i*3)%VIL.length],at:'tek',since:S.t,start:S.t};
+      S.list.push(p); log('START  ARZ-'+i+'  ('+p.ism+', '+p.vil+')  — talaba portali orqali');
+      if(S.list.length>=4) ms(1); draw();
+    }
+    function tick(){
+      S.t++;
+      S.list.forEach(function(p){ if(p.at==='tek' && S.t-p.since>=1){ p.at='dek'; p.since=S.t; log('AUTO   ARZ-'+p.id+'  HEMIS: faol talaba = true → Dekanat'); ms(2);} });
+      S.list.forEach(function(p){ if(p.at==='dek' && S.t-p.since>8 && !p.esk){ p.esk=1; log('SLA!   ARZ-'+p.id+'  dekanatda 8 soatdan oshdi → dekan o‘rinbosariga eskalatsiya',true); ms(5);} });
+      draw();
+    }
+    function ruxsat(p,need){
+      if(role.value!==need){ log('RAD    ARZ-'+p.id+'  foydalanuvchi «'+role.options[role.selectedIndex].text+'» → '+need+' guruhiga tegishli vazifa. Ruxsat yo‘q',true); ms(3); if(window.KG) window.KG.toast(':ik-qulf: Ruxsat yo‘q: bu vazifa «'+need+'» guruhiga tegishli'); draw(); return false; }
+      return true;
+    }
+    function act(id,a){
+      var p=S.list.filter(function(x){return x.id===id;})[0]; if(!p) return;
+      if(p.at==='dek'){ if(!ruxsat(p,'dekanat')) return;
+        if(a==='ha'){ p.at='mud'; p.since=S.t; log('DONE   ARZ-'+p.id+'  dekanat: qaror = tasdiq (dkarimova) → shlyuz → TTJ mudiri'); }
+        else { p.at='rad'; p.end=S.t; log('DONE   ARZ-'+p.id+'  dekanat: qaror = rad (dkarimova) → yakun'); }
+      } else if(p.at==='mud'){ if(!ruxsat(p,'mudir')) return;
+        if(S.beds>0){ S.beds--; p.at='ok'; p.end=S.t; log('DONE   ARZ-'+p.id+'  mudir: joy ajratildi (rtursunov). Qolgan joy: '+S.beds); ms(4); }
+        else { p.at='rad'; p.end=S.t; log('DONE   ARZ-'+p.id+'  mudir: bo‘sh joy yo‘q → rad (rtursunov)'); ms(6); }
+      }
+      draw();
+    }
+    function draw(){
+      w.querySelector('.m09-beds').textContent=S.beds;
+      var cnt={tek:0,dek:0,mud:0,ok:0,rad:0};
+      S.list.forEach(function(p){cnt[p.at]++;});
+      Object.keys(cnt).forEach(function(k){ var b=w.querySelector('[data-b="'+k+'"]'); if(b) b.textContent=cnt[k]?cnt[k]:''; var n=w.querySelector('[data-n="'+k+'"]'); if(n){ n.classList.toggle('hot',cnt[k]>0&&cnt[k]<3); n.classList.toggle('vhot',cnt[k]>=3&&k!=='ok'&&k!=='rad'); } });
+      kb.innerHTML=COL.map(function(c){
+        var cards=S.list.filter(function(p){return p.at===c[0];}).map(function(p){
+          var age=S.t-p.since, late=(p.at==='dek'&&age>8);
+          var btn='';
+          if(p.at==='dek') btn='<button class="btn sm" data-a="ha" data-i="'+p.id+'" type="button">Tasdiq</button> <button class="btn sm" data-a="yoq" data-i="'+p.id+'" type="button">Rad</button>';
+          if(p.at==='mud') btn='<button class="btn sm" data-a="joy" data-i="'+p.id+'" type="button">Joy ajratish</button>';
+          var info=(p.at==='ok'||p.at==='rad')?('sikl vaqti: '+(p.end-p.start)+' soat'):('shu qadamda: '+age+' soat');
+          return '<div class="m09-cd'+(late?' late':'')+'"><b>ARZ-'+p.id+'</b><br>'+p.ism+'<br><span style="color:var(--muted)">'+info+'</span>'+(btn?'<br>'+btn:'')+'</div>';
+        }).join('');
+        return '<div class="m09-col"><h5>'+c[1]+' ('+cnt[c[0]]+')</h5>'+cards+'</div>';
+      }).join('')+'<div class="m09-col"><h5>Nima qilish kerak?</h5><div style="font-size:.78rem;color:var(--text-2)">Dekanat vazifalarini faqat «dekanat» roli, joy ajratishni faqat «TTJ mudiri» bajaradi. Talaba hech qanday vazifani bajara olmaydi — u faqat ariza beradi.</div></div>';
+      var done=S.list.filter(function(p){return p.end!=null;}), avg=done.length?(done.reduce(function(s,p){return s+p.end-p.start;},0)/done.length).toFixed(1):'—';
+      var late=S.list.filter(function(p){return p.at==='dek'&&S.t-p.since>8;}).length;
+      st.innerHTML='<span>Vaqt: '+hh(S.t)+'</span><span>Faol: '+(S.list.length-done.length)+'</span><span>Yakunlangan: '+done.length+'</span><span>O‘rtacha sikl: '+avg+' soat</span><span style="color:'+(late?'var(--bad)':'inherit')+'">SLA buzilgan: '+late+'</span>';
+      lg.innerHTML=S.log.length?S.log.join('<br>'):'Jurnal bo‘sh. «+ Yangi ariza» tugmasini bosing.';
+      kb.querySelectorAll('button[data-a]').forEach(function(b){ b.addEventListener('click',function(){ act(+b.dataset.i,b.dataset.a); }); });
+    }
+    w.querySelector('.m09-new').addEventListener('click',yangi);
+    w.querySelector('.m09-tick').addEventListener('click',tick);
+    draw();
+  })();
+  </script>
+  <p>Simulyatordan uchta xulosa: <b>(1)</b> kanban doskadagi ustunlar — jarayon xaritasidagi elementlarning o‘zi, kartochkalar — tokenlar; <b>(2)</b> «qayerda tiqilinch» degan savolga monitoring javob beradi (to‘q sariq rangli element — tor joy); <b>(3)</b> ruxsatsiz urinish ham jurnalga tushadi — bu xavfsizlik bo‘limi uchun eng qimmatli ma’lumot.</p>
+
+  <div class="w-order" data-title="BPMS’da jarayon hayoti: tartibga keltiring"><script type="application/json">
+  ["BPMN diagrammasini Modeler’da chizish","Vazifalarga guruh, forma va shlyuzlarga shart yozish","Modelni dvigatelga deploy qilish","Biznes kaliti bilan nusxani ishga tushirish","Xodimlar tasklist’da vazifalarni olib yakunlashi","Cockpit/Operate’da insident va muddatlarni kuzatish","Modelni yaxshilab, yangi versiyani deploy qilish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Afzalliklar va sohalar" data-sub="9.4-mavzu">
+  <h2>BPMS tizimlarining afzalliklari va qo‘llanilish sohalari</h2>
+  <p class="lead-p">BPMS «sehrli tayoqcha» emas: u to‘g‘ri tanlansa — jarayonni tezlashtiradi va shaffof qiladi, noto‘g‘ri tanlansa — qimmat va murakkab yuk bo‘lib qoladi. Avval afzalliklar va cheklovlarni, keyin bozordagi asosiy platformalarni ko‘rib chiqamiz.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-osish: Afzalliklar</h4><ul>
+      <li><b>Shaffoflik:</b> har bir ish qayerda va qancha vaqtdan beri turgani ko‘rinadi.</li>
+      <li><b>Tezlik:</b> avtomatik yo‘naltirish, eslatmalar, parallel bajarish.</li>
+      <li><b>Moslashuvchanlik:</b> qoida o‘zgarsa — model yoki DMN jadval o‘zgaradi, butun dastur emas.</li>
+      <li><b>Muvofiqlik va audit:</b> jarayonni chetlab o‘tib bo‘lmaydi, har bir amal yoziladi.</li>
+      <li><b>Biznes va IT umumiy tili:</b> diagramma ham hujjat, ham ijro etiladigan kod.</li>
+      <li><b>Tahlil uchun ma’lumot:</b> tarix jadvallari — process mining uchun tayyor hodisalar jurnali.</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-ogoh: Cheklovlar va xavflar</h4><ul>
+      <li><b>Narx:</b> tijoriy litsenziyalar, mutaxassislar, infratuzilma.</li>
+      <li><b>Murakkablik:</b> o‘rganish, integratsiya va qo‘llab-quvvatlash vaqt talab qiladi.</li>
+      <li><b>Yetkazib beruvchiga bog‘lanish (vendor lock-in):</b> platformaga xos formalar va skriptlar boshqasiga ko‘chmaydi.</li>
+      <li><b>«Yomon jarayonni avtomatlashtirish»:</b> chalkash jarayon BPMS’da ham chalkash, faqat tezroq.</li>
+      <li><b>Yagona nosozlik nuqtasi:</b> dvigatel to‘xtasa — barcha jarayonlar to‘xtaydi (yuqori mavjudlik kerak).</li>
+    </ul></div>
+  </div>
+
+  <h3>Bozordagi asosiy BPMS platformalari</h3>
+  <div class="table-wrap"><div class="cap">9.3-jadval. Mashhur BPMS platformalari (umumiy tavsif)</div>
+  <table><thead><tr><th>Platforma</th><th>Ishlab chiqaruvchi</th><th>Xususiyatlari</th><th>Kimga mos</th></tr></thead><tbody>
+    <tr><td><b>Camunda</b></td><td>Camunda (Germaniya, Berlin)</td><td>Dasturchilarga yo‘naltirilgan («developer-friendly») orkestratsiya platformasi. Camunda 7 — Java dvigatel (2013-yilda Activiti’dan ajralib chiqqan), Camunda 8 — Zeebe dvigateli, Operate, Tasklist, Optimize, konnektorlar; SaaS yoki o‘z serverida. BPMN va DMN standartlariga qat’iy amal qiladi. Modeler bepul.</td><td>O‘z IT jamoasi bor bank, telekom, sug‘urta; mikroservislarni orkestrlash</td></tr>
+    <tr><td><b>Bizagi</b></td><td>Bizagi</td><td>Bepul <b>Bizagi Modeler</b> (BPMN chizish va hujjatlashtirish uchun keng tarqalgan), <b>Bizagi Studio</b> (dasturlashsiz ilova yig‘ish) va bulutdagi ijro muhiti. Low-code yondashuv: ma’lumot modeli, formalar, qoidalar vizual quriladi.</td><td>Tahlilchilar ko‘p, dasturchilar kam bo‘lgan tashkilotlar; tez prototiplash</td></tr>
+    <tr><td><b>Bonita</b></td><td>Bonitasoft (Fransiya)</td><td>Ochiq kodli Community nashri bor. <b>Bonita Studio</b> — modellashtirish va ilova yaratish muhiti, ijro dvigateli Java asosida, foydalanuvchi portali. Kengaytirish uchun REST API.</td><td>Universitetlar, o‘rta biznes, ochiq kodni afzal ko‘radiganlar</td></tr>
+    <tr><td><b>ELMA</b></td><td>ELMA (Rossiya)</td><td><b>ELMA BPM</b> va low-code platforma <b>ELMA365</b>: jarayonlar, elektron hujjat aylanishi, CRM, loyiha boshqaruvi modullari. Rus tilidagi interfeys va hujjatlar, MDH mamlakatlarida tarqalgan.</td><td>Hujjat aylanishi va ichki tasdiqlash jarayonlari ko‘p bo‘lgan korxonalar</td></tr>
+    <tr><td><b>Pega</b></td><td>Pegasystems (AQSh)</td><td><b>Pega Platform</b> — yirik korporativ low-code platforma: holatlarni boshqarish (case management), qaror qabul qilishni avtomatlashtirish, sun’iy intellekt asosidagi tavsiyalar. Tijoriy, qimmat, kuchli.</td><td>Yirik banklar, sug‘urta, telekom, davlat idoralari</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Boshqa vositalar</span><p>Ochiq kodli dvigatellar orasida <b>Flowable</b> (Activiti’dan ajralgan), <b>jBPM</b> (Red Hat/KIE jamiyati) ham bor. Microsoft Power Automate, Appian, IBM Business Automation Workflow kabi korporativ platformalar ham BPM vazifalarini bajaradi. Bu ro‘yxat to‘liq emas — muhimi tanlash mezonlarini bilish.</p></div>
+
+  <h3>Tanlash mezonlari</h3>
+  <div class="table-wrap"><div class="cap">9.4-jadval. BPMS tanlashda beriladigan savollar</div>
+  <table><thead><tr><th>Mezon</th><th>Savol</th></tr></thead><tbody>
+    <tr><td>Standartlar</td><td>BPMN 2.0 / DMN’ni to‘liq qo‘llaydimi? Modelni boshqa platformaga ko‘chirish mumkinmi?</td></tr>
+    <tr><td>Jamoa</td><td>Bizda dasturchilar ko‘pmi (Camunda) yoki biznes-tahlilchilar (Bizagi, ELMA, Pega low-code)?</td></tr>
+    <tr><td>Integratsiya</td><td>REST API, konnektorlar, xabar navbatlari bormi? Mavjud tizimlarimiz (1C, bank, HEMIS) bilan ulanadimi?</td></tr>
+    <tr><td>Joylashuv</td><td>Bulut (SaaS) yoki o‘z serverimiz (on-premise)? Shaxsiy ma’lumotlar qonunchiligi bo‘yicha ma’lumot qayerda saqlanishi kerak?</td></tr>
+    <tr><td>Xavfsizlik</td><td>SSO/LDAP, rollar, audit jurnali, shifrlash, zaxira nusxa qo‘llab-quvvatlanadimi?</td></tr>
+    <tr><td>Masshtab</td><td>Kuniga nechta nusxa? Yuqori yuklamada gorizontal kengayadimi?</td></tr>
+    <tr><td>Narx va litsenziya</td><td>Ochiq kod, obuna yoki foydalanuvchi soniga qarab? Umumiy egalik qiymati (TCO)?</td></tr>
+  </tbody></table></div>
+
+  <h3>Qo‘llanilish sohalari</h3>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Kredit arizasi: skoring (avto), risk-menejer (inson), limit bo‘yicha qo‘shimcha tasdiq, shartnoma, pul o‘tkazish. «To‘rt ko‘z» tamoyili majburiy.</div>
+    <div><span class="e">:ik-bino:</span><b>Davlat xizmatlari</b>Ariza → idoralararo so‘rovlar → mas’ul xodim → natija. Qonunda belgilangan muddat — taymer va eskalatsiya.</div>
+    <div><span class="e">:ik-savat:</span><b>Elektron savdo</b>Buyurtma → to‘lov (Payme/Click) → ombor → kuryer → qaytarish. Har biri alohida tizim, BPMS — dirijyor.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>Qabul, o‘qishni ko‘chirish, akademik ta’til, TTJ, diplom — barchasi bosqichli tasdiqlashli jarayonlar.</div>
+    <div><span class="e">:ik-qalqon:</span><b>Sug‘urta</b>Zarar to‘g‘risidagi ariza: hujjatlar, ekspert ko‘rigi, firibgarlik tekshiruvi, to‘lov.</div>
+    <div><span class="e">:ik-uy:</span><b>Mehmonxona</b>Bron → oldindan to‘lov → joylashish → xizmatlar → chiqish va hisob-faktura.</div>
+  </div>
+
+  <div class="w-quiz" data-title="Vaziyat: qaysi platforma?"><script type="application/json">
+  [{"q":"Bankda kuchli Java jamoasi bor. Kredit jarayonini mikroservislar (skoring, KYC, shartnoma) ustidan orkestrlash, BPMN’ga qat’iy amal qilish va o‘z serverida ishlatish kerak. Eng mos tanlov?","o":["Camunda","Faqat Bizagi Modeler","Excel jadvali","Faqat RPA-robot"],"a":0,"e":"Camunda dasturchilar uchun mo‘ljallangan orkestratsiya platformasi: BPMN/DMN, API, external task, o‘z serverida yoki SaaS."},
+   {"q":"Kichik kompaniya faqat jarayonlarini chizib, hujjatlashtirmoqchi (hozircha avtomatlashtirish yo‘q). Bepul vosita kerak.","o":["Bizagi Modeler yoki bpmn.io","Pega Platform","Zeebe klasteri","ERP joriy etish"],"a":0,"e":"Bizagi Modeler va bpmn.io bepul BPMN muharrirlari. Ijro dvigateli hozircha kerak emas."},
+   {"q":"Yirik sug‘urta kompaniyasi murakkab holatlarni boshqarish (case management) va SI asosidagi «keyingi eng yaxshi harakat» tavsiyalariga muhtoj, byudjet katta.","o":["Pega Platform","Faqat bpmn.io","Bonita Community","Oddiy Telegram bot"],"a":0,"e":"Pega yirik korporatsiyalar uchun case management va decisioning yo‘nalishida kuchli tijoriy platforma."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Chalkash jarayonni «boricha» BPMS’ga ko‘chirish</td><td>Muammo tezroq takrorlanadi, xodimlar tizimni ayblaydi</td><td>Avval tahlil va qayta loyihalash (2-ma’ruza), keyin avtomatlashtirish</td></tr>
+    <tr><td>Vazifani aniq shaxsga «qotirish» (<code>assignee="dkarimova"</code>)</td><td>Xodim ta’tilga chiqsa, jarayon to‘xtaydi</td><td>Nomzod guruh (rol): <code>candidateGroups="dekanat"</code></td></tr>
+    <tr><td>Katta hujjatlarni (PDF, rasm) jarayon o‘zgaruvchisida saqlash</td><td>Dvigatel bazasi shishadi, sekinlashadi, shaxsiy ma’lumot tarqaladi</td><td>Hujjat — biznes bazasida yoki fayl xotirasida, o‘zgaruvchida faqat ID</td></tr>
+    <tr><td>Bitta odam arizani ham yaratadi, ham tasdiqlaydi</td><td>Firibgarlik xavfi (SoD buzilishi)</td><td>Modelda va huquqlarda «to‘rt ko‘z» tamoyili; tasdiqlovchi ≠ tashabbuskor</td></tr>
+    <tr><td>Tashqi xizmat xatosida cheksiz qayta urinish</td><td>Tashqi tizimga ortiqcha yuklama, insident yashirinadi</td><td>Cheklangan qayta urinish (masalan, 3 marta, oraliq bilan), keyin insident</td></tr>
+    <tr><td>Deploy huquqini hammaga berish</td><td>Kimdir tasdiqlash qadami olib tashlangan modelni yuklashi mumkin</td><td>Deploy — faqat CI/CD yoki mas’ul administrator, o‘zgarishlar ko‘rib chiqiladi</td></tr>
+    <tr><td>Monitoringsiz ishga tushirish</td><td>Insidentlar va SLA buzilishlari haftalab sezilmaydi</td><td>Dashbord, ogohlantirishlar, mas’ul navbatchi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>BPMS — modelni <b>bajaradigan</b>, vazifalarni taqsimlaydigan, integratsiyalaydigan va kuzatadigan platforma. BPMN — nota, BPMS — orkestr.</li>
+    <li>Arxitektura: modeler, repozitoriy, dvigatel, DMN, tasklist, API/integratsiya, monitoring, identifikatsiya, baza (runtime + tarix).</li>
+    <li>Bitta ta’rif → ko‘p nusxa; nusxaning joyi — token; ma’lumotlari — o‘zgaruvchilar.</li>
+    <li>Hayot: modellash → executable → deploy → start → tasklist → monitoring → yangi versiya.</li>
+    <li>Camunda — dasturchilar, Bizagi/ELMA/Pega — low-code, Bonita — ochiq kod. Tanlash: standart, jamoa, integratsiya, xavfsizlik, narx.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Payme/Click ilovasi</b>Siz tugmani bosasiz — ortida bir nechta tizim navbat bilan chaqiriladi. Bunday ketma-ketlikni orkestratsiya platformasi boshqarishi mumkin.</div>
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>Arizangiz holati («ko‘rib chiqilmoqda», «bajarildi») — jarayon nusxasidagi tokenning joyi.</div>
+    <div><span class="e">:ik-qalqon:</span><b>Kiberxavfsizlik bo‘limi</b>Audit jurnali: kim, qachon, nima. Ichki firibgarlik tergovining birinchi manbai.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Yangi versiya deploy qilinganda, ishlab turgan barcha nusxalar avtomatik yangi versiyaga o‘tadi.","a":false,"e":"Odatda ular eski versiyada yakunlanadi; yangisiga o‘tkazish uchun alohida migratsiya kerak."},
+   {"s":"Camunda 7 da tarix ma’lumotlari ACT_HI_ prefiksli jadvallarda saqlanadi.","a":true,"e":"ACT_HI_PROCINST, ACT_HI_TASKINST, ACT_HI_OP_LOG va h.k."},
+   {"s":"External task naqshida dvigatel tashqi ishchini o‘zi chaqiradi (push).","a":false,"e":"Aksincha: ishchi dvigateldan ishni o‘zi so‘rab oladi (pull, «fetch and lock»)."},
+   {"s":"Biznes kaliti (business key) nusxani ariza yoki buyurtma raqami bo‘yicha topishni osonlashtiradi.","a":true,"e":"Masalan, ARZ-1427 — tashqi tizimdagi raqam bilan bog‘lanish."},
+   {"s":"Foydalanuvchi vazifasini rol (guruh)ga emas, aniq shaxsga tayinlash har doim yaxshiroq.","a":false,"e":"Guruhga tayinlash yuklamani taqsimlaydi va xodim yo‘qligida jarayon to‘xtamaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"BPMS’ning workflow tizimidan asosiy farqi nimada?","o":["Standart (BPMN) asosidagi bajariladigan model, integratsiya, monitoring va tahlilni bitta platformada birlashtiradi","Faqat hujjatlarni skanerlaydi","Faqat buxgalteriya yuritadi","Faqat e-mail yuboradi"],"a":0,"e":"Workflow — asosan marshrutlash; BPMS — to‘liq BPM hayot siklini qo‘llab-quvvatlaydi."},
+   {"q":"BPMS arxitekturasining «yuragi» qaysi komponent?","o":["Jarayon dvigateli","Modeler","Tasklist","Hisobot generatori"],"a":0,"e":"Dvigatel nusxalar holatini saqlaydi va tokenni yurgizadi."},
+   {"q":"«Jarayon ta’rifi» va «jarayon nusxasi» munosabati qanday?","o":["Bitta ta’rifdan ko‘p nusxa yaratiladi","Har bir nusxa uchun alohida ta’rif deploy qilinadi","Ular bir xil narsa","Nusxadan ta’rif yaratiladi"],"a":0,"e":"Sinf va obyekt munosabatiga o‘xshaydi."},
+   {"q":"Shlyuz qaysi yo‘lni tanlashni nimaga qarab hal qiladi?","o":["Jarayon o‘zgaruvchilari qiymatiga qarab","Tasodifiy","Dekanning kayfiyatiga qarab","Server vaqtiga qarab"],"a":0,"e":"Masalan, <code>${qaror == 'tasdiq'}</code> sharti o‘zgaruvchi qiymatini tekshiradi."},
+   {"q":"Camunda 7 bazasida ishlayotgan vazifalar qaysi jadvalda?","o":["ACT_RU_TASK","ACT_HI_TASKINST","ACT_RE_PROCDEF","ACT_ID_USER"],"a":0,"e":"RU — runtime. HI — tarix, RE — repozitoriy, ID — identifikatsiya."},
+   {"q":"Camunda 8 ning jarayon dvigateli qanday nomlanadi?","o":["Zeebe","Activiti","Cockpit","Optimize"],"a":0,"e":"Zeebe — Camunda 8 dvigateli; Operate — kuzatuv, Optimize — tahlil."},
+   {"q":"DMN nima uchun ishlatiladi?","o":["Biznes qarorlarini jadval ko‘rinishida modellashtirish va bajarish uchun","Ma’lumotlar bazasini zaxiralash uchun","Veb-sahifa dizayni uchun","Tarmoq trafigini shifrlash uchun"],"a":0,"e":"Decision Model and Notation — OMG standarti."},
+   {"q":"Dekanat vazifasini aniq bir xodimga emas, «dekanat» guruhiga tayinlashning asosiy foydasi?","o":["Xodim yo‘q bo‘lsa ham jarayon to‘xtamaydi, yuklama taqsimlanadi","Xavfsizlik pasayadi","Audit kerak bo‘lmaydi","Jarayon tezroq deploy qilinadi"],"a":0,"e":"Nomzod guruh — bardoshlilik va moslashuvchanlik."},
+   {"q":"Arizani yaratgan xodimning o‘zi uni tasdiqlay olmasligi qaysi tamoyil?","o":["Vakolatlarni ajratish (segregation of duties)","Bir martalik parol","Keshlash","Normalizatsiya"],"a":0,"e":"SoD — «to‘rt ko‘z» tamoyili, firibgarlikka qarshi asosiy nazorat."},
+   {"q":"Quyidagilardan qaysi biri BPMS’ning cheklovi (xavfi) hisoblanadi?","o":["Yetkazib beruvchiga bog‘lanib qolish (vendor lock-in)","Jarayon shaffofligi","Audit jurnali","Avtomatik eskalatsiya"],"a":0,"e":"Platformaga xos formalar va skriptlar boshqasiga oson ko‘chmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BPMS nima va u qanday asosiy vazifalarni bajaradi?</summary><p>Biznes jarayonlarini modellashtirish, bajarish, vazifalarni taqsimlash, integratsiya, qoidalar, muddat nazorati, monitoring va auditni ta’minlovchi platforma.</p></details>
+    <details class="qa"><summary>BPMS, workflow, ERP va RPA o‘rtasidagi farqni tushuntiring.</summary><p>Workflow — hujjatni marshrut bo‘yicha yurgizadi; ERP — funksional modullar to‘plami; RPA — ekrandagi qo‘l mehnatini taqlid qiladi; BPMS — bir nechta tizim va odamlar ustidan jarayonni standart model asosida orkestrlaydi.</p></details>
+    <details class="qa"><summary>BPM hayot siklining bosqichlarini ayting va har birida BPMS qanday yordam beradi.</summary><p>Loyihalash (maqsad, KPI), modellashtirish (Modeler), bajarish (dvigatel, tasklist), monitoring (dashbord, insidentlar), optimallashtirish (tarix tahlili, process mining).</p></details>
+    <details class="qa"><summary>BPMS arxitekturasining asosiy komponentlarini sanab bering.</summary><p>Modeler, repozitoriy, jarayon dvigateli, qoidalar dvigateli (DMN), tasklist va formalar, API/integratsiya qatlami, monitoring, identifikatsiya, ma’lumotlar bazasi (runtime va tarix).</p></details>
+    <details class="qa"><summary>Ta’rif, nusxa, token va jarayon o‘zgaruvchisi tushunchalarini misol bilan izohlang.</summary><p>«TTJ arizasi» modeli — ta’rif; Aziz arizasi №1427 — nusxa; «Dekanatda» — tokenning joyi; viloyat, qaror — o‘zgaruvchilar.</p></details>
+    <details class="qa"><summary>Diagrammani bajariladigan qilish uchun unga qanday ma’lumotlar qo‘shiladi?</summary><p>Vazifa mas’uli yoki nomzod guruhi, formalar, avtomatik vazifa turi (kod, external task, konnektor), shlyuz shartlari, taymer muddatlari, xatolarni qayta ishlash.</p></details>
+    <details class="qa"><summary>External task naqshi nima va uning xavfsizlik nuqtai nazaridan afzalligi qanday?</summary><p>Tashqi ishchi dastur dvigateldan ishni o‘zi so‘rab oladi va natijani qaytaradi. Maxfiy kalitlar faqat ishchida turadi, ishchi istalgan tilda yozilishi va alohida masshtablanishi mumkin.</p></details>
+    <details class="qa"><summary>Yangi versiya deploy qilinganda ishlab turgan nusxalar bilan nima bo‘ladi?</summary><p>Odatda eski versiyada davom etib yakunlanadi; zarur bo‘lsa, maxsus migratsiya vositasi bilan yangi versiyaga o‘tkaziladi.</p></details>
+    <details class="qa"><summary>Camunda, Bizagi, Bonita, ELMA va Pega’ni qisqacha taqqoslang.</summary><p>Camunda — dasturchilar uchun orkestratsiya (BPMN/DMN, Zeebe); Bizagi — bepul Modeler va low-code Studio; Bonita — ochiq kodli Community nashri; ELMA — MDHda tarqalgan BPM/low-code (ELMA365), hujjat aylanishi kuchli; Pega — yirik korporatsiyalar uchun case management va qarorlar.</p></details>
+    <details class="qa"><summary>BPMS’da axborot xavfsizligi qanday ta’minlanadi?</summary><p>Rollar va guruhlar orqali eng kam imtiyoz, vakolatlarni ajratish, o‘zgarmas audit jurnali, API autentifikatsiyasi, deploy huquqini cheklash, maxfiy kalitlarni xavfsiz saqlash, yuqori mavjudlik va zaxira nusxa.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Elektron hujjat aylanishi biznes jarayonini loyihalash va dasturlash loyihalash»</b> (12 soat). Ushbu ma’ruza doirasida loyihaning <b>BPMS qismini</b> tayyorlaysiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi hujjat aylanishi jarayonining BPMN diagrammasini chizing (bpmn.io yoki Camunda Modeler): kamida 2 ta foydalanuvchi vazifasi, 1 ta avtomatik vazifa, 1 ta eksklyuziv shlyuz, 1 ta taymer (muddat).</li>
+    <li>Har bir foydalanuvchi vazifasi uchun nomzod guruhini, har bir shlyuz uchun shartni (o‘zgaruvchi nomi bilan) yozing. Jarayon o‘zgaruvchilari jadvalini tuzing: nomi, turi, kim kiritadi.</li>
+    <li>Vakolatlarni ajratish talabini aniqlang: qaysi ikki vazifani bitta odam bajarmasligi kerak va buni qanday ta’minlaysiz?</li>
+    <li>Jarayon uchun mos BPMS’ni (Camunda, Bizagi, Bonita, ELMA, Pega) 9.4-jadvaldagi mezonlar bo‘yicha asoslab tanlang (5–7 gap).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Universitetda xizmat xatini (bildirgi) kelishish: kafedra mudiri → dekan → prorektor, muddat 3 ish kuni.",
+   "Korxonada xarid so‘rovnomasi: summa 10 mln so‘mdan oshsa — moliya direktori qo‘shimcha tasdig‘i.",
+   "Xodimning mehnat ta’tili arizasi: bo‘lim boshlig‘i → kadrlar bo‘limi → buyruq loyihasi.",
+   "Kiruvchi xatni ro‘yxatga olish: devonxona → rahbar rezolyutsiyasi → ijrochi → nazorat muddati.",
+   "Shartnomani kelishish: yurist → moliya → rahbar imzosi; yurist rad etsa — tashabbuskorga qaytish.",
+   "Talabaning akademik ta’til arizasi: dekanat → o‘quv bo‘limi → rektor buyrug‘i, HEMIS’ga yozish.",
+   "Bank: hisob ochish arizasi — KYC tekshiruvi (avto), komplayens xodimi, hisob ochish (avto).",
+   "Xizmat safari (komandirovka): ariza → rahbar → buxgalteriya avansi → hisobot.",
+   "IT bo‘limiga kirish huquqi so‘rovi: rahbar tasdig‘i → axborot xavfsizligi bo‘limi → administrator.",
+   "Kasalxona: tibbiy karta nusxasini berish so‘rovi — registratura → bosh shifokor o‘rinbosari → berish.",
+   "Hokimiyat: fuqaro murojaatini ko‘rib chiqish — ro‘yxatga olish → ijrochi bo‘lim → javob, qonuniy muddat nazorati.",
+   "Maktab: o‘quvchini boshqa maktabga ko‘chirish hujjatlari — ota-ona arizasi → direktor → qabul qiluvchi maktab."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN diagramma to‘g‘ri va bajariladigan holatga yaqin (nomzod guruhlar, shartlar, taymer)</td><td>2</td></tr>
+    <tr><td>Jarayon o‘zgaruvchilari jadvali to‘liq va shlyuz shartlari bilan mos</td><td>1</td></tr>
+    <tr><td>Vakolatlarni ajratish va audit talablari aniq ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>BPMS tanlovi mezonlar asosida mantiqiy asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>BPMS</b>Modelni bajaradigan, vazifalarni taqsimlaydigan, integratsiyalaydigan va kuzatadigan platforma.</div>
+    <div><b>Hayot sikli</b>Loyihalash → modellash → bajarish → monitoring → optimallash, va yana boshidan.</div>
+    <div><b>Arxitektura</b>Modeler, repozitoriy, dvigatel, DMN, tasklist, API, monitoring, identifikatsiya, baza.</div>
+    <div><b>Ta’rif va nusxa</b>Bitta model — ko‘p nusxa; token — joy, o‘zgaruvchilar — ma’lumot.</div>
+    <div><b>Executable</b>Guruhlar, shartlar, avtomatik vazifa turi, taymerlar → deploy → start → tasklist.</div>
+    <div><b>Platformalar</b>Camunda, Bizagi, Bonita, ELMA, Pega — maqsad, jamoa va byudjetga qarab tanlanadi.</div>
+    <div><b>Xavfsizlik</b>Rollar, SoD, audit jurnali, API himoyasi, deploy nazorati — BPMS’ning ajralmas qismi.</div>
+  </div>
+</section>

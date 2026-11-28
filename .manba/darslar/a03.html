@@ -1,0 +1,590 @@
+<!--meta
+{
+  "lead": "Bugun jarayonlarni dasturchilar tilida — <b>UML</b>da chizasiz. Mehmonxona bron tizimi uchun use case va faoliyat diagrammalari, Payme to‘lovi uchun jonli <b>ketma-ketlik diagrammasi</b> (soxta webhook hujumi bilan!) va Uzum buyurtmasi uchun rollar bilan cheklangan <b>holatlar mashinasi</b>. Diagrammalarni draw.io va PlantUML’da yaratasiz, holatlar mashinasini esa Python’da dasturlaysiz.",
+  "goals": [
+    "biznes jarayoni uchun use case diagrammasini (aktorlar, use case’lar, include/extend) tuza olasiz",
+    "bo‘limlar (partition) va parallel tarmoqlar (fork/join) bilan faoliyat diagrammasini chiza olasiz",
+    "tizimlararo o‘zaro ta’sirni ketma-ketlik diagrammasida ifodalab, unda xavfsizlik nazoratlarini ko‘rsata olasiz",
+    "biznes obyekti hayot siklini holatlar mashinasi sifatida modellashtirib, uni Python’da dasturlay olasiz",
+    "UML diagrammalarini «kod sifatida» (PlantUML) yozib, avtomatik generatsiya qila olasiz"
+  ],
+  "z": "Jarayonni dasturchi tilida chiz",
+  "pyto": "UML — 14 xil diagrammali katta til, lekin biznes jarayonlari uchun asosan to‘rttasi yetadi: <b>use case</b> (kim nima qiladi), <b>faoliyat</b> (qanday tartibda), <b>ketma-ketlik</b> (tizimlar qanday gaplashadi), <b>holatlar mashinasi</b> (obyekt qanday o‘zgaradi)."
+}
+-->
+<style>
+  .a03-svg text{fill:var(--text);font-family:var(--f-body)}
+  .a03-svg .lb{font-size:11px}
+  .a03-svg .sm{font-size:10px;fill:var(--text-2)}
+  .a03-svg .fl{fill:none;stroke:var(--text-2);stroke-width:1.5}
+  .a03-svg .dsh{fill:none;stroke:var(--text-2);stroke-width:1.4;stroke-dasharray:5 4}
+  .a03-svg .ar{fill:var(--text-2)}
+  .a03-svg .uc{fill:rgba(var(--accent-rgb),.12);stroke:var(--accent);stroke-width:1.6}
+  .a03-svg .bnd{fill:none;stroke:var(--line-2);stroke-width:1.6}
+  .a03-svg .act{fill:var(--surface);stroke:var(--accent);stroke-width:1.8}
+  .a03-svg .dec{fill:var(--surface);stroke:var(--warn);stroke-width:1.8}
+  .a03-svg .blk{fill:var(--text)}
+  .a03-svg .stk{fill:none;stroke:var(--text);stroke-width:1.6}
+  .a03-svg .part{fill:rgba(var(--accent-rgb),.04);stroke:var(--line-2)}
+</style>
+
+<div class="hook"><b class="q">Bitta tugma — to‘rt tizim, bir soniya. Buni qanday chizasiz?</b><p>Uzum’da «To‘lash» tugmasini bosdingiz. Bir soniya ichida ilova do‘kon serveriga, server Payme’ga, Payme bankka murojaat qildi, bank javob berdi, Payme serverga xabar (webhook) yubordi, server buyurtma holatini «To‘langan» ga o‘zgartirdi. Agar kimdir serverga <b>soxta</b> «to‘lov bajarildi» xabarini yuborsa-chi? Bunday o‘zaro ta’sirni BPMN’dan ko‘ra aniqroq ko‘rsatadigan vosita — UML ketma-ketlik diagrammasi. Buyurtma holatlarini nazorat qilish uchun esa holatlar mashinasi kerak. Bugun ikkalasini ham chizamiz va dasturlaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Aktor (actor)","d":"Tizim bilan o‘zaro ta’sirlashadigan tashqi rol: inson (Mehmon, Administrator) yoki boshqa tizim (To‘lov tizimi). Use case diagrammasida «odamcha» bilan chiziladi."},
+   {"t":"Use case (foydalanish holati)","d":"Aktor uchun qiymatli natija beradigan tizim funksiyasi: «Xonani bron qilish». Oval bilan chiziladi."},
+   {"t":"«include» va «extend»","d":"include — asosiy use case har doim boshqasini o‘z ichiga oladi (bron → to‘lov). extend — qo‘shimcha xatti-harakat faqat ba’zan, shart bajarilganda qo‘shiladi (promo-kod)."},
+   {"t":"Bo‘lim (partition, swimlane)","d":"Faoliyat diagrammasidagi ustun yoki qator: harakatni kim bajarishini ko‘rsatadi. BPMN’dagi yo‘lakka (lane) o‘xshaydi."},
+   {"t":"Fork / Join","d":"Faoliyat diagrammasida parallel tarmoqlarga ajralish (fork) va ularni kutib birlashish (join) — qalin qora chiziq."},
+   {"t":"Hayot chizig‘i (lifeline)","d":"Ketma-ketlik diagrammasida ishtirokchidan pastga tushuvchi punktir chiziq. Xabarlar hayot chiziqlari orasida yuqoridan pastga vaqt tartibida chiziladi."},
+   {"t":"Holatlar mashinasi (state machine)","d":"Obyektning holatlari va ularni o‘zgartiruvchi hodisalar (o‘tishlar) modeli: Yangi → To‘langan → Yetkazildi. O‘tishda shart (guard) bo‘lishi mumkin."},
+   {"t":"PlantUML","d":"Diagrammani matn (kod) ko‘rinishida yozib, rasmga aylantiruvchi ochiq vosita. «Diagramma kod sifatida» — Git’da saqlash va avtomatik generatsiya uchun qulay."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayonlarini UML’ning use case, faoliyat, ketma-ketlik va holatlar mashinasi diagrammalari yordamida modellashtirish, ularda rollar va xavfsizlik nazoratlarini aks ettirish hamda holatlar mashinasini dasturiy amalga oshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer; <b>draw.io</b> (UML shakllari kutubxonasi); <b>PlantUML</b> onlayn muharriri (plantuml.com/plantuml) yoki Mermaid Live Editor (mermaid.live); ixtiyoriy: StarUML, VS Code + PlantUML kengaytmasi; shu sahifadagi Python (Pyodide).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma bilan tanishing va UML diagrammalari turlarini takrorlang.</li>
+    <li>Namunaviy topshiriqlar 1–2: mehmonxona bron tizimining use case va faoliyat diagrammalarini draw.io yoki PlantUML’da chizing.</li>
+    <li>Namunaviy topshiriq 3: Payme to‘lovi ketma-ketlik simulyatorini oddiy va «hujum» rejimida o‘ting, so‘ng diagrammani PlantUML’da yozing.</li>
+    <li>Namunaviy topshiriq 4: buyurtma holatlari mashinasini simulyatorda sinang.</li>
+    <li>Mustaqil topshiriqlar (7 ta) va Boss level — rollar bilan cheklangan holatlar mashinasi.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Variantingiz bo‘yicha use case diagrammasi (kamida 2 aktor, 5 use case, include va extend)</li>
+    <li data-pts="1">Bo‘limlar va fork/join bilan faoliyat diagrammasi</li>
+    <li data-pts="1">Ketma-ketlik diagrammasi (kamida 4 ishtirokchi), unda autentifikatsiya yoki imzo tekshiruvi ko‘rsatilgan; PlantUML kodi ilova qilingan</li>
+    <li data-pts="1">Holatlar mashinasi diagrammasi va Python kodi (testlar natijasi bilan)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>UML 2.5.1 da 14 ta diagramma bor: 7 ta tuzilma (sinf, obyekt, komponent, joylashtirish, paket, kompozit tuzilma, profil) va 7 ta xatti-harakat (use case, faoliyat, holatlar mashinasi, ketma-ketlik, kommunikatsiya, vaqt, o‘zaro ta’sir sharhi) diagrammalari. Biznes jarayonlari uchun eng ko‘p ishlatiladiganlari:</p>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Biznes jarayonlari uchun UML diagrammalari</div>
+  <table><thead><tr><th>Diagramma</th><th>Javob beradigan savol</th><th>Asosiy elementlar</th><th>Xavfsizlikdagi foydasi</th></tr></thead><tbody>
+    <tr><td><b>Use case</b></td><td>Kim tizimdan qanday funksiyalarni oladi?</td><td>aktor, use case, assotsiatsiya, include, extend, tizim chegarasi</td><td>Rollar ro‘yxati → kirish huquqlari (RBAC) uchun asos</td></tr>
+    <tr><td><b>Faoliyat</b></td><td>Ishlar qanday tartibda, kim tomonidan bajariladi?</td><td>boshlang‘ich/yakuniy tugun, harakat, qaror, fork/join, bo‘lim</td><td>SoD: tasdiqlash boshqa bo‘limda ekanini ko‘rsatish</td></tr>
+    <tr><td><b>Ketma-ketlik</b></td><td>Ishtirokchilar qanday xabarlar almashadi va qaysi tartibda?</td><td>hayot chizig‘i, sinxron/asinxron xabar, javob, alt/opt/loop fragmentlar</td><td>Autentifikatsiya, imzo, shifrlash qayerda bo‘lishini ko‘rsatish</td></tr>
+    <tr><td><b>Holatlar mashinasi</b></td><td>Obyekt qanday holatlardan o‘tadi?</td><td>holat, o‘tish, hodisa, shart [guard], harakat</td><td>Ruxsat etilmagan holat o‘tishlarini taqiqlash</td></tr>
+    <tr><td><b>Sinf</b></td><td>Qanday biznes obyektlar bor va ular qanday bog‘langan?</td><td>sinf, atribut, assotsiatsiya, ko‘plik</td><td>Maxfiy atributlarni (karta, pasport) belgilash</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Use case diagrammasi amallarning bajarilish tartibini ko‘rsatadi.","a":false,"e":"U faqat kim qanday funksiyadan foydalanishini ko‘rsatadi; tartib — faoliyat diagrammasida."},
+   {"s":"Ketma-ketlik diagrammasida vaqt yuqoridan pastga oqadi.","a":true,"e":"Xabarlar hayot chiziqlari bo‘ylab yuqoridan pastga tartibda joylashadi."},
+   {"s":"To‘lov tizimi (Payme) use case diagrammasida aktor bo‘lishi mumkin.","a":true,"e":"Aktor — tashqi rol; u boshqa tizim ham bo‘lishi mumkin."},
+   {"s":"Faoliyat diagrammasidagi fork — eksklyuziv tanlov (yoki-yoki).","a":false,"e":"Fork — parallel ajralish; tanlov — qaror (romb) tuguni."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="UML diagrammalari" data-sub="3-laboratoriya">
+  <h2>Biznes jarayonlarini UML diagrammalari yordamida modellashtirish</h2>
+  <p class="lead-p">Biznes keys: <b>mehmonxona onlayn bron tizimi</b> va <b>internet-do‘kon to‘lovi</b>. To‘rtta namunaviy topshiriq — to‘rtta diagramma turi.</p>
+
+  <h3>Namunaviy topshiriq 1. Use case diagrammasi: bron tizimi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Aktorlarni toping</div><p>Kim tizimdan foydalanadi? Mehmon, Administrator. Qaysi tashqi tizim ishtirok etadi? To‘lov tizimi.</p></li>
+    <li><div class="st-title">Use case’larni yozing</div><p>Har biri — aktor uchun tugallangan natija: «Xona qidirish», «Xonani bron qilish», «Onlayn to‘lash», «Bronni bekor qilish», «Mehmonni joylashtirish».</p></li>
+    <li><div class="st-title">include va extend</div><p>Bron har doim to‘lovni o‘z ichiga oladi → «include». Promo-kod faqat ba’zan qo‘llanadi → «extend» (strelka qo‘shimcha use case’dan asosiysiga qarab).</p></li>
+    <li><div class="st-title">Tizim chegarasi</div><p>Use case’lar to‘rtburchak ichida, aktorlar — tashqarida.</p></li>
+  </ol>
+  <figure class="fig">
+    <svg class="a03-svg" viewBox="0 0 740 300" role="img" aria-label="Use case diagrammasi">
+      <defs><marker id="a03-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="bnd" x="150" y="10" width="440" height="280" rx="6"/><text class="lb" x="370" y="28" text-anchor="middle" style="font-weight:700">Bron tizimi</text>
+      <g class="stk"><circle cx="60" cy="110" r="11"/><path d="M60,121 V150 M40,132 H80 M60,150 L45,175 M60,150 L75,175"/></g><text class="lb" x="60" y="192" text-anchor="middle">Mehmon</text>
+      <g class="stk"><circle cx="680" cy="80" r="11"/><path d="M680,91 V120 M660,102 H700 M680,120 L665,145 M680,120 L695,145"/></g><text class="lb" x="680" y="162" text-anchor="middle">Administrator</text>
+      <g class="stk"><circle cx="680" cy="210" r="11"/><path d="M680,221 V250 M660,232 H700 M680,250 L665,275 M680,250 L695,275"/></g><text class="sm" x="680" y="292" text-anchor="middle">«system» To‘lov tizimi</text>
+      <ellipse class="uc" cx="270" cy="62" rx="80" ry="20"/><text class="lb" x="270" y="66" text-anchor="middle">Xona qidirish</text>
+      <ellipse class="uc" cx="270" cy="130" rx="80" ry="20"/><text class="lb" x="270" y="134" text-anchor="middle">Xonani bron qilish</text>
+      <ellipse class="uc" cx="270" cy="200" rx="80" ry="20"/><text class="lb" x="270" y="204" text-anchor="middle">Bronni bekor qilish</text>
+      <ellipse class="uc" cx="470" cy="130" rx="80" ry="20"/><text class="lb" x="470" y="134" text-anchor="middle">Onlayn to‘lash</text>
+      <ellipse class="uc" cx="470" cy="62" rx="85" ry="20"/><text class="lb" x="470" y="66" text-anchor="middle">Promo-kodni qo‘llash</text>
+      <ellipse class="uc" cx="470" cy="250" rx="85" ry="20"/><text class="lb" x="470" y="254" text-anchor="middle">Mehmonni joylashtirish</text>
+      <path class="fl" d="M78,125 L190,66 M78,135 L190,130 M78,145 L190,196"/>
+      <path class="dsh" d="M350,130 H388" marker-end="url(#a03-a)"/><text class="sm" x="369" y="122" text-anchor="middle">«include»</text>
+      <path class="dsh" d="M420,78 L320,112" marker-end="url(#a03-a)"/><text class="sm" x="388" y="102">«extend»</text>
+      <path class="fl" d="M550,135 L665,215 M555,250 L665,128"/>
+    </svg>
+    <figcaption><b>3.1-rasm.</b> Mehmonxona bron tizimining use case diagrammasi</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">PlantUML: use case</span>@startuml
+left to right direction
+actor Mehmon
+actor Administrator
+actor "To‘lov tizimi" as Pay &lt;&lt;system&gt;&gt;
+rectangle "Bron tizimi" {
+  usecase "Xona qidirish" as UC1
+  usecase "Xonani bron qilish" as UC2
+  usecase "Onlayn to‘lash" as UC3
+  usecase "Promo-kodni qo‘llash" as UC4
+  usecase "Bronni bekor qilish" as UC5
+  usecase "Mehmonni joylashtirish" as UC6
+}
+Mehmon --&gt; UC1
+Mehmon --&gt; UC2
+Mehmon --&gt; UC5
+UC2 .&gt; UC3 : &lt;&lt;include&gt;&gt;
+UC4 .&gt; UC2 : &lt;&lt;extend&gt;&gt;
+UC3 --&gt; Pay
+Administrator --&gt; UC6
+@enduml</pre>
+  <div class="callout tip"><span class="ct">Xavfsizlik nigohi</span><p>Use case diagrammasi — kirish huquqlari matritsasining (RBAC) «qoralamasi». Har bir aktor-use case bog‘lanishi — ruxsat: Mehmon bronni bekor qila oladi, lekin mehmonni joylashtira olmaydi. Diagrammada yo‘q bog‘lanish — taqiqlangan amal.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Faoliyat diagrammasi: bron jarayoni</h3>
+  <ol class="steps">
+    <li><div class="st-title">Bo‘limlar</div><p>Uch ustun: Mehmon | Bron tizimi | Administrator.</p></li>
+    <li><div class="st-title">Sikl va qaror</div><p>Xona band bo‘lsa, mehmon boshqa sana tanlaydi — qaror tugunidan orqaga qaytuvchi oqim. Shartlar kvadrat qavsda: <code>[bo‘sh]</code>, <code>[band]</code>.</p></li>
+    <li><div class="st-title">Parallellik</div><p>To‘lov qabul qilinishi va xonani tayyorlashni rejalash bir vaqtda — fork; ikkalasi tugagach tasdiq yuboriladi — join.</p></li>
+  </ol>
+  <figure class="fig">
+    <svg class="a03-svg" viewBox="0 0 720 440" role="img" aria-label="Faoliyat diagrammasi">
+      <defs><marker id="a03-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="part" x="5" y="5" width="236" height="430"/><rect class="part" x="241" y="5" width="238" height="430"/><rect class="part" x="479" y="5" width="236" height="430"/>
+      <text class="lb" x="123" y="24" text-anchor="middle" style="font-weight:700">Mehmon</text><text class="lb" x="360" y="24" text-anchor="middle" style="font-weight:700">Bron tizimi</text><text class="lb" x="597" y="24" text-anchor="middle" style="font-weight:700">Administrator</text>
+      <circle class="blk" cx="123" cy="50" r="9"/>
+      <path class="fl" d="M123,59 V78" marker-end="url(#a03-b)"/>
+      <rect class="act" x="48" y="80" width="150" height="40" rx="18"/><text class="lb" x="123" y="104" text-anchor="middle">Sana va xonani tanlash</text>
+      <path class="fl" d="M198,100 H285" marker-end="url(#a03-b)"/>
+      <rect class="act" x="287" y="80" width="150" height="40" rx="18"/><text class="lb" x="362" y="104" text-anchor="middle">Bo‘sh xonani tekshirish</text>
+      <path class="fl" d="M362,120 V142" marker-end="url(#a03-b)"/>
+      <polygon class="dec" points="362,144 382,164 362,184 342,164"/>
+      <path class="fl" d="M342,164 H123 V122" marker-end="url(#a03-b)"/><text class="sm" x="230" y="158" text-anchor="middle">[band] → boshqa sana</text>
+      <path class="fl" d="M362,184 V214" marker-end="url(#a03-b)"/><text class="sm" x="372" y="204">[bo‘sh]</text>
+      <rect class="blk" x="250" y="216" width="440" height="6" rx="2"/><text class="sm" x="700" y="222" text-anchor="end">fork</text>
+      <path class="fl" d="M362,222 V250" marker-end="url(#a03-b)"/><path class="fl" d="M597,222 V250" marker-end="url(#a03-b)"/>
+      <rect class="act" x="287" y="252" width="150" height="40" rx="18"/><text class="lb" x="362" y="276" text-anchor="middle">To‘lovni qabul qilish</text>
+      <rect class="act" x="510" y="252" width="175" height="40" rx="18"/><text class="lb" x="597" y="276" text-anchor="middle">Xonani tayyorlashni rejalash</text>
+      <path class="fl" d="M362,292 V318" marker-end="url(#a03-b)"/><path class="fl" d="M597,292 V318" marker-end="url(#a03-b)"/>
+      <rect class="blk" x="250" y="320" width="440" height="6" rx="2"/><text class="sm" x="700" y="316" text-anchor="end">join</text>
+      <path class="fl" d="M362,326 V346" marker-end="url(#a03-b)"/>
+      <rect class="act" x="287" y="348" width="150" height="40" rx="18"/><text class="lb" x="362" y="372" text-anchor="middle">Tasdiqni yuborish</text>
+      <path class="fl" d="M362,388 V404" marker-end="url(#a03-b)"/>
+      <circle cx="362" cy="418" r="11" style="fill:none;stroke:var(--text);stroke-width:2"/><circle class="blk" cx="362" cy="418" r="6"/>
+    </svg>
+    <figcaption><b>3.2-rasm.</b> Bron jarayonining bo‘limli faoliyat diagrammasi (fork/join bilan)</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">PlantUML: faoliyat diagrammasi</span>@startuml
+|Mehmon|
+start
+repeat
+  :Sana va xonani tanlash;
+  |Bron tizimi|
+  :Bo‘sh xonani tekshirish;
+repeat while (Xona bo‘shmi?) is (band) not (bo‘sh)
+fork
+  :To‘lovni qabul qilish;
+fork again
+  |Administrator|
+  :Xonani tayyorlashni rejalash;
+end fork
+|Bron tizimi|
+:Tasdiqni yuborish;
+stop
+@enduml</pre>
+
+  <h3>Namunaviy topshiriq 3. Ketma-ketlik diagrammasi: Payme orqali to‘lov</h3>
+  <p>Quyidagi simulyator to‘lov jarayonidagi xabarlarni birma-bir chizadi. Avval oddiy rejimda o‘ting, so‘ng <b>«Hujum: soxta webhook»</b>ni yoqing — hujumchi serverga «to‘lov bajarildi» degan soxta xabar yuboradi. Server uni qanday aniqlaydi? (Ishtirokchilar va xabarlar umumlashtirilgan o‘quv sxemasi; real to‘lov tizimlari API’si batafsilroq.)</p>
+
+  <div class="card" id="a03-seq">
+    <style>
+      #a03-seq svg{width:100%;height:auto;display:block}
+      #a03-seq .a03-info{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem;min-height:44px}
+      #a03-seq .hd{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+      #a03-seq .hd.h{stroke:var(--bad)}
+      #a03-seq .ll{stroke:var(--line-2);stroke-dasharray:5 4}
+      #a03-seq .m{stroke:var(--text);stroke-width:1.6;fill:none}
+      #a03-seq .m.r{stroke-dasharray:6 4;stroke:var(--text-2)}
+      #a03-seq .m.x{stroke:var(--bad)}
+      #a03-seq .m.n{stroke:var(--accent);stroke-width:2.4}
+      #a03-seq text{fill:var(--text);font:11px var(--f-body)}
+      #a03-seq text.x{fill:var(--bad);font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-yuborish: Ketma-ketlik simulyatori: to‘lov xabarlari</h4>
+    <svg viewBox="0 0 760 400" role="img" aria-label="Ketma-ketlik diagrammasi"><defs><marker id="a03-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text)"/></marker><marker id="a03-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--bad)"/></marker></defs><g class="a03-head"></g><g class="a03-msgs"></g></svg>
+    <div class="row" style="margin-top:6px">
+      <button class="btn sm primary a03-next" type="button">:ik-oldinga: Keyingi xabar</button>
+      <button class="btn sm a03-all" type="button">:ik-ijro: Hammasi</button>
+      <button class="btn sm a03-rs" type="button">:ik-takror: Qayta</button>
+      <label class="chip"><input type="checkbox" class="a03-atk"> Hujum: soxta webhook</label>
+    </div>
+    <div class="a03-info">«Keyingi xabar» tugmasini bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-seq'); if(!w) return;
+    var X={I:70,S:230,P:400,B:560,H:700}, NM={I:'Ilova',S:'Do‘kon serveri',P:'Payme',B:'Bank',H:'Hujumchi'};
+    var OK=[['I','S','POST /orders/42/pay',0,'Ilova foydalanuvchi sessiyasi (token) bilan serverga to‘lov so‘rovini yuboradi. HTTPS — kanal shifrlangan.'],
+      ['S','P','to‘lov yaratish (summa, buyurtma ID)',0,'Server Payme’da tranzaksiya yaratadi. Summa serverda hisoblanadi — ilovadan kelgan summaga ishonilmaydi!'],
+      ['P','I','to‘lov sahifasi',1,'Payme mijozga o‘z sahifasini ochadi: karta ma’lumoti do‘kon serveriga umuman tushmaydi.'],
+      ['I','P','karta + SMS-kod',0,'Ikki faktorli tasdiq: karta egaligi va telefon (SMS-kod).'],
+      ['P','B','summani yechish',0,'Payme bank protsessingiga murojaat qiladi.'],
+      ['B','P','OK (tasdiq)',1,'Bank javobi — sinxron so‘rovga javob (punktir strelka).'],
+      ['P','S','webhook: to‘lov bajarildi (imzo)',0,'Payme serverga asinxron xabar yuboradi. Xabar maxfiy kalit bilan imzolangan.'],
+      ['S','S','imzoni tekshirish, holat = To‘langan',0,'Server imzoni va summani tekshiradi, so‘ng buyurtma holatini o‘zgartiradi va jurnalga yozadi.'],
+      ['S','I','«To‘lov qabul qilindi»',1,'Mijoz natijani ko‘radi. Jarayon tugadi.']];
+    var ATK=OK.slice(0,1).concat([
+      ['H','S','webhook: to‘lov bajarildi (imzosiz!)',2,'Hujumchi to‘lov qilmasdan serverga soxta «to‘lov bajarildi» xabarini yuboradi. Agar server tekshirmasa — tovar bepul ketadi!'],
+      ['S','S','imzo noto‘g‘ri → 401, audit jurnali',2,'Server imzoni tekshiradi: kalit bilan mos kelmaydi. So‘rov rad etiladi, IP va vaqt jurnalga yoziladi, xavfsizlik monitoringiga signal ketadi.'],
+      ['S','I','«To‘lov kutilmoqda»',1,'Buyurtma holati o‘zgarmadi. Xulosa: tashqi xabarga hech qachon tekshirmasdan ishonmang — imzo, IP ro‘yxati, summani qayta so‘rash.']]);
+    var k=0, head=w.querySelector('.a03-head'), ms=w.querySelector('.a03-msgs'), info=w.querySelector('.a03-info');
+    function L(){ return w.querySelector('.a03-atk').checked?ATK:OK; }
+    function drawHead(){
+      var atk=w.querySelector('.a03-atk').checked, h='';
+      Object.keys(X).forEach(function(p){ if(p==='H'&&!atk) return; var c=(p==='H'?' h':''); h+='<rect class="hd'+c+'" x="'+(X[p]-58)+'" y="8" width="116" height="30" rx="6"/><text x="'+X[p]+'" y="28" text-anchor="middle"'+(p==='H'?' class="x"':'')+'>'+NM[p]+'</text><line class="ll" x1="'+X[p]+'" y1="38" x2="'+X[p]+'" y2="392"/>'; });
+      head.innerHTML=h;
+    }
+    function step(){
+      var M=L(); if(k>=M.length){ info.innerHTML=':ik-ok: Diagramma tugadi. «Qayta» bosib, boshqa rejimni sinang.'; return; }
+      ms.querySelectorAll('.n').forEach(function(e){ e.classList.remove('n'); });
+      var m=M[k], y=64+k*36, a=X[m[0]], b=X[m[1]], cls='m n'+(m[3]===1?' r':'')+(m[3]===2?' x':''), mk=m[3]===2?'a03-d':'a03-c', h='';
+      if(m[0]===m[1]) h='<path class="'+cls+'" d="M'+a+','+(y-6)+' h40 v14 h-38" marker-end="url(#'+mk+')"/><text x="'+(a+46)+'" y="'+(y+4)+'"'+(m[3]===2?' class="x"':'')+'>'+(k+1)+'. '+m[2]+'</text>';
+      else h='<line class="'+cls+'" x1="'+a+'" y1="'+y+'" x2="'+(b+(b>a?-3:3))+'" y2="'+y+'" marker-end="url(#'+mk+')"/><text x="'+((a+b)/2)+'" y="'+(y-5)+'" text-anchor="middle"'+(m[3]===2?' class="x"':'')+'>'+(k+1)+'. '+m[2]+'</text>';
+      ms.insertAdjacentHTML('beforeend',h);
+      info.innerHTML='<b>'+(k+1)+'. '+NM[m[0]]+' → '+NM[m[1]]+':</b> '+m[4]; k++;
+    }
+    function reset(){ k=0; ms.innerHTML=''; drawHead(); info.textContent='«Keyingi xabar» tugmasini bosing.'; }
+    w.querySelector('.a03-next').addEventListener('click',step);
+    w.querySelector('.a03-all').addEventListener('click',function(){ var M=L(); while(k<M.length) step(); });
+    w.querySelector('.a03-rs').addEventListener('click',reset);
+    w.querySelector('.a03-atk').addEventListener('change',reset);
+    reset();
+  })();
+  </script>
+  <pre class="code"><span class="code-cap">PlantUML: ketma-ketlik diagrammasi</span>@startuml
+actor Mijoz
+participant Ilova
+participant "Do‘kon serveri" as S
+participant Payme
+participant Bank
+Mijoz -&gt; Ilova : «To‘lash» tugmasi
+Ilova -&gt; S : POST /orders/42/pay
+S -&gt; Payme : to‘lov yaratish (summa, ID)
+Payme --&gt; Ilova : to‘lov sahifasi
+Ilova -&gt; Payme : karta + SMS-kod
+Payme -&gt; Bank : summani yechish
+Bank --&gt; Payme : OK
+Payme -&gt; S : webhook: to‘lov bajarildi (imzo)
+alt imzo to‘g‘ri
+  S -&gt; S : holat = To‘langan
+  S --&gt; Ilova : «To‘lov qabul qilindi»
+else imzo noto‘g‘ri
+  S -&gt; S : 401, audit jurnali
+end
+@enduml</pre>
+
+  <h3>Namunaviy topshiriq 4. Holatlar mashinasi: Uzum buyurtmasi</h3>
+  <p>Buyurtma obyekti hayoti davomida bir necha holatdan o‘tadi. Har bir o‘tishni faqat ma’lum <b>rol</b> bajara oladi — bu holatlar mashinasini kirish nazorati bilan birlashtiradi. Rolni tanlang va hodisa tugmasini bosing. Ruxsat etilmagan amallar rad etiladi va audit jurnaliga yoziladi.</p>
+
+  <div class="card" id="a03-fsm">
+    <style>
+      #a03-fsm svg{width:100%;height:auto;display:block}
+      #a03-fsm .st rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6;transition:.3s}
+      #a03-fsm .st.on rect{fill:rgba(var(--accent-rgb),.25);stroke:var(--accent);stroke-width:2.6}
+      #a03-fsm .tr{fill:none;stroke:var(--text-2);stroke-width:1.4}
+      #a03-fsm text{fill:var(--text);font:11px var(--f-body)}
+      #a03-fsm text.s{fill:var(--text-2);font-size:9.5px}
+      #a03-fsm .a03-ev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a03-fsm select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #a03-fsm .a03-log{margin-top:8px;font:.8rem var(--f-mono);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:160px;overflow:auto;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: Holatlar mashinasi + rollar</h4>
+    <svg viewBox="0 0 680 220" role="img" aria-label="Buyurtma holatlari diagrammasi">
+      <defs><marker id="a03-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-2)"/></marker></defs>
+      <circle cx="10" cy="50" r="6" style="fill:var(--text)"/><path class="tr" d="M16,50 H28" marker-end="url(#a03-e)"/>
+      <path class="tr" d="M140,50 H188" marker-end="url(#a03-e)"/><text class="s" x="164" y="42" text-anchor="middle">tolov</text>
+      <path class="tr" d="M300,50 H348" marker-end="url(#a03-e)"/><text class="s" x="324" y="42" text-anchor="middle">yigish</text>
+      <path class="tr" d="M460,50 H508" marker-end="url(#a03-e)"/><text class="s" x="484" y="42" text-anchor="middle">jonatish</text>
+      <path class="tr" d="M565,70 V148" marker-end="url(#a03-e)"/><text class="s" x="572" y="114">yetkazish</text>
+      <path class="tr" d="M510,170 H462" marker-end="url(#a03-e)"/><text class="s" x="486" y="162" text-anchor="middle">qaytarish</text>
+      <path class="tr" d="M85,70 L135,148" marker-end="url(#a03-e)"/><text class="s" x="92" y="114">bekor</text>
+      <path class="tr" d="M245,70 L190,148" marker-end="url(#a03-e)"/><text class="s" x="222" y="114">bekor</text>
+      <g class="st" data-s="Yangi"><rect x="30" y="30" width="110" height="40" rx="12"/><text x="85" y="54" text-anchor="middle">Yangi</text></g>
+      <g class="st" data-s="To‘langan"><rect x="190" y="30" width="110" height="40" rx="12"/><text x="245" y="54" text-anchor="middle">To‘langan</text></g>
+      <g class="st" data-s="Yig‘ilgan"><rect x="350" y="30" width="110" height="40" rx="12"/><text x="405" y="54" text-anchor="middle">Yig‘ilgan</text></g>
+      <g class="st" data-s="Yo‘lda"><rect x="510" y="30" width="110" height="40" rx="12"/><text x="565" y="54" text-anchor="middle">Yo‘lda</text></g>
+      <g class="st" data-s="Yetkazildi"><rect x="510" y="150" width="110" height="40" rx="12"/><text x="565" y="174" text-anchor="middle">Yetkazildi</text></g>
+      <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">Qaytarilgan</text></g>
+      <g class="st" data-s="Bekor"><rect x="105" y="150" width="110" height="40" rx="12"/><text x="160" y="174" text-anchor="middle">Bekor qilingan</text></g>
+    </svg>
+    <div class="row"><span>Rol:</span><select class="a03-role"><option value="mijoz">Mijoz</option><option value="tizim">Tizim (to‘lov xizmati)</option><option value="omborchi">Omborchi</option><option value="kuryer">Kuryer</option></select><button class="btn sm a03-rs2" type="button">:ik-takror: Yangi buyurtma</button></div>
+    <div class="a03-ev"></div>
+    <div class="a03-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-fsm'); if(!w) return;
+    var T={'Yangi|tolov':['To‘langan',['tizim']],'Yangi|bekor':['Bekor',['mijoz','tizim']],'To‘langan|yigish':['Yig‘ilgan',['omborchi']],'To‘langan|bekor':['Bekor',['mijoz']],'Yig‘ilgan|jonatish':['Yo‘lda',['omborchi']],'Yo‘lda|yetkazish':['Yetkazildi',['kuryer']],'Yetkazildi|qaytarish':['Qaytarilgan',['mijoz']]};
+    var EV=['tolov','yigish','jonatish','yetkazish','bekor','qaytarish'], s='Yangi', n=0, log=w.querySelector('.a03-log'), lines=[];
+    function hl(){ w.querySelectorAll('.st').forEach(function(g){ g.classList.toggle('on',g.dataset.s===s); }); }
+    function wr(t){ n++; lines.push(('0'+n).slice(-2)+'  '+t); log.textContent=lines.join('\n'); log.scrollTop=1e5; }
+    EV.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=e; b.addEventListener('click',function(){
+      var r=w.querySelector('.a03-role').value, t=T[s+'|'+e];
+      if(!t) wr('RAD    '+r+': «'+e+'» '+s+' holatida mumkin emas');
+      else if(t[1].indexOf(r)<0) wr('RAD    '+r+': «'+e+'» ga vakolat yo‘q (ruxsat: '+t[1].join(', ')+')  <- xavfsizlik hodisasi');
+      else { wr('OK     '+r+': '+s+' -> '+t[0]); s=t[0]; hl(); }
+    }); w.querySelector('.a03-ev').appendChild(b); });
+    w.querySelector('.a03-rs2').addEventListener('click',function(){ s='Yangi'; n=0; lines=[]; log.textContent='Audit jurnali: yangi buyurtma yaratildi (holat: Yangi).'; hl(); });
+    log.textContent='Audit jurnali: yangi buyurtma yaratildi (holat: Yangi).'; hl();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Kuryer buyurtmani bekor qiladi","task":"<p>Holatlar mashinasida buyurtma «Yo‘lda» holatida. Rolni <b>Kuryer</b> qilib, <code>bekor</code> tugmasini bosing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Buyurtma bekor qilinadi","Rad etiladi: bu holatda bekor qilish o‘tishi yo‘q","Rad etiladi: kuryerda vakolat yo‘q","Holat «Yangi» ga qaytadi"],"a":1},"result":"RAD: «bekor» Yo‘lda holatida mumkin emas","why":"Avval o‘tish mavjudligi tekshiriladi. «Yo‘lda» holatidan «bekor» o‘tishi umuman modellashtirilmagan.","more":"Real tizimda bunday holat uchun alohida jarayon (qaytarish yoki yetkazib bo‘lmadi) loyihalanadi."},
+   {"t":"Mijoz o‘zi «to‘landi» qiladi","task":"<p>«Yangi» holatda rolni <b>Mijoz</b> qilib, <code>tolov</code> ni bosing.</p>","predict":{"q":"Natija?","o":["To‘langan","RAD: vakolat yo‘q","RAD: o‘tish yo‘q","Bekor"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim)","why":"To‘lov faktini faqat to‘lov xizmati (imzolangan webhook) tasdiqlaydi. Aks holda mijoz to‘lamasdan holatni o‘zgartirib qo‘yadi — xuddi soxta webhook hujumi kabi."},
+   {"t":"Soxta webhook","task":"<p>Ketma-ketlik simulyatorida «Hujum» rejimini yoqing va oxirigacha o‘ting.</p>","predict":{"q":"Server soxta xabarni qanday aniqlaydi?","o":["Xabar matnidagi xatolar bo‘yicha","Kriptografik imzo mos kelmagani bo‘yicha","Hech qanday — qabul qiladi","Ilova orqali"],"a":1},"result":"Imzo noto‘g‘ri → 401 va audit yozuvi","why":"Payme va server o‘rtasida umumiy maxfiy kalit (yoki ochiq kalit) bor. Kalitsiz to‘g‘ri imzo yasab bo‘lmaydi."},
+   {"t":"include yoki extend?","task":"<p>Kinoteatr chipta tizimida «Chipta sotib olish» use case’i <b>ba’zan</b> «Sodiqlik ballarini ishlatish» ni o‘z ichiga oladi.</p>","predict":{"q":"Qaysi bog‘lanish to‘g‘ri?","o":["«Chipta sotib olish» —include→ «Ballarni ishlatish»","«Ballarni ishlatish» —extend→ «Chipta sotib olish»","Assotsiatsiya","Umumlashtirish"],"a":1},"result":"«extend», strelka qo‘shimcha use case’dan asosiysiga","why":"Ixtiyoriy, shartli xatti-harakat — extend. Har doim bajariladigani — include."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: UML tushunchalari, diagrammalarni o‘qish va «diagramma kod sifatida». <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-match" data-title="1. Diagramma va savol" data-desc="Har bir savolga mos UML diagrammasini toping."><script type="application/json">
+  [["Kim tizimning qaysi funksiyalaridan foydalanadi?","Use case diagrammasi"],["Kredit arizasi qaysi bo‘limlardan qanday tartibda o‘tadi?","Faoliyat diagrammasi"],["Ilova, server va to‘lov tizimi qaysi tartibda xabar almashadi?","Ketma-ketlik diagrammasi"],["Ariza qanday holatlardan o‘tadi va qaysi hodisa holatni o‘zgartiradi?","Holatlar mashinasi diagrammasi"],["Mijoz, Buyurtma va To‘lov obyektlari qanday atributlar va bog‘lanishlarga ega?","Sinf diagrammasi"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="2. UML elementlari"><script type="application/json">
+  [{"q":"Use case diagrammasida «Bron qilish» har doim «To‘lov»ni o‘z ichiga oladi. Bog‘lanish turi:","o":["«include»","«extend»","umumlashtirish","assotsiatsiya"],"a":0,"e":"Majburiy, har doim — include."},
+   {"q":"Faoliyat diagrammasida ikki parallel tarmoqni kutib birlashtiruvchi element:","o":["Join (qalin chiziq)","Qaror (romb)","Birlashish (merge, romb)","Yakuniy tugun"],"a":0,"e":"Join barcha kiruvchi tarmoqlar tugashini kutadi."},
+   {"q":"Ketma-ketlik diagrammasida punktir strelka odatda nimani bildiradi?","o":["Javob xabarini","Asinxron so‘rovni","Xatoni","Obyekt yaratilishini"],"a":0,"e":"Return message — punktir."},
+   {"q":"Holatlar mashinasidagi <code>[summa &lt; 10 mln]</code> yozuvi nima?","o":["Shart (guard)","Hodisa","Harakat","Holat nomi"],"a":0,"e":"Guard — o‘tish faqat shart rost bo‘lganda bajariladi."}]
+  </script></div>
+
+  <div class="w-order" data-title="3. Faoliyat diagrammasi: kredit arizasi" data-desc="Harakatlarni faoliyat diagrammasidagi tartibda joylang (bo‘lim nomi qavsda)."><script type="application/json">
+  ["Boshlang‘ich tugun","Arizani to‘ldirish (Mijoz)","Ma’lumotlarni tekshirish va skoring (Bank tizimi)","Qaror: [skoring ≥ 600] — davom etish (Bank tizimi)","Fork: kredit tarixi va daromad tekshiruvi parallel (Risk bo‘limi)","Join: ikkala tekshiruv natijasini kutish (Risk bo‘limi)","Kredit qarorini tasdiqlash (Bo‘lim boshlig‘i)","Yakuniy tugun"]
+  </script></div>
+
+  <div class="w-py" data-title="4. Buyurtma holatlari mashinasi" data-desc="Birinchi qatorda n, keyin n ta hodisa. Har bir hodisani o‘tish jadvali bo‘yicha qo‘llang; mumkin bo‘lmasa «Xato: hodisa mumkin emas (holat)» deb chiqaring va holatni o‘zgartirmang. Oxirida «Yakuniy holat: X»." data-stdin="4\ntolov\nyigish\nbekor\njonatish">
+  <script type="text/plain" class="kod">
+otish = {
+    ("Yangi", "tolov"): "To‘langan",
+    ("Yangi", "bekor"): "Bekor",
+    ("To‘langan", "yigish"): "Yig‘ilgan",
+    ("To‘langan", "bekor"): "Bekor",
+    ("Yig‘ilgan", "jonatish"): "Yo‘lda",
+    ("Yo‘lda", "yetkazish"): "Yetkazildi",
+    ("Yetkazildi", "qaytarish"): "Qaytarilgan",
+}
+holat = "Yangi"
+n = int(input())
+# hodisalarni o‘qib, holatni o‘zgartiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov\nyigish\nbekor\njonatish","out":"Xato: bekor mumkin emas (Yig‘ilgan)\nYakuniy holat: Yo‘lda"},{"in":"5\ntolov\nyigish\njonatish\nyetkazish\nqaytarish","out":"Yakuniy holat: Qaytarilgan","nom":"to‘liq yo‘l"},{"in":"3\nyigish\nbekor\ntolov","out":"Xato: yigish mumkin emas (Yangi)\nXato: tolov mumkin emas (Bekor)\nYakuniy holat: Bekor","nom":"bekor qilingandan keyin"}]</script>
+  <script type="text/plain" class="yechim">
+otish = {
+    ("Yangi", "tolov"): "To‘langan",
+    ("Yangi", "bekor"): "Bekor",
+    ("To‘langan", "yigish"): "Yig‘ilgan",
+    ("To‘langan", "bekor"): "Bekor",
+    ("Yig‘ilgan", "jonatish"): "Yo‘lda",
+    ("Yo‘lda", "yetkazish"): "Yetkazildi",
+    ("Yetkazildi", "qaytarish"): "Qaytarilgan",
+}
+holat = "Yangi"
+n = int(input())
+for _ in range(n):
+    h = input().strip()
+    if (holat, h) in otish:
+        holat = otish[(holat, h)]
+    else:
+        print(f"Xato: {h} mumkin emas ({holat})")
+print("Yakuniy holat:", holat)
+  </script></div>
+
+  <div class="w-py" data-title="5. PlantUML generatori (diagramma kod sifatida)" data-desc="Birinchi qatorda n, keyin «bo‘lim;harakat» qatorlari. PlantUML faoliyat diagrammasi matnini chiqaring: @startuml, birinchi bo‘lim |nom|, start, har bir harakat :harakat; — bo‘lim o‘zgarganda oldidan |yangi bo‘lim|, oxirida stop va @enduml." data-stdin="4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish">
+  <script type="text/plain" class="kod">
+n = int(input())
+print("@startuml")
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish","out":"@startuml\n|Mehmon|\nstart\n:Xonani tanlash;\n|Bron tizimi|\n:Bo‘sh xonani tekshirish;\n:To‘lovni qabul qilish;\n|Mehmon|\n:Tasdiqni olish;\nstop\n@enduml"},{"in":"2\nKassir;Chekni chop etish\nKassir;Pulni qabul qilish","out":"@startuml\n|Kassir|\nstart\n:Chekni chop etish;\n:Pulni qabul qilish;\nstop\n@enduml","nom":"bitta bo‘lim"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print("@startuml")
+oldingi = None
+for i in range(n):
+    bolim, harakat = input().split(";")
+    if bolim != oldingi:
+        print(f"|{bolim}|")
+        oldingi = bolim
+    if i == 0:
+        print("start")
+    print(f":{harakat};")
+print("stop")
+print("@enduml")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ketma-ketlik: javobsiz so‘rovlar" data-desc="Birinchi qatorda n, keyin «kimdan;kimga;turi» (turi: so‘rov yoki javob). Javob X→Y eng oxirgi javobsiz Y→X so‘roviga mos keladi. Hammasiga javob bo‘lsa «Barcha so‘rovlarga javob berilgan», aks holda «Javobsiz so‘rovlar: k» va har birini kiritilgan tartibda «A -> B»." data-stdin="5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob">
+  <script type="text/plain" class="kod">
+n = int(input())
+ochiq = []   # javob kutilayotgan so‘rovlar
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob","out":"Javobsiz so‘rovlar: 1\nServer -> Bank"},{"in":"4\nA;B;so‘rov\nB;C;so‘rov\nC;B;javob\nB;A;javob","out":"Barcha so‘rovlarga javob berilgan"},{"in":"3\nA;B;so‘rov\nA;C;so‘rov\nA;B;so‘rov","out":"Javobsiz so‘rovlar: 3\nA -> B\nA -> C\nA -> B","nom":"hech qanday javob yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ochiq = []
+for _ in range(n):
+    a, b, t = input().split(";")
+    if t == "so‘rov":
+        ochiq.append((a, b))
+    else:
+        for i in range(len(ochiq) - 1, -1, -1):
+            if ochiq[i] == (b, a):
+                ochiq.pop(i)
+                break
+if not ochiq:
+    print("Barcha so‘rovlarga javob berilgan")
+else:
+    print("Javobsiz so‘rovlar:", len(ochiq))
+    for a, b in ochiq:
+        print(f"{a} -> {b}")
+  </script></div>
+
+  <div class="w-tf" data-title="7. Diagrammalarni o‘qing"><script type="application/json">
+  [{"s":"3.1-rasmda «Promo-kodni qo‘llash» use case’idan «Xonani bron qilish» ga «extend» strelkasi to‘g‘ri yo‘naltirilgan.","a":true,"e":"extend strelkasi qo‘shimcha use case’dan asosiysiga qarab chiziladi."},
+   {"s":"3.2-rasmda «To‘lovni qabul qilish» va «Xonani tayyorlashni rejalash» ketma-ket bajariladi.","a":false,"e":"Ular fork va join orasida — parallel bajariladi."},
+   {"s":"Ketma-ketlik simulyatorida karta ma’lumotlari do‘kon serveri orqali o‘tadi.","a":false,"e":"Karta va SMS-kod to‘g‘ridan to‘g‘ri Payme sahifasiga kiritiladi — bu do‘kon serverining xavfsizlik talablarini kamaytiradi."},
+   {"s":"Holatlar mashinasida «Yetkazildi» holatidan faqat mijoz «qaytarish» hodisasini chaqira oladi.","a":true,"e":"O‘tish jadvalida qaytarish uchun ruxsat — faqat mijoz."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Use case diagrammasida qadamlarni ketma-ket strelkalar bilan ulash</td><td>Use case faoliyat diagrammasiga aylanib qoladi</td><td>Tartib — faoliyat diagrammasida; use case’da faqat aktor bog‘lanishlari, include/extend</td></tr>
+    <tr><td>include va extend strelkalari yo‘nalishini adashtirish</td><td>Majburiy va ixtiyoriy xatti-harakat chalkashadi</td><td>include: asosiy → kiritiladigan; extend: kengaytiruvchi → asosiy</td></tr>
+    <tr><td>Use case nomi sifatida tugma yoki ekran nomi: «OK tugmasi»</td><td>Aktor uchun qiymat ko‘rinmaydi</td><td>Maqsad bilan nomlang: «Bronni tasdiqlash»</td></tr>
+    <tr><td>Fork’dan keyin join o‘rniga merge (romb) qo‘yish</td><td>Parallel tarmoqlar kutilmaydi, harakat ikki marta bajarilishi mumkin</td><td>Parallellik: fork + join; tanlov: decision + merge</td></tr>
+    <tr><td>Ketma-ketlik diagrammasida javoblarni ko‘rsatmaslik</td><td>Xato va rad etish holatlari ko‘rinmaydi</td><td>Javoblar va alt (muvaffaqiyat/xato) fragmentlari</td></tr>
+    <tr><td>Holatlar mashinasida rollarni hisobga olmaslik</td><td>Har kim istalgan holatga o‘tkaza oladi — xavfsizlik teshigi</td><td>O‘tishlarga shart va rol cheklovi; rad etilganlarni jurnalga yozish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: rollar bilan himoyalangan holatlar mashinasi</h3>
+    <p>O‘tish jadvali har bir o‘tish uchun ruxsat etilgan rollarni ham saqlaydi (kodda berilgan). Kiritish: <code>n</code>, keyin <code>rol hodisa</code> qatorlari. Har bir qator uchun:</p>
+    <ul>
+      <li>o‘tish mavjud emas → <code>RAD: 'hodisa' holat holatida mumkin emas</code></li>
+      <li>o‘tish bor, lekin rol ruxsat etilmagan → <code>RAD: rol 'hodisa' ga vakolatsiz</code></li>
+      <li>aks holda → <code>OK: eski -&gt; yangi (rol)</code></li>
+    </ul>
+    <p>Oxirida: <code>Yakuniy holat: X</code> va <code>Rad etilgan amallar: k</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Rollar + holatlar mashinasi" data-stdin="6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish" data-rows="18">
+    <script type="text/plain" class="kod">
+otish = {
+    ("Yangi", "tolov"): ("To‘langan", {"tizim"}),
+    ("Yangi", "bekor"): ("Bekor", {"mijoz", "tizim"}),
+    ("To‘langan", "yigish"): ("Yig‘ilgan", {"omborchi"}),
+    ("To‘langan", "bekor"): ("Bekor", {"mijoz"}),
+    ("Yig‘ilgan", "jonatish"): ("Yo‘lda", {"omborchi"}),
+    ("Yo‘lda", "yetkazish"): ("Yetkazildi", {"kuryer"}),
+    ("Yetkazildi", "qaytarish"): ("Qaytarilgan", {"mijoz"}),
+}
+holat = "Yangi"
+n = int(input())
+# har bir «rol hodisa» qatorini qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish","out":"RAD: mijoz 'tolov' ga vakolatsiz\nOK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'yigish' ga vakolatsiz\nOK: To‘langan -> Yig‘ilgan (omborchi)\nOK: Yig‘ilgan -> Yo‘lda (omborchi)\nOK: Yo‘lda -> Yetkazildi (kuryer)\nYakuniy holat: Yetkazildi\nRad etilgan amallar: 2","nom":"asosiy ssenariy"},{"in":"4\nmijoz bekor\nmijoz tolov\ntizim tolov\nmijoz qaytarish","out":"OK: Yangi -> Bekor (mijoz)\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'qaytarish' Bekor holatida mumkin emas\nYakuniy holat: Bekor\nRad etilgan amallar: 3","nom":"bekor qilingan buyurtma"},{"in":"3\ntizim tolov\nkuryer bekor\nmijoz bekor","out":"OK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'bekor' ga vakolatsiz\nOK: To‘langan -> Bekor (mijoz)\nYakuniy holat: Bekor\nRad etilgan amallar: 1","nom":"to‘langandan keyin bekor"}]</script>
+    <script type="text/plain" class="yechim">
+otish = {
+    ("Yangi", "tolov"): ("To‘langan", {"tizim"}),
+    ("Yangi", "bekor"): ("Bekor", {"mijoz", "tizim"}),
+    ("To‘langan", "yigish"): ("Yig‘ilgan", {"omborchi"}),
+    ("To‘langan", "bekor"): ("Bekor", {"mijoz"}),
+    ("Yig‘ilgan", "jonatish"): ("Yo‘lda", {"omborchi"}),
+    ("Yo‘lda", "yetkazish"): ("Yetkazildi", {"kuryer"}),
+    ("Yetkazildi", "qaytarish"): ("Qaytarilgan", {"mijoz"}),
+}
+holat = "Yangi"
+n = int(input())
+rad = 0
+for _ in range(n):
+    rol, hodisa = input().split()
+    if (holat, hodisa) not in otish:
+        print(f"RAD: '{hodisa}' {holat} holatida mumkin emas")
+        rad += 1
+        continue
+    yangi, rollar = otish[(holat, hodisa)]
+    if rol not in rollar:
+        print(f"RAD: {rol} '{hodisa}' ga vakolatsiz")
+        rad += 1
+        continue
+    print(f"OK: {holat} -> {yangi} ({rol})")
+    holat = yangi
+print("Yakuniy holat:", holat)
+print("Rad etilgan amallar:", rad)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"UML’da nechta diagramma turi bor (UML 2.5)?","o":["14","4","7","23"],"a":0,"e":"7 ta tuzilma va 7 ta xatti-harakat diagrammasi."},
+   {"q":"«Mehmonni joylashtirish» use case’i uchun eng mos aktor:","o":["Administrator","Mehmon","To‘lov tizimi","Bank"],"a":0,"e":"Joylashtirishni administrator bajaradi."},
+   {"q":"Tizimlar o‘rtasidagi xabarlar tartibini ko‘rsatish uchun eng mos diagramma:","o":["Ketma-ketlik","Use case","Sinf","Paket"],"a":0,"e":"Sequence diagram — vaqt bo‘yicha xabarlar."},
+   {"q":"Soxta webhook hujumidan himoyaning asosiy usuli:","o":["Xabar imzosini tekshirish","Xabarni ikki marta qabul qilish","Ilovani yangilash","Webhook’ni o‘chirish"],"a":0,"e":"Kriptografik imzo xabar haqiqatan to‘lov tizimidan kelganini isbotlaydi."},
+   {"q":"Holatlar mashinasida rol tekshiruvi nima uchun kerak?","o":["Ruxsatsiz holat o‘zgarishining oldini olish uchun","Diagramma chiroyli bo‘lishi uchun","Holatlar sonini kamaytirish uchun","Tezlikni oshirish uchun"],"a":0,"e":"Kim qaysi o‘tishni bajara olishi — kirish nazoratining bir qismi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Biznes jarayonlarini modellashtirishda qaysi UML diagrammalari ishlatiladi?</summary><p>Use case, faoliyat, ketma-ketlik, holatlar mashinasi va sinf diagrammalari.</p></details>
+    <details class="qa"><summary>Aktor va use case nima?</summary><p>Aktor — tizim bilan ishlaydigan tashqi rol (inson yoki tizim); use case — aktor uchun qiymatli natija beradigan tizim funksiyasi.</p></details>
+    <details class="qa"><summary>«include» va «extend» farqini misol bilan tushuntiring.</summary><p>include — har doim bajariladigan qism (bron → to‘lov); extend — shartli, ixtiyoriy kengaytma (promo-kod → bron).</p></details>
+    <details class="qa"><summary>Faoliyat diagrammasida fork/join va decision/merge farqi nimada?</summary><p>Fork/join — parallel tarmoqlarga ajralish va ularni kutib birlashish; decision/merge — shartga ko‘ra bitta yo‘lni tanlash va yo‘llarni qo‘shish.</p></details>
+    <details class="qa"><summary>Ketma-ketlik diagrammasining asosiy elementlari qaysilar?</summary><p>Ishtirokchilar va hayot chiziqlari, sinxron va asinxron xabarlar, javoblar, faollik bloklari, alt/opt/loop fragmentlari.</p></details>
+    <details class="qa"><summary>Ketma-ketlik diagrammasida xavfsizlik nazoratlarini qanday ko‘rsatish mumkin?</summary><p>Autentifikatsiya va imzo tekshiruvini alohida xabar yoki o‘ziga xabar sifatida, muvaffaqiyat/rad holatlarini alt fragmenti bilan, ishonch chegaralarini izoh bilan ko‘rsatish orqali.</p></details>
+    <details class="qa"><summary>Holatlar mashinasi qanday elementlardan iborat?</summary><p>Holatlar, o‘tishlar, o‘tishni qo‘zg‘atuvchi hodisalar, shartlar (guard), o‘tishdagi harakatlar, boshlang‘ich va yakuniy holatlar.</p></details>
+    <details class="qa"><summary>«Diagramma kod sifatida» (PlantUML) yondashuvining afzalliklari nimada?</summary><p>Versiyalarni Git’da kuzatish, o‘zgarishlarni taqqoslash, diagrammalarni dastur yordamida avtomatik generatsiya qilish va hujjatlar bilan birga saqlash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Variantingizdagi jarayon uchun to‘rtta UML diagrammasini (use case, faoliyat, ketma-ketlik, holatlar mashinasi) PlantUML’da yozing, ketma-ketlik diagrammasida autentifikatsiya va avtorizatsiya qadamlarini ko‘rsating, holatlar mashinasini rollar bilan Python’da dasturlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq: universitet jarayoni"><script type="application/json">
+  ["Abituriyentni onlayn ro‘yxatdan o‘tkazish (my.gov.uz → universitet)","Talabani HEMIS’da guruhga biriktirish","Tanlov fanlariga yozilish","Kontrakt to‘lovini Click/Payme orqali qabul qilish","Oraliq nazorat bahosini kiritish va tasdiqlash","Baholash natijasi ustidan apellyatsiya","Akademik ta’til arizasi","Talabalar turar joyiga ariza va joylashtirish","Ma’lumotnoma (spravka) buyurtma qilish","Kutubxonadan elektron resursga kirish huquqi berish","Bitiruv ishi mavzusini tanlash va tasdiqlash","Diplom dublikatini berish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Use case diagrammasi: aktorlar, use case’lar, include/extend to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Faoliyat diagrammasi: bo‘limlar, qaror, fork/join</td><td>1</td></tr>
+    <tr><td>Ketma-ketlik diagrammasi: kamida 4 ishtirokchi, autentifikatsiya/avtorizatsiya, alt fragmenti</td><td>1</td></tr>
+    <tr><td>Holatlar mashinasi diagrammasi va rollar bilan Python kodi</td><td>1</td></tr>
+    <tr><td>PlantUML kodlari va diagrammalarning o‘zaro izchilligi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Use case</b>Kim nima oladi; aktor-bog‘lanishlar — kirish huquqlari qoralamasi.</div>
+    <div><b>include / extend</b>Majburiy qism va shartli kengaytma; strelka yo‘nalishiga e’tibor.</div>
+    <div><b>Faoliyat</b>Bo‘limlar kim bajarishini, fork/join parallellikni ko‘rsatadi.</div>
+    <div><b>Ketma-ketlik</b>Tizimlar o‘rtasidagi xabarlar; imzo va autentifikatsiya joyi ko‘rinadi.</div>
+    <div><b>Holatlar mashinasi</b>Obyekt hayot sikli; noto‘g‘ri o‘tishlar taqiqlanadi.</div>
+    <div><b>Rollar</b>O‘tishga rol cheklovi + audit jurnali = xavfsiz jarayon.</div>
+    <div><b>Kod sifatida</b>PlantUML: diagrammalar versiyalanadi va avtomatik yaratiladi.</div>
+  </div>
+</section>

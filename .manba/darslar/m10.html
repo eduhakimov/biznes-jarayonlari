@@ -1,0 +1,644 @@
+<!--meta
+{
+  "lead": "Har bir biznes jarayoni — ma’lumotlar ustidagi harakatlar zanjiri: Uzum Market buyurtmasi jadvalga yoziladi, Payme to‘lovi uning holatini o‘zgartiradi, ombor qoldiqni kamaytiradi, audit jurnali esa har bir qadamni eslab qoladi. Ma’lumotlar bazasi noto‘g‘ri loyihalansa, eng chiroyli BPMN diagrammasi ham bitta telefonni ikki kishiga sotib yuboradi. Bugun jarayon uchun bazani loyihalashni, SQL bilan biznes ma’lumotlarini boshqarishni va bazani jarayonga xavfsiz ulashni o‘rganasiz.",
+  "goals": [
+    "biznes jarayonidagi ma’lumot turlarini (biznes ma’lumotlari, ma’lumotnomalar, jarayon o‘zgaruvchilari, hodisalar jurnali) farqlay olasiz",
+    "jarayon qadamlari va jadvallar o‘rtasidagi CRUD matritsasini tuza olasiz",
+    "jarayon uchun ER-modelni loyihalab, kalitlar, cheklovlar, holat ustuni va audit jadvalini to‘g‘ri belgilay olasiz",
+    "SQL’da SELECT, JOIN, GROUP BY, holat himoyalangan UPDATE va INSERT so‘rovlari bilan biznes ma’lumotlarini boshqara olasiz",
+    "tranzaksiya, ACID va «poyga holati» tushunchalarini jarayon misolida tushuntira olasiz",
+    "bazani jarayonga ulash naqshlarini (servis vazifasi, trigger, ko‘rinish, hodisalar jurnali) tanlay olasiz",
+    "SQL in’eksiyasidan parametrli so‘rovlar bilan himoyalana olasiz"
+  ],
+  "z": "Jarayon ma’lumotda yashaydi",
+  "pyto": "Bugun har bir jadvalga «jarayon ko‘zi» bilan qarang: <b>qaysi qadam bu qatorni yaratadi, qaysi biri o‘zgartiradi, kim o‘qiydi</b>. Shu uch savolga javob bersangiz — baza va BPMN bir-biriga mos tushadi."
+}
+-->
+<div class="hook"><b class="q">Bitta telefon — ikki xaridor?</b><p>«11.11» aksiyasi. Uzum Market’da so‘nggi iPhone qoldi. Aziz va Malika bir soniya farq bilan «Sotib olish»ni bosadi. Ikkala so‘rov ham bazadan «qoldiq: 1» ni o‘qiydi, ikkalasi ham «bor ekan» deb buyurtma yaratadi, ikkalasi ham Payme orqali to‘laydi… Ertasiga omborchi bitta telefon bilan ikki buyurtma oldida turibdi. Xato BPMN diagrammasida emas — <b>ma’lumotlar bilan ishlash</b>da. Bugun aynan shunday xatolarni oldini olishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Ko‘pchiligi «Ma’lumotlar bazasi» fanidan tanish — endi ularga jarayon nigohi bilan qaraymiz.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Biznes ma’lumotlari (case data)","d":"Jarayon ishlov beradigan obyektlar: buyurtma, ariza, to‘lov, shartnoma. Jarayon tugagach ham saqlanadi."},
+   {"t":"Ma’lumotnoma (master data)","d":"Kam o‘zgaradigan asosiy ma’lumotlar: mijozlar, mahsulotlar, filiallar, tariflar. Ko‘p jarayonlar umumiy foydalanadi."},
+   {"t":"Holat ustuni (status)","d":"Obyekt jarayonning qaysi bosqichida ekanini saqlovchi maydon: new → paid → packed → shipped → delivered."},
+   {"t":"Tranzaksiya (transaction)","d":"Bir butun deb bajariladigan amallar to‘plami: yoki hammasi (COMMIT), yoki hech biri (ROLLBACK)."},
+   {"t":"ACID","d":"Tranzaksiya kafolatlari: Atomicity (bo‘linmaslik), Consistency (izchillik), Isolation (izolyatsiya), Durability (saqlanib qolish)."},
+   {"t":"Tashqi kalit (foreign key)","d":"Boshqa jadvaldagi yozuvga havola: orders.customer_id → customers.id. Yetim yozuvlarga yo‘l qo‘ymaydi."},
+   {"t":"Normalizatsiya","d":"Ma’lumotni takrorlanmaydigan va anomaliyalarsiz jadvallarga ajratish (1NF, 2NF, 3NF)."},
+   {"t":"Audit jurnali (audit log)","d":"Kim, qachon, nimani o‘zgartirganining faqat qo‘shiladigan (append-only) yozuvi."},
+   {"t":"Hodisalar jurnali (event log)","d":"«Holat ID — faoliyat — vaqt» uchligidan iborat jadval. Process mining uchun xomashyo."},
+   {"t":"SQL in’eksiyasi (SQL injection)","d":"Foydalanuvchi kiritgan matn SQL so‘rov qismi bo‘lib bajarilishi. Himoya — parametrli so‘rovlar."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ma’lumotlarning o‘rni" data-sub="10.1-mavzu">
+  <h2>Biznes jarayonlarida ma’lumotlarning o‘rni</h2>
+  <p class="lead-p">BPMN diagrammasi «kim nima qiladi»ni ko‘rsatadi, ma’lumotlar esa «nima ustida»ni. Jarayonning har bir qadami ma’lumotni yaratadi, o‘qiydi, o‘zgartiradi yoki arxivlaydi. Ma’lumot sifatsiz bo‘lsa, jarayon ham sifatsiz bo‘ladi: noto‘g‘ri telefon raqami — kuryer mijozni topa olmaydi, noto‘g‘ri qoldiq — sotib bo‘lmaydigan tovar sotiladi.</p>
+
+  <h3>Jarayondagi ma’lumotlarning to‘rt toifasi</h3>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Uzum Market buyurtmasi misolida ma’lumot toifalari</div>
+  <table><thead><tr><th>Toifa</th><th>Misol</th><th>Qayerda saqlanadi</th><th>Umri</th></tr></thead><tbody>
+    <tr><td><b>Ma’lumotnomalar</b> (master data)</td><td>mijozlar, mahsulotlar, sotuvchilar, punktlar</td><td>asosiy biznes bazasi</td><td>yillar</td></tr>
+    <tr><td><b>Biznes (tranzaksion) ma’lumotlar</b></td><td>buyurtma, buyurtma qatorlari, to‘lov, yetkazib berish</td><td>asosiy biznes bazasi</td><td>yillar (qonun bo‘yicha saqlash muddati)</td></tr>
+    <tr><td><b>Jarayon o‘zgaruvchilari</b></td><td>order_id, to‘lov natijasi, «qo‘ng‘iroq qilinsinmi?» bayrog‘i</td><td>BPMS dvigateli bazasi</td><td>nusxa tugaguncha (keyin tarixda)</td></tr>
+    <tr><td><b>Hodisalar va audit jurnali</b></td><td>«104-buyurtma: paid → packed, omborchi #17, 12:03»</td><td>audit jadvali, log tizimi</td><td>uzoq, o‘zgartirilmaydi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Oltin qoida</span><p><b>Biznes ma’lumoti — biznes bazasida, jarayon o‘zgaruvchisida — faqat havola.</b> Buyurtmaning 40 ta maydonini va mijoz pasportini BPMS o‘zgaruvchisiga ko‘chirmang: dvigatel bazasi shishadi, ma’lumot ikki joyda bo‘lib, bir-biriga zid bo‘lib qoladi, shaxsiy ma’lumot nazoratsiz tarqaladi. O‘zgaruvchida <code>order_id = 104</code> va shlyuz uchun kerakli 1–2 qiymat yetarli.</p></div>
+
+  <h3>BPMN’da ma’lumot: data object va data store</h3>
+  <p>BPMN’da ma’lumot ikki belgi bilan ko‘rsatiladi: <b>ma’lumot obyekti</b> (data object — burchagi bukilgan varaq, nusxa davomida mavjud) va <b>ma’lumotlar ombori</b> (data store — silindr, jarayondan uzoq yashaydigan baza). Strelkalar (data association) qaysi qadam o‘qishi yoki yozishini bildiradi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="BPMN data object va data store">
+      <style>
+        .m10d-b{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+        .m10d-t{fill:var(--text);font:600 12px Inter,sans-serif}
+        .m10d-s{fill:var(--muted);font:11px Inter,sans-serif}
+        .m10d-l{stroke:var(--text-2);stroke-width:1.8;fill:none}
+        .m10d-d{stroke:var(--accent-2);stroke-width:1.6;fill:none;stroke-dasharray:4 4}
+        .m10d-c{fill:var(--surface-2);stroke:var(--accent-2);stroke-width:2}
+      </style>
+      <defs><marker id="m10d-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--text-2)"/></marker>
+      <marker id="m10d-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
+      <circle cx="30" cy="60" r="16" class="m10d-b"/>
+      <path class="m10d-l" d="M46,60 L80,60" marker-end="url(#m10d-ar)"/>
+      <rect class="m10d-b" x="82" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="147" y="58" text-anchor="middle">Buyurtma</text><text class="m10d-t" x="147" y="73" text-anchor="middle">yaratish</text>
+      <path class="m10d-l" d="M212,60 L262,60" marker-end="url(#m10d-ar)"/>
+      <rect class="m10d-b" x="264" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="329" y="58" text-anchor="middle">To‘lovni</text><text class="m10d-t" x="329" y="73" text-anchor="middle">qabul qilish</text>
+      <path class="m10d-l" d="M394,60 L444,60" marker-end="url(#m10d-ar)"/>
+      <rect class="m10d-b" x="446" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="511" y="58" text-anchor="middle">Omborda</text><text class="m10d-t" x="511" y="73" text-anchor="middle">yig‘ish</text>
+      <path class="m10d-l" d="M576,60 L622,60" marker-end="url(#m10d-ar)"/>
+      <circle cx="640" cy="60" r="16" class="m10d-b" style="stroke-width:4"/>
+      <path class="m10d-c" d="M180,118 l26,0 l10,10 l0,36 l-36,0 z"/><text class="m10d-s" x="198" y="188" text-anchor="middle">Buyurtma (obyekt)</text>
+      <path class="m10d-d" d="M160,86 L188,116" marker-end="url(#m10d-ar2)"/>
+      <ellipse cx="420" cy="128" rx="40" ry="9" class="m10d-c"/><path class="m10d-c" d="M380,128 L380,162 A40,9 0 0 0 460,162 L460,128"/><text class="m10d-s" x="420" y="188" text-anchor="middle">Buyurtmalar bazasi</text>
+      <path class="m10d-d" d="M216,140 C280,140 330,140 376,140" marker-end="url(#m10d-ar2)"/>
+      <path class="m10d-d" d="M340,86 L392,120" marker-end="url(#m10d-ar2)"/>
+      <path class="m10d-d" d="M462,126 L500,86" marker-end="url(#m10d-ar2)"/>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Uzum buyurtmasi: qadamlar ma’lumot obyektini yaratadi va bazaga yozadi (shtrix strelkalar — data association)</figcaption>
+  </figure>
+
+  <h3>CRUD matritsasi: jarayon va jadvallar uchrashadigan joy</h3>
+  <p>Tahlilchining eng foydali vositalaridan biri — <b>CRUD matritsasi</b>: satrlarda jarayon qadamlari, ustunlarda jadvallar, kataklarda C (create — yaratadi), R (read — o‘qiydi), U (update — o‘zgartiradi), D (delete — o‘chiradi). U uchta muammoni darhol ko‘rsatadi: hech kim yaratmaydigan jadval, hech kim o‘qimaydigan ma’lumot va ruxsatlar (qaysi rol qaysi jadvalga yozishi kerak).</p>
+  <div class="table-wrap"><div class="cap">10.2-jadval. Buyurtma jarayonining CRUD matritsasi</div>
+  <table><thead><tr><th>Qadam (rol)</th><th>customers</th><th>products</th><th>orders</th><th>payments</th><th>audit_log</th></tr></thead><tbody>
+    <tr><td>Buyurtma yaratish (mijoz ilovasi)</td><td>R</td><td>R, U (rezerv)</td><td>C</td><td>—</td><td>C</td></tr>
+    <tr><td>To‘lov (Payme/Click servisi)</td><td>—</td><td>—</td><td>R, U</td><td>C</td><td>C</td></tr>
+    <tr><td>Omborda yig‘ish (omborchi)</td><td>—</td><td>R</td><td>R, U</td><td>—</td><td>C</td></tr>
+    <tr><td>Yetkazish (kuryer)</td><td>R (manzil, telefon)</td><td>—</td><td>R, U</td><td>—</td><td>C</td></tr>
+    <tr><td>Bekor qilish (operator)</td><td>—</td><td>U (qaytarish)</td><td>U</td><td>U (refund)</td><td>C</td></tr>
+    <tr><td>Hisobot (menejer)</td><td>R</td><td>R</td><td>R</td><td>R</td><td>R</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Xavfsizlik ko‘zi bilan</span><p>Matritsadan to‘g‘ridan-to‘g‘ri <b>huquqlar jadvali</b> kelib chiqadi. Masalan, audit_log ustunida hech qayerda U yoki D yo‘q — demak, hech bir rolga audit yozuvlarini o‘zgartirish yoki o‘chirish huquqi berilmaydi. Kuryer customers jadvalidan faqat manzil va telefonni o‘qiydi — pasport ma’lumotlarini emas (ma’lumotlarni minimallashtirish).</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 10.1-mavzu"><script type="application/json">
+  [{"s":"Buyurtmaning barcha maydonlarini BPMS jarayon o‘zgaruvchilariga ko‘chirish — eng ishonchli usul.","a":false,"e":"Biznes ma’lumoti biznes bazasida turadi, o‘zgaruvchida faqat havola (ID) va shlyuz uchun kerakli qiymatlar."},
+   {"s":"CRUD matritsasi rol huquqlarini loyihalashga yordam beradi.","a":true,"e":"Qaysi qadam qaysi jadvalga nima qiladi — shundan eng kam imtiyozli huquqlar chiqadi."},
+   {"s":"BPMN’dagi data store (silindr) jarayon nusxasi tugashi bilan yo‘qoladi.","a":false,"e":"Data store — jarayondan uzoq yashaydigan saqlash joyi (baza). Nusxa bilan yo‘qoladigani — data object."},
+   {"s":"Audit jurnali yozuvlarini oddiy operatorlar tahrirlay olishi kerak, chunki xatolar bo‘ladi.","a":false,"e":"Audit — faqat qo‘shiladigan (append-only). Xato bo‘lsa, yangi tuzatuvchi yozuv qo‘shiladi, eskisi o‘zgartirilmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bazani loyihalash" data-sub="10.2-mavzu">
+  <h2>Ma’lumotlar bazasini loyihalash tamoyillari</h2>
+  <p class="lead-p">Jarayon uchun bazani loyihalash — oddiy «ma’lumotni saqlash»dan ko‘ra ko‘proq: baza jarayon qoidalarini (qaysi holatdan qaysisiga o‘tish mumkin, kim nima qila oladi) <b>o‘zi ham himoya qilishi</b> kerak. Dastur kodida xato bo‘lsa ham, baza noto‘g‘ri ma’lumotni qabul qilmasin.</p>
+
+  <h3>ER-model: buyurtma jarayoni uchun</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 700 360" role="img" aria-label="Buyurtma jarayoni ER-diagrammasi">
+      <style>
+        .m10e-h{fill:var(--accent)}
+        .m10e-ht{fill:#fff;font:700 12px JetBrains Mono,monospace}
+        .m10e-b{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+        .m10e-f{fill:var(--text);font:11px JetBrains Mono,monospace}
+        .m10e-k{fill:var(--accent-2);font:700 11px JetBrains Mono,monospace}
+        .m10e-l{stroke:var(--text-2);stroke-width:1.6;fill:none}
+        .m10e-c{fill:var(--muted);font:700 11px Inter,sans-serif}
+      </style>
+      <g><rect class="m10e-b" x="10" y="20" width="160" height="96" rx="8"/><rect class="m10e-h" x="10" y="20" width="160" height="22" rx="8"/><text class="m10e-ht" x="20" y="36">customers</text>
+        <text class="m10e-k" x="20" y="58">PK id</text><text class="m10e-f" x="20" y="74">name, city</text><text class="m10e-f" x="20" y="90">phone (PII)</text><text class="m10e-f" x="20" y="106">created_at</text></g>
+      <g><rect class="m10e-b" x="270" y="20" width="170" height="128" rx="8"/><rect class="m10e-h" x="270" y="20" width="170" height="22" rx="8"/><text class="m10e-ht" x="280" y="36">orders</text>
+        <text class="m10e-k" x="280" y="58">PK id</text><text class="m10e-k" x="280" y="74">FK customer_id</text><text class="m10e-f" x="280" y="90">total (tiyin/so‘m)</text><text class="m10e-f" x="280" y="106">status CHECK(...)</text><text class="m10e-f" x="280" y="122">created_at</text><text class="m10e-f" x="280" y="138">updated_at</text></g>
+      <g><rect class="m10e-b" x="530" y="20" width="160" height="112" rx="8"/><rect class="m10e-h" x="530" y="20" width="160" height="22" rx="8"/><text class="m10e-ht" x="540" y="36">payments</text>
+        <text class="m10e-k" x="540" y="58">PK id</text><text class="m10e-k" x="540" y="74">FK order_id</text><text class="m10e-f" x="540" y="90">provider, amount</text><text class="m10e-f" x="540" y="106">status</text><text class="m10e-f" x="540" y="122">paid_at</text></g>
+      <g><rect class="m10e-b" x="10" y="200" width="160" height="96" rx="8"/><rect class="m10e-h" x="10" y="200" width="160" height="22" rx="8"/><text class="m10e-ht" x="20" y="216">products</text>
+        <text class="m10e-k" x="20" y="238">PK id</text><text class="m10e-f" x="20" y="254">name, price</text><text class="m10e-f" x="20" y="270">stock CHECK(&gt;=0)</text></g>
+      <g><rect class="m10e-b" x="270" y="200" width="170" height="96" rx="8"/><rect class="m10e-h" x="270" y="200" width="170" height="22" rx="8"/><text class="m10e-ht" x="280" y="216">order_items</text>
+        <text class="m10e-k" x="280" y="238">PK (order_id, product_id)</text><text class="m10e-k" x="280" y="254">FK order_id, product_id</text><text class="m10e-f" x="280" y="270">qty, price</text></g>
+      <g><rect class="m10e-b" x="530" y="200" width="160" height="112" rx="8"/><rect class="m10e-h" x="530" y="200" width="160" height="22" rx="8"/><text class="m10e-ht" x="540" y="216">audit_log</text>
+        <text class="m10e-k" x="540" y="238">PK id</text><text class="m10e-f" x="540" y="254">order_id, actor</text><text class="m10e-f" x="540" y="270">action</text><text class="m10e-f" x="540" y="286">at (vaqt)</text><text class="m10e-f" x="540" y="302">faqat INSERT</text></g>
+      <path class="m10e-l" d="M170,68 L270,68"/><text class="m10e-c" x="176" y="62">1</text><text class="m10e-c" x="256" y="62">N</text>
+      <path class="m10e-l" d="M440,76 L530,76"/><text class="m10e-c" x="446" y="70">1</text><text class="m10e-c" x="514" y="70">N</text>
+      <path class="m10e-l" d="M355,148 L355,200"/><text class="m10e-c" x="362" y="162">1</text><text class="m10e-c" x="362" y="194">N</text>
+      <path class="m10e-l" d="M170,248 L270,248"/><text class="m10e-c" x="176" y="242">1</text><text class="m10e-c" x="256" y="242">N</text>
+      <path class="m10e-l" d="M440,130 C490,150 500,220 530,240" style="stroke-dasharray:5 4"/><text class="m10e-c" x="470" y="190">jurnal</text>
+      <text class="m10e-c" x="10" y="340">order_items — ko‘pga-ko‘p bog‘lanishni (buyurtma ↔ mahsulot) ajratuvchi oraliq jadval</text>
+    </svg>
+    <figcaption><b>10.2-rasm.</b> Buyurtma jarayonining ER-diagrammasi: PK — birlamchi, FK — tashqi kalit, 1:N — «bittaga ko‘p»</figcaption>
+  </figure>
+
+  <h3>Jarayon bazasi uchun 8 tamoyil</h3>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Loyihalash tamoyillari va ularning sababi</div>
+  <table><thead><tr><th>Tamoyil</th><th>Qanday</th><th>Nega</th></tr></thead><tbody>
+    <tr><td>1. Har bir mohiyat — alohida jadval</td><td>mijoz, buyurtma, to‘lov, mahsulot</td><td>takrorlanish va anomaliyalar yo‘q (normalizatsiya)</td></tr>
+    <tr><td>2. Barqaror birlamchi kalit</td><td>sun’iy <code>id</code> (telefon yoki pasport emas)</td><td>telefon o‘zgaradi; PII’ni kalitga aylantirmaslik</td></tr>
+    <tr><td>3. Tashqi kalitlar va NOT NULL</td><td><code>customer_id REFERENCES customers(id)</code></td><td>«egasiz» buyurtma bo‘lmaydi</td></tr>
+    <tr><td>4. Holat — cheklangan ro‘yxat</td><td><code>CHECK(status IN ('new','paid',…))</code></td><td>«payed», «Paid » kabi xato qiymatlar kirmaydi</td></tr>
+    <tr><td>5. Holat o‘tishlari himoyalangan</td><td><code>UPDATE … WHERE id=? AND status='paid'</code></td><td>yetkazilgan buyurtmani qayta «to‘langan» qilib bo‘lmaydi</td></tr>
+    <tr><td>6. Pul — butun son</td><td>so‘m yoki tiyinda <code>INTEGER</code>, REAL emas</td><td>suzuvchi nuqta yaxlitlash xatolari</td></tr>
+    <tr><td>7. Vaqt belgilari va audit</td><td><code>created_at</code>, <code>updated_at</code>, alohida <code>audit_log</code></td><td>SLA, process mining, tergov</td></tr>
+    <tr><td>8. Eng kam imtiyoz va PII himoyasi</td><td>rollar, ustun darajasida cheklov, shifrlash, maskalash</td><td>ma’lumot sizib chiqishi xavfini kamaytirish</td></tr>
+  </tbody></table></div>
+
+  <pre class="code"><span class="code-cap">schema.sql (SQLite)</span><span class="tk">CREATE TABLE</span> orders (
+  id          <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
+  customer_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> customers(id),
+  total       <span class="tb">INTEGER</span> <span class="tk">NOT NULL CHECK</span>(total &gt;= <span class="tn">0</span>),            <span class="tc">-- so‘mda, butun son</span>
+  status      <span class="tb">TEXT</span> <span class="tk">NOT NULL DEFAULT</span> <span class="ts">'new'</span>
+              <span class="tk">CHECK</span>(status <span class="tk">IN</span> (<span class="ts">'new'</span>,<span class="ts">'paid'</span>,<span class="ts">'packed'</span>,<span class="ts">'shipped'</span>,<span class="ts">'delivered'</span>,<span class="ts">'cancelled'</span>)),
+  created_at  <span class="tb">TEXT</span> <span class="tk">NOT NULL</span>,
+  updated_at  <span class="tb">TEXT</span> <span class="tk">NOT NULL</span>
+);
+<span class="tk">CREATE INDEX</span> idx_orders_status <span class="tk">ON</span> orders(status);              <span class="tc">-- «barcha to‘lanmaganlar» tez topilsin</span></pre>
+
+  <h3>Holat mashinasi: baza jarayonni «biladi»</h3>
+  <p>Buyurtma holatlari — bu BPMN jarayonining ma’lumotdagi aksi. Ruxsat etilgan o‘tishlarni jadval sifatida yozib qo‘yish foydali: dastur ham, test ham, auditor ham bitta manbaga qaraydi.</p>
+  <div class="table-wrap"><div class="cap">10.4-jadval. Buyurtma holatlari o‘tish jadvali</div>
+  <table><thead><tr><th>Joriy holat</th><th>Ruxsat etilgan keyingi holat</th><th>Kim / qaysi qadam</th></tr></thead><tbody>
+    <tr><td><code>new</code></td><td><code>paid</code>, <code>cancelled</code></td><td>to‘lov servisi; taymer (15 daqiqa) yoki mijoz</td></tr>
+    <tr><td><code>paid</code></td><td><code>packed</code>, <code>cancelled</code> (+refund)</td><td>omborchi; operator</td></tr>
+    <tr><td><code>packed</code></td><td><code>shipped</code></td><td>kuryer xizmati</td></tr>
+    <tr><td><code>shipped</code></td><td><code>delivered</code></td><td>kuryer (mijoz kodi bilan)</td></tr>
+    <tr><td><code>delivered</code>, <code>cancelled</code></td><td>— (yakuniy)</td><td>—</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Normalizatsiya — eslatma</span><p>Agar bitta «Excel» jadvalda <i>buyurtma, mijoz ismi, telefoni, mahsulot, narxi</i> birga yozilsa: mijoz telefonini o‘zgartirish uchun uning barcha buyurtmalarini tahrirlash kerak (<b>yangilash anomaliyasi</b>), buyurtmasi yo‘q mijozni saqlab bo‘lmaydi (<b>qo‘shish anomaliyasi</b>), yagona buyurtma o‘chirilsa mijoz ham yo‘qoladi (<b>o‘chirish anomaliyasi</b>). 3NF gacha ajratish shu muammolarni yo‘qotadi. Batafsil — 13-laboratoriyada.</p></div>
+
+  <div class="w-quiz" data-title="Loyihalash qarorlari"><script type="application/json">
+  [{"q":"Buyurtma summasini qaysi turda saqlash to‘g‘ri?","o":["INTEGER (so‘m yoki tiyinda)","REAL (0.1 aniqlikda)","TEXT ('450 000 so‘m')","BLOB"],"a":0,"e":"Pul — butun son. REAL’da yaxlitlash xatolari yig‘iladi, TEXT’da hisoblab bo‘lmaydi."},
+   {"q":"Mijoz jadvalining birlamchi kaliti uchun eng yaxshi tanlov?","o":["Sun’iy id (INTEGER)","Telefon raqami","Pasport seriyasi va raqami","Ism-familiya"],"a":0,"e":"Telefon o‘zgaradi, ism takrorlanadi, pasport — maxfiy PII. Sun’iy kalit barqaror va ma’nosiz."},
+   {"q":"Bitta buyurtmada ko‘p mahsulot, bitta mahsulot ko‘p buyurtmada. Bu bog‘lanish qanday ifodalanadi?","o":["order_items oraliq jadvali orqali","orders jadvaliga products ustunini vergul bilan yozib","products jadvaliga order_id qo‘shib","Bog‘lanish kerak emas"],"a":0,"e":"Ko‘pga-ko‘p (M:N) bog‘lanish ikki 1:N ga oraliq jadval orqali ajratiladi."},
+   {"q":"Holat ustuniga faqat ruxsat etilgan qiymatlar yozilishini baza darajasida qanday ta’minlaysiz?","o":["CHECK(status IN (...)) cheklovi","Dasturchiga eslatma yozib","Ustunni TEXT qilib","Indeks qo‘yib"],"a":0,"e":"CHECK cheklovi noto‘g‘ri qiymatni baza darajasida rad etadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="SQL bilan boshqarish" data-sub="10.3-mavzu">
+  <h2>SQL yordamida biznes ma’lumotlarini boshqarish</h2>
+  <p class="lead-p">Jarayonning har bir qadami — bir yoki bir nechta SQL buyrug‘i: yaratish — <code>INSERT</code>, holat o‘zgarishi — <code>UPDATE</code>, tasklist va hisobotlar — <code>SELECT</code>. Quyidagi baza Uzum’ga o‘xshash do‘konning kichik nusxasi. Avval demo so‘rovni ishga tushiring va «Jadvallar» tugmasi bilan tuzilmani ko‘ring.</p>
+
+  <div class="table-wrap"><div class="cap">10.5-jadval. Jarayon savollari va ularga mos SQL</div>
+  <table><thead><tr><th>Jarayon savoli</th><th>SQL andozasi</th></tr></thead><tbody>
+    <tr><td>Omborchining vazifalar ro‘yxati</td><td><code>SELECT … WHERE status='paid' ORDER BY created_at</code></td></tr>
+    <tr><td>Qaysi bosqichda nechta buyurtma?</td><td><code>SELECT status, COUNT(*) … GROUP BY status</code></td></tr>
+    <tr><td>Buyurtma va mijoz ma’lumoti birga</td><td><code>… JOIN customers c ON c.id = o.customer_id</code></td></tr>
+    <tr><td>Keyingi bosqichga o‘tkazish</td><td><code>UPDATE orders SET status='packed' WHERE id=? AND status='paid'</code></td></tr>
+    <tr><td>Har bir amalni qayd etish</td><td><code>INSERT INTO audit_log(order_id, actor, action, at) VALUES (…)</code></td></tr>
+  </tbody></table></div>
+
+  <div class="w-sql" data-title="Demo: jarayon dashbordi" data-rows="6">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone TEXT);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','packed','shipped','delivered','cancelled')), created_at TEXT, updated_at TEXT);
+CREATE TABLE payments(id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), provider TEXT, amount INTEGER, status TEXT, paid_at TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, actor TEXT, action TEXT, at TEXT);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon','+998901112233'),(2,'Malika Karimova','Toshkent','+998935554433'),(3,'Sardor Aliyev','Andijon','+998977771122'),(4,'Nodira Yusupova','Namangan','+998946667788'),(5,'Bekzod Ergashev','Farg‘ona','+998909998877');
+INSERT INTO orders VALUES (101,1,450000,'delivered','2026-11-01 10:15','2026-11-03 18:00'),(102,2,1250000,'shipped','2026-11-02 09:40','2026-11-03 12:10'),(103,3,89000,'new','2026-11-03 21:05','2026-11-03 21:05'),(104,1,2300000,'paid','2026-11-04 08:30','2026-11-04 08:31'),(105,4,156000,'cancelled','2026-11-04 11:00','2026-11-04 13:20'),(106,5,670000,'packed','2026-11-04 14:45','2026-11-05 09:00'),(107,2,99000,'new','2026-11-05 07:55','2026-11-05 07:55'),(108,3,3150000,'paid','2026-11-05 10:20','2026-11-05 10:22');
+INSERT INTO payments VALUES (1,101,'Payme',450000,'success','2026-11-01 10:16'),(2,102,'Click',1250000,'success','2026-11-02 09:41'),(3,104,'Payme',2300000,'success','2026-11-04 08:31'),(4,105,'Click',156000,'refunded','2026-11-04 11:02'),(5,106,'Uzcard',670000,'success','2026-11-04 14:46'),(6,108,'Payme',3150000,'success','2026-11-05 10:22'),(7,103,'Click',89000,'failed','2026-11-03 21:06');
+INSERT INTO audit_log(order_id,actor,action,at) VALUES (101,'system','created','2026-11-01 10:15'),(101,'payme','paid','2026-11-01 10:16'),(101,'ombor#17','packed','2026-11-01 15:40'),(101,'kuryer#5','shipped','2026-11-02 09:00'),(101,'kuryer#5','delivered','2026-11-03 18:00'),(104,'system','created','2026-11-04 08:30'),(104,'payme','paid','2026-11-04 08:31');
+  </script>
+  <script type="text/plain" class="kod">
+-- Har bir bosqichda nechta buyurtma va qancha pul «turibdi»?
+SELECT status, COUNT(*) AS soni, SUM(total) AS summa
+FROM orders
+GROUP BY status
+ORDER BY soni DESC;
+  </script></div>
+
+  <div class="w-trials" data-title="Sinov ishlari: biznes SQL tuzoqlari"><script type="application/json">
+  [{"t":"WHERE’siz UPDATE","task":"<pre class=\"code\">UPDATE orders SET status = 'cancelled';</pre><p>Operator faqat 107-buyurtmani bekor qilmoqchi edi.</p>","predict":{"q":"Nechta buyurtma bekor bo‘ladi?","o":["1 ta","8 ta — hammasi","0 ta, xato chiqadi","Faqat 'new' holatdagilar"],"a":1},"result":"<b>8 ta</b> — barcha buyurtmalar, hatto yetkazilganlari ham","why":"WHERE bo‘lmasa, UPDATE jadvalning barcha qatorlariga ta’sir qiladi.","more":"Himoya: har doim <code>WHERE id = ?</code>; ishlab chiqarish bazasida avval <code>SELECT</code> bilan tekshirish; tranzaksiya ichida bajarib, ta’sir qilingan qatorlar sonini ko‘rish."},
+   {"t":"NULL bilan taqqoslash","task":"<pre class=\"code\">SELECT COUNT(*) FROM payments\nWHERE paid_at = NULL;</pre>","predict":{"q":"Natija?","o":["To‘lanmaganlar soni","0","Xato","Barcha qatorlar soni"],"a":1},"result":"<code>0</code>","why":"NULL bilan <code>=</code> taqqoslash hech qachon rost bo‘lmaydi (natija NULL).","more":"To‘g‘ri: <code>WHERE paid_at IS NULL</code>."},
+   {"t":"Holat himoyasi","task":"<pre class=\"code\">UPDATE orders SET status='packed'\nWHERE id = 101 AND status = 'paid';</pre><p>101-buyurtma allaqachon <code>delivered</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["101 'packed' bo‘ladi","Hech narsa: 0 ta qator o‘zgaradi","Xato chiqadi","Barcha 'paid'lar 'packed' bo‘ladi"],"a":1},"result":"0 ta qator o‘zgaradi","why":"Shart <code>status = 'paid'</code> bajarilmaydi — noto‘g‘ri o‘tish bloklanadi.","more":"Dastur ta’sir qilingan qatorlar soni 0 ekanini ko‘rib, «noto‘g‘ri holat» xatosini qaytaradi."},
+   {"t":"CHECK cheklovi","task":"<pre class=\"code\">UPDATE orders SET status='to‘landi'\nWHERE id = 107;</pre>","predict":{"q":"Nima bo‘ladi?","o":["Holat yangilanadi","CHECK constraint failed xatosi","0 qator o‘zgaradi","Ustun avtomatik 'paid' bo‘ladi"],"a":1},"result":"<b>Xato</b>: CHECK constraint failed","why":"Holat ustuni faqat ro‘yxatdagi qiymatlarni qabul qiladi.","more":"Baza — oxirgi himoya chizig‘i: dastur xato qilsa ham ma’lumot buzilmaydi."}]
+  </script></div>
+
+  <h3>Mustaqil mashqlar</h3>
+  <p class="lead-p">Har birida :ik-tekshir: Tekshirish natijangizni kutilgan natija bilan solishtiradi. Baza har safar boshlang‘ich holatga qaytadi.</p>
+
+  <div class="w-sql" data-title="1. Omborchining vazifalar ro‘yxati" data-desc="To‘langan, lekin hali yig‘ilmagan (status = 'paid') buyurtmalarning id, total va created_at ustunlarini eng eskisidan boshlab chiqaring." data-rows="4">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone TEXT);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','packed','shipped','delivered','cancelled')), created_at TEXT, updated_at TEXT);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon','+998901112233'),(2,'Malika Karimova','Toshkent','+998935554433'),(3,'Sardor Aliyev','Andijon','+998977771122'),(4,'Nodira Yusupova','Namangan','+998946667788'),(5,'Bekzod Ergashev','Farg‘ona','+998909998877');
+INSERT INTO orders VALUES (101,1,450000,'delivered','2026-11-01 10:15','2026-11-03 18:00'),(102,2,1250000,'shipped','2026-11-02 09:40','2026-11-03 12:10'),(103,3,89000,'new','2026-11-03 21:05','2026-11-03 21:05'),(104,1,2300000,'paid','2026-11-04 08:30','2026-11-04 08:31'),(105,4,156000,'cancelled','2026-11-04 11:00','2026-11-04 13:20'),(106,5,670000,'packed','2026-11-04 14:45','2026-11-05 09:00'),(107,2,99000,'new','2026-11-05 07:55','2026-11-05 07:55'),(108,3,3150000,'paid','2026-11-05 10:20','2026-11-05 10:22');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT id, total, created_at
+FROM orders
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT id, total, created_at FROM orders WHERE status = 'paid' ORDER BY created_at;
+  </script></div>
+
+  <div class="w-sql" data-title="2. Andijonlik mijozlar buyurtmalari (JOIN)" data-desc="Andijonlik mijozlarning buyurtmalari: buyurtma id, mijoz ismi (name), total va status. id bo‘yicha o‘sish tartibida." data-rows="5">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone TEXT);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','packed','shipped','delivered','cancelled')), created_at TEXT, updated_at TEXT);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon','+998901112233'),(2,'Malika Karimova','Toshkent','+998935554433'),(3,'Sardor Aliyev','Andijon','+998977771122'),(4,'Nodira Yusupova','Namangan','+998946667788'),(5,'Bekzod Ergashev','Farg‘ona','+998909998877');
+INSERT INTO orders VALUES (101,1,450000,'delivered','2026-11-01 10:15','2026-11-03 18:00'),(102,2,1250000,'shipped','2026-11-02 09:40','2026-11-03 12:10'),(103,3,89000,'new','2026-11-03 21:05','2026-11-03 21:05'),(104,1,2300000,'paid','2026-11-04 08:30','2026-11-04 08:31'),(105,4,156000,'cancelled','2026-11-04 11:00','2026-11-04 13:20'),(106,5,670000,'packed','2026-11-04 14:45','2026-11-05 09:00'),(107,2,99000,'new','2026-11-05 07:55','2026-11-05 07:55'),(108,3,3150000,'paid','2026-11-05 10:20','2026-11-05 10:22');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT o.id, c.name, o.total, o.status
+FROM orders o
+JOIN customers c ON
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT o.id, c.name, o.total, o.status
+FROM orders o JOIN customers c ON c.id = o.customer_id
+WHERE c.city = 'Andijon'
+ORDER BY o.id;
+  </script></div>
+
+  <div class="w-sql" data-title="3. Muvaffaqiyatsiz to‘lovlar (3 jadval)" data-desc="To‘lovi 'failed' bo‘lgan buyurtmalar: buyurtma id, mijoz ismi, telefon va provider. Operator shu mijozlarga qo‘ng‘iroq qiladi." data-rows="5">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, phone TEXT);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL, created_at TEXT, updated_at TEXT);
+CREATE TABLE payments(id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), provider TEXT, amount INTEGER, status TEXT, paid_at TEXT);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon','+998901112233'),(2,'Malika Karimova','Toshkent','+998935554433'),(3,'Sardor Aliyev','Andijon','+998977771122'),(4,'Nodira Yusupova','Namangan','+998946667788'),(5,'Bekzod Ergashev','Farg‘ona','+998909998877');
+INSERT INTO orders VALUES (101,1,450000,'delivered','2026-11-01 10:15','2026-11-03 18:00'),(102,2,1250000,'shipped','2026-11-02 09:40','2026-11-03 12:10'),(103,3,89000,'new','2026-11-03 21:05','2026-11-03 21:05'),(104,1,2300000,'paid','2026-11-04 08:30','2026-11-04 08:31'),(107,2,99000,'new','2026-11-05 07:55','2026-11-05 07:55'),(109,4,540000,'new','2026-11-05 11:10','2026-11-05 11:10');
+INSERT INTO payments VALUES (1,101,'Payme',450000,'success','2026-11-01 10:16'),(2,102,'Click',1250000,'success','2026-11-02 09:41'),(3,104,'Payme',2300000,'success','2026-11-04 08:31'),(7,103,'Click',89000,'failed','2026-11-03 21:06'),(8,109,'Payme',540000,'failed','2026-11-05 11:11');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT o.id, c.name, c.phone, p.provider
+FROM orders o
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT o.id, c.name, c.phone, p.provider
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+JOIN payments p ON p.order_id = o.id
+WHERE p.status = 'failed';
+  </script></div>
+
+  <div class="w-sql" data-title="4. Holat himoyalangan o‘tish (UPDATE)" data-desc="Omborchi 104-buyurtmani yig‘di. Uni 'packed' holatiga o‘tkazing va updated_at = '2026-11-05 12:00' qiling — lekin faqat u hozir 'paid' bo‘lsa. Tekshiruv butun orders jadvalining holatini solishtiradi." data-rows="4" data-tekshir="SELECT id, status, updated_at FROM orders ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','packed','shipped','delivered','cancelled')), created_at TEXT, updated_at TEXT);
+INSERT INTO orders VALUES (101,1,450000,'delivered','2026-11-01 10:15','2026-11-03 18:00'),(103,3,89000,'new','2026-11-03 21:05','2026-11-03 21:05'),(104,1,2300000,'paid','2026-11-04 08:30','2026-11-04 08:31'),(106,5,670000,'packed','2026-11-04 14:45','2026-11-05 09:00'),(108,3,3150000,'paid','2026-11-05 10:20','2026-11-05 10:22');
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE orders
+SET status = 'packed'
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE orders SET status = 'packed', updated_at = '2026-11-05 12:00'
+WHERE id = 104 AND status = 'paid';
+  </script></div>
+
+  <div class="w-sql" data-title="5. Audit yozuvini qo‘shish (INSERT)" data-desc="Oldingi amalni jurnalga yozing: order_id = 104, actor = 'ombor#17', action = 'paid -&gt; packed', at = '2026-11-05 12:00'. id avtomatik beriladi." data-rows="3" data-tekshir="SELECT order_id, actor, action, at FROM audit_log ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, actor TEXT, action TEXT, at TEXT);
+INSERT INTO audit_log(order_id,actor,action,at) VALUES (104,'system','created','2026-11-04 08:30'),(104,'payme','new -> paid','2026-11-04 08:31');
+  </script>
+  <script type="text/plain" class="kod">
+INSERT INTO audit_log(order_id, actor, action, at)
+VALUES
+  </script>
+  <script type="text/plain" class="yechim">
+INSERT INTO audit_log(order_id, actor, action, at) VALUES (104, 'ombor#17', 'paid -> packed', '2026-11-05 12:00');
+  </script></div>
+
+  <h3>Tranzaksiya: «yo hammasi, yo hech narsa»</h3>
+  <p>To‘lov qabul qilinganda uch narsa birga bo‘lishi kerak: <code>payments</code> ga yozuv, <code>orders.status = 'paid'</code> va audit yozuvi. Agar o‘rtada server o‘chib qolsa-chi? Pul yozilgan, lekin buyurtma «new» bo‘lib qoladi — mijoz ikkinchi marta to‘laydi. Tranzaksiya buni oldini oladi:</p>
+  <pre class="code"><span class="code-cap">tolov.sql</span><span class="tk">BEGIN</span>;
+  <span class="tk">INSERT INTO</span> payments(order_id, provider, amount, status, paid_at)
+         <span class="tk">VALUES</span> (<span class="tn">107</span>, <span class="ts">'Payme'</span>, <span class="tn">99000</span>, <span class="ts">'success'</span>, <span class="ts">'2026-11-05 08:01'</span>);
+  <span class="tk">UPDATE</span> orders <span class="tk">SET</span> status = <span class="ts">'paid'</span>, updated_at = <span class="ts">'2026-11-05 08:01'</span>
+   <span class="tk">WHERE</span> id = <span class="tn">107</span> <span class="tk">AND</span> status = <span class="ts">'new'</span>;
+  <span class="tk">INSERT INTO</span> audit_log(order_id, actor, action, at)
+         <span class="tk">VALUES</span> (<span class="tn">107</span>, <span class="ts">'payme'</span>, <span class="ts">'new -&gt; paid'</span>, <span class="ts">'2026-11-05 08:01'</span>);
+<span class="tk">COMMIT</span>;        <span class="tc">-- xato bo‘lsa: ROLLBACK — hech qanday o‘zgarish qolmaydi</span></pre>
+  <div class="w-match" data-title="ACID harflari va ularning ma’nosi"><script type="application/json">
+  [["Atomicity — bo‘linmaslik","To‘lov, holat va audit — yo hammasi yoziladi, yo hech biri"],["Consistency — izchillik","Tranzaksiyadan keyin ham barcha CHECK va FK cheklovlari bajariladi"],["Isolation — izolyatsiya","Parallel tranzaksiyalar bir-birining chala natijasini ko‘rmaydi"],["Durability — saqlanib qolish","COMMIT’dan keyin elektr o‘chsa ham ma’lumot yo‘qolmaydi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bazani jarayonga ulash" data-sub="10.4-mavzu">
+  <h2>Ma’lumotlar bazasini biznes jarayonlari bilan integratsiyalash</h2>
+  <p class="lead-p">BPMS dvigateli va biznes bazasi — ikki alohida «xotira». Ularni qanday bog‘lash kerak? Amaliyotda bir nechta naqsh ishlatiladi; har birining o‘z o‘rni bor.</p>
+
+  <div class="table-wrap"><div class="cap">10.6-jadval. Baza va jarayonni integratsiyalash naqshlari</div>
+  <table><thead><tr><th>Naqsh</th><th>Qanday ishlaydi</th><th>Qachon</th><th>Xavf / e’tibor</th></tr></thead><tbody>
+    <tr><td><b>Servis vazifasi → baza</b></td><td>Avtomatik qadam (kod yoki external task) SQL bajaradi</td><td>asosiy usul: buyurtma yaratish, holat o‘zgartirish</td><td>parametrli so‘rovlar, tranzaksiya, qayta urinishda takror yozmaslik</td></tr>
+    <tr><td><b>Ma’lumot konnektori</b></td><td>BPMS’ning tayyor DB/REST konnektori</td><td>oddiy o‘qish-yozish, low-code platformalar</td><td>konnektor hisob ma’lumotlarini xavfsiz saqlash</td></tr>
+    <tr><td><b>Trigger</b></td><td>Baza o‘zi hodisaga javob beradi (masalan, holat o‘zgarsa audit yozadi)</td><td>audit, invariantlarni himoyalash</td><td>yashirin mantiq — hujjatlashtiring</td></tr>
+    <tr><td><b>Ko‘rinish (VIEW)</b></td><td>Hisobot va tasklist uchun tayyor so‘rov</td><td>dashbordlar, rolga mos «oyna»</td><td>ko‘rinish orqali faqat kerakli ustunlarni bering (PII yashirish)</td></tr>
+    <tr><td><b>Hodisa / outbox jadvali</b></td><td>Tranzaksiya ichida «yuborilishi kerak bo‘lgan xabar» yoziladi, keyin alohida jarayon uni BPMS yoki navbatga uzatadi</td><td>baza va xabar yuborishni ishonchli bog‘lash</td><td>takroriy yetkazib berishga tayyor bo‘lish (idempotentlik)</td></tr>
+    <tr><td><b>Hodisalar jurnali → process mining</b></td><td>audit_log’dan «case – activity – timestamp» olinadi</td><td>haqiqiy jarayonni tiklash, tor joylarni topish</td><td>jurnal to‘liq va o‘zgarmas bo‘lishi kerak</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: buyurtma hayoti — qadam, SQL va jadval holati</h3>
+  <p>Chapdagi jarayon qadamini tanlang va «Keyingi qadam»ni bosing: har bir BPMN qadami qanday SQL bajarishini va jadvallar qanday o‘zgarishini ko‘rasiz (o‘zgargan kataklar yonib turadi). Uchinchi ssenariy — darsning boshidagi «bitta telefon — ikki xaridor» muammosi va uning yechimi.</p>
+  <div class="card" id="m10-life">
+    <style>
+      #m10-life .m10-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m10-life .m10-bar .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m10-life .m10-g{display:grid;grid-template-columns:220px 1fr;gap:12px}
+      @media (max-width:760px){#m10-life .m10-g{grid-template-columns:1fr}}
+      #m10-life .m10-steps{list-style:none;margin:0;padding:0}
+      #m10-life .m10-steps li{padding:7px 10px;border-radius:10px;margin-bottom:5px;background:var(--surface-2);font-size:.85rem;border-left:4px solid transparent}
+      #m10-life .m10-steps li.done{opacity:.65;border-left-color:var(--ok)}
+      #m10-life .m10-steps li.cur{border-left-color:var(--accent-2);background:rgba(251,146,60,.14);font-weight:600}
+      #m10-life pre{margin:0 0 10px;white-space:pre-wrap;font-size:.8rem;min-height:60px}
+      #m10-life .m10-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+      #m10-life table{width:100%;border-collapse:collapse;font:.76rem var(--f-mono)}
+      #m10-life th,#m10-life td{border:1px solid var(--line);padding:3px 5px;text-align:left}
+      #m10-life th{background:var(--surface-2)}
+      #m10-life td.chg{background:rgba(251,146,60,.35);font-weight:700}
+      #m10-life td.bad{background:rgba(251,113,133,.35);font-weight:700}
+      #m10-life caption{caption-side:top;text-align:left;font:700 .78rem var(--f-mono);color:var(--accent);padding:2px 0}
+      #m10-life .m10-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;min-height:44px}
+      #m10-life .m10-note.bad{border:1px solid var(--bad)}
+      #m10-life .m10-note.ok{border:1px solid var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-baza: Buyurtma hayoti: jarayon ↔ SQL ↔ jadvallar</h4>
+    <div class="m10-bar">
+      <button class="btn sm on" data-s="0" type="button">A. Muvaffaqiyatli buyurtma</button>
+      <button class="btn sm" data-s="1" type="button">B. To‘lov rad etildi</button>
+      <button class="btn sm" data-s="2" type="button">C. Poyga holati</button>
+      <span style="flex:1"></span>
+      <button class="btn sm primary m10-next" type="button">Keyingi qadam ▶</button>
+      <button class="btn sm m10-reset" type="button">↺ Boshidan</button>
+    </div>
+    <div class="m10-g">
+      <ol class="m10-steps"></ol>
+      <div><pre class="code m10-sql">-- «Keyingi qadam» tugmasini bosing</pre><div class="m10-tabs"></div></div>
+    </div>
+    <div class="m10-note">Ssenariyni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-life'); if(!w) return;
+    function base(stock){ return {products:[{id:1,name:'iPhone 15',stock:stock}],orders:[],payments:[],audit_log:[]}; }
+    function aud(s,o,who,a,t){ s.audit_log.push({id:s.audit_log.length+1,order_id:o,actor:who,action:a,at:t}); }
+    function ord(s,id){ return s.orders.filter(function(o){return o.id===id;})[0]; }
+    var SC=[
+      {nom:'A',stock:3,steps:[
+        {t:'Buyurtma berildi (start)',sql:"BEGIN;\nINSERT INTO orders VALUES (201,'Aziz',14500000,'new');\nUPDATE products SET stock = stock - 1\n WHERE id = 1 AND stock >= 1;   -- rezerv\nINSERT INTO audit_log(...) VALUES (201,'app','created','10:00');\nCOMMIT;",run:function(s){s.orders.push({id:201,customer:'Aziz',total:14500000,status:'new'});s.products[0].stock--;aud(s,201,'app','created','10:00');return {c:['orders:201:status','products:1:stock','audit_log:1:action'],n:'Uchta o‘zgarish bitta tranzaksiyada: buyurtma, rezerv va audit. Biri bajarilmasa — hammasi bekor.'};}},
+        {t:'To‘lov (Payme) — servis vazifasi',sql:"BEGIN;\nINSERT INTO payments VALUES (1,201,'Payme','success');\nUPDATE orders SET status = 'paid'\n WHERE id = 201 AND status = 'new';\nINSERT INTO audit_log(...) VALUES (201,'payme','new -> paid','10:01');\nCOMMIT;",run:function(s){s.payments.push({id:1,order_id:201,provider:'Payme',status:'success'});ord(s,201).status='paid';aud(s,201,'payme','new -> paid','10:01');return {c:['payments:1:status','orders:201:status','audit_log:2:action'],n:'Holat himoyasi: WHERE status = \'new\' — agar Payme xabari ikki marta kelsa, ikkinchisi 0 qator o‘zgartiradi (idempotentlik).'};}},
+        {t:'Omborda yig‘ish — foydalanuvchi vazifasi',sql:"UPDATE orders SET status = 'packed'\n WHERE id = 201 AND status = 'paid';\nINSERT INTO audit_log(...) VALUES (201,'ombor#17','paid -> packed','12:30');",run:function(s){ord(s,201).status='packed';aud(s,201,'ombor#17','paid -> packed','12:30');return {c:['orders:201:status','audit_log:3:action'],n:'Omborchi (rol: warehouse) faqat paid → packed o‘tishini bajara oladi. Kim bajargani audit’da: ombor#17.'};}},
+        {t:'Kuryerga topshirish',sql:"UPDATE orders SET status = 'shipped'\n WHERE id = 201 AND status = 'packed';\nINSERT INTO audit_log(...) VALUES (201,'kuryer#5','packed -> shipped','15:00');",run:function(s){ord(s,201).status='shipped';aud(s,201,'kuryer#5','packed -> shipped','15:00');return {c:['orders:201:status','audit_log:4:action'],n:'Kuryer mijoz jadvalidan faqat manzil va telefonni ko‘radi (VIEW orqali).'};}},
+        {t:'Yetkazildi (yakun)',sql:"UPDATE orders SET status = 'delivered'\n WHERE id = 201 AND status = 'shipped';\nINSERT INTO audit_log(...) VALUES (201,'kuryer#5','shipped -> delivered','18:10');",run:function(s){ord(s,201).status='delivered';aud(s,201,'kuryer#5','shipped -> delivered','18:10');return {c:['orders:201:status','audit_log:5:action'],ok:1,n:'Jarayon yakunlandi. audit_log’dagi 5 ta yozuv — process mining uchun tayyor hodisalar jurnali: case 201, 5 ta faoliyat, vaqtlari bilan. Sikl vaqti: 8 soat 10 daqiqa.'};}}
+      ]},
+      {nom:'B',stock:3,steps:[
+        {t:'Buyurtma berildi (start)',sql:"BEGIN;\nINSERT INTO orders VALUES (202,'Malika',14500000,'new');\nUPDATE products SET stock = stock - 1 WHERE id = 1 AND stock >= 1;\nINSERT INTO audit_log(...) VALUES (202,'app','created','11:00');\nCOMMIT;",run:function(s){s.orders.push({id:202,customer:'Malika',total:14500000,status:'new'});s.products[0].stock--;aud(s,202,'app','created','11:00');return {c:['orders:202:status','products:1:stock','audit_log:1:action'],n:'Tovar rezerv qilindi: qoldiq 3 → 2.'};}},
+        {t:'To‘lov urinishi: karta rad etildi',sql:"INSERT INTO payments VALUES (1,202,'Click','failed');\nINSERT INTO audit_log(...) VALUES (202,'click','payment_failed','11:01');\n-- orders.status o‘zgarmaydi: 'new'",run:function(s){s.payments.push({id:1,order_id:202,provider:'Click',status:'failed'});aud(s,202,'click','payment_failed','11:01');return {c:['payments:1:status','audit_log:2:action'],n:'Muvaffaqiyatsiz urinish ham yoziladi — firibgarlik tahlili (bir kartadan ko‘p urinish) uchun muhim.'};}},
+        {t:'Taymer: 15 daqiqa o‘tdi — kompensatsiya',sql:"BEGIN;\nUPDATE orders SET status = 'cancelled'\n WHERE id = 202 AND status = 'new';\nUPDATE products SET stock = stock + 1 WHERE id = 1;  -- rezervni qaytarish\nINSERT INTO audit_log(...) VALUES (202,'timer','new -> cancelled','11:16');\nCOMMIT;",run:function(s){ord(s,202).status='cancelled';s.products[0].stock++;aud(s,202,'timer','new -> cancelled','11:16');return {c:['orders:202:status','products:1:stock','audit_log:3:action'],ok:1,n:'BPMN’dagi taymer chegara hodisasi bazada kompensatsiya tranzaksiyasiga aylandi: buyurtma bekor, tovar yana sotuvda (qoldiq 2 → 3).'};}}
+      ]},
+      {nom:'C',stock:1,steps:[
+        {t:'Aziz: qoldiqni o‘qiydi',sql:"-- Aziz sessiyasi\nSELECT stock FROM products WHERE id = 1;   -- natija: 1 → «bor»",run:function(s){return {c:['products:1:stock'],n:'Aziz «1 ta bor» deb o‘yladi. Hali hech narsa yozilmadi.'};}},
+        {t:'Malika: qoldiqni o‘qiydi',sql:"-- Malika sessiyasi (bir soniya keyin)\nSELECT stock FROM products WHERE id = 1;   -- natija: 1 → «bor»",run:function(s){return {c:['products:1:stock'],n:'Malika ham «1 ta bor» deb o‘yladi. Ikkala sessiya bir xil eski qiymatni ko‘rmoqda.'};}},
+        {t:'Aziz: «0» yozadi va buyurtma yaratadi',sql:"-- NOTO‘G‘RI: qiymat dasturda hisoblangan (1 - 1 = 0)\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (301,'Aziz',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:301,customer:'Aziz',total:14500000,status:'new'});return {c:['products:1:stock','orders:301:status'],n:'Aziz uchun hammasi joyida.'};}},
+        {t:'Malika: «0» yozadi va buyurtma yaratadi',sql:"-- NOTO‘G‘RI: Malika ham eski qiymatdan hisobladi (1 - 1 = 0)\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (302,'Malika',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:302,customer:'Malika',total:14500000,status:'new'});return {c:['products:1:stock','orders:302:status'],bad:['orders:301:status','orders:302:status'],n:'XATO: bitta telefonga ikki buyurtma! Qoldiq 0 ko‘rinadi, lekin aslida −1. Bu — «yo‘qolgan yangilanish» (lost update) poyga holati.'};}},
+        {t:'TO‘G‘RI: atomar UPDATE (qayta urinish)',sql:"-- Boshlang‘ich holat: stock = 1. Har ikki sessiya bitta atomar buyruq bajaradi:\nUPDATE products SET stock = stock - 1\n WHERE id = 1 AND stock >= 1;\n-- Aziz: 1 ta qator o‘zgardi  → buyurtma 303 yaratiladi\n-- Malika: 0 ta qator o‘zgardi → «Tovar tugadi», buyurtma yaratilmaydi",run:function(s){s.products[0].stock=0;s.orders=[{id:303,customer:'Aziz',total:14500000,status:'new'}];return {c:['products:1:stock','orders:303:status'],ok:1,n:'Tekshirish va yozish bitta atomar amalga birlashtirildi: baza qatorni qulflaydi, ikkinchi UPDATE yangilangan qiymatni (0) ko‘radi va shartga mos kelmaydi. Qo‘shimcha himoya: CHECK(stock >= 0).'};}}
+      ]}
+    ];
+    var cur=0,i=0,S=null,last={c:[],bad:[]};
+    var stepsEl=w.querySelector('.m10-steps'),sqlEl=w.querySelector('.m10-sql'),tabs=w.querySelector('.m10-tabs'),note=w.querySelector('.m10-note');
+    var seen={};
+    function tbl(name,rows,cols){
+      var h='<table><caption>'+name+'</caption><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+      if(!rows.length) h+='<tr><td colspan="'+cols.length+'" style="color:var(--muted)">(bo‘sh)</td></tr>';
+      rows.forEach(function(r){ h+='<tr>'+cols.map(function(c){ var k=name+':'+r.id+':'+c, cls=(last.bad||[]).indexOf(k)>=0?'bad':(last.c.indexOf(k)>=0?'chg':''); return '<td class="'+cls+'">'+r[c]+'</td>'; }).join('')+'</tr>'; });
+      return h+'</table>';
+    }
+    function draw(){
+      var sc=SC[cur];
+      stepsEl.innerHTML=sc.steps.map(function(st,k){return '<li class="'+(k<i?'done':(k===i?'cur':''))+'">'+(k+1)+'. '+st.t+'</li>';}).join('');
+      tabs.innerHTML=tbl('products',S.products,['id','name','stock'])+tbl('orders',S.orders,['id','customer','total','status'])+tbl('payments',S.payments,['id','order_id','provider','status'])+tbl('audit_log',S.audit_log,['id','order_id','actor','action','at']);
+    }
+    function reset(){ i=0; S=base(SC[cur].stock); last={c:[],bad:[]}; sqlEl.textContent='-- «Keyingi qadam» tugmasini bosing'; note.className='m10-note'; note.textContent='Ssenariy '+SC[cur].nom+': '+SC[cur].steps.length+' ta qadam.'; draw(); }
+    w.querySelector('.m10-next').addEventListener('click',function(){
+      var sc=SC[cur]; if(i>=sc.steps.length){ note.textContent='Ssenariy tugadi. «↺ Boshidan» yoki boshqa ssenariyni tanlang.'; return; }
+      var st=sc.steps[i]; sqlEl.textContent=st.sql; var r=st.run(S); last={c:r.c||[],bad:r.bad||[]}; i++;
+      note.className='m10-note'+(r.bad?' bad':(r.ok?' ok':'')); note.innerHTML=(r.bad?':ik-xato: ':(r.ok?':ik-ok: ':''))+r.n;
+      if(i>=sc.steps.length){ seen[cur]=1; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-life',Object.keys(seen).length,3,'Buyurtma hayoti simulyatori'); }
+      draw();
+    });
+    w.querySelector('.m10-reset').addEventListener('click',reset);
+    w.querySelectorAll('.m10-bar button[data-s]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m10-bar button[data-s]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); cur=+b.dataset.s; reset(); }); });
+    reset();
+  })();
+  </script>
+
+  <h3>Trigger: audit’ni baza o‘zi yozsin</h3>
+  <p>Dasturchi audit yozishni unutishi mumkin. Trigger esa holat o‘zgargan har safar ishlaydi — qaysi dastur o‘zgartirganidan qat’i nazar. Ikkinchi trigger audit jurnalini o‘chirishdan himoya qiladi. Demoni ishga tushiring, keyin oxiriga <code>DELETE FROM audit_log;</code> qo‘shib ko‘ring — baza rad etadi.</p>
+  <div class="w-sql" data-title="Demo: audit triggeri va append-only himoya" data-rows="14">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, total INTEGER, status TEXT NOT NULL CHECK(status IN ('new','paid','packed','shipped','delivered','cancelled')), updated_at TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, actor TEXT, action TEXT, at TEXT);
+INSERT INTO orders VALUES (103,89000,'new','2026-11-03 21:05'),(104,2300000,'paid','2026-11-04 08:31'),(107,99000,'new','2026-11-05 07:55');
+  </script>
+  <script type="text/plain" class="kod">
+CREATE TRIGGER trg_status_audit AFTER UPDATE OF status ON orders
+WHEN OLD.status <> NEW.status
+BEGIN
+  INSERT INTO audit_log(order_id, actor, action, at)
+  VALUES (NEW.id, 'trigger', OLD.status || ' -> ' || NEW.status, NEW.updated_at);
+END;
+
+CREATE TRIGGER trg_audit_no_delete BEFORE DELETE ON audit_log
+BEGIN
+  SELECT RAISE(ABORT, 'audit_log faqat qo‘shish uchun');
+END;
+
+UPDATE orders SET status = 'packed', updated_at = '2026-11-05 12:00' WHERE id = 104;
+UPDATE orders SET status = 'cancelled', updated_at = '2026-11-05 12:05' WHERE id = 103;
+SELECT * FROM audit_log;
+  </script></div>
+
+  <h3>Python servis vazifasi: parametrli so‘rov va tranzaksiya</h3>
+  <p>BPMS’dagi «To‘lovni qabul qilish» servis vazifasi ichida aynan shunday kod ishlaydi. E’tibor bering: qiymatlar SQL matniga <b>qo‘shib yozilmaydi</b>, <code>?</code> belgisi orqali alohida beriladi. Kiritish: buyurtma raqami va to‘langan summa.</p>
+  <div class="w-py" data-title="To‘lov servis vazifasi (sqlite3)" data-stdin="107\n99000" data-desc="107 va 99000 (muvaffaqiyatli), 107 va 50000 (summa mos emas), 101 va 450000 (holat noto‘g‘ri) bilan sinang.">
+  <script type="text/plain" class="kod">
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE orders(id INTEGER PRIMARY KEY, total INTEGER, status TEXT);
+CREATE TABLE payments(id INTEGER PRIMARY KEY, order_id INTEGER, amount INTEGER);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, order_id INTEGER, action TEXT);
+INSERT INTO orders VALUES (101, 450000, 'delivered'), (107, 99000, 'new');
+""")
+
+def tolov_qabul(con, order_id, summa):
+    try:
+        with con:  # tranzaksiya: xato bo'lsa avtomatik ROLLBACK
+            row = con.execute("SELECT total, status FROM orders WHERE id = ?", (order_id,)).fetchone()
+            if row is None:
+                raise ValueError("buyurtma topilmadi")
+            total, status = row
+            if status != "new":
+                raise ValueError("holat '" + status + "', to'lov qabul qilinmaydi")
+            if summa != total:
+                raise ValueError("summa mos emas: kutilgan " + str(total))
+            con.execute("INSERT INTO payments(order_id, amount) VALUES (?, ?)", (order_id, summa))
+            n = con.execute("UPDATE orders SET status = 'paid' WHERE id = ? AND status = 'new'", (order_id,)).rowcount
+            if n != 1:
+                raise ValueError("parallel o'zgarish aniqlandi")
+            con.execute("INSERT INTO audit_log(order_id, action) VALUES (?, 'new -> paid')", (order_id,))
+        return "OK: to'lov qabul qilindi"
+    except ValueError as e:
+        return "RAD: " + str(e)
+
+oid = int(input())
+summa = int(input())
+print(tolov_qabul(con, oid, summa))
+print("payments:", con.execute("SELECT COUNT(*) FROM payments").fetchone()[0])
+print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
+  </script></div>
+
+  <h3>SQL in’eksiyasi: xavfsizlik bo‘yicha eng muhim saboq</h3>
+  <p>Operator portalida mijozni ism bo‘yicha qidirish bor. Dasturchi so‘rovni satrlarni ulash orqali yasadi. Pastdagi kodni ishga tushiring: «qidiruv»ga maxsus matn kiritilganda <b>barcha mijozlar</b> (telefonlari bilan!) chiqib ketadi. Keyin xavfsiz variant bilan solishtiring.</p>
+  <div class="w-py" data-title="Hujum va himoya" data-stdin="x' OR '1'='1" data-desc="Kiritishni oddiy ism bilan (masalan, Aziz Valiyev) ham sinab ko‘ring.">
+  <script type="text/plain" class="kod">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT, phone TEXT);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','+998901112233'),(2,'Malika Karimova','+998935554433'),(3,'Sardor Aliyev','+998977771122');
+""")
+qidiruv = input()
+
+# XAVFLI: foydalanuvchi matni SQL ichiga ulab yuborilyapti
+sorov = "SELECT name, phone FROM customers WHERE name = '" + qidiruv + "'"
+print("Bajarilgan SQL:", sorov)
+print("Xavfli natija:", con.execute(sorov).fetchall())
+
+# XAVFSIZ: parametrli so'rov — matn faqat qiymat sifatida qaraladi
+xavfsiz = con.execute("SELECT name, phone FROM customers WHERE name = ?", (qidiruv,)).fetchall()
+print("Xavfsiz natija:", xavfsiz)
+  </script></div>
+  <div class="callout bad"><span class="ct">Qoida</span><p>Foydalanuvchidan kelgan <b>hech qanday</b> qiymatni SQL matniga qo‘shib yozmang (f-satr, <code>+</code>, <code>format</code>). Faqat parametrlar (<code>?</code>, <code>:nom</code>). Bunga qo‘shimcha: dastur bazaga eng kam huquqli foydalanuvchi bilan ulansin — in’eksiya bo‘lsa ham <code>DROP TABLE</code> qila olmasin.</p></div>
+
+  <div class="w-order" data-title="To‘lov servis vazifasining to‘g‘ri tartibi"><script type="application/json">
+  ["Tranzaksiyani boshlash (BEGIN)","Buyurtmani id bo‘yicha parametrli so‘rov bilan o‘qish","Holat 'new' va summa mosligini tekshirish","payments jadvaliga yozuv qo‘shish","Holatni himoyalangan UPDATE bilan 'paid' qilish va o‘zgargan qatorlar sonini tekshirish","audit_log’ga yozuv qo‘shish","COMMIT va BPMS’ga natijani qaytarish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«O‘qi — dasturda hisobla — yoz» (<code>stock = 0</code>)</td><td>Poyga holati: ortiqcha sotuv</td><td>Atomar <code>UPDATE … SET stock = stock - 1 WHERE stock &gt;= 1</code></td></tr>
+    <tr><td>Holat o‘tishini shartsiz yozish</td><td>Yetkazilgan buyurtma yana «paid» bo‘lib qoladi</td><td><code>WHERE id = ? AND status = 'joriy'</code> + rowcount tekshiruvi</td></tr>
+    <tr><td>Bir nechta bog‘liq yozuvni tranzaksiyasiz bajarish</td><td>Pul yozildi, holat o‘zgarmadi — ikki marta to‘lov</td><td><code>BEGIN … COMMIT</code> / Python’da <code>with con:</code></td></tr>
+    <tr><td>SQL matnini satr ulash bilan yasash</td><td>SQL in’eksiyasi, ma’lumot sizib chiqishi</td><td>Parametrli so‘rovlar</td></tr>
+    <tr><td>Pulni REAL turida saqlash</td><td>0,1 + 0,2 ≠ 0,3 — hisob-kitob farqlari</td><td>INTEGER (so‘m/tiyin)</td></tr>
+    <tr><td>Audit yozuvlarini UPDATE/DELETE qilish mumkinligi</td><td>Iz yo‘qotiladi, tergov imkonsiz</td><td>Append-only: trigger, alohida huquqlar</td></tr>
+    <tr><td>Biznes ma’lumotini jarayon o‘zgaruvchisiga ko‘chirish</td><td>Ikki manba bir-biriga zid, PII tarqaladi</td><td>O‘zgaruvchida faqat ID</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ma’lumot toifalari: ma’lumotnomalar, biznes ma’lumotlari, jarayon o‘zgaruvchilari, hodisalar/audit jurnali.</li>
+    <li>CRUD matritsasi: qadam × jadval → huquqlar va bo‘shliqlar ko‘rinadi.</li>
+    <li>Loyihalash: sun’iy PK, FK, CHECK’li holat, INTEGER pul, vaqt belgilari, append-only audit.</li>
+    <li>Holat o‘tishi: <code>UPDATE … WHERE id=? AND status='joriy'</code>; bog‘liq amallar — bitta tranzaksiyada.</li>
+    <li>Integratsiya: servis vazifasi + parametrli SQL, trigger, VIEW, outbox, hodisalar jurnali.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum, Korzinka</b>Qoldiqni atomar kamaytirish — «oxirgi tovar»ni ikki marta sotmaslik kafolati.</div>
+    <div><span class="e">:ik-karta:</span><b>Payme, Click</b>Bitta to‘lov haqida xabar ikki marta kelishi mumkin — holat himoyasi uni bir marta hisoblaydi.</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS</b>Baho o‘zgarishi kim tomonidan va qachon qilingani — audit jurnalisiz nizoni hal qilib bo‘lmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock &gt;= 1</code> poyga holatidan himoya qiladi.","a":true,"e":"Tekshirish va yozish bitta atomar buyruqda — ikkinchi sessiya 0 qator o‘zgartiradi."},
+   {"s":"Tranzaksiyada xato bo‘lsa, faqat xato bergan buyruq bekor qilinadi, qolganlari saqlanadi.","a":false,"e":"ROLLBACK barcha buyruqlarni bekor qiladi — atomiklik."},
+   {"s":"Parametrli so‘rovlar SQL in’eksiyasiga qarshi asosiy himoya.","a":true,"e":"Foydalanuvchi matni SQL buyrug‘i sifatida emas, qiymat sifatida qaraladi."},
+   {"s":"<code>WHERE paid_at = NULL</code> to‘lanmagan yozuvlarni topadi.","a":false,"e":"NULL bilan <code>IS NULL</code> ishlatiladi."},
+   {"s":"Trigger yordamida audit_log’dan o‘chirishni taqiqlash mumkin.","a":true,"e":"BEFORE DELETE trigger RAISE(ABORT, …) bilan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Jarayon o‘zgaruvchisida buyurtma haqida nimani saqlash tavsiya etiladi?","o":["Buyurtma ID’si va shlyuz uchun zarur 1–2 qiymat","Buyurtmaning barcha maydonlari va mijoz pasporti","Hech narsa","Butun buyurtmalar jadvali nusxasi"],"a":0,"e":"Biznes ma’lumoti biznes bazasida, o‘zgaruvchida — havola."},
+   {"q":"CRUD matritsasidagi «U» harfi nimani bildiradi?","o":["Update — o‘zgartiradi","Use — ishlatadi","Unique — noyob","Upload — yuklaydi"],"a":0,"e":"Create, Read, Update, Delete."},
+   {"q":"Holatning faqat ruxsat etilgan qiymatlarini baza darajasida ta’minlaydigan vosita?","o":["CHECK cheklovi","ORDER BY","GROUP BY","LIMIT"],"a":0,"e":"CHECK(status IN (...))."},
+   {"q":"Buyurtma va mahsulot o‘rtasidagi ko‘pga-ko‘p bog‘lanish qanday amalga oshiriladi?","o":["Oraliq jadval (order_items)","orders’ga mahsulotlar ro‘yxatini matn sifatida yozib","Bitta umumiy jadval","Trigger bilan"],"a":0,"e":"M:N → ikki 1:N."},
+   {"q":"«Yo hammasi, yo hech narsa» xususiyati ACID’ning qaysi harfi?","o":["A — Atomicity","C — Consistency","I — Isolation","D — Durability"],"a":0,"e":"Atomiklik — bo‘linmaslik."},
+   {"q":"Ikki xaridor oxirgi tovarni bir vaqtda sotib olganda ikkala buyurtma ham yaratildi. Bu nima?","o":["Poyga holati (yo‘qolgan yangilanish)","SQL in’eksiyasi","Normalizatsiya","Deadlock emas, oddiy xususiyat"],"a":0,"e":"Ikkala sessiya eski qiymatni o‘qib, bir-birining yozuvini «yo‘qotdi»."},
+   {"q":"Holat o‘tishini himoyalovchi UPDATE qaysi?","o":["UPDATE orders SET status='packed' WHERE id=104 AND status='paid'","UPDATE orders SET status='packed'","UPDATE orders SET status='packed' WHERE status='paid'","UPDATE orders SET status='packed' WHERE id>0"],"a":0,"e":"Aniq id va joriy holat sharti bilan."},
+   {"q":"SQL in’eksiyasidan himoyaning asosiy usuli?","o":["Parametrli so‘rovlar","So‘rovni katta harflarda yozish","Jadval nomini yashirish","Indeks qo‘shish"],"a":0,"e":"Qiymat SQL matnidan alohida uzatiladi."},
+   {"q":"Holat o‘zgarganda audit yozuvini avtomatik qo‘shish uchun qaysi baza obyekti qulay?","o":["Trigger","Indeks","VIEW","PRIMARY KEY"],"a":0,"e":"AFTER UPDATE OF status trigger."},
+   {"q":"Process mining uchun hodisalar jurnalida kamida qaysi uch maydon bo‘lishi kerak?","o":["Holat (case) ID, faoliyat nomi, vaqt belgisi","Ism, parol, telefon","Mahsulot, narx, chegirma","IP manzil, port, protokol"],"a":0,"e":"Case – activity – timestamp: van der Aalst bo‘yicha minimal hodisalar jurnali."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Biznes jarayonida qanday ma’lumot toifalari bor va ular qayerda saqlanadi?</summary><p>Ma’lumotnomalar va biznes ma’lumotlari — asosiy bazada; jarayon o‘zgaruvchilari — BPMS dvigateli bazasida; hodisalar va audit — alohida, o‘zgarmas jurnalda.</p></details>
+    <details class="qa"><summary>Nima uchun biznes ma’lumotlarini jarayon o‘zgaruvchilariga to‘liq ko‘chirmaslik kerak?</summary><p>Dvigatel bazasi shishadi, ma’lumot ikki joyda bo‘lib zidlik paydo bo‘ladi, shaxsiy ma’lumot nazoratsiz tarqaladi. O‘zgaruvchida havola yetarli.</p></details>
+    <details class="qa"><summary>CRUD matritsasi nima va undan qanday foydalaniladi?</summary><p>Jarayon qadamlari va jadvallar kesishmasida C/R/U/D belgilanadi. Undan bo‘shliqlar (hech kim yaratmaydigan jadval) va rollar huquqlari kelib chiqadi.</p></details>
+    <details class="qa"><summary>Jarayon bazasini loyihalashning asosiy tamoyillarini sanang.</summary><p>Har bir mohiyat — jadval; sun’iy PK; FK va NOT NULL; CHECK’li holat; himoyalangan o‘tishlar; pul — INTEGER; vaqt belgilari va audit; eng kam imtiyoz va PII himoyasi.</p></details>
+    <details class="qa"><summary>Holat mashinasi (o‘tishlar jadvali) bazada qanday aks etadi?</summary><p>Holat ustuni CHECK bilan cheklanadi, har bir o‘tish <code>WHERE status = 'joriy'</code> sharti bilan bajariladi va o‘zgargan qatorlar soni tekshiriladi.</p></details>
+    <details class="qa"><summary>Tranzaksiya va ACID’ni to‘lov misolida tushuntiring.</summary><p>To‘lov yozuvi, holat o‘zgarishi va audit bitta tranzaksiyada: hammasi yoki hech biri (A), cheklovlar buzilmaydi (C), parallel to‘lovlar aralashmaydi (I), COMMIT’dan keyin saqlanadi (D).</p></details>
+    <details class="qa"><summary>Poyga holati nima va u qanday oldi olinadi?</summary><p>Ikki sessiya bir xil eski qiymatni o‘qib, bir-birining natijasini «yo‘qotadi». Yechim: atomar shartli UPDATE, qator qulfi, CHECK cheklovi, rowcount tekshiruvi.</p></details>
+    <details class="qa"><summary>Bazani BPMS jarayoniga ulashning qanday naqshlarini bilasiz?</summary><p>Servis vazifasi orqali SQL, tayyor konnektorlar, triggerlar, ko‘rinishlar (VIEW), outbox jadvali, audit jurnalidan hodisalar jurnali.</p></details>
+    <details class="qa"><summary>SQL in’eksiyasi qanday yuz beradi va undan qanday himoyalanish kerak?</summary><p>Foydalanuvchi matni SQL satriga ulanib, so‘rov mantiqini o‘zgartiradi (<code>' OR '1'='1</code>). Himoya: parametrli so‘rovlar, kiritishni tekshirish, eng kam huquqli DB foydalanuvchisi.</p></details>
+    <details class="qa"><summary>Audit jurnalini o‘zgartirishdan qanday himoyalash mumkin?</summary><p>Faqat INSERT huquqi, UPDATE/DELETE’ni taqiqlovchi triggerlar, alohida saqlash (log serveri), zaxira nusxa va yaxlitlik nazorati (xesh-zanjir).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Biznes jarayonlarini ma’lumotlar bazasi va REST API bilan integratsiyalash loyihalash»</b> (12 soat). Ushbu ma’ruza doirasida loyihaning <b>ma’lumotlar bazasi qismini</b> tayyorlaysiz (REST API qismi 12-ma’ruzadan keyin qo‘shiladi).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun CRUD matritsasini tuzing (kamida 4 qadam × 4 jadval).</li>
+    <li>ER-diagramma chizing (draw.io, dbdiagram.io yoki qog‘ozda): PK, FK, bog‘lanish turlari, holat ustuni va audit jadvali bilan.</li>
+    <li>SQLite’da (DB Browser for SQLite) <code>schema.sql</code> yozing: CHECK cheklovlari, kamida bitta trigger (audit), bitta VIEW (rol uchun).</li>
+    <li>5 ta biznes so‘rovini yozing: tasklist, holatlar statistikasi, SLA buzilganlar, himoyalangan o‘tish (UPDATE), audit yozuvi (INSERT).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: buyurtma → to‘lov → ombor → kuryer → yetkazish; qaytarish (refund) holati bilan.",
+   "Bank: iste’mol krediti arizasi → skoring → risk-menejer → shartnoma → pul o‘tkazish.",
+   "my.gov.uz: yashash joyidan ma’lumotnoma arizasi → idoralararo so‘rov → mas’ul xodim → natija.",
+   "Mehmonxona: bron → oldindan to‘lov → joylashish → qo‘shimcha xizmatlar → chiqish va hisob-faktura.",
+   "Korzinka ombori: buyurtma (filialdan) → yig‘ish → yuklash → qabul qilish, kam qoldiqda avto-buyurtma.",
+   "HEMIS: talabaning qayta topshirish (otrabotka) arizasi → dekanat → kafedra → baho kiritish.",
+   "Poliklinika: shifokor qabuliga yozilish → tasdiq SMS → qabul → retsept → kuzatuv.",
+   "Avtosalon: avtomobil buyurtmasi → oldindan to‘lov → navbat → yetkazish → ro‘yxatdan o‘tkazish.",
+   "Internet-provayder: ulanish arizasi → texnik imkoniyat tekshiruvi → montajchi → shartnoma → faollashtirish.",
+   "Kutubxona: kitob bron qilish → berish → muddatni uzaytirish → qaytarish, kechikkanda jarima.",
+   "Yetkazib berish xizmati (Express24 kabi): buyurtma → restoran tasdig‘i → kuryer → yetkazish → baho.",
+   "Sug‘urta: avtomobil zarari bo‘yicha ariza → hujjatlar → ekspert ko‘rigi → to‘lov qarori → to‘lov."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>CRUD matritsasi va ER-diagramma jarayonga mos, kalitlar to‘g‘ri</td><td>2</td></tr>
+    <tr><td>schema.sql: CHECK, FK, trigger va VIEW xatosiz ishlaydi</td><td>1</td></tr>
+    <tr><td>5 ta so‘rov to‘g‘ri, holat o‘tishi himoyalangan</td><td>1</td></tr>
+    <tr><td>Xavfsizlik: rollar huquqlari, PII himoyasi va audit qisqacha asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ma’lumot — jarayon xomashyosi</b>Har bir qadam ma’lumotni yaratadi, o‘qiydi yoki o‘zgartiradi.</div>
+    <div><b>To‘rt toifa</b>Ma’lumotnomalar, biznes ma’lumotlari, jarayon o‘zgaruvchilari, hodisalar jurnali.</div>
+    <div><b>CRUD matritsasi</b>Qadam × jadval — bo‘shliqlar va huquqlar darhol ko‘rinadi.</div>
+    <div><b>Loyihalash</b>Sun’iy PK, FK, CHECK’li holat, INTEGER pul, vaqt belgilari, append-only audit.</div>
+    <div><b>SQL</b>SELECT — tasklist va hisobot, himoyalangan UPDATE — o‘tish, INSERT — yaratish va audit.</div>
+    <div><b>Tranzaksiya</b>Bog‘liq amallar bitta tranzaksiyada; atomar UPDATE poyga holatini yo‘qotadi.</div>
+    <div><b>Integratsiya</b>Servis vazifasi, trigger, VIEW, outbox, process mining uchun hodisalar jurnali.</div>
+    <div><b>Xavfsizlik</b>Parametrli so‘rovlar, eng kam imtiyoz, PII himoyasi, o‘zgarmas audit.</div>
+  </div>
+</section>

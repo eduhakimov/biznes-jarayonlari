@@ -1,0 +1,589 @@
+<!--meta
+{
+  "lead": "Blok-sxema — biznes tahlilchisi bilan dasturchi o‘rtasidagi «shartnoma»: unda har bir shart, har bir takrorlanish va har bir yakun ko‘rinib turadi. Bugun siz Payme’ga o‘xshash to‘lov jarayonining blok-sxemasini qadamma-qadam «ishga tushirasiz», draw.io’da standart shakllar bilan o‘z blok-sxemangizni chizasiz, Korzinka omborining qayta buyurtma algoritmini konstruktorda yig‘asiz va blok-sxemalarni Python kodiga aylantirasiz. Boss level — bankomatdan naqd pul berish algoritmi.",
+  "goals": [
+    "blok-sxemaning standart shakllarini (ISO 5807 / GOST 19.701) va chizish qoidalarini qo‘llay olasiz",
+    "biznes jarayoni tavsifidan ketma-ketlik, tarmoqlanish va takrorlanish tuzilmalarini ajrata olasiz",
+    "blok-sxemani berilgan kirish ma’lumotlari bilan qadamma-qadam bajarib (trassirovka), natijani bashorat qila olasiz",
+    "draw.io’da biznes jarayoni blok-sxemasini standartga mos chiza olasiz",
+    "blok-sxemani Python kodiga va aksincha kodni blok-sxemaga aylantira olasiz",
+    "chekli qayta urinish, validatsiya va xavfsiz yakunlarni blok-sxemada ko‘rsata olasiz"
+  ],
+  "z": "Har romb — ikki yo‘l",
+  "pyto": "Blok-sxema to‘g‘riligini tekshirishning eng oson usuli — uni barmoq bilan «yurib chiqish». Har bir rombdan ikkala yo‘lni ham kamida bir marta bosib o‘ting. Hech qayerga olib bormaydigan strelka yoki chiqib bo‘lmaydigan sikl bo‘lsa — topdingiz."
+}
+-->
+<div class="hook"><b class="q">Bankomat uchinchi noto‘g‘ri PIN’dan keyin kartani nega «yutadi»?</b><p>Chunki kimdir bir paytlar blok-sxema chizgan: romb «PIN to‘g‘rimi?», orqaga qaytuvchi strelka «urinish &lt; 3?» va yakun «kartani ushlab qolish». Bu blok-sxema bank xavfsizlik bo‘limi, dasturchi va auditor uchun bir xil o‘qiladi. Agar strelkalardan biri noto‘g‘ri chizilgan bo‘lsa — yo cheksiz urinish (PIN’ni tanlab topish hujumi), yo halol mijozning kartasi birinchi xatodayoq bloklanadi. Bugun aynan shunday blok-sxemalarni to‘g‘ri chizish, o‘qish va kodga aylantirishni mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Blok-sxema (flowchart)","d":"Algoritmning standart geometrik shakllar va ularni bog‘lovchi strelkalar ko‘rinishidagi grafik tasviri. Standartlari: ISO 5807, GOST 19.701-90."},
+   {"t":"Terminator (oval)","d":"Algoritmning boshlanishi va tugashi: «Boshlash», «Tugash». Har bir algoritmda bitta boshlanish bo‘ladi."},
+   {"t":"Jarayon bloki (to‘rtburchak)","d":"Hisoblash yoki qiymat berish amali: <code>balans ← balans − summa</code>."},
+   {"t":"Qaror bloki (romb)","d":"Shart tekshiruvi; bitta kirish va ikkita (ha / yo‘q) chiqish. BPMN’dagi eksklyuziv shlyuzning ekvivalenti."},
+   {"t":"Kiritish/chiqarish (parallelogramm)","d":"Ma’lumotni o‘qish yoki natijani chiqarish: «kodni o‘qish», «Xabar: Kod xato»."},
+   {"t":"Takrorlash bloki (oltiburchak)","d":"Sikl boshini belgilovchi «tayyorlash/modifikatsiya» bloki: «Har bir tovar uchun», «i = 1 dan n gacha»."},
+   {"t":"Oldindan belgilangan jarayon","d":"Yon tomonlari ikki chiziqli to‘rtburchak: boshqa joyda tavsiflangan kichik jarayon (funksiya) chaqiruvi — «Ta’minotchiga buyurtma yaratish»."},
+   {"t":"Strukturaviy dasturlash","d":"Har qanday algoritm uchta tuzilmadan quriladi: ketma-ketlik, tarmoqlanish va takrorlanish (Böhm–Jacopini teoremasi, 1966)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayoni tavsifidan standartga mos blok-sxema va algoritm yaratish, blok-sxemani trassirovka qilib tekshirish va uni dastur kodiga aylantirish ko‘nikmasini hosil qilish; xavfsizlik bilan bog‘liq qadamlarni (chekli urinish, validatsiya, bloklash) blok-sxemada aniq ifodalash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter va brauzer; <b>draw.io</b> (diagrams.net, «Flowchart» shakllar kutubxonasi); shu sahifadagi blok-sxema trassirovkachisi, konstruktor va Python vidjetlari. Ixtiyoriy: Python 3.10+.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi shakllar jadvali va qoidalarni o‘qing.</li>
+    <li>1-namuna: to‘lov blok-sxemasini trassirovkachida 4 xil kirish bilan bajaring, natijalarni jadvalga yozing.</li>
+    <li>2-namuna: draw.io’da shu blok-sxemani o‘zingiz chizing.</li>
+    <li>3-namuna: konstruktorda qayta buyurtma algoritmi bloklarini tanlang va tekshiring.</li>
+    <li>Sinov ishlari, 7 ta mustaqil topshiriq va boss level’ni bajaring.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi</li>
+    <li data-pts="2">To‘lov blok-sxemasi trassirovka jadvali (4 ta kirish: muvaffaqiyat, mablag‘ yetarli emas, limit, bloklash)</li>
+    <li data-pts="2">draw.io’da chizilgan blok-sxemalar (to‘lov va qayta buyurtma), PNG + .drawio fayl</li>
+    <li data-pts="2">Mustaqil topshiriqlar: Python kodi, testlar natijasi</li>
+    <li data-pts="2">Boss level: bankomat algoritmi blok-sxemasi va kodi</li>
+    <li data-pts="1">Xulosa: blok-sxema va BPMN qachon ishlatiladi; xavfsizlik bloklari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig" id="a10-f1">
+    <style>
+      #a10-f1 .s{fill:var(--surface);stroke:var(--accent);stroke-width:1.8}
+      #a10-f1 .tx{fill:var(--text);font:12px var(--f-body);text-anchor:middle}
+      #a10-f1 .sm{fill:var(--text-2);font:11px var(--f-body);text-anchor:middle}
+    </style>
+    <svg viewBox="0 0 720 150" role="img" aria-label="Blok-sxema shakllari">
+      <rect class="s" x="20" y="30" width="100" height="36" rx="18"/><text class="tx" x="70" y="53">Boshlash</text><text class="sm" x="70" y="95">Terminator</text>
+      <rect class="s" x="140" y="30" width="100" height="36"/><text class="tx" x="190" y="53">x ← x + 1</text><text class="sm" x="190" y="95">Jarayon</text>
+      <polygon class="s" points="310,22 360,48 310,74 260,48"/><text class="tx" x="310" y="52">x &gt; 0?</text><text class="sm" x="310" y="95">Qaror</text>
+      <polygon class="s" points="400,30 490,30 474,66 384,66"/><text class="tx" x="437" y="53">x ni o‘qish</text><text class="sm" x="437" y="95">Kiritish / chiqarish</text>
+      <polygon class="s" points="520,48 536,30 604,30 620,48 604,66 536,66"/><text class="tx" x="570" y="53">i = 1..n</text><text class="sm" x="570" y="95">Takrorlash</text>
+      <rect class="s" x="636" y="30" width="78" height="36"/><line class="s" x1="646" y1="30" x2="646" y2="66"/><line class="s" x1="704" y1="30" x2="704" y2="66"/><text class="tx" x="675" y="53">f(x)</text><text class="sm" x="675" y="95">Oldindan bel.</text><text class="sm" x="675" y="110">jarayon</text>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Blok-sxemaning asosiy shakllari (ISO 5807 / GOST 19.701-90).</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Blok-sxema chizish qoidalari</div>
+  <table><thead><tr><th>Qoida</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Bitta boshlanish, aniq yakun(lar)</td><td>Har bir yo‘l biror «Tugash»ga olib borishi kerak</td></tr>
+    <tr><td>Oqim yo‘nalishi — yuqoridan pastga, chapdan o‘ngga</td><td>Boshqa yo‘nalishda strelka uchi majburiy</td></tr>
+    <tr><td>Rombning ikkala chiqishi imzolangan</td><td>«ha» / «yo‘q» (yoki «+» / «−»)</td></tr>
+    <tr><td>Har blokka bitta kirish oqimi</td><td>Bir nechta oqim bo‘lsa — birlashtirib, keyin kiritiladi</td></tr>
+    <tr><td>Chiziqlar kesishmasin</td><td>Kerak bo‘lsa, bog‘lovchi (connector) doirachalar</td></tr>
+    <tr><td>Blok ichida qisqa, aniq matn</td><td>«Hisoblash» emas, <code>jami ← narx × soni</code></td></tr>
+    <tr><td>Har bir sikl chekli</td><td>Sikldan chiqish sharti ko‘rinib tursin</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Shakl → ma’nosi"><script type="application/json">
+  [["Oval","Boshlanish / tugash"],["To‘rtburchak","Hisoblash, qiymat berish"],["Romb","Shart (ha / yo‘q)"],["Parallelogramm","Ma’lumot kiritish yoki chiqarish"],["Oltiburchak","Sikl boshi (takrorlash)"],["Ikki chiziqli to‘rtburchak","Oldindan belgilangan jarayon (funksiya)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Blok-sxema va algoritm" data-sub="10-laboratoriya">
+  <h2>Biznes jarayoni uchun blok-sxema va algoritm yaratish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: tayyor blok-sxemani bajarib ko‘rish, uni draw.io’da chizish va o‘zingiz bloklardan algoritm yig‘ish.</p>
+
+  <h3>1-namuna. To‘lov jarayoni: blok-sxema trassirovkachisi</h3>
+  <p><b>Jarayon tavsifi:</b> mijoz to‘lov summasini kiritadi. Summa balansdan katta bo‘lsa — «Mablag‘ yetarli emas». Kunlik sarf va summa yig‘indisi 5 000 000 so‘mlik kunlik limitdan oshsa — «Kunlik limit oshdi». Aks holda SMS kod so‘raladi; ko‘pi bilan 3 urinish. Kod to‘g‘ri (bu misolda <code>7350</code>) bo‘lsa — balansdan yechiladi va «To‘lov o‘tdi». Uchinchi xatodan keyin — «Karta bloklandi».</p>
+  <p>Kirish qiymatlarini kiriting va <b>«Qadam»</b> tugmasi bilan blok-sxema bo‘ylab yuring (yoki <b>«Avto»</b>). Joriy blok yonib turadi, o‘ngda o‘zgaruvchilar va chiqish.</p>
+
+  <div class="card" id="a10-tr">
+    <style>
+      #a10-tr .a10-g{display:grid;grid-template-columns:1fr;gap:12px}
+      #a10-tr .a10-g>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+      #a10-tr .a10-g>div>.a10-out{height:220px;margin-top:0}
+      @media (max-width:760px){#a10-tr .a10-g>div{grid-template-columns:1fr}}
+      #a10-tr svg.a10-map{width:100%;max-width:640px;margin:0 auto;display:block;height:auto;background:var(--surface-2);border-radius:14px}
+      #a10-tr .nd path,#a10-tr .nd rect,#a10-tr .nd polygon{fill:var(--surface);stroke:var(--line-2);stroke-width:1.6;transition:.2s}
+      #a10-tr .nd.on rect,#a10-tr .nd.on polygon{fill:rgba(var(--accent-rgb),.22);stroke:var(--accent);stroke-width:3}
+      #a10-tr .nd.was rect,#a10-tr .nd.was polygon{stroke:var(--accent)}
+      #a10-tr .nd text{fill:var(--text);font:11.5px var(--f-body);text-anchor:middle}
+      #a10-tr .ed{stroke:var(--text-2);stroke-width:1.3;fill:none}
+      #a10-tr .el{fill:var(--muted);font:10.5px var(--f-mono)}
+      #a10-tr .a10-f{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:.88rem}
+      #a10-tr .a10-f input{width:100%;padding:4px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);color:var(--text);font:12px var(--f-mono)}
+      #a10-tr .a10-pre{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+      #a10-tr .a10-vars{margin-top:8px;font:12.5px/1.6 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 10px}
+      #a10-tr .a10-out{margin-top:8px;height:150px;overflow:auto;background:var(--code-bg);color:#d6e2ea;border-radius:10px;padding:8px 10px;font:12px/1.5 var(--f-mono)}
+      #a10-tr .a10-out .o{color:#86efac}
+    </style>
+    <h4 style="margin-top:0">:ik-qadam: Blok-sxema trassirovkachisi</h4>
+    <div class="a10-g">
+      <div>
+        <div><div class="a10-f">
+          <label>balans<input class="a10-b" value="1000000"></label>
+          <label>summa<input class="a10-s" value="250000"></label>
+          <label>kunlik sarf<input class="a10-d" value="0"></label>
+          <label>SMS kodlar (vergul bilan)<input class="a10-k" value="1111,7350"></label>
+        </div></div>
+        <div><div class="a10-pre">
+          <button class="btn sm" type="button" data-p="0">muvaffaqiyat</button>
+          <button class="btn sm" type="button" data-p="1">mablag‘ yo‘q</button>
+          <button class="btn sm" type="button" data-p="2">limit</button>
+          <button class="btn sm" type="button" data-p="3">bloklash</button>
+        </div>
+        <div class="row">
+          <button class="btn sm primary a10-step" type="button">:ik-oldinga: Qadam</button>
+          <button class="btn sm a10-auto" type="button">:ik-ijro: Avto</button>
+          <button class="btn sm a10-rst" type="button">:ik-takror: Qayta</button>
+        </div></div>
+      </div>
+      <svg class="a10-map" viewBox="0 0 720 720" aria-label="To‘lov blok-sxemasi"><defs><marker id="a10-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f98"/></marker></defs><g class="a10-e"></g><g class="a10-n"></g></svg>
+      <div>
+        <div class="a10-vars"></div>
+        <div class="a10-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a10-tr'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg';
+    var N={S:['ov',200,30,'Boshlash'],IN:['io',200,90,'balans, summa, sarf ni o‘qish'],D1:['dc',200,165,'summa > balans?'],M1:['io',480,165,'«Mablag‘ yetarli emas»'],D2:['dc',200,255,'sarf + summa > LIMIT?'],M2:['io',480,255,'«Kunlik limit oshdi»'],R0:['rc',200,330,'urinish ← 0'],K:['io',200,395,'kod ni o‘qish'],R1:['rc',200,460,'urinish ← urinish + 1'],D3:['dc',200,540,'kod = TOGRI?'],D4:['dc',480,540,'urinish < 3?'],M3:['io',480,460,'«Kod xato»'],M4:['io',480,620,'«Karta bloklandi»'],R2:['rc',200,620,'balans ← balans − summa'],O:['io',200,690,'«To‘lov o‘tdi», balans'],E:['ov',480,690,'Tugash']};
+    var E=[['200,47 200,70'],['200,110 200,135'],['285,165 395,165','ha',300,158],['200,195 200,225','yo‘q',206,214],['565,165 680,165 680,690 540,690'],['285,255 395,255','ha',300,248],['565,255 680,255'],['200,285 200,310','yo‘q',206,300],['200,350 200,375'],['200,415 200,440'],['200,480 200,510'],['200,570 200,600','ha',206,590],['285,540 395,540','yo‘q',300,533],['480,510 480,480','ha',486,500],['480,440 480,395 285,395'],['480,570 480,600','yo‘q',486,590],['480,640 480,673'],['200,640 200,670'],['285,690 420,690']];
+    var ge=w.querySelector('.a10-e'),gn=w.querySelector('.a10-n'),el={};
+    E.forEach(function(e){var p=document.createElementNS(NS,'polyline');p.setAttribute('points',e[0]);p.setAttribute('class','ed');p.setAttribute('marker-end','url(#a10-ah)');ge.appendChild(p);
+      if(e[1]){var t=document.createElementNS(NS,'text');t.setAttribute('class','el');t.setAttribute('x',e[2]);t.setAttribute('y',e[3]);t.textContent=e[1];ge.appendChild(t);}});
+    Object.keys(N).forEach(function(k){var n=N[k],x=n[1],y=n[2],s;
+      if(n[0]==='ov')s='<rect x="'+(x-60)+'" y="'+(y-17)+'" width="120" height="34" rx="17"></rect>';
+      else if(n[0]==='rc')s='<rect x="'+(x-85)+'" y="'+(y-20)+'" width="170" height="40"></rect>';
+      else if(n[0]==='dc')s='<polygon points="'+x+','+(y-30)+' '+(x+85)+','+y+' '+x+','+(y+30)+' '+(x-85)+','+y+'"></polygon>';
+      else s='<polygon points="'+(x-75)+','+(y-20)+' '+(x+85)+','+(y-20)+' '+(x+75)+','+(y+20)+' '+(x-85)+','+(y+20)+'"></polygon>';
+      var g=document.createElementNS(NS,'g');g.setAttribute('class','nd');g.innerHTML=s+'<text x="'+x+'" y="'+(y+4)+'"></text>';g.querySelector('text').textContent=n[3];gn.appendChild(g);el[k]=g;});
+    var P=[['1000000','250000','0','1111,7350'],['100000','250000','0',''],['9000000','2000000','3500000',''],['1000000','300000','100000','1111,2222,3333']];
+    var f={b:w.querySelector('.a10-b'),s:w.querySelector('.a10-s'),d:w.querySelector('.a10-d'),k:w.querySelector('.a10-k')};
+    w.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){var p=P[+b.dataset.p];f.b.value=p[0];f.s.value=p[1];f.d.value=p[2];f.k.value=p[3];reset();});});
+    var st,cur,timer=null,out=w.querySelector('.a10-out'),vars=w.querySelector('.a10-vars'),qadam=0;
+    function O(t,c){var d=document.createElement('div');if(c)d.className=c;d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;}
+    function show(){Object.keys(el).forEach(function(k){el[k].setAttribute('class','nd'+(k===cur?' on':(st.was[k]?' was':'')));});
+      vars.textContent='qadam: '+qadam+'\nbalans = '+(st.balans===null?'?':st.balans)+'\nsumma = '+(st.summa===null?'?':st.summa)+'\nsarf = '+(st.sarf===null?'?':st.sarf)+'\nurinish = '+(st.urinish===null?'?':st.urinish)+'\nkod = '+(st.kod===null?'?':'"'+st.kod+'"')+'\nLIMIT = 5000000, TOGRI = "7350"';vars.style.whiteSpace='pre';}
+    function reset(){if(timer){clearInterval(timer);timer=null;}st={balans:null,summa:null,sarf:null,urinish:null,kod:null,kodlar:f.k.value.split(',').map(function(s){return s.trim();}).filter(Boolean),was:{}};cur='S';qadam=0;out.innerHTML='';O('Boshlash. Kirish ma’lumotlari tayyor.');show();}
+    function step(){if(cur==='E')return false;st.was[cur]=1;qadam++;var nx;
+      switch(cur){
+        case 'S':nx='IN';break;
+        case 'IN':st.balans=parseInt(f.b.value,10)||0;st.summa=parseInt(f.s.value,10)||0;st.sarf=parseInt(f.d.value,10)||0;O('O‘qildi: balans='+st.balans+', summa='+st.summa+', sarf='+st.sarf);nx='D1';break;
+        case 'D1':var c=st.summa>st.balans;O('summa > balans? '+st.summa+' > '+st.balans+' → '+(c?'ha':'yo‘q'));nx=c?'M1':'D2';break;
+        case 'M1':O('CHIQISH: Mablag‘ yetarli emas','o');nx='E';break;
+        case 'D2':var c2=st.sarf+st.summa>5000000;O('sarf + summa > LIMIT? '+(st.sarf+st.summa)+' > 5000000 → '+(c2?'ha':'yo‘q'));nx=c2?'M2':'R0';break;
+        case 'M2':O('CHIQISH: Kunlik limit oshdi','o');nx='E';break;
+        case 'R0':st.urinish=0;nx='K';break;
+        case 'K':st.kod=st.kodlar.length?st.kodlar.shift():'';O('Kod o‘qildi: "'+st.kod+'"'+(st.kod===''?' (kod kiritilmagan)':''));nx='R1';break;
+        case 'R1':st.urinish++;nx='D3';break;
+        case 'D3':var c3=st.kod==='7350';O('kod = TOGRI? → '+(c3?'ha':'yo‘q'));nx=c3?'R2':'D4';break;
+        case 'D4':var c4=st.urinish<3;O('urinish < 3? '+st.urinish+' < 3 → '+(c4?'ha':'yo‘q'));nx=c4?'M3':'M4';break;
+        case 'M3':O('CHIQISH: Kod xato','o');nx='K';break;
+        case 'M4':O('CHIQISH: Karta bloklandi','o');nx='E';break;
+        case 'R2':st.balans-=st.summa;nx='O';break;
+        case 'O':O('CHIQISH: To‘lov o‘tdi. Balans: '+st.balans+' so‘m','o');nx='E';break;}
+      cur=nx;if(cur==='E'){st.was.E=1;O('Tugash. Jami qadamlar: '+qadam);}show();return cur!=='E';}
+    w.querySelector('.a10-step').addEventListener('click',step);
+    w.querySelector('.a10-auto').addEventListener('click',function(){if(timer)return;timer=setInterval(function(){if(!step()){clearInterval(timer);timer=null;}},550);});
+    w.querySelector('.a10-rst').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">10.2-jadval. Trassirovka jadvali namunasi (hisobotga to‘ldiring)</div>
+  <table><thead><tr><th>Ssenariy</th><th>balans</th><th>summa</th><th>sarf</th><th>kodlar</th><th>Natija</th><th>Qadamlar</th></tr></thead><tbody>
+    <tr><td>muvaffaqiyat</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>Kod xato → To‘lov o‘tdi. Balans: 750 000</td><td>…</td></tr>
+    <tr><td>mablag‘ yo‘q</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
+    <tr><td>limit</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
+    <tr><td>bloklash</td><td>1 000 000</td><td>300 000</td><td>100 000</td><td>1111, 2222, 3333</td><td>…</td><td>…</td></tr>
+  </tbody></table></div>
+
+  <p>Blok-sxemaning Python’dagi aynan nusxasi. E’tibor bering: <b>har bir blok kodda bitta qatorga</b> mos keladi, sikl esa <code>while True</code> + <code>break</code> bilan yozilgan, chunki blok-sxemada sikldan chiqish shart ichida joylashgan:</p>
+  <pre class="code"><span class="code-cap">blok-sxema → kod</span>LIMIT, TOGRI = <span class="tn">5000000</span>, <span class="ts">"7350"</span>
+balans, summa, sarf = <span class="tb">int</span>(<span class="tb">input</span>()), <span class="tb">int</span>(<span class="tb">input</span>()), <span class="tb">int</span>(<span class="tb">input</span>())   <span class="tc"># parallelogramm</span>
+<span class="tk">if</span> summa &gt; balans:                                <span class="tc"># romb D1</span>
+    <span class="tb">print</span>(<span class="ts">"Mablag‘ yetarli emas"</span>)
+<span class="tk">elif</span> sarf + summa &gt; LIMIT:                         <span class="tc"># romb D2</span>
+    <span class="tb">print</span>(<span class="ts">"Kunlik limit oshdi"</span>)
+<span class="tk">else</span>:
+    urinish = <span class="tn">0</span>                                     <span class="tc"># to‘rtburchak R0</span>
+    <span class="tk">while</span> <span class="tk">True</span>:
+        kod = <span class="tb">input</span>().strip(); urinish += <span class="tn">1</span>        <span class="tc"># K, R1</span>
+        <span class="tk">if</span> kod == TOGRI:                            <span class="tc"># romb D3</span>
+            balans -= summa
+            <span class="tb">print</span>(<span class="ts">f"To‘lov o‘tdi. Balans: {balans} so‘m"</span>); <span class="tk">break</span>
+        <span class="tk">if</span> urinish &lt; <span class="tn">3</span>:                              <span class="tc"># romb D4</span>
+            <span class="tb">print</span>(<span class="ts">"Kod xato"</span>)
+        <span class="tk">else</span>:
+            <span class="tb">print</span>(<span class="ts">"Karta bloklandi"</span>); <span class="tk">break</span></pre>
+
+  <h3>2-namuna. Blok-sxemani draw.io’da chizish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Yangi diagramma</div><p>app.diagrams.net → «Create New Diagram» → «Blank» yoki «Flowcharts» shabloni. Saqlash joyi: «Device» (kompyuteringiz).</p></li>
+    <li><div class="st-title">Kutubxona</div><p>Chap paneldan <b>Flowchart</b> bo‘limini oching: Terminator, Process, Decision, Data (parallelogramm), Preparation (oltiburchak), Predefined Process.</p></li>
+    <li><div class="st-title">Bloklarni joylashtiring</div><p>Yuqoridan pastga: Boshlash → kiritish → D1 → D2 → … Bloklar ustiga ikki marta bosib matn yozing. «Arrange → Align» bilan tekislang.</p></li>
+    <li><div class="st-title">Strelkalar</div><p>Blok chetidagi ko‘k strelkani sudrab keyingi blokka ulang. Rombdan chiqqan har strelkaga ikki marta bosib «ha» / «yo‘q» yozing. Format panelida «Waypoints: Orthogonal» — to‘g‘ri burchakli chiziqlar.</p></li>
+    <li><div class="st-title">Sikl</div><p>«Kod xato» blokidan «kodni o‘qish» blokiga qaytuvchi strelka chizing — u chapdan yoki o‘ngdan aylanib o‘tsin, boshqa chiziqlarni kesmasin.</p></li>
+    <li><div class="st-title">Eksport</div><p>File → Export as → PNG (hisobot uchun) va File → Save as → <code>tolov.drawio</code>.</p></li>
+  </ol>
+
+  <h3>3-namuna. Blok-sxema konstruktori: Korzinka omborida qayta buyurtma</h3>
+  <p><b>Jarayon:</b> har kechasi ombor tizimi (WMS) tovarlar ro‘yxatini o‘qiydi. Har bir tovar uchun: qoldiq minimal zaxiradan oshmasa, buyurtma miqdori = maksimal zaxira − qoldiq hisoblanadi va ta’minotchiga elektron buyurtma (EDI orqali) yaratiladi. Oxirida hisobot chiqariladi. Har bir qadam uchun to‘g‘ri shaklni tanlang, «Tekshirish»ni bosing — o‘ngda blok-sxema eskizi chiziladi.</p>
+  <div class="card" id="a10-kn">
+    <style>
+      #a10-kn .a10-kg{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+      @media (max-width:720px){#a10-kn .a10-kg{grid-template-columns:1fr}}
+      #a10-kn .a10-r{display:grid;grid-template-columns:1fr 190px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+      #a10-kn select{padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:.85rem}
+      #a10-kn .ok select{border-color:var(--ok);box-shadow:0 0 0 2px rgba(52,211,153,.25)}
+      #a10-kn .no select{border-color:var(--bad);box-shadow:0 0 0 2px rgba(251,113,133,.25)}
+      #a10-kn svg.a10-pv{width:100%;height:auto;background:var(--surface-2);border-radius:12px}
+      #a10-kn .sh{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+      #a10-kn .sx{fill:var(--text);font:10.5px var(--f-body);text-anchor:middle}
+      #a10-kn .sl{stroke:var(--text-2);stroke-width:1.2}
+      #a10-kn .a10-msg{margin-top:8px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Qayta buyurtma algoritmini yig‘ing</h4>
+    <div class="a10-kg"><div class="a10-rows"></div><svg viewBox="0 0 260 560" class="a10-pv" aria-label="Blok-sxema eskizi"></svg></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a10-kc" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm a10-ks" type="button">:ik-yechim: Javob</button></div>
+    <div class="a10-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a10-kn'); if(!w) return;
+    var SH={ov:'Terminator (oval)',io:'Kiritish/chiqarish (parallelogramm)',rc:'Jarayon (to‘rtburchak)',dc:'Qaror (romb)',lp:'Takrorlash (oltiburchak)',pp:'Oldindan belgilangan jarayon'};
+    var S=[['Boshlash','ov'],['Tovarlar ro‘yxatini WMS’dan o‘qish','io'],['Har bir tovar uchun (ro‘yxat tugaguncha)','lp'],['qoldiq ≤ min_zaxira?','dc'],['miqdor ← max_zaxira − qoldiq','rc'],['Ta’minotchiga EDI buyurtma yaratish','pp'],['Buyurtmalar hisobotini chiqarish','io'],['Tugash','ov']];
+    var box=w.querySelector('.a10-rows'),sel=[];
+    S.forEach(function(s,i){var r=document.createElement('div');r.className='a10-r';var t=document.createElement('span');t.textContent=(i+1)+'. '+s[0];var se=document.createElement('select');
+      se.innerHTML='<option value="">— shaklni tanlang —</option>'+Object.keys(SH).map(function(k){return '<option value="'+k+'">'+SH[k]+'</option>';}).join('');
+      se.addEventListener('change',function(){r.className='a10-r';draw();});r.appendChild(t);r.appendChild(se);box.appendChild(r);sel.push(se);});
+    var pv=w.querySelector('.a10-pv');
+    function shape(k,y,txt){var x=130,s='';
+      if(k==='ov')s='<rect class="sh" x="70" y="'+(y-14)+'" width="120" height="28" rx="14"/>';
+      else if(k==='io')s='<polygon class="sh" points="60,'+(y-16)+' 215,'+(y-16)+' 200,'+(y+16)+' 45,'+(y+16)+'"/>';
+      else if(k==='rc')s='<rect class="sh" x="50" y="'+(y-16)+'" width="160" height="32"/>';
+      else if(k==='dc')s='<polygon class="sh" points="130,'+(y-24)+' 215,'+y+' 130,'+(y+24)+' 45,'+y+'"/>';
+      else if(k==='lp')s='<polygon class="sh" points="45,'+y+' 62,'+(y-16)+' 198,'+(y-16)+' 215,'+y+' 198,'+(y+16)+' 62,'+(y+16)+'"/>';
+      else if(k==='pp')s='<rect class="sh" x="50" y="'+(y-16)+'" width="160" height="32"/><line class="sh" x1="60" y1="'+(y-16)+'" x2="60" y2="'+(y+16)+'"/><line class="sh" x1="200" y1="'+(y-16)+'" x2="200" y2="'+(y+16)+'"/>';
+      else s='<rect x="50" y="'+(y-16)+'" width="160" height="32" fill="none" stroke="#999" stroke-dasharray="4 3"/>';
+      var t=txt.length>26?txt.slice(0,25)+'…':txt;
+      return s+'<text class="sx" x="'+x+'" y="'+(y+4)+'">'+t.replace(/</g,'&lt;')+'</text>';}
+    function draw(){var h='';for(var i=0;i<S.length;i++){var y=34+i*68;if(i>0)h+='<line class="sl" x1="130" y1="'+(y-44)+'" x2="130" y2="'+(y-26)+'"/>';h+=shape(sel[i].value,y,S[i][0]);}pv.innerHTML=h;}
+    w.querySelector('.a10-kc').addEventListener('click',function(){var ok=0;sel.forEach(function(se,i){var r=se.parentNode;var g=se.value===S[i][1];r.className='a10-r '+(g?'ok':'no');if(g)ok++;});
+      var m=w.querySelector('.a10-msg');m.innerHTML=ok===S.length?':ik-ok: Barcha '+S.length+' blok to‘g‘ri! Endi «yo‘q» tarmog‘i (buyurtmasiz) va sikl qaytishini draw.io’da qo‘shing.':'To‘g‘ri: '+ok+' / '+S.length+'. Qizil bloklarni qayta ko‘ring: sikl boshi — oltiburchak, boshqa joyda tavsiflangan amal — ikki chiziqli to‘rtburchak.';});
+    w.querySelector('.a10-ks').addEventListener('click',function(){sel.forEach(function(se,i){se.value=S[i][1];se.parentNode.className='a10-r';});draw();});
+    draw();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">10.3-jadval. Blok-sxema yoki BPMN?</div>
+  <table><thead><tr><th>Savol</th><th>Blok-sxema</th><th>BPMN</th></tr></thead><tbody>
+    <tr><td>Kim uchun?</td><td>Dasturchi, algoritm muallifi, auditor</td><td>Biznes egalari, tahlilchilar, BPMS</td></tr>
+    <tr><td>Nima ko‘rsatiladi?</td><td>Bitta bajaruvchi ichidagi hisob, shart, sikl</td><td>Bir nechta ishtirokchi, rollar, xabarlar, hodisalar</td></tr>
+    <tr><td>Detallashtirish</td><td>O‘zgaruvchilar darajasigacha</td><td>Vazifalar darajasigacha</td></tr>
+    <tr><td>Misol</td><td>«SMS kodni tekshirish» algoritmi</td><td>«To‘lov jarayoni»: mijoz, bank, Payme, do‘kon</td></tr>
+  </tbody></table></div>
+  <p>Amalda ikkalasi birga ishlatiladi: BPMN’dagi bitta xizmat vazifasi («Kodni tekshirish») ichi blok-sxema bilan batafsil ochiladi.</p>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Blok-sxemani «yurib» chiqing"><script type="application/json">
+  [{"t":"Kodlar: 1111, 2222, 7350","task":"<p>Trassirovkachida balans 1 000 000, summa 300 000, sarf 0. Kodlar: <code>1111,2222,7350</code>.</p>","predict":{"q":"Natija qanday?","o":["2 marta «Kod xato», keyin «To‘lov o‘tdi»","Karta bloklandi","«To‘lov o‘tdi» darhol","3 marta «Kod xato»"],"a":0},"result":"Kod xato, Kod xato, To‘lov o‘tdi. Balans: 700 000","why":"Uchinchi urinishda kod to‘g‘ri: D3 «ha» tarmog‘i D4 tekshiruvidan oldin ishlaydi.","more":"Agar D4 (urinish &lt; 3?) D3 dan oldin turganida, uchinchi to‘g‘ri kod ham rad etilardi — tartib muhim!"},
+   {"t":"Limit chegarasi","task":"<p>balans 9 000 000, summa 1 500 000, sarf 3 500 000. Shart: <code>sarf + summa &gt; LIMIT</code>, LIMIT = 5 000 000.</p>","predict":{"q":"Limit oshdimi?","o":["Yo‘q — 5 000 000 &gt; 5 000 000 yolg‘on","Ha","Mablag‘ yetarli emas","Karta bloklanadi"],"a":0},"result":"Yo‘q, SMS kod so‘raladi","why":"Yig‘indi aynan limitga teng; qat’iy «&gt;» bilan bu ruxsat etiladi.","more":"Reglamentda «limitdan oshmasligi kerak» deyilgan — demak, tenglik ruxsat. Bu chegaraviy test hisobotda bo‘lsin."},
+   {"t":"Qaytish strelkasi noto‘g‘ri joyga","task":"<p>Talaba «Kod xato» blokidan qaytuvchi strelkani <b>R0 (urinish ← 0)</b> blokiga ulab qo‘ydi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sikl cheksiz: urinish har safar 0 ga tushadi, karta hech qachon bloklanmaydi","Hech narsa o‘zgarmaydi","Karta birinchi xatoda bloklanadi","Sintaksis xatosi"],"a":0},"result":"Cheksiz urinish — PIN/SMS kodni tanlab topish (brute force) imkoniyati","why":"Hisoblagich har aylanishda nollanadi, D4 sharti hech qachon «yo‘q» bo‘lmaydi.","more":"Bitta strelka xatosi — xavfsizlik zaifligi. Shuning uchun sikl hisoblagichi sikldan <b>oldin</b> nollanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Har bir Python topshirig‘i uchun avval blok-sxemani daftarda (yoki draw.io’da) chizing, keyin kodlang. <code>input()</code> taklifsiz; <b>Tekshirish</b> barcha holatlarni sinaydi.</p>
+
+  <div class="w-order" data-title="1. Tizimga kirish blok-sxemasi" data-desc="Korporativ tizimga kirish (login) algoritmi bloklarini to‘g‘ri tartibda joylashtiring: 3 noto‘g‘ri paroldan keyin hisob 15 daqiqaga bloklanadi."><script type="application/json">
+  ["Boshlash (oval)","urinish ← 0 (to‘rtburchak)","Login va parolni o‘qish (parallelogramm)","urinish ← urinish + 1 (to‘rtburchak)","Parol to‘g‘rimi? (romb) — ha: «Xush kelibsiz», tugash","urinish &lt; 3? (romb) — ha: «Parol xato», qayta o‘qishga","Hisobni 15 daqiqaga bloklash, xavfsizlik jurnaliga yozish (to‘rtburchak)","Tugash (oval)"]
+  </script></div>
+
+  <div class="w-py" data-title="2. Trassirovkachidagi to‘lov algoritmi" data-desc="1-namunadagi blok-sxemani aynan kodlang. Kiritiladi: balans, summa, sarf, keyin kerak bo‘lsa SMS kodlar (har biri alohida qatorda). LIMIT = 5000000, TOGRI = 7350. Chiqishlar blok-sxemadagidek: «Mablag‘ yetarli emas», «Kunlik limit oshdi», «Kod xato», «Karta bloklandi», «To‘lov o‘tdi. Balans: X so‘m»." data-stdin="1000000\n250000\n0\n7350">
+  <script type="text/plain" class="kod">
+LIMIT = 5000000
+TOGRI = "7350"
+balans = int(input())
+summa = int(input())
+sarf = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n250000\n0\n7350","out":"To‘lov o‘tdi. Balans: 750000 so‘m"},{"in":"100000\n250000\n0","out":"Mablag‘ yetarli emas"},{"in":"9000000\n2000000\n3500000","out":"Kunlik limit oshdi"},{"in":"1000000\n300000\n100000\n1111\n2222\n3333","out":"Kod xato\nKod xato\nKarta bloklandi","nom":"bloklash"},{"in":"500000\n500000\n4500000\n1\n7350","out":"Kod xato\nTo‘lov o‘tdi. Balans: 0 so‘m","nom":"chegaralar: summa = balans, sarf + summa = LIMIT"}]</script>
+  <script type="text/plain" class="yechim">
+LIMIT = 5000000
+TOGRI = "7350"
+balans = int(input())
+summa = int(input())
+sarf = int(input())
+if summa > balans:
+    print("Mablag‘ yetarli emas")
+elif sarf + summa > LIMIT:
+    print("Kunlik limit oshdi")
+else:
+    urinish = 0
+    while True:
+        kod = input().strip()
+        urinish += 1
+        if kod == TOGRI:
+            balans -= summa
+            print(f"To‘lov o‘tdi. Balans: {balans} so‘m")
+            break
+        if urinish < 3:
+            print("Kod xato")
+        else:
+            print("Karta bloklandi")
+            break
+  </script></div>
+
+  <div class="w-py" data-title="3. Qayta buyurtma (3-namuna algoritmi)" data-desc="n, keyin n qatorda «nom qoldiq min max». Qoldiq ≤ min bo‘lsa «Buyurtma: nom miqdor» (miqdor = max − qoldiq). Oxirida «Jami buyurtmalar: K»." data-stdin="4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80">
+  <script type="text/plain" class="kod">
+n = int(input())
+for i in range(n):
+    nom, qoldiq, mn, mx = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80","out":"Buyurtma: sut 88\nBuyurtma: shakar 60\nBuyurtma: guruch 55\nJami buyurtmalar: 3","nom":"guruch — chegara (25 = 25)"},{"in":"1\nyog 40 10 50","out":"Jami buyurtmalar: 0","nom":"buyurtmasiz"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = 0
+for i in range(n):
+    nom, qoldiq, mn, mx = input().split()
+    qoldiq, mn, mx = int(qoldiq), int(mn), int(mx)
+    if qoldiq <= mn:
+        print(f"Buyurtma: {nom} {mx - qoldiq}")
+        k += 1
+print("Jami buyurtmalar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="4. Kuryer reyslari" data-desc="1-qatorda kuryer avtomobili sig‘imi (kg), 2-qatorda paketlar og‘irliklari (kelish tartibida). Paketlar tartib bilan yuklanadi; keyingi paket sig‘dirmasa — mashina jo‘naydi (reys) va yangi yuklash boshlanadi. Sig‘imdan og‘ir paket uchun «Paket X kg — alohida transport kerak» chiqarilib, o‘tkazib yuboriladi. Oxirida «Reyslar: R»." data-stdin="20\n5 8 9 3 12 4 20">
+  <script type="text/plain" class="kod">
+sigim = int(input())
+paketlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"20\n5 8 9 3 12 4 20","out":"Reyslar: 4"},{"in":"10\n12 3 3 3","out":"Paket 12 kg — alohida transport kerak\nReyslar: 1"},{"in":"15\n15 15 1","out":"Reyslar: 3","nom":"aynan sig‘imga teng"}]</script>
+  <script type="text/plain" class="yechim">
+sigim = int(input())
+paketlar = list(map(int, input().split()))
+reys = 0
+yuk = 0
+for p in paketlar:
+    if p > sigim:
+        print(f"Paket {p} kg — alohida transport kerak")
+        continue
+    if yuk + p > sigim:
+        reys += 1
+        yuk = 0
+    yuk += p
+if yuk > 0:
+    reys += 1
+print("Reyslar:", reys)
+  </script></div>
+
+  <div class="w-py" data-title="5. Oylik ish haqi" data-desc="Kiritiladi: oklad, ishlangan kunlar, oydagi ish kunlari, ustama foizi. Hisoblangan = oklad × ishlangan // ish_kunlari; unga ustama qo‘shiladi (hisob × foiz // 100). Daromad solig‘i 12% (hisob × 12 // 100). Chiqaring: «Hisoblandi: X so‘m», «Soliq (12%): Y so‘m», «Qo‘lga: Z so‘m»." data-stdin="5000000\n15\n22\n20">
+  <script type="text/plain" class="kod">
+oklad = int(input())
+ishlangan = int(input())
+ish_kunlari = int(input())
+ustama = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6000000\n22\n22\n0","out":"Hisoblandi: 6000000 so‘m\nSoliq (12%): 720000 so‘m\nQo‘lga: 5280000 so‘m","nom":"to‘liq oy"},{"in":"5000000\n15\n22\n20","out":"Hisoblandi: 4090908 so‘m\nSoliq (12%): 490908 so‘m\nQo‘lga: 3600000 so‘m"},{"in":"8800000\n20\n22\n10","out":"Hisoblandi: 8800000 so‘m\nSoliq (12%): 1056000 so‘m\nQo‘lga: 7744000 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+oklad = int(input())
+ishlangan = int(input())
+ish_kunlari = int(input())
+ustama = int(input())
+hisob = oklad * ishlangan // ish_kunlari
+hisob = hisob + hisob * ustama // 100
+soliq = hisob * 12 // 100
+print(f"Hisoblandi: {hisob} so‘m")
+print(f"Soliq (12%): {soliq} so‘m")
+print(f"Qo‘lga: {hisob - soliq} so‘m")
+  </script></div>
+
+  <div class="w-quiz" data-title="6. Blok-sxemani o‘qing"><script type="application/json">
+  [{"q":"Blok-sxemada rombdan faqat bitta strelka chiqqan. Bu nimani bildiradi?","o":["Xato: ikkinchi tarmoq (ha yoki yo‘q) yo‘qolgan","Normal holat","Sikl","Algoritm tugadi"],"a":0,"e":"Qaror blokining ikkala chiqishi bo‘lishi va imzolanishi shart."},
+   {"q":"Sikl hisoblagichini nollash bloki qayerda turishi kerak?","o":["Sikldan oldin, qaytish strelkasi undan keyingi blokka keladi","Sikl ichida, har aylanishda","Sikldan keyin","Hech qayerda"],"a":0,"e":"Aks holda hisoblagich har aylanishda nollanib, sikl cheksiz bo‘ladi."},
+   {"q":"«Ta’minotchiga EDI buyurtma yaratish» (boshqa hujjatda tavsiflangan) qaysi shakl bilan chiziladi?","o":["Oldindan belgilangan jarayon (ikki chiziqli to‘rtburchak)","Romb","Oval","Parallelogramm"],"a":0,"e":"Alohida tavsiflangan kichik jarayon — predefined process."},
+   {"q":"Blok-sxemada ikki strelka bir blokka kirishi kerak. To‘g‘ri usul?","o":["Strelkalarni avval birlashtirib, blokka bitta oqim kiritish","Ikkala strelkani blokning turli tomonlariga ulash","Blokni ikki marta chizish","Strelkalarni kesishtirish"],"a":0,"e":"Har blokka bitta kirish oqimi qoidasi."},
+   {"q":"Har qanday algoritmni qurish uchun yetarli uchta tuzilma?","o":["Ketma-ketlik, tarmoqlanish, takrorlanish","Kiritish, chiqarish, saqlash","Romb, oval, to‘rtburchak","Funksiya, sinf, modul"],"a":0,"e":"Strukturaviy dasturlash asosi (Böhm–Jacopini)."}]
+  </script></div>
+
+  <div class="w-trace" data-title="7. Kuryer reyslari algoritmini kuzating">
+  <script type="text/plain" class="kod">
+sigim = 20
+paketlar = [5, 8, 9, 3, 12]
+reys = 0
+yuk = 0
+for p in paketlar:
+    if yuk + p > sigim:
+        reys += 1
+        yuk = 0
+    yuk += p
+if yuk > 0:
+    reys += 1
+print("Reyslar:", reys)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Rombdan bitta chiqish</td><td>Algoritm bir holatda «osilib» qoladi</td><td>Ikkala chiqish, «ha»/«yo‘q» yozuvi bilan</td></tr>
+    <tr><td>Hisoblagich sikl ichida nollanadi</td><td>Cheksiz sikl, xavfsizlik zaifligi</td><td>Nollash — sikldan oldin</td></tr>
+    <tr><td>Kiritish/chiqarish to‘rtburchak bilan</td><td>Ma’lumot qayerda kirishi noaniq</td><td>Parallelogramm</td></tr>
+    <tr><td>Blok ichida uzun matn («ma’lumotlarni tekshirish va hisoblash»)</td><td>Kodga aylantirib bo‘lmaydi</td><td>Bitta blok — bitta amal, aniq formula</td></tr>
+    <tr><td>Kesishuvchi chiziqlar, strelkasiz yuqoriga oqim</td><td>O‘qib bo‘lmaydi</td><td>Ortogonal chiziqlar, bog‘lovchilar</td></tr>
+    <tr><td>Shartlar tartibi noto‘g‘ri (urinish tekshiruvi koddan oldin)</td><td>To‘g‘ri kod uchinchi urinishda rad etiladi</td><td>Avval muvaffaqiyat sharti, keyin limit</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: qayta buyurtma sikli" data-desc="Kod har bir tovar uchun qoldiq ≤ min bo‘lsa buyurtma miqdorini chiqarishi va oxirida jami buyurtma qilingan donalarni «Jami: X dona» deb chiqarishi kerak. Kirish: n, keyin «nom qoldiq min max». 3 ta xato bor." data-stdin="3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60">
+  <script type="text/plain" class="kod">
+n = int(input())
+for i in range(n):
+    jami = 0
+    nom, qoldiq, mn, mx = input().split()
+    if qoldiq < mn:
+        miqdor = mx - qoldiq
+        print(nom, miqdor)
+        jami += miqdor
+print(f"Jami: {jami} dona")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60","out":"sut 88\nshakar 60\nJami: 148 dona"},{"in":"2\na 5 5 10\nb 9 3 9","out":"a 5\nJami: 5 dona","nom":"chegara qoldiq = min"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+jami = 0
+for i in range(n):
+    nom, qoldiq, mn, mx = input().split()
+    qoldiq, mn, mx = int(qoldiq), int(mn), int(mx)
+    if qoldiq <= mn:
+        miqdor = mx - qoldiq
+        print(nom, miqdor)
+        jami += miqdor
+print(f"Jami: {jami} dona")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: bankomatdan naqd pul berish</h3>
+    <p>Avval blok-sxemani chizing, keyin kodlang. Kiritiladi: 1-qator — PIN urinishlari (bo‘sh joy bilan, faqat dastlabki 3 tasi hisobga olinadi), 2-qator — so‘ralgan summa, 3-qator — balans, 4-qator — kassetalardagi kupyuralar soni (200 000, 100 000, 50 000 nominallar uchun). To‘g‘ri PIN — <code>1234</code>.</p>
+    <ol class="num-list">
+      <li>Har noto‘g‘ri PIN uchun <code>PIN xato</code>; 3 ta xatodan keyin (yoki urinishlar tugasa) <code>Karta bloklandi</code> va tugash.</li>
+      <li>Summa musbat va 50 000 ga karrali bo‘lmasa — <code>Summa 50 000 ga karrali bo‘lishi kerak</code>.</li>
+      <li>Summa balansdan katta — <code>Mablag‘ yetarli emas</code>.</li>
+      <li>Kupyuralar katta nominaldan kichigiga «ochko‘z» usulda, kassetadagi sondan oshmagan holda tanlanadi. Berib bo‘lmasa — <code>Bankomatda kupyura yetarli emas</code>. Aks holda <code>Berildi: 200000x2, 50000x1</code> (faqat ishlatilgan nominallar) va <code>Balans: X</code>.</li>
+    </ol>
+    <p><span class="xp">+70 XP</span></p>
+    <div class="w-py" data-title="Bankomat" data-stdin="1234\n450000\n1000000\n5 5 5" data-rows="18">
+    <script type="text/plain" class="kod">
+urinishlar = input().split()
+summa = int(input())
+balans = int(input())
+soni = list(map(int, input().split()))
+NOM = [200000, 100000, 50000]
+# blok-sxemangiz bo‘yicha davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1234\n450000\n1000000\n5 5 5","out":"Berildi: 200000x2, 50000x1\nBalans: 550000"},{"in":"1111 1234\n300000\n200000\n5 5 5","out":"PIN xato\nMablag‘ yetarli emas","nom":"ikkinchi urinishda PIN"},{"in":"1 2 3\n100000\n500000\n1 1 1","out":"PIN xato\nPIN xato\nPIN xato\nKarta bloklandi"},{"in":"1234\n120000\n500000\n5 5 5","out":"Summa 50 000 ga karrali bo‘lishi kerak"},{"in":"1234\n400000\n900000\n1 0 3","out":"Bankomatda kupyura yetarli emas","nom":"kassetada yetmaydi"},{"in":"1234\n300000\n900000\n1 0 6","out":"Berildi: 200000x1, 50000x2\nBalans: 600000","nom":"100 000 lik yo‘q"}]</script>
+    <script type="text/plain" class="yechim">
+urinishlar = input().split()
+summa = int(input())
+balans = int(input())
+soni = list(map(int, input().split()))
+NOM = [200000, 100000, 50000]
+ok = False
+for pin in urinishlar[:3]:
+    if pin == "1234":
+        ok = True
+        break
+    print("PIN xato")
+if not ok:
+    print("Karta bloklandi")
+elif summa <= 0 or summa % 50000 != 0:
+    print("Summa 50 000 ga karrali bo‘lishi kerak")
+elif summa > balans:
+    print("Mablag‘ yetarli emas")
+else:
+    qoldiq = summa
+    berish = []
+    for nom, bor in zip(NOM, soni):
+        k = min(qoldiq // nom, bor)
+        if k > 0:
+            berish.append(f"{nom}x{k}")
+            qoldiq -= nom * k
+    if qoldiq > 0:
+        print("Bankomatda kupyura yetarli emas")
+    else:
+        print("Berildi:", ", ".join(berish))
+        print("Balans:", balans - summa)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Parallelogramm blok-sxemada nimani bildiradi?","o":["Ma’lumot kiritish yoki chiqarish","Shart","Boshlanish","Sikl boshi"],"a":0,"e":"Kiritish/chiqarish (Data)."},
+   {"q":"Trassirovka nima?","o":["Blok-sxema yoki kodni aniq kirish qiymatlari bilan qadamma-qadam bajarib, o‘zgaruvchilarni kuzatish","Blok-sxemani chiroyli bo‘yash","Kodni boshqa tilga tarjima qilish","Diagrammani PNG ga eksport qilish"],"a":0,"e":"Har qadamda o‘zgaruvchilar qiymati jadvalga yoziladi."},
+   {"q":"Bankomat algoritmida 3 ta urinish chegarasi qaysi xavfdan himoya qiladi?","o":["PIN kodni tanlab topish (brute force)","Kupyura yetishmasligi","Balans manfiy bo‘lishi","Elektr uzilishi"],"a":0,"e":"Cheklangan urinishlar — tanlab topishga qarshi asosiy nazorat."},
+   {"q":"BPMN va blok-sxemaning to‘g‘ri munosabati?","o":["BPMN jarayon ishtirokchilari va vazifalarini, blok-sxema vazifa ichidagi algoritmni ko‘rsatadi","Ular bir xil narsa","Blok-sxema BPMN’ning eski nomi","BPMN faqat dasturchilar uchun"],"a":0,"e":"Ikkalasi turli detallashtirish darajasi uchun."},
+   {"q":"«sarf + summa &gt; LIMIT» shartida sarf + summa = LIMIT bo‘lsa?","o":["Shart yolg‘on — to‘lov davom etadi","Shart rost — limit oshdi","Xato chiqadi","Karta bloklanadi"],"a":0,"e":"Qat’iy «&gt;» — tenglik ruxsat etiladi; chegaraviy test shuni tekshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Blok-sxema nima va u qaysi standartlarda tavsiflangan?</summary><p>Algoritmning standart shakllar va strelkalar bilan grafik tasviri; ISO 5807 va GOST 19.701-90.</p></details>
+    <details class="qa"><summary>Blok-sxemaning asosiy shakllarini va ularning vazifasini ayting.</summary><p>Oval — boshlanish/tugash; to‘rtburchak — jarayon; romb — qaror; parallelogramm — kiritish/chiqarish; oltiburchak — sikl boshi; ikki chiziqli to‘rtburchak — oldindan belgilangan jarayon.</p></details>
+    <details class="qa"><summary>Blok-sxema chizishning asosiy qoidalari qaysilar?</summary><p>Bitta boshlanish, har yo‘l tugashga olib boradi, yuqoridan pastga oqim, romb chiqishlari imzolangan, har blokka bitta kirish, chiziqlar kesishmaydi, sikllar chekli.</p></details>
+    <details class="qa"><summary>Strukturaviy dasturlashning uchta asosiy tuzilmasi qaysilar?</summary><p>Ketma-ketlik, tarmoqlanish (if), takrorlanish (sikl).</p></details>
+    <details class="qa"><summary>Trassirovka jadvali qanday tuziladi va nima uchun kerak?</summary><p>Har qadamda bajarilgan blok va barcha o‘zgaruvchilar qiymati yoziladi. Mantiqiy xatolar va chegaraviy holatlarni kod yozishdan oldin topish uchun.</p></details>
+    <details class="qa"><summary>Blok-sxemaning qaysi xatolari xavfsizlik zaifligiga olib keladi?</summary><p>Hisoblagichni sikl ichida nollash (cheksiz urinish), validatsiyani o‘tkazib yuborish, shartlar tartibi xatosi (muhim tekshiruvni chetlab o‘tish).</p></details>
+    <details class="qa"><summary>Blok-sxema va BPMN’ni qachon qo‘llash kerak?</summary><p>BPMN — ko‘p ishtirokchili jarayon va rollar uchun; blok-sxema — bitta bajaruvchi ichidagi algoritm (vazifa ichi) uchun.</p></details>
+    <details class="qa"><summary>Blok-sxemani kodga aylantirishda qanday moslik bor?</summary><p>Parallelogramm — input/print, to‘rtburchak — qiymat berish, romb — if/elif, orqaga qaytuvchi strelka — while/for, oldindan belgilangan jarayon — funksiya chaqiruvi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Elektron hujjat aylanishi biznes jarayonini loyihalash va dasturlash loyihalash»</b> (12 soat). Variantingizdagi elektron hujjat aylanishi jarayonining asosiy algoritmlari uchun blok-sxemalar chizing (kamida 2 ta), trassirovka jadvallarini tuzing va ularni Python’da dasturlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Xizmat xatini ro‘yxatga olish: raqam berish, ijrochiga yo‘naltirish, muddat nazorati.",
+   "Shartnomani kelishish: yurist → buxgalter → direktor; har bosqichda rad etish va qaytarish (ko‘pi bilan 2 marta).",
+   "Buyruq loyihasini imzolash: ERI tekshiruvi, imzo muddati o‘tgan bo‘lsa rad etish.",
+   "Ta’til arizasi: qoldiq ta’til kunlarini hisoblash, rahbar va kadrlar tasdig‘i.",
+   "Elektron hisob-faktura: summani QQS bilan hisoblash, xaridor tasdiqlashi yoki rad etishi.",
+   "Fuqarolar murojaatini ko‘rib chiqish: 15 kunlik muddat, eskalatsiya va javob yuborish.",
+   "Xizmat safari: kunlik xarajat normasi bo‘yicha avans hisoblash va hisobot qabul qilish.",
+   "Ishonchnoma berish: muddat, vakolatlar ro‘yxati, bekor qilish algoritmi.",
+   "Arxivga topshirish: saqlash muddati bo‘yicha hujjatlarni saralash va yo‘q qilish dalolatnomasi.",
+   "Ichki buyurtma (zayavka): byudjet limiti tekshiruvi, xarid bo‘limiga yuborish.",
+   "Hujjat bilan tanishtirish: barcha xodimlar tanishganini kuzatish va eslatma yuborish.",
+   "Kirish huquqi so‘rovi: rahbar va xavfsizlik bo‘limi tasdig‘i, muddatli huquq va avtomatik bekor qilish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Blok-sxemalar standart shakllar va qoidalarga mos</td><td>1</td></tr>
+    <tr><td>Tarmoqlanish va sikllar to‘g‘ri, barcha yo‘llar tugashga olib boradi</td><td>1</td></tr>
+    <tr><td>Trassirovka jadvallari (kamida 3 ssenariy, shu jumladan chegaraviy)</td><td>1</td></tr>
+    <tr><td>Python kodi blok-sxemaga mos va testlardan o‘tadi</td><td>1</td></tr>
+    <tr><td>Xavfsizlik bloklari: chekli urinish, validatsiya, jurnalga yozish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Shakllar</b>Oval, to‘rtburchak, romb, parallelogramm, oltiburchak, ikki chiziqli to‘rtburchak.</div>
+    <div><b>Qoidalar</b>Bitta boshlanish, har yo‘l — tugashga, romb — ikki imzolangan chiqish.</div>
+    <div><b>Trassirovka</b>Blok-sxemani kirish qiymatlari bilan «yurib», xatolarni koddan oldin toping.</div>
+    <div><b>Sikl</b>Hisoblagich sikldan oldin nollanadi; chiqish sharti ko‘rinib tursin.</div>
+    <div><b>Kodga o‘tish</b>Har blok — bitta qator: input/print, qiymat berish, if, while, funksiya.</div>
+    <div><b>Blok-sxema + BPMN</b>BPMN — jarayon darajasi, blok-sxema — vazifa ichidagi algoritm.</div>
+    <div><b>Xavfsizlik</b>Chekli urinish, validatsiya va bloklash — blok-sxemada aniq ko‘rinsin.</div>
+  </div>
+</section>

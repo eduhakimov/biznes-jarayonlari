@@ -1,0 +1,667 @@
+<!--meta
+{
+  "lead": "Bugun siz bank kredit jarayonining <b>kirish huquqlari arxitektori</b>siz. «Tartibsiz» rollar matritsasini tozalaysiz, foydalanuvchi–rol–huquq modelini SQLite’da qurasiz, SQL bilan SoD buzilishlarini ovlaysiz, Python’da rollar iyerarxiyasi, ABAC qoidalari va eng kam imtiyoz auditini dasturlaysiz. Yakunida — barcha qoidalarni birlashtirgan kirishni boshqarish dvigateli (boss).",
+  "goals": [
+    "biznes jarayoni uchun rollar × huquqlar matritsasini eng kam imtiyoz va SoD talablari asosida loyihalay olasiz",
+    "RBAC modelini (users, roles, permissions, user_roles, role_permissions) relatsion bazada qura olasiz",
+    "SQL so‘rovlari bilan foydalanuvchi huquqlarini, SoD buzilishlarini va «yetim» hisoblarni aniqlay olasiz",
+    "Python’da rollar iyerarxiyasi, ABAC qoidalari va huquq tekshiruvini dasturlay olasiz",
+    "Joiner–Mover–Leaver amallarini va huquqlarni qayta ko‘rib chiqishni (access review) bajara olasiz"
+  ],
+  "z": "Kerakli huquq — kerakli odamga",
+  "pyto": "Har bir huquqni berishdan oldin so‘rang: <b>bu rolsiz xodim o‘z ishini bajara olmaydimi?</b> Agar bajara olsa — huquq ortiqcha. Ortiqcha huquq — bugun qulaylik, ertaga hodisa."
+}
+-->
+<div class="hook"><b class="q">Kassir tunda to‘lovni o‘tkazdi va jurnaldan o‘sha yozuvni o‘chirdi. Bu qanday mumkin bo‘ldi?</b><p>Juda oddiy: kimdir bir yil oldin «vaqtincha» kassir roliga jurnalni tozalash huquqini qo‘shgan va keyin unutgan. Tizimda hech qanday «buzish» bo‘lmagan — hammasi ruxsat doirasida. Bunday holatlar ko‘pincha murakkab hujumdan emas, <b>tartibsiz huquqlar matritsasidan</b> kelib chiqadi. Bugun aynan shu matritsani tozalaymiz va uni avtomatik nazorat qiladigan kod yozamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Huquq (permission)","d":"Obyekt ustidagi amal: <code>ariza.tasdiqlash</code>, <code>tolov.otkazish</code>. Odatda «obyekt.amal» ko‘rinishida nomlanadi."},
+   {"t":"Rol (role)","d":"Lavozim yoki vazifaga mos huquqlar to‘plami: «Kredit inspektori», «Kassir»."},
+   {"t":"Rollar matritsasi","d":"Satrlari — rollar, ustunlari — huquqlar bo‘lgan jadval. Access management’ning asosiy hujjati."},
+   {"t":"Rollar iyerarxiyasi","d":"Yuqori rol quyi rol huquqlarini meros oladi: «katta inspektor» ⊇ «inspektor»."},
+   {"t":"SoD qoidasi","d":"Bir foydalanuvchida birga bo‘lmasligi kerak bo‘lgan huquqlar (yoki rollar) juftligi."},
+   {"t":"Samarali huquqlar","d":"Foydalanuvchining barcha rollari (va meros) orqali olgan huquqlari birlashmasi."},
+   {"t":"Access review","d":"Huquqlarni davriy qayta ko‘rib chiqish: rahbar har bir xodim huquqini tasdiqlaydi yoki olib tashlaydi."},
+   {"t":"Yetim hisob (orphan account)","d":"Egasi yo‘q yoki ishdan ketgan, lekin faol qolgan hisob — hujumchilarning sevimli kirish nuqtasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Biznes jarayoni (bank kredit arizasi) uchun rolga asoslangan kirishni boshqarish modelini loyihalash, uni relatsion bazada va Python’da amalga oshirish, eng kam imtiyoz va vazifalarni ajratish (SoD) talablarining bajarilishini avtomatik tekshirish ko‘nikmalarini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Kompyuter, brauzer (shu sahifadagi Python va SQLite muhitlari)</li><li>Ixtiyoriy: Python 3.10+, DB Browser for SQLite, VS Code</li><li>BPMN muharriri (Camunda Modeler yoki bpmn.io) — hisobot uchun diagramma</li><li>9-ma’ruza (BPMS) va 13-ma’ruza (kirishni boshqarish) materiallari</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatma</div><p>RBAC elementlari va SoD turlarini takrorlang.</p></li>
+    <li><div class="st-title">Namunaviy topshiriq</div><p>Kredit jarayoni uchun rollar matritsasini qadamma-qadam tuzing va trenajyorda «tartibsiz» matritsani tozalang.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–10</div><p>SQL va Python topshiriqlari — har biri Tekshirish tugmasidan o‘tsin.</p></li>
+    <li><div class="st-title">Boss: kirishni boshqarish dvigateli</div><p>RBAC + iyerarxiya + SoD + ABAC limitini bitta dasturda birlashtiring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi talablar bo‘yicha rasmiylashtiring va Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, kredit jarayonining BPMN diagrammasi (yo‘laklar — rollar)</li>
+    <li data-pts="1">Yakuniy rollar × huquqlar matritsasi va SoD qoidalari ro‘yxati (asoslash bilan)</li>
+    <li data-pts="1">RBAC bazasi sxemasi (ER-diagramma) va 5 ta SQL so‘rov natijasi (ekran rasmlari)</li>
+    <li data-pts="1">Python topshiriqlari va boss kodi, test natijalari</li>
+    <li data-pts="1">Xulosa: topilgan xavfli huquqlar, Joiner–Mover–Leaver va access review bo‘yicha takliflar</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">18.1-jadval. RBAC’ni relatsion bazada ifodalash</div>
+  <table><thead><tr><th>Jadval</th><th>Mazmuni</th><th>Kalitlar</th></tr></thead><tbody>
+    <tr><td><code>users</code></td><td>Foydalanuvchilar: login, F.I.Sh., bo‘lim, faol/nofaol</td><td>PK id</td></tr>
+    <tr><td><code>roles</code></td><td>Rollar ro‘yxati</td><td>PK id</td></tr>
+    <tr><td><code>permissions</code></td><td>Huquqlar: <code>obyekt.amal</code> kodi</td><td>PK id</td></tr>
+    <tr><td><code>user_roles</code></td><td>Foydalanuvchi ↔ rol (ko‘pga-ko‘p)</td><td>PK (user_id, role_id)</td></tr>
+    <tr><td><code>role_permissions</code></td><td>Rol ↔ huquq (ko‘pga-ko‘p)</td><td>PK (role_id, perm_id)</td></tr>
+    <tr><td><code>sod_rules</code></td><td>Birga bo‘lmasligi kerak huquqlar juftliklari</td><td>(perm_a, perm_b)</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Eslatma</span><p><b>Samarali huquqlar</b> = foydalanuvchining barcha rollari huquqlari birlashmasi (+ iyerarxiya bo‘yicha meros). SoD har doim <b>samarali huquqlar</b> darajasida tekshiriladi: ikki «zararsiz» rol birgalikda konflikt hosil qilishi mumkin. <b>Statik SoD</b> — biriktirishda, <b>dinamik SoD</b> — jarayon nusxasida (bitta ariza bo‘yicha) tekshiriladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Ikkala rol alohida SoD’ga zid bo‘lmasa ham, ular birga bir foydalanuvchida konflikt yaratishi mumkin.","a":true,"e":"Masalan, A rolida «yaratish», B rolida «tasdiqlash» bor — birgalikda konflikt."},
+   {"s":"user_roles jadvali foydalanuvchi va rol o‘rtasidagi ko‘pga-ko‘p bog‘lanishni ifodalaydi.","a":true,"e":"Bir foydalanuvchida bir nechta rol, bir rolda ko‘p foydalanuvchi."},
+   {"s":"Ishdan ketgan xodim hisobini o‘chirib tashlash har doim nofaol qilishdan yaxshiroq.","a":false,"e":"Ko‘pincha hisob nofaol qilinadi va rollari olinadi: audit jurnalidagi bog‘lanishlar saqlanishi kerak."},
+   {"s":"Huquqlarni rolga emas, to‘g‘ridan-to‘g‘ri foydalanuvchiga berish RBAC’da tavsiya etiladi.","a":false,"e":"To‘g‘ridan-to‘g‘ri berilgan huquqlar nazoratdan chetda qoladi — istisno holatlarda va hujjatlangan holda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Huquqlarni boshqarish" data-sub="18.1-ish">
+  <h2>Biznes jarayonlarida foydalanuvchilar va huquqlarni boshqarish</h2>
+  <p class="lead-p">Ob’ekt — bank filialidagi iste’mol krediti jarayoni. Uning BPMN modelida beshta yo‘lak bor: <b>Operator</b> (arizani kiritadi), <b>Kredit inspektori</b> (xulosa yozadi), <b>Risk menejeri</b> (tasdiqlaydi), <b>Kassir</b> (mablag‘ni o‘tkazadi) va <b>Auditor</b> (nazorat qiladi).</p>
+
+  <h3>Namunaviy topshiriq. Rollar matritsasini loyihalash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Jarayondan huquqlarni chiqaring</div><p>Har bir BPMN vazifasi — kamida bitta huquq: «Arizani kiritish» → <code>ariza.yaratish</code>; «Xulosa yozish» → <code>xulosa.yozish</code>; «Tasdiqlash» → <code>ariza.tasdiqlash</code>; «Mablag‘ o‘tkazish» → <code>tolov.otkazish</code>. Qo‘shimcha: <code>ariza.korish</code>, <code>jurnal.oqish</code>, xavfli ma’muriy huquqlar <code>limit.ozgartirish</code>, <code>jurnal.ochirish</code>.</p></li>
+    <li><div class="st-title">Yo‘laklarni rollarga aylantiring</div><p>Har bir yo‘lak — rol. Rolga faqat o‘z yo‘lagidagi vazifalar uchun huquq beriladi (eng kam imtiyoz) va ishi uchun zarur ko‘rish huquqi (need-to-know).</p></li>
+    <li><div class="st-title">SoD juftliklarini yozing</div><p>(<code>ariza.yaratish</code>, <code>ariza.tasdiqlash</code>), (<code>ariza.tasdiqlash</code>, <code>tolov.otkazish</code>), (<code>tolov.otkazish</code>, <code>jurnal.ochirish</code>). Rol darajasida: Operator ↔ Risk menejeri, Kassir ↔ Auditor.</p></li>
+    <li><div class="st-title">Xavfli huquqlarni ajrating</div><p><code>jurnal.ochirish</code> — hech kimga (jurnal faqat qo‘shiladi). <code>limit.ozgartirish</code> — alohida ma’muriy rolga, 4 ko‘z bilan, kundalik rollarga emas.</p></li>
+    <li><div class="st-title">Foydalanuvchilarni biriktiring va tekshiring</div><p>Har bir xodimga lavozimiga mos bitta rol. Qo‘shimcha rol — faqat asoslangan va muddatli. Natijani SoD bo‘yicha avtomatik tekshiring.</p></li>
+  </ol>
+
+  <h3>Trenajyor: «tartibsiz» matritsani tozalang</h3>
+  <p>Bu filialda huquqlar yillar davomida «kerak bo‘lib qoldi» tamoyili bilan berilgan. Vazifangiz: katakchalarni bosib, matritsani shunday holatga keltiring: <b>(1)</b> har bir rol o‘z ishini bajara oladi (yetishmovchilik yo‘q), <b>(2)</b> ortiqcha huquq yo‘q, <b>(3)</b> rollarda ham, foydalanuvchilarda ham SoD konflikti yo‘q. Pastdagi diagnostika panelini kuzating.</p>
+
+  <div class="card" id="a18-mat">
+    <style>
+      #a18-mat table{border-collapse:collapse;width:100%;font-size:.8rem}
+      #a18-mat th,#a18-mat td{border:1px solid var(--line);padding:5px 4px;text-align:center}
+      #a18-mat th{background:var(--surface-2);font-weight:600}
+      #a18-mat th.v{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;height:120px;font:600 .74rem var(--f-mono)}
+      #a18-mat td.r{text-align:left;font-weight:600;white-space:nowrap}
+      #a18-mat td.c{cursor:pointer;width:36px;height:28px;font-weight:700}
+      #a18-mat td.c.on{background:rgba(var(--accent-rgb),.22);color:var(--accent)}
+      #a18-mat td.c.need{box-shadow:inset 0 0 0 2px var(--accent-2)}
+      #a18-mat td.c.bad{background:rgba(220,38,38,.18);color:var(--bad)}
+      #a18-mat .a18-wrap{overflow-x:auto}
+      #a18-mat .a18-diag{margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:.86rem}
+      #a18-mat .a18-diag div{padding:6px 10px;border-radius:9px}
+      #a18-mat .e{background:rgba(220,38,38,.1);border-left:4px solid var(--bad)}
+      #a18-mat .w{background:rgba(217,119,6,.1);border-left:4px solid var(--warn)}
+      #a18-mat .o{background:rgba(5,150,105,.12);border-left:4px solid var(--ok)}
+      #a18-mat .a18-score{font:800 1.3rem var(--f-display);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalit: RBAC matritsasi trenajyori</h4>
+    <p style="font-size:.85rem;margin:0 0 8px">To‘q sariq hoshiya — lavozim yo‘riqnomasi bo‘yicha <b>zarur</b> huquq. Qizil — xavfli yoki konfliktli huquq.</p>
+    <div class="a18-wrap a18-t1"></div>
+    <h4>Foydalanuvchilar × rollar</h4>
+    <div class="a18-wrap a18-t2"></div>
+    <div class="row" style="margin-top:10px"><span>Holat bali: <span class="a18-score">0</span> / 100</span><button class="btn sm a18-rs" type="button">:ik-takror: Boshlang‘ich holat</button></div>
+    <div class="a18-diag"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-mat'); if(!w) return;
+    var P=['ariza.yaratish','ariza.korish','xulosa.yozish','ariza.tasdiqlash','tolov.otkazish','limit.ozgartirish','jurnal.oqish','jurnal.ochirish'];
+    var R=['Operator','Kredit inspektori','Risk menejeri','Kassir','Auditor'];
+    var NEED={0:[0,1],1:[1,2],2:[1,3],3:[4],4:[1,6]};
+    var SOD=[[0,3],[3,4],[4,7]], RSOD=[[0,2],[3,4],[2,3]], DANGER=[5,7];
+    var U=[['Aziz','Operator',0],['Bobur','Kredit inspektori',1],['Malika','Risk menejeri',2],['Sardor','Kassir',3],['Dilnoza','Auditor',4]];
+    var M0=[[1,1,0,1,0,0,0,0],[0,1,1,0,0,1,0,0],[0,1,0,1,1,0,0,0],[0,0,0,0,1,0,1,1],[0,0,0,0,0,0,1,0]];
+    var UR0=[[1,0,0,0,0],[0,1,0,0,0],[1,0,1,0,0],[0,0,0,1,1],[0,0,0,0,1]];
+    var M,UR;
+    function reset(){M=M0.map(function(r){return r.slice();});UR=UR0.map(function(r){return r.slice();});draw();}
+    function eff(u){var s={};UR[u].forEach(function(v,r){if(v)M[r].forEach(function(x,p){if(x)s[p]=1;});});return s;}
+    function draw(){
+      var badCells={}, msgs=[], pen=0;
+      R.forEach(function(rn,r){
+        NEED[r].forEach(function(p){if(!M[r][p]){msgs.push(['e','«'+rn+'» rolida zarur huquq yo‘q: '+P[p]+' — xodim ishini bajara olmaydi']);pen+=8;}});
+        M[r].forEach(function(v,p){ if(v&&NEED[r].indexOf(p)<0){ if(DANGER.indexOf(p)>=0){msgs.push(['e','«'+rn+'»da xavfli huquq: '+P[p]+(p===7?' — jurnal o‘chirilmasligi kerak':' — faqat alohida ma’muriy rol, 4 ko‘z bilan')]);badCells[r+'_'+p]=1;pen+=10;} else {msgs.push(['w','«'+rn+'»da ortiqcha huquq: '+P[p]+' (eng kam imtiyoz buzilgan)']);pen+=5;} } });
+        SOD.forEach(function(s){if(M[r][s[0]]&&M[r][s[1]]){msgs.push(['e','SoD konflikti «'+rn+'» rolida: '+P[s[0]]+' + '+P[s[1]]]);badCells[r+'_'+s[0]]=1;badCells[r+'_'+s[1]]=1;pen+=10;}});
+      });
+      U.forEach(function(u,i){
+        if(!UR[i][u[2]]){msgs.push(['e',u[0]+' o‘z lavozimi rolidan («'+u[1]+'») mahrum']);pen+=8;}
+        UR[i].forEach(function(v,r){if(v&&r!==u[2]){msgs.push(['w',u[0]+'ga lavozimidan tashqari rol berilgan: «'+R[r]+'»']);pen+=5;}});
+        RSOD.forEach(function(s){if(UR[i][s[0]]&&UR[i][s[1]]){msgs.push(['e','Statik SoD: '+u[0]+' bir vaqtda «'+R[s[0]]+'» va «'+R[s[1]]+'»']);pen+=10;}});
+        var e=eff(i); SOD.forEach(function(s){if(e[s[0]]&&e[s[1]]){msgs.push(['e','Samarali huquqlarda konflikt — '+u[0]+': '+P[s[0]]+' + '+P[s[1]]]);pen+=4;}});
+      });
+      var h='<table><tr><th>Rol \\ huquq</th>'+P.map(function(p){return '<th class="v">'+p+'</th>';}).join('')+'</tr>';
+      R.forEach(function(rn,r){h+='<tr><td class="r">'+rn+'</td>'+P.map(function(p,j){var c='c'+(M[r][j]?' on':'')+(NEED[r].indexOf(j)>=0?' need':'')+(badCells[r+'_'+j]?' bad':'');return '<td class="'+c+'" data-r="'+r+'" data-p="'+j+'">'+(M[r][j]?'✓':'')+'</td>';}).join('')+'</tr>';});
+      w.querySelector('.a18-t1').innerHTML=h+'</table>';
+      var h2='<table><tr><th>Xodim (lavozim)</th>'+R.map(function(r){return '<th>'+r+'</th>';}).join('')+'</tr>';
+      U.forEach(function(u,i){h2+='<tr><td class="r">'+u[0]+' <small style="color:var(--muted)">('+u[1]+')</small></td>'+R.map(function(r,j){return '<td class="c'+(UR[i][j]?' on':'')+(j===u[2]?' need':'')+'" data-u="'+i+'" data-ro="'+j+'">'+(UR[i][j]?'✓':'')+'</td>';}).join('')+'</tr>';});
+      w.querySelector('.a18-t2').innerHTML=h2+'</table>';
+      var sc=Math.max(0,100-pen); w.querySelector('.a18-score').textContent=sc;
+      if(!msgs.length) msgs.push(['o',':ik-kubok: Matritsa toza! Har bir rol o‘z ishini bajaradi, ortiqcha va xavfli huquqlar yo‘q, SoD buzilmagan. Endi bu holatni hisobotga «yakuniy matritsa» sifatida kiriting.']);
+      w.querySelector('.a18-diag').innerHTML=msgs.map(function(m){return '<div class="'+m[0]+'">'+m[1]+'</div>';}).join('');
+      w.querySelectorAll('td[data-p]').forEach(function(td){td.addEventListener('click',function(){var r=+td.getAttribute('data-r'),p=+td.getAttribute('data-p');M[r][p]=M[r][p]?0:1;draw();});});
+      w.querySelectorAll('td[data-u]').forEach(function(td){td.addEventListener('click',function(){var u=+td.getAttribute('data-u'),r=+td.getAttribute('data-ro');UR[u][r]=UR[u][r]?0:1;draw();});});
+    }
+    w.querySelector('.a18-rs').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+
+  <h3>Namuna: RBAC bazasini qurish va so‘rash</h3>
+  <p>Endi xuddi shu modelni relatsion bazada quramiz. Quyidagi bazada tozalanmagan (boshlang‘ich) holat saqlangan. So‘rovni ishga tushiring — u har bir foydalanuvchining <b>samarali huquqlarini</b> chiqaradi. Keyingi topshiriqlarda shu baza ishlatiladi.</p>
+  <div class="w-sql" data-title="Namuna: samarali huquqlar">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE roles(id INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE permissions(id INTEGER PRIMARY KEY, kod TEXT);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+CREATE TABLE role_permissions(role_id INTEGER, perm_id INTEGER, PRIMARY KEY(role_id, perm_id));
+CREATE TABLE sod_rules(perm_a TEXT, perm_b TEXT);
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',1),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1),(6,'test_user','Sinov hisobi','IT',1);
+INSERT INTO roles VALUES (1,'Operator'),(2,'Kredit inspektori'),(3,'Risk menejeri'),(4,'Kassir'),(5,'Auditor');
+INSERT INTO permissions VALUES (1,'ariza.yaratish'),(2,'ariza.korish'),(3,'xulosa.yozish'),(4,'ariza.tasdiqlash'),(5,'tolov.otkazish'),(6,'limit.ozgartirish'),(7,'jurnal.oqish'),(8,'jurnal.ochirish');
+INSERT INTO user_roles VALUES (1,1),(2,2),(3,1),(3,3),(4,4),(4,5),(5,5);
+INSERT INTO role_permissions VALUES (1,1),(1,2),(1,4),(2,2),(2,3),(2,6),(3,2),(3,4),(3,5),(4,5),(4,7),(4,8),(5,7);
+INSERT INTO sod_rules VALUES ('ariza.yaratish','ariza.tasdiqlash'),('ariza.tasdiqlash','tolov.otkazish'),('tolov.otkazish','jurnal.ochirish');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.login, GROUP_CONCAT(DISTINCT p.kod) AS huquqlar
+FROM users u
+JOIN user_roles ur ON ur.user_id = u.id
+JOIN role_permissions rp ON rp.role_id = ur.role_id
+JOIN permissions p ON p.id = rp.perm_id
+GROUP BY u.login
+ORDER BY u.login;
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikki rol — bitta konflikt?","task":"<p>Malika’da <b>Operator</b> (yaratish, ko‘rish, tasdiqlash) va <b>Risk menejeri</b> (ko‘rish, tasdiqlash, o‘tkazish) rollari bor. SoD qoidalari: (yaratish, tasdiqlash), (tasdiqlash, o‘tkazish).</p>","predict":{"q":"Malika’ning samarali huquqlarida nechta SoD konflikti bor?","o":["0","1","2","4"],"a":2},"result":"<b>2 ta</b>","why":"Samarali huquqlar: yaratish, ko‘rish, tasdiqlash, o‘tkazish. Ikkala qoida ham buziladi.","more":"Rol darajasidagi statik SoD (Operator ↔ Risk menejeri) bu holatni biriktirish paytidayoq to‘xtatgan bo‘lardi."},
+   {"t":"JOIN va yetim hisob","task":"<p>Namunadagi so‘rovda <code>test_user</code> natijada bormi? (Unga hech qanday rol berilmagan.)</p>","predict":{"q":"Natija?","o":["Bor, huquqlari bo‘sh","Yo‘q — INNER JOIN rollarisiz foydalanuvchini tashlab yuboradi","Xato chiqadi","Bor, barcha huquqlar bilan"],"a":1},"result":"<b>Yo‘q</b>","why":"INNER JOIN mos yozuvsiz satrlarni chiqarmaydi. Yetim hisoblarni topish uchun LEFT JOIN … WHERE ur.user_id IS NULL kerak.","more":"Bu — 6-topshiriq mavzusi."},
+   {"t":"Iyerarxiya va meros","task":"<p>«Katta inspektor» → «Inspektor» → «Xodim». Xodim: <code>ariza.korish</code>; Inspektor: <code>xulosa.yozish</code>; Katta inspektor: <code>xulosa.tasdiqlash</code>.</p>","predict":{"q":"Katta inspektorning samarali huquqlari nechta?","o":["1","2","3","0"],"a":2},"result":"<b>3 ta</b>","why":"Yuqori rol o‘zining va barcha quyi rollar huquqlarini meros oladi.","more":"Iyerarxiya chuqurligini cheklash va sikllardan (A → B → A) himoyalanish kerak."},
+   {"t":"DISTINCT nima uchun?","task":"<p>Foydalanuvchida ikkala rolda ham <code>ariza.korish</code> bor. <code>GROUP_CONCAT(p.kod)</code> DISTINCT’siz yozildi.</p>","predict":{"q":"Natijada ariza.korish necha marta chiqadi?","o":["1","2","0","Xato"],"a":1},"result":"<b>2 marta</b>","why":"Har bir rol orqali bitta qator keladi; takrorni olib tashlash uchun DISTINCT kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">10 ta topshiriq: 1–6 — SQL (namunadagi baza), 7–10 — Python. Python topshiriqlarida <code>input()</code> ni taklif matnisiz yozing. Har birini Tekshirish tugmasi bilan sinang.</p>
+
+  <div class="w-sql" data-title="1. Malika’ning huquqlari" data-desc="«malika» loginli foydalanuvchining barcha samarali huquqlari kodlarini (bitta ustun: kod) takrorsiz, alifbo tartibida chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE roles(id INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE permissions(id INTEGER PRIMARY KEY, kod TEXT);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+CREATE TABLE role_permissions(role_id INTEGER, perm_id INTEGER, PRIMARY KEY(role_id, perm_id));
+CREATE TABLE sod_rules(perm_a TEXT, perm_b TEXT);
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',1),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1),(6,'test_user','Sinov hisobi','IT',1);
+INSERT INTO roles VALUES (1,'Operator'),(2,'Kredit inspektori'),(3,'Risk menejeri'),(4,'Kassir'),(5,'Auditor');
+INSERT INTO permissions VALUES (1,'ariza.yaratish'),(2,'ariza.korish'),(3,'xulosa.yozish'),(4,'ariza.tasdiqlash'),(5,'tolov.otkazish'),(6,'limit.ozgartirish'),(7,'jurnal.oqish'),(8,'jurnal.ochirish');
+INSERT INTO user_roles VALUES (1,1),(2,2),(3,1),(3,3),(4,4),(4,5),(5,5);
+INSERT INTO role_permissions VALUES (1,1),(1,2),(1,4),(2,2),(2,3),(2,6),(3,2),(3,4),(3,5),(4,5),(4,7),(4,8),(5,7);
+INSERT INTO sod_rules VALUES ('ariza.yaratish','ariza.tasdiqlash'),('ariza.tasdiqlash','tolov.otkazish'),('tolov.otkazish','jurnal.ochirish');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT p.kod
+FROM users u
+-- JOIN larni yozing
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT DISTINCT p.kod
+FROM users u
+JOIN user_roles ur ON ur.user_id = u.id
+JOIN role_permissions rp ON rp.role_id = ur.role_id
+JOIN permissions p ON p.id = rp.perm_id
+WHERE u.login = 'malika'
+ORDER BY p.kod;
+  </script></div>
+
+  <div class="w-sql" data-title="2. Rollar «og‘irligi»" data-desc="Har bir rol nomi (nom) va undagi huquqlar soni (soni). Huquqlar soni bo‘yicha kamayish tartibida, teng bo‘lsa nom bo‘yicha alifbo tartibida.">
+  <script type="text/plain" class="baza">
+CREATE TABLE roles(id INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE permissions(id INTEGER PRIMARY KEY, kod TEXT);
+CREATE TABLE role_permissions(role_id INTEGER, perm_id INTEGER, PRIMARY KEY(role_id, perm_id));
+INSERT INTO roles VALUES (1,'Operator'),(2,'Kredit inspektori'),(3,'Risk menejeri'),(4,'Kassir'),(5,'Auditor');
+INSERT INTO permissions VALUES (1,'ariza.yaratish'),(2,'ariza.korish'),(3,'xulosa.yozish'),(4,'ariza.tasdiqlash'),(5,'tolov.otkazish'),(6,'limit.ozgartirish'),(7,'jurnal.oqish'),(8,'jurnal.ochirish');
+INSERT INTO role_permissions VALUES (1,1),(1,2),(1,4),(2,2),(2,3),(2,6),(3,2),(3,4),(3,5),(4,5),(4,7),(4,8),(5,7);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT r.nom, COUNT(*) AS soni
+FROM roles r
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT r.nom, COUNT(rp.perm_id) AS soni
+FROM roles r
+LEFT JOIN role_permissions rp ON rp.role_id = r.id
+GROUP BY r.id, r.nom
+ORDER BY soni DESC, r.nom;
+  </script></div>
+
+  <div class="w-sql" data-title="3. Xavfli huquqlar egasi" data-desc="limit.ozgartirish yoki jurnal.ochirish huquqiga (har qanday rol orqali) ega foydalanuvchilar: login va kod ustunlari, login, so‘ng kod bo‘yicha tartiblang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE permissions(id INTEGER PRIMARY KEY, kod TEXT);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+CREATE TABLE role_permissions(role_id INTEGER, perm_id INTEGER, PRIMARY KEY(role_id, perm_id));
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',1),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1),(6,'test_user','Sinov hisobi','IT',1);
+INSERT INTO permissions VALUES (1,'ariza.yaratish'),(2,'ariza.korish'),(3,'xulosa.yozish'),(4,'ariza.tasdiqlash'),(5,'tolov.otkazish'),(6,'limit.ozgartirish'),(7,'jurnal.oqish'),(8,'jurnal.ochirish');
+INSERT INTO user_roles VALUES (1,1),(2,2),(3,1),(3,3),(4,4),(4,5),(5,5);
+INSERT INTO role_permissions VALUES (1,1),(1,2),(1,4),(2,2),(2,3),(2,6),(3,2),(3,4),(3,5),(4,5),(4,7),(4,8),(5,7);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.login, p.kod
+FROM users u
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT DISTINCT u.login, p.kod
+FROM users u
+JOIN user_roles ur ON ur.user_id = u.id
+JOIN role_permissions rp ON rp.role_id = ur.role_id
+JOIN permissions p ON p.id = rp.perm_id
+WHERE p.kod IN ('limit.ozgartirish', 'jurnal.ochirish')
+ORDER BY u.login, p.kod;
+  </script></div>
+
+  <div class="w-sql" data-title="4. SoD buzilishlarini ovlash" data-desc="sod_rules jadvalidagi har bir juftlik bo‘yicha ikkala huquqqa ham ega foydalanuvchilarni toping: login, perm_a, perm_b. login, so‘ng perm_a bo‘yicha tartiblang. Maslahat: avval samarali huquqlar uchun WITH (CTE) yozing.">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE permissions(id INTEGER PRIMARY KEY, kod TEXT);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+CREATE TABLE role_permissions(role_id INTEGER, perm_id INTEGER, PRIMARY KEY(role_id, perm_id));
+CREATE TABLE sod_rules(perm_a TEXT, perm_b TEXT);
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',1),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1),(6,'test_user','Sinov hisobi','IT',1);
+INSERT INTO permissions VALUES (1,'ariza.yaratish'),(2,'ariza.korish'),(3,'xulosa.yozish'),(4,'ariza.tasdiqlash'),(5,'tolov.otkazish'),(6,'limit.ozgartirish'),(7,'jurnal.oqish'),(8,'jurnal.ochirish');
+INSERT INTO user_roles VALUES (1,1),(2,2),(3,1),(3,3),(4,4),(4,5),(5,5);
+INSERT INTO role_permissions VALUES (1,1),(1,2),(1,4),(2,2),(2,3),(2,6),(3,2),(3,4),(3,5),(4,5),(4,7),(4,8),(5,7);
+INSERT INTO sod_rules VALUES ('ariza.yaratish','ariza.tasdiqlash'),('ariza.tasdiqlash','tolov.otkazish'),('tolov.otkazish','jurnal.ochirish');
+  </script>
+  <script type="text/plain" class="kod">
+WITH eff AS (
+  SELECT DISTINCT u.login, p.kod
+  FROM users u
+  JOIN user_roles ur ON ur.user_id = u.id
+  JOIN role_permissions rp ON rp.role_id = ur.role_id
+  JOIN permissions p ON p.id = rp.perm_id
+)
+SELECT a.login, s.perm_a, s.perm_b
+FROM sod_rules s
+-- davom ettiring
+  </script>
+  <script type="text/plain" class="yechim">
+WITH eff AS (
+  SELECT DISTINCT u.login, p.kod
+  FROM users u
+  JOIN user_roles ur ON ur.user_id = u.id
+  JOIN role_permissions rp ON rp.role_id = ur.role_id
+  JOIN permissions p ON p.id = rp.perm_id
+)
+SELECT a.login, s.perm_a, s.perm_b
+FROM sod_rules s
+JOIN eff a ON a.kod = s.perm_a
+JOIN eff b ON b.kod = s.perm_b AND b.login = a.login
+ORDER BY a.login, s.perm_a;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Leaver: Bobur ishdan ketdi" data-tekshir="SELECT u.login, u.faol, COUNT(ur.role_id) FROM users u LEFT JOIN user_roles ur ON ur.user_id = u.id GROUP BY u.id ORDER BY u.id" data-desc="HR buyrug‘i: bobur ishdan bo‘shatildi. Uning hisobini nofaol qiling (faol = 0) va unga biriktirilgan barcha rollarni o‘chiring. Foydalanuvchi yozuvini o‘chirmang — audit uchun kerak. Tekshiruv users va user_roles jadvallarining yakuniy holatini solishtiradi.">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',1),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1);
+INSERT INTO user_roles VALUES (1,1),(2,2),(2,5),(3,3),(4,4),(5,5);
+  </script>
+  <script type="text/plain" class="kod">
+-- UPDATE va DELETE ni yozing
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE users SET faol = 0 WHERE login = 'bobur';
+DELETE FROM user_roles WHERE user_id = 2;
+  </script></div>
+
+  <div class="w-sql" data-title="6. Yetim hisoblar" data-desc="Faol, lekin hech qanday roli bo‘lmagan foydalanuvchilarning login va bolim ustunlarini chiqaring (login bo‘yicha tartiblang). Bunday hisoblar access review’da birinchi bo‘lib tekshiriladi.">
+  <script type="text/plain" class="baza">
+CREATE TABLE users(id INTEGER PRIMARY KEY, login TEXT UNIQUE, fio TEXT, bolim TEXT, faol INTEGER);
+CREATE TABLE user_roles(user_id INTEGER, role_id INTEGER, PRIMARY KEY(user_id, role_id));
+INSERT INTO users VALUES (1,'aziz','Aziz Karimov','Kredit',1),(2,'bobur','Bobur Toshev','Kredit',0),(3,'malika','Malika Rahimova','Risk',1),(4,'sardor','Sardor Aliyev','Kassa',1),(5,'dilnoza','Dilnoza Yusupova','Audit',1),(6,'test_user','Sinov hisobi','IT',1),(7,'admin_old','Eski administrator','IT',1);
+INSERT INTO user_roles VALUES (1,1),(3,3),(4,4),(5,5);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT u.login, u.bolim
+FROM users u
+LEFT JOIN user_roles ur ON ur.user_id = u.id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT u.login, u.bolim
+FROM users u
+LEFT JOIN user_roles ur ON ur.user_id = u.id
+WHERE ur.user_id IS NULL AND u.faol = 1
+ORDER BY u.login;
+  </script></div>
+
+  <div class="w-py" data-title="7. Huquq tekshiruvi (RBAC)" data-stdin="aziz\nariza.yaratish" data-desc="Kiritiladi: login va huquq kodi. Foydalanuvchi bo‘lmasa — «RAD: foydalanuvchi topilmadi»; nofaol bo‘lsa — «RAD: hisob nofaol»; huquq rollaridan birida bo‘lsa — «RUXSAT», aks holda — «RAD: huquq yo‘q».">
+  <script type="text/plain" class="kod">
+ROL_HUQUQ = {
+    "operator": {"ariza.yaratish", "ariza.korish"},
+    "inspektor": {"ariza.korish", "xulosa.yozish"},
+    "risk": {"ariza.korish", "ariza.tasdiqlash"},
+    "kassir": {"tolov.otkazish"},
+}
+FOYDALANUVCHI = {
+    "aziz": {"faol": True, "rollar": ["operator"]},
+    "bobur": {"faol": False, "rollar": ["inspektor"]},
+    "malika": {"faol": True, "rollar": ["risk", "inspektor"]},
+}
+login = input()
+huquq = input()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nariza.yaratish","out":"RUXSAT"},{"in":"aziz\nariza.tasdiqlash","out":"RAD: huquq yo‘q"},{"in":"bobur\nxulosa.yozish","out":"RAD: hisob nofaol","nom":"nofaol hisob"},{"in":"malika\nxulosa.yozish","out":"RUXSAT","nom":"ikkinchi rol orqali"},{"in":"jasur\nariza.korish","out":"RAD: foydalanuvchi topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+ROL_HUQUQ = {
+    "operator": {"ariza.yaratish", "ariza.korish"},
+    "inspektor": {"ariza.korish", "xulosa.yozish"},
+    "risk": {"ariza.korish", "ariza.tasdiqlash"},
+    "kassir": {"tolov.otkazish"},
+}
+FOYDALANUVCHI = {
+    "aziz": {"faol": True, "rollar": ["operator"]},
+    "bobur": {"faol": False, "rollar": ["inspektor"]},
+    "malika": {"faol": True, "rollar": ["risk", "inspektor"]},
+}
+login = input()
+huquq = input()
+u = FOYDALANUVCHI.get(login)
+if u is None:
+    print("RAD: foydalanuvchi topilmadi")
+elif not u["faol"]:
+    print("RAD: hisob nofaol")
+elif any(huquq in ROL_HUQUQ[r] for r in u["rollar"]):
+    print("RUXSAT")
+else:
+    print("RAD: huquq yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="8. Rollar iyerarxiyasi" data-stdin="katta_inspektor" data-desc="Rol nomi kiritiladi. OTA lug‘ati bo‘yicha barcha ota-rollar huquqlarini meros qilib, samarali huquqlarni alifbo tartibida vergul va bo‘sh joy bilan («a, b, c») chiqaring. Noma’lum rol — «Noma’lum rol».">
+  <script type="text/plain" class="kod">
+OTA = {"xodim": None, "inspektor": "xodim", "katta_inspektor": "inspektor", "bolim_boshligi": "katta_inspektor", "kassir": "xodim"}
+HUQUQ = {
+    "xodim": {"ariza.korish"},
+    "inspektor": {"xulosa.yozish"},
+    "katta_inspektor": {"xulosa.tasdiqlash"},
+    "bolim_boshligi": {"hisobot.korish", "ariza.qayta_taqsimlash"},
+    "kassir": {"tolov.otkazish"},
+}
+rol = input()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"katta_inspektor","out":"ariza.korish, xulosa.tasdiqlash, xulosa.yozish"},{"in":"xodim","out":"ariza.korish"},{"in":"bolim_boshligi","out":"ariza.korish, ariza.qayta_taqsimlash, hisobot.korish, xulosa.tasdiqlash, xulosa.yozish","nom":"4 pog‘ona"},{"in":"kassir","out":"ariza.korish, tolov.otkazish"},{"in":"direktor","out":"Noma’lum rol"}]</script>
+  <script type="text/plain" class="yechim">
+OTA = {"xodim": None, "inspektor": "xodim", "katta_inspektor": "inspektor", "bolim_boshligi": "katta_inspektor", "kassir": "xodim"}
+HUQUQ = {
+    "xodim": {"ariza.korish"},
+    "inspektor": {"xulosa.yozish"},
+    "katta_inspektor": {"xulosa.tasdiqlash"},
+    "bolim_boshligi": {"hisobot.korish", "ariza.qayta_taqsimlash"},
+    "kassir": {"tolov.otkazish"},
+}
+rol = input()
+if rol not in OTA:
+    print("Noma’lum rol")
+else:
+    natija = set()
+    while rol is not None:
+        natija |= HUQUQ[rol]
+        rol = OTA[rol]
+    print(", ".join(sorted(natija)))
+  </script></div>
+
+  <div class="w-py" data-title="9. Eng kam imtiyoz auditi" data-stdin="2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish" data-desc="Birinchi qatorda n, keyin n qatorda «login:huquq1,huquq2,…» (berilgan huquqlar). So‘ng m va m qatorda so‘nggi 90 kunlik jurnal: «login huquq». Har bir foydalanuvchi uchun (kiritilish tartibida) ishlatilmagan huquqlarni alifbo tartibida chiqaring: «aziz: ariza.korish, limit.ozgartirish». Hammasi ishlatilgan bo‘lsa: «malika: ortiqcha huquq yo‘q».">
+  <script type="text/plain" class="kod">
+n = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish","out":"aziz: ariza.korish, limit.ozgartirish\nmalika: ortiqcha huquq yo‘q"},{"in":"1\nsardor:tolov.otkazish,jurnal.ochirish\n0","out":"sardor: jurnal.ochirish, tolov.otkazish","nom":"jurnal bo‘sh"},{"in":"3\na:x,y\nb:y\nc:z,x\n4\na x\na y\nc x\nb q","out":"a: ortiqcha huquq yo‘q\nb: y\nc: z","nom":"berilmagan huquq jurnalda"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+berilgan = {}
+tartib = []
+for _ in range(n):
+    login, h = input().split(":")
+    berilgan[login] = set(h.split(","))
+    tartib.append(login)
+m = int(input())
+ishlatilgan = {}
+for _ in range(m):
+    login, h = input().split()
+    ishlatilgan.setdefault(login, set()).add(h)
+for login in tartib:
+    ortiqcha = sorted(berilgan[login] - ishlatilgan.get(login, set()))
+    if ortiqcha:
+        print(f"{login}: {', '.join(ortiqcha)}")
+    else:
+        print(f"{login}: ortiqcha huquq yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="10. ABAC qoidasi: hujjatni ko‘rish" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="Kiritiladi: rol, foydalanuvchi filiali, ariza filiali, soat (0–23), amal (korish yoki eksport). Qoidalar tartib bilan: rol auditor bo‘lsa — har qanday filial va vaqtda faqat «korish» ga RUXSAT («eksport» — «RAD: eksport taqiqlangan»); inspektor uchun filiallar teng bo‘lmasa — «RAD: boshqa filial»; soat 9–17 (17:59 gacha, ya’ni 9 ≤ soat ≤ 17) bo‘lmasa — «RAD: ish vaqtidan tashqari»; eksport — «RAD: eksport taqiqlangan»; aks holda «RUXSAT». Boshqa rollar — «RAD: rol mos emas».">
+  <script type="text/plain" class="kod">
+rol = input()
+f_user = input()
+f_ariza = input()
+soat = int(input())
+amal = input()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"inspektor\nAndijon\nAndijon\n10\nkorish","out":"RUXSAT"},{"in":"inspektor\nAndijon\nNamangan\n10\nkorish","out":"RAD: boshqa filial"},{"in":"inspektor\nAndijon\nAndijon\n18\nkorish","out":"RAD: ish vaqtidan tashqari","nom":"18:00"},{"in":"inspektor\nAndijon\nAndijon\n17\neksport","out":"RAD: eksport taqiqlangan"},{"in":"auditor\nToshkent\nAndijon\n22\nkorish","out":"RUXSAT","nom":"auditor tunda boshqa filial"},{"in":"auditor\nToshkent\nAndijon\n11\neksport","out":"RAD: eksport taqiqlangan"},{"in":"kassir\nAndijon\nAndijon\n10\nkorish","out":"RAD: rol mos emas"}]</script>
+  <script type="text/plain" class="yechim">
+rol = input()
+f_user = input()
+f_ariza = input()
+soat = int(input())
+amal = input()
+if rol == "auditor":
+    print("RUXSAT" if amal == "korish" else "RAD: eksport taqiqlangan")
+elif rol == "inspektor":
+    if f_user != f_ariza:
+        print("RAD: boshqa filial")
+    elif not 9 <= soat <= 17:
+        print("RAD: ish vaqtidan tashqari")
+    elif amal == "eksport":
+        print("RAD: eksport taqiqlangan")
+    else:
+        print("RUXSAT")
+else:
+    print("RAD: rol mos emas")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>SoD’ni faqat rol ichida tekshirish</td><td>Ikki rol birgalikda konflikt yaratadi — sezilmaydi</td><td>Samarali huquqlar darajasida tekshirish</td></tr>
+    <tr><td><code>GROUP_CONCAT</code>/<code>JOIN</code>da DISTINCT unutilishi</td><td>Takroriy huquqlar, noto‘g‘ri sanash</td><td><code>SELECT DISTINCT</code>, <code>COUNT(DISTINCT …)</code></td></tr>
+    <tr><td>Yetim hisoblarni INNER JOIN bilan qidirish</td><td>Natija bo‘sh — muammo yo‘qdek ko‘rinadi</td><td><code>LEFT JOIN … WHERE … IS NULL</code></td></tr>
+    <tr><td>Leaver’da foydalanuvchi yozuvini butunlay o‘chirish</td><td>Audit jurnalidagi havolalar «osilib» qoladi</td><td>faol = 0, rollarni olish, sessiyalarni bekor qilish</td></tr>
+    <tr><td>Iyerarxiyada sikl (A → B → A)</td><td>Cheksiz sikl, dastur qotadi</td><td>Ko‘rilgan rollar to‘plami yoki chuqurlik chegarasi</td></tr>
+    <tr><td>Rad etish sababini foydalanuvchiga haddan ko‘p tushuntirish</td><td>Hujumchiga tizim tuzilishi oshkor bo‘ladi</td><td>Foydalanuvchiga — umumiy xabar, jurnalga — batafsil sabab</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: SoD tekshiruvchisi" data-stdin="3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor" data-desc="Dastur har bir foydalanuvchi uchun samarali huquqlarni yig‘ib, SoD juftliklari bo‘yicha konfliktlarni «login: a + b» ko‘rinishida chiqarishi kerak; birorta ham konflikt bo‘lmasa — «Konflikt yo‘q». Dasturda 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+ROL = {"operator": {"yaratish", "korish"}, "risk": {"korish", "tasdiqlash"},
+       "inspektor": {"korish", "xulosa"}, "kassir": {"tolov"}, "auditor": {"jurnal", "korish"}}
+SOD = [("yaratish", "tasdiqlash"), ("tolov", "jurnal")]
+n = int(input())
+bor = False
+for _ in range(n):
+    login, rollar = input().split()
+    eff = set()
+    for r in rollar.split(","):
+        eff = ROL[r]
+    for a, b in SOD:
+        if a in eff or b in eff:
+            print(f"{login}: {a} + {b}")
+            bor = True
+if bor:
+    print("Konflikt yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor","out":"aziz: yaratish + tasdiqlash\nsardor: tolov + jurnal"},{"in":"2\nmalika risk\ndilnoza auditor","out":"Konflikt yo‘q"},{"in":"1\njasur operator,inspektor","out":"Konflikt yo‘q","nom":"faqat bitta huquq juftlikdan"}]</script>
+  <script type="text/plain" class="yechim">
+ROL = {"operator": {"yaratish", "korish"}, "risk": {"korish", "tasdiqlash"},
+       "inspektor": {"korish", "xulosa"}, "kassir": {"tolov"}, "auditor": {"jurnal", "korish"}}
+SOD = [("yaratish", "tasdiqlash"), ("tolov", "jurnal")]
+n = int(input())
+bor = False
+for _ in range(n):
+    login, rollar = input().split()
+    eff = set()
+    for r in rollar.split(","):
+        eff |= ROL[r]
+    for a, b in SOD:
+        if a in eff and b in eff:
+            print(f"{login}: {a} + {b}")
+            bor = True
+if not bor:
+    print("Konflikt yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kirishni boshqarish dvigateli</h3>
+    <p>Kredit jarayoni uchun bitta funksiya barcha qoidalarni tekshirishi kerak. Birinchi qatorda buyruqlar soni k, keyin k ta buyruq. Buyruqlar: <span class="xp">+60 XP</span></p>
+    <ul>
+      <li><code>ROL login rol</code> — foydalanuvchiga rol berish. Statik SoD: <code>operator</code> va <code>risk</code> birga bo‘lmaydi — bo‘lsa «XATO: SoD operator-risk», aks holda «OK».</li>
+      <li><code>AMAL login amal ariza_id [summa]</code> — amalni bajarish. Amallar va kerakli rollar: <code>yaratish</code> — operator (summa beriladi va arizaga yoziladi), <code>xulosa</code> — inspektor, <code>tasdiqlash</code> — risk. Tekshiruv tartibi: (1) rol yo‘q → «RAD: rol»; (2) yaratishdan boshqa amalda ariza yo‘q → «RAD: ariza topilmadi»; (3) <b>dinamik SoD</b>: shu arizani yaratgan yoki unga xulosa yozgan foydalanuvchi uni tasdiqlay olmaydi → «RAD: SoD»; (4) tasdiqlashda summa 50000000 dan katta va arizada xulosa yo‘q → «RAD: xulosa kerak»; aks holda «OK» va amal arizaga yoziladi.</li>
+    </ul>
+    <div class="w-py" data-title="Kirishni boshqarish dvigateli" data-rows="22" data-stdin="7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1">
+    <script type="text/plain" class="kod">
+rollar = {}      # login -> set
+arizalar = {}    # id -> {"summa":..., "yaratgan":..., "xulosa":...}
+k = int(input())
+for _ in range(k):
+    q = input().split()
+    # buyruqlarni qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1","out":"OK\nOK\nXATO: SoD operator-risk\nOK\nRAD: xulosa kerak\nOK\nOK","nom":"asosiy ssenariy"},{"in":"6\nROL aziz operator\nROL bobur inspektor\nROL bobur risk\nAMAL aziz yaratish 5 90000000\nAMAL bobur xulosa 5\nAMAL bobur tasdiqlash 5","out":"OK\nOK\nOK\nOK\nOK\nRAD: SoD","nom":"xulosa yozgan tasdiqlay olmaydi"},{"in":"5\nROL malika risk\nAMAL malika tasdiqlash 9\nAMAL malika yaratish 2 100\nROL sardor operator\nAMAL sardor xulosa 3","out":"OK\nRAD: ariza topilmadi\nRAD: rol\nOK\nRAD: rol"},{"in":"6\nROL risk1 risk\nROL op1 operator\nAMAL op1 yaratish 7 30000000\nAMAL risk1 tasdiqlash 7\nROL op1 operator\nAMAL op1 tasdiqlash 7","out":"OK\nOK\nOK\nOK\nOK\nRAD: rol","nom":"kichik summa — xulosasiz"}]</script>
+    <script type="text/plain" class="yechim">
+rollar = {}
+arizalar = {}
+KERAK = {"yaratish": "operator", "xulosa": "inspektor", "tasdiqlash": "risk"}
+k = int(input())
+for _ in range(k):
+    q = input().split()
+    if q[0] == "ROL":
+        login, rol = q[1], q[2]
+        r = rollar.setdefault(login, set())
+        if {rol} | r >= {"operator", "risk"}:
+            print("XATO: SoD operator-risk")
+        else:
+            r.add(rol)
+            print("OK")
+    else:
+        login, amal, aid = q[1], q[2], q[3]
+        if KERAK[amal] not in rollar.get(login, set()):
+            print("RAD: rol")
+            continue
+        if amal == "yaratish":
+            arizalar[aid] = {"summa": int(q[4]), "yaratgan": login, "xulosa": None}
+            print("OK")
+            continue
+        a = arizalar.get(aid)
+        if a is None:
+            print("RAD: ariza topilmadi")
+        elif amal == "xulosa":
+            a["xulosa"] = login
+            print("OK")
+        elif login in (a["yaratgan"], a["xulosa"]):
+            print("RAD: SoD")
+        elif a["summa"] > 50000000 and a["xulosa"] is None:
+            print("RAD: xulosa kerak")
+        else:
+            print("OK")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Yetim hisoblarni topish uchun to‘g‘ri SQL konstruksiya?","o":["LEFT JOIN user_roles … WHERE ur.user_id IS NULL","INNER JOIN user_roles","CROSS JOIN roles","UNION ALL"],"a":0,"e":"LEFT JOIN mos keluvchi rol bo‘lmagan foydalanuvchilarni ham saqlaydi; NULL — rol yo‘q."},
+   {"q":"Foydalanuvchining samarali huquqlari qanday aniqlanadi?","o":["Barcha rollari (va meros) huquqlari birlashmasi","Faqat birinchi rol huquqlari","Rollar huquqlari kesishmasi","Faqat to‘g‘ridan-to‘g‘ri berilgan huquqlar"],"a":0,"e":"Birlashma (union) — har bir rol qo‘shimcha imkoniyat beradi."},
+   {"q":"Ishdan ketgan xodim uchun eng to‘g‘ri amal?","o":["Hisobni nofaol qilish, rollarni olish, sessiyalarni bekor qilish","Hech narsa qilmaslik","Faqat parolni o‘zgartirish","Hisobni boshqa xodimga berish"],"a":0,"e":"Leaver jarayoni — o‘sha kunning o‘zida."},
+   {"q":"Bitta arizani yaratgan xodim uni tasdiqlay olmasligi qaysi nazorat?","o":["Dinamik SoD","Statik SoD","Rollar iyerarxiyasi","Need-to-know"],"a":0,"e":"Cheklov jarayon nusxasi (ariza) darajasida."},
+   {"q":"Access review natijasida foydalanuvchining 90 kun davomida ishlatilmagan huquqi topildi. Eng to‘g‘ri qaror?","o":["Rahbar bilan tasdiqlab, huquqni olib tashlash","Huquqni boshqa xodimlarga ham berish","Hech narsa qilmaslik","Hisobni o‘chirish"],"a":0,"e":"Eng kam imtiyoz: kerak bo‘lmagan huquq olib tashlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BPMN modelidan rollar va huquqlarni qanday chiqarib olasiz?</summary><p>Yo‘laklar — rollar, vazifalar — huquqlar (obyekt.amal), ma’lumot obyektlari — ko‘rish/o‘zgartirish huquqlari.</p></details>
+    <details class="qa"><summary>RBAC’ni relatsion bazada ifodalash uchun qaysi jadvallar kerak?</summary><p>users, roles, permissions, user_roles, role_permissions (+ ixtiyoriy sod_rules, role_hierarchy).</p></details>
+    <details class="qa"><summary>Samarali huquq nima va SoD nima uchun aynan shu darajada tekshiriladi?</summary><p>Barcha rollar va meros orqali olingan huquqlar birlashmasi; konflikt turli rollarning birikmasidan paydo bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Statik va dinamik SoD’ni misollar bilan farqlang.</summary><p>Statik — operator va risk rollarini bir foydalanuvchiga bermaslik; dinamik — bitta arizada yaratgan xodim tasdiqlamasligi.</p></details>
+    <details class="qa"><summary>Rollar iyerarxiyasining afzalligi va xavfi nimada?</summary><p>Afzalligi — takrorlanishsiz boshqaruv; xavfi — meros orqali kutilmagan keng huquqlar va sikllar.</p></details>
+    <details class="qa"><summary>Joiner–Mover–Leaver jarayonlarining har birida nima qilinadi?</summary><p>Joiner — lavozimga mos rol; Mover — yangi rol + eskisini olish; Leaver — nofaol qilish, rollar va sessiyalarni bekor qilish.</p></details>
+    <details class="qa"><summary>Access review qanday o‘tkaziladi va unda qaysi ma’lumotlar ishlatiladi?</summary><p>Davriy (masalan, chorakda); rahbar xodim huquqlarini tasdiqlaydi; foydalanish jurnali asosida ishlatilmagan huquqlar, yetim hisoblar, SoD konfliktlari ko‘rib chiqiladi.</p></details>
+    <details class="qa"><summary>ABAC qoidasi RBAC’ni qanday to‘ldiradi? Misol keltiring.</summary><p>Kontekst qo‘shadi: inspektor faqat o‘z filiali arizalarini, ish vaqtida, eksportsiz ko‘radi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida shu jarayon uchun <b>kirishni boshqarish modelini</b> loyihalang:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayonni BPMN’da chizing (yo‘laklar: talaba, o‘qituvchi, kafedra, dekanat, registrator ofisi va h.k.).</li>
+    <li>Rollar × huquqlar matritsasini tuzing (kamida 5 rol, 10 huquq), kamida 3 ta SoD qoidasini va 2 ta ABAC qoidasini (masalan, «o‘qituvchi faqat o‘z guruhiga, semestr ochiq bo‘lganda») belgilang.</li>
+    <li>SQLite’da RBAC bazasini yarating va 5 ta audit so‘rovini yozing: samarali huquqlar, SoD buzilishlari, yetim hisoblar, xavfli huquq egalari, rollar statistikasi.</li>
+    <li>Python’da huquq tekshiruvchi funksiya (RBAC + ABAC + SoD) va uning testlarini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (OTM jarayoni)"><script type="application/json">
+  ["Abituriyent hujjatlarini qabul qilish va talabalikka tavsiya etish",
+   "Talabani kursdan kursga o‘tkazish (GPA va qarzdorlik tekshiruvi bilan)",
+   "Yakuniy nazorat bahosini qaydnomaga kiritish va qaydnomani yopish",
+   "Bahoni o‘zgartirish (apellyatsiya) arizasini ko‘rib chiqish",
+   "Talabani o‘qishdan chetlashtirish va qayta tiklash",
+   "Akademik ta’til berish va undan qaytish",
+   "Kontrakt to‘lovini nazorat qilish va qarzdorlarga cheklov qo‘yish",
+   "Fanlarni tanlash (tanlov fanlarga yozilish) va guruhlarni shakllantirish",
+   "Dars jadvalini tuzish va o‘zgartirish",
+   "Talabalar turar joyiga (TTJ) joylashtirish",
+   "Diplom ishini mavzusini biriktirish, rahbar tayinlash va himoyaga ruxsat",
+   "Boshqa OTMdan o‘qishni ko‘chirish va fanlar farqini aniqlash"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modeli va rollar × huquqlar matritsasi (eng kam imtiyoz asoslangan)</td><td>1</td></tr>
+    <tr><td>SoD va ABAC qoidalari to‘g‘ri va jarayonga mos</td><td>1</td></tr>
+    <tr><td>RBAC bazasi va 5 ta audit so‘rovi ishlaydi</td><td>2</td></tr>
+    <tr><td>Python tekshiruvchi funksiya va testlar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Jarayondan huquqqa</b>Yo‘lak — rol, vazifa — huquq; obyekt.amal nomlash.</div>
+    <div><b>Eng kam imtiyoz</b>Rolga faqat ishi uchun zarur huquqlar; xavfli huquqlar — alohida.</div>
+    <div><b>Samarali huquqlar</b>Barcha rollar va meros birlashmasi — SoD shu darajada tekshiriladi.</div>
+    <div><b>Statik va dinamik SoD</b>Biriktirishda va jarayon nusxasida — ikkalasi ham kerak.</div>
+    <div><b>SQL bilan audit</b>JOIN, DISTINCT, CTE, LEFT JOIN … IS NULL — huquqlar auditining asosiy vositalari.</div>
+    <div><b>Hayot sikli</b>Joiner–Mover–Leaver va davriy access review.</div>
+    <div><b>RBAC + ABAC</b>Rol asosiy huquqni beradi, atributlar uni kontekst bilan toraytiradi.</div>
+  </div>
+</section>

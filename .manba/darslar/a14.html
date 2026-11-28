@@ -1,0 +1,555 @@
+<!--meta
+{
+  "lead": "Oy oxiri. Rahbar so‘raydi: «Qaysi viloyat ko‘proq tushum berdi? Qaysi Payme/Click to‘lovlari o‘tmadi? Kim muddatida to‘lamadi? Jarayonning qaysi bosqichi eng sekin? Va — kimdir o‘z buyurtmasini o‘zi tasdiqlamadimi?» Bu savollarning har biri — bitta SQL so‘rovi. Bugungi laboratoriyada internet-do‘kon bazasida 11 ta biznes so‘rovini yozasiz: agregatlar, JOIN’lar, ichki so‘rovlar, CASE, tranzaksiyalar, oyna funksiyalari va ichki audit hisobotini.",
+  "goals": [
+    "so‘rovning mantiqiy bajarilish tartibini (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT) tushuntira olasiz",
+    "GROUP BY, HAVING va agregat funksiyalar bilan jarayon ko‘rsatkichlarini (soni, tushum, konversiya) hisoblay olasiz",
+    "INNER va LEFT JOIN, ichki so‘rov va CASE yordamida biznes savollariga javob bera olasiz",
+    "sana-vaqt funksiyalari (julianday, strftime) bilan SLA va davomiylikni o‘lchay olasiz",
+    "UPDATE va tranzaksiyalarni holat himoyasi bilan bajara olasiz",
+    "o‘z-o‘zi bilan JOIN, CTE (WITH) va oyna funksiyalari (LAG) yordamida audit va process mining so‘rovlarini yoza olasiz"
+  ],
+  "z": "Har bir savol — bitta so‘rov",
+  "pyto": "So‘rov yozishdan oldin <b>natija jadvalini qog‘ozda chizing</b>: qaysi ustunlar, bitta qator nimani anglatadi (buyurtma? viloyat? jarayon?). «Bitta qator = nima» savoliga javob GROUP BY’ni o‘zi aytib beradi."
+}
+-->
+<div class="hook"><b class="q">Rahbar 5 daqiqada javob kutyapti</b><p>Internet-do‘konning hisob-fakturalari, Payme/Click to‘lovlari, jarayon nusxalari va audit jurnali — hammasi bitta bazada. Excel’ga eksport qilib, filtrlab, qo‘lda sanash — bir soat. Bitta to‘g‘ri SQL so‘rovi — bir soniya. Lekin «to‘g‘ri» so‘zi muhim: <code>WHERE</code> va <code>HAVING</code> chalkashsa — tushum noto‘g‘ri; <code>LEFT JOIN</code> o‘rniga <code>JOIN</code> yozilsa — qarzdorlar «yo‘qolib qoladi». Bugun shunday xatolarsiz yozishni mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Agregat funksiya","d":"Ko‘p qatordan bitta qiymat: COUNT, SUM, AVG, MIN, MAX. GROUP BY bilan — har bir guruh uchun."},
+   {"t":"WHERE va HAVING","d":"WHERE — guruhlashdan OLDIN qatorlarni filtrlaydi; HAVING — guruhlashdan KEYIN guruhlarni (agregat bo‘yicha)."},
+   {"t":"LEFT JOIN","d":"Chap jadvalning barcha qatorlari qoladi; o‘ngda mos qator bo‘lmasa — NULL. «To‘lovi yo‘q hisob-fakturalar» kabi savollar uchun."},
+   {"t":"Ichki so‘rov (subquery)","d":"So‘rov ichidagi so‘rov: <code>WHERE total &gt; (SELECT AVG(total) FROM orders)</code>."},
+   {"t":"CASE","d":"SQL ichidagi if…elif…else: qiymatni toifaga ajratish yoki shartli yig‘indi."},
+   {"t":"CTE (WITH)","d":"Nomlangan vaqtinchalik natija: murakkab so‘rovni o‘qiladigan bosqichlarga bo‘ladi."},
+   {"t":"Oyna funksiyasi (window function)","d":"Qatorlarni guruhlamasdan qo‘shni qatorlarga qaraydi: <code>LAG(at) OVER (PARTITION BY case ORDER BY at)</code> — oldingi hodisa vaqti."},
+   {"t":"Self-join","d":"Jadvalni o‘zi bilan bog‘lash: bir nusxadagi «check» va «approve» vazifalarini solishtirish (SoD auditi)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">SQL tili yordamida biznes jarayoni ma’lumotlarini so‘rash, tahlil qilish va o‘zgartirish: jarayon ko‘rsatkichlarini hisoblash, muddatlar va qarzdorlikni nazorat qilish, holatni xavfsiz o‘zgartirish, audit va process mining so‘rovlarini yozish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer (shu sahifadagi SQLite). Ixtiyoriy: <b>DB Browser for SQLite</b> yoki SQLite CLI — so‘rovlarni o‘z bazangizda takrorlash uchun; 13-laboratoriyada yaratgan <code>arizalar.db</code>.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va «So‘rov konveyeri» simulyatorini o‘rganing (10 daqiqa).</li>
+    <li>Ikkita namunaviy so‘rovni ishga tushirib, natijani tahlil qiling; sinov ishlarida natijani oldindan ayting.</li>
+    <li>11 ta mustaqil topshiriqni bajaring (har biri :ik-tekshir: Tekshirish bilan avtomatik tekshiriladi).</li>
+    <li>Boss level — ichki audit hisobotini yozing.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">11 ta topshiriqning so‘rov matni va natijasi (ekran rasmi)</li>
+    <li data-pts="1">Har bir so‘rovga bitta gapli biznes izohi: «bu so‘rov rahbarning qaysi savoliga javob beradi»</li>
+    <li data-pts="1">Boss level so‘rovi va topilgan har bir buzilish bo‘yicha tavsiya (kim, nima qilishi kerak)</li>
+    <li data-pts="1">Xulosa: WHERE va HAVING, JOIN va LEFT JOIN farqi o‘z misolingizda (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>SQL so‘rovi yozilish tartibida emas, <b>mantiqiy tartibda</b> bajariladi. Shuning uchun, masalan, <code>WHERE</code> ichida <code>SELECT</code>’dagi taxallusni (alias) standart SQLda ishlatib bo‘lmaydi (SQLite bunga yo‘l qo‘yadi, ko‘p DBMS’larda esa xato bo‘ladi), <code>ORDER BY</code>’da esa mumkin.</p>
+  <div class="table-wrap"><div class="cap">14.1-jadval. So‘rovning mantiqiy bajarilish tartibi</div>
+  <table><thead><tr><th>№</th><th>Bo‘lim</th><th>Nima qiladi</th><th>Biznes savoli misoli</th></tr></thead><tbody>
+    <tr><td>1</td><td><code>FROM</code> / <code>JOIN</code></td><td>manba jadvallarni oladi va bog‘laydi</td><td>buyurtma + mijoz</td></tr>
+    <tr><td>2</td><td><code>WHERE</code></td><td>qatorlarni filtrlaydi</td><td>bekor qilinganlarsiz</td></tr>
+    <tr><td>3</td><td><code>GROUP BY</code></td><td>qatorlarni guruhlarga yig‘adi</td><td>viloyat bo‘yicha</td></tr>
+    <tr><td>4</td><td><code>HAVING</code></td><td>guruhlarni agregat bo‘yicha filtrlaydi</td><td>tushumi 1 mln dan katta viloyatlar</td></tr>
+    <tr><td>5</td><td><code>SELECT</code></td><td>ustunlarni hisoblaydi, taxalluslar beradi</td><td>soni, jami</td></tr>
+    <tr><td>6</td><td><code>ORDER BY</code></td><td>saralaydi</td><td>eng ko‘p tushumdan</td></tr>
+    <tr><td>7</td><td><code>LIMIT</code></td><td>qatorlar sonini cheklaydi</td><td>TOP-3</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Laboratoriya bazasi: internet-do‘kon va jarayonlar</div>
+  <table><thead><tr><th>Jadval</th><th>Mazmuni</th><th>Asosiy ustunlar</th></tr></thead><tbody>
+    <tr><td><code>customers</code></td><td>mijozlar (7 ta)</td><td>id, name, region</td></tr>
+    <tr><td><code>orders</code></td><td>buyurtmalar (12 ta)</td><td>id, customer_id, total, status, created_at, created_by</td></tr>
+    <tr><td><code>invoices</code></td><td>hisob-fakturalar (buyurtmaga 1:1)</td><td>id, order_id, amount, due_date, status (issued/paid/overdue/void)</td></tr>
+    <tr><td><code>payments</code></td><td>to‘lov urinishlari (Payme, Click, Uzcard, Humo)</td><td>id, invoice_id, provider, amount, status, paid_at</td></tr>
+    <tr><td><code>process_instances</code></td><td>BPMS nusxalari</td><td>id, definition_key, business_key, state, started_at, ended_at</td></tr>
+    <tr><td><code>tasks</code></td><td>foydalanuvchi vazifalari (check, approve)</td><td>id, instance_id, name, assignee, state, created_at, completed_at</td></tr>
+    <tr><td><code>audit_log</code></td><td>buyurtma hodisalari jurnali</td><td>entity, entity_id, actor, action, at</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>WHERE SUM(total) &gt; 1000000</code> — to‘g‘ri yozuv.","a":false,"e":"Agregat WHERE’da ishlatilmaydi: WHERE guruhlashdan oldin bajariladi. To‘g‘risi — HAVING."},
+   {"s":"LEFT JOIN’da o‘ng jadvalda mos qator bo‘lmasa, chap jadval qatori natijada qoladi.","a":true,"e":"O‘ng tomondagi ustunlar NULL bo‘ladi; COUNT(o‘ng.id) esa 0 beradi."},
+   {"s":"<code>COUNT(*)</code> va <code>COUNT(ustun)</code> har doim bir xil natija beradi.","a":false,"e":"COUNT(ustun) NULL qiymatlarni sanamaydi — LEFT JOIN bilan aynan shu farq muhim."},
+   {"s":"ORDER BY’da SELECT’dagi taxallusni (masalan, <code>jami</code>) ishlatish mumkin.","a":true,"e":"ORDER BY SELECT’dan keyin bajariladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="SQL bilan boshqarish" data-sub="14-laboratoriya">
+  <h2>SQL yordamida biznes jarayonlari uchun ma’lumotlarni boshqarish</h2>
+  <p class="lead-p">Avval simulyatorda so‘rov «ichini» ko‘ramiz, keyin ikkita namunaviy so‘rovni tahlil qilamiz.</p>
+
+  <h3>Simulyator: so‘rov konveyeri</h3>
+  <p>Viloyatlar bo‘yicha tushum hisoboti. «Keyingi bosqich» tugmasini bosing — har bir bo‘lim ma’lumotni qanday o‘zgartirishini ko‘rasiz. HAVING chegarasi va LIMIT’ni o‘zgartirib, natijaga ta’sirini kuzating.</p>
+  <div class="card" id="a14-pipe">
+    <style>
+      #a14-pipe .a14-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px;font-size:.86rem}
+      #a14-pipe input[type=range]{accent-color:var(--accent);vertical-align:middle}
+      #a14-pipe .a14-sql{font:.82rem/1.7 var(--f-mono);background:var(--code-bg);color:#CFE3E8;border-radius:12px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap}
+      #a14-pipe .a14-sql span{border-radius:4px;padding:0 3px}
+      #a14-pipe .a14-sql span.on{background:rgba(251,146,60,.45);color:#fff}
+      #a14-pipe .a14-sql span.done{color:#6EE7B7}
+      #a14-pipe .a14-steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+      #a14-pipe .a14-steps b{font:700 .72rem var(--f-mono);padding:4px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+      #a14-pipe .a14-steps b.on{background:var(--accent-2);color:#fff}
+      #a14-pipe .a14-steps b.done{background:rgba(var(--accent-rgb),.2);color:var(--accent)}
+      #a14-pipe table{width:100%;border-collapse:collapse;font:.78rem var(--f-mono)}
+      #a14-pipe th,#a14-pipe td{border:1px solid var(--line);padding:3px 6px;text-align:left}
+      #a14-pipe th{background:var(--surface-2)}
+      #a14-pipe tr.out td{text-decoration:line-through;color:var(--muted);background:rgba(251,113,133,.08)}
+      #a14-pipe .a14-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: So‘rov konveyeri: «Viloyatlar bo‘yicha tushum»</h4>
+    <div class="a14-ctl">
+      <label>HAVING chegarasi: <input type="range" class="a14-h" min="0" max="3000000" step="250000" value="1000000"> <b class="a14-hv"></b></label>
+      <label>LIMIT: <input type="range" class="a14-l" min="1" max="6" value="3"> <b class="a14-lv"></b></label>
+      <button class="btn sm primary a14-next" type="button">Keyingi bosqich ▶</button>
+      <button class="btn sm a14-reset" type="button">↺ Boshidan</button>
+    </div>
+    <pre class="a14-sql"></pre>
+    <div class="a14-steps"></div>
+    <div class="a14-view"></div>
+    <div class="a14-note"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a14-pipe'); if(!w) return;
+    var D=[[1,'Andijon',450000,'delivered'],[2,'Toshkent',1250000,'delivered'],[3,'Andijon',89000,'cancelled'],[4,'Andijon',2300000,'shipped'],[5,'Namangan',156000,'paid'],[6,'Farg‘ona',670000,'new'],[7,'Toshkent',99000,'new'],[8,'Andijon',3150000,'paid'],[9,'Toshkent',540000,'delivered'],[10,'Samarqand',1800000,'shipped'],[11,'Toshkent',75000,'new'],[12,'Namangan',1120000,'paid']];
+    var ST=['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY','LIMIT'], k=-1;
+    function so(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+    function H(){ return +w.querySelector('.a14-h').value; } function L(){ return +w.querySelector('.a14-l').value; }
+    function sql(){
+      var parts=[['SELECT region, COUNT(*) AS soni, SUM(total) AS jami',4],['\nFROM buyurtmalar',0],["\nWHERE status <> 'cancelled'",1],['\nGROUP BY region',2],['\nHAVING SUM(total) > '+H(),3],['\nORDER BY jami DESC',5],['\nLIMIT '+L()+';',6]];
+      w.querySelector('.a14-sql').innerHTML=parts.map(function(p){ return '<span class="'+(p[1]===k?'on':(p[1]<k?'done':''))+'">'+p[0].replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>'; }).join('');
+      w.querySelector('.a14-steps').innerHTML=ST.map(function(s,i){ return '<b class="'+(i===k?'on':(i<k?'done':''))+'">'+(i+1)+'. '+s+'</b>'; }).join('');
+    }
+    function groups(){ var g={},o=[]; D.forEach(function(r){ if(r[3]==='cancelled') return; if(!g[r[1]]){ g[r[1]]={r:r[1],rows:[],n:0,s:0}; o.push(g[r[1]]); } g[r[1]].rows.push(r); g[r[1]].n++; g[r[1]].s+=r[2]; }); return o; }
+    function tbl(h,rows){ return '<table><tr>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr>'+rows.join('')+'</table>'; }
+    function view(){
+      var v='',n='';
+      if(k<0){ v=''; n='Konveyer bo‘sh. «Keyingi bosqich»ni bosing. Diqqat: yozilish tartibi SELECT’dan boshlanadi, lekin bajarilish — FROM’dan.'; }
+      else if(k===0){ v=tbl(['id','region','total','status'],D.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+so(r[2])+'</td><td>'+r[3]+'</td></tr>';})); n='<b>FROM:</b> manba — 12 ta qator (buyurtma + mijoz viloyati).'; }
+      else if(k===1){ v=tbl(['id','region','total','status'],D.map(function(r){return '<tr class="'+(r[3]==='cancelled'?'out':'')+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+so(r[2])+'</td><td>'+r[3]+'</td></tr>';})); n='<b>WHERE:</b> bekor qilingan 1 ta buyurtma chiqarib tashlandi — 11 qator qoldi. WHERE qatorlarni guruhlashdan <i>oldin</i> filtrlaydi.'; }
+      else if(k===2){ var rows=[]; groups().forEach(function(g){ g.rows.forEach(function(r,i){ rows.push('<tr><td>'+(i===0?'<b>'+g.r+'</b>':'')+'</td><td>'+r[0]+'</td><td>'+so(r[2])+'</td></tr>'); }); }); v=tbl(['guruh (region)','id','total'],rows); n='<b>GROUP BY:</b> 11 qator '+groups().length+' ta guruhga yig‘ildi. Endi «bitta qator = bitta viloyat».'; }
+      else if(k===3){ v=tbl(['region','COUNT(*)','SUM(total)','HAVING > '+so(H())],groups().map(function(g){ var ok=g.s>H(); return '<tr class="'+(ok?'':'out')+'"><td>'+g.r+'</td><td>'+g.n+'</td><td>'+so(g.s)+'</td><td>'+(ok?'✓':'✗')+'</td></tr>'; })); n='<b>HAVING:</b> guruhlar agregat bo‘yicha filtrlandi. Bu ishni WHERE qila olmaydi — u bosqichda hali SUM yo‘q edi.'; }
+      else { var g=groups().filter(function(x){return x.s>H();});
+        if(k>=5) g.sort(function(a,b){return b.s-a.s;});
+        var lim=k>=6?g.slice(0,L()):g;
+        v=tbl(['region','soni','jami'],g.map(function(x,i){ return '<tr class="'+(k>=6&&i>=L()?'out':'')+'"><td>'+x.r+'</td><td>'+x.n+'</td><td>'+so(x.s)+'</td></tr>'; }));
+        n=k===4?'<b>SELECT:</b> ustunlar hisoblandi va taxalluslar (soni, jami) berildi.':(k===5?'<b>ORDER BY:</b> jami bo‘yicha kamayish tartibi. Taxallus «jami» bu yerda ishlaydi, chunki SELECT allaqachon bajarilgan.':'<b>LIMIT:</b> natija — '+lim.length+' qator. Tayyor hisobot!');
+        if(k>=6&&window.KG&&window.KG.setScore) window.KG.setScore('a14-pipe',1,1,'So‘rov konveyeri');
+      }
+      w.querySelector('.a14-view').innerHTML=v; w.querySelector('.a14-note').innerHTML=n;
+    }
+    function all(){ w.querySelector('.a14-hv').textContent=so(H()); w.querySelector('.a14-lv').textContent=L(); sql(); view(); }
+    w.querySelector('.a14-next').addEventListener('click',function(){ if(k<6) k++; all(); });
+    w.querySelector('.a14-reset').addEventListener('click',function(){ k=-1; all(); });
+    w.querySelectorAll('input[type=range]').forEach(function(i){ i.addEventListener('input',all); });
+    all();
+  })();
+  </script>
+
+  <h3>Namunaviy so‘rov 1. To‘lov provayderlari konversiyasi (CASE ichida agregat)</h3>
+  <p><b>Savol:</b> «Qaysi to‘lov tizimida urinishlarning eng ko‘p qismi muvaffaqiyatsiz?» <b>Bitta qator</b> = bitta provayder. Muvaffaqiyatlar sonini <code>SUM(CASE … THEN 1 ELSE 0 END)</code> bilan sanaymiz, foizni <code>100.0 *</code> bilan kasr sonda hisoblaymiz (aks holda butun bo‘lish 0 beradi).</p>
+  <div class="w-sql" data-title="Namuna 1: provayderlar konversiyasi" data-rows="7">
+  <script type="text/plain" class="baza">
+CREATE TABLE payments(id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), provider TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL, paid_at TEXT NOT NULL);
+INSERT INTO payments VALUES (1,1,'Payme',450000,'success','2026-11-01 10:16'),(2,2,'Click',1250000,'success','2026-11-01 12:41'),(3,4,'Payme',2300000,'failed','2026-11-02 18:31'),(4,4,'Payme',2300000,'success','2026-11-02 18:33'),(5,5,'Uzcard',156000,'success','2026-11-03 11:02'),(6,6,'Click',670000,'failed','2026-11-03 14:46'),(7,8,'Payme',3150000,'success','2026-11-04 10:21'),(8,9,'Click',540000,'success','2026-11-04 16:11'),(9,10,'Humo',1800000,'success','2026-11-05 09:31'),(10,12,'Payme',1120000,'success','2026-11-05 21:46'),(11,6,'Click',670000,'failed','2026-11-03 14:50');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT provider,
+       COUNT(*) AS urinish,
+       SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS muvaffaqiyat,
+       ROUND(100.0 * SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) / COUNT(*), 1) AS foiz
+FROM payments
+GROUP BY provider
+ORDER BY foiz;
+  </script></div>
+  <p>Natijada Click’da 4 urinishdan 2 tasi o‘tmagan (50%). Bu — jarayon tahlilchisi uchun signal: 6-hisob-faktura bo‘yicha ikki marta urinish bo‘lgan — mijozga qo‘ng‘iroq qilish yoki boshqa to‘lov usulini taklif qilish kerak.</p>
+
+  <h3>Namunaviy so‘rov 2. Process mining: bosqichlar orasidagi vaqt (oyna funksiyasi)</h3>
+  <p><b>Savol:</b> «Har bir buyurtmada bir hodisadan keyingisigacha necha daqiqa o‘tdi?» <code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> — har bir buyurtma (case) ichida vaqt bo‘yicha oldingi hodisa vaqtini qaytaradi. Birinchi hodisada oldingi yo‘q — NULL.</p>
+  <div class="w-sql" data-title="Namuna 2: hodisalar orasidagi vaqt" data-rows="8">
+  <script type="text/plain" class="baza">
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('order',1,'web','created','2026-11-01 10:15'),('order',1,'payme','paid','2026-11-01 10:16'),('order',1,'ombor#17','packed','2026-11-01 15:40'),('order',1,'kuryer#5','shipped','2026-11-02 09:00'),('order',1,'kuryer#5','delivered','2026-11-03 18:00'),('order',2,'web','created','2026-11-01 12:40'),('order',2,'click','paid','2026-11-01 12:41'),('order',2,'ombor#17','packed','2026-11-01 14:10'),('order',2,'kuryer#2','shipped','2026-11-02 08:30'),('order',2,'kuryer#2','delivered','2026-11-02 16:40'),('order',9,'web','created','2026-11-04 16:10'),('order',9,'click','paid','2026-11-04 16:11'),('order',9,'ombor#9','packed','2026-11-05 09:20'),('order',9,'kuryer#5','shipped','2026-11-05 10:00'),('order',9,'kuryer#5','delivered','2026-11-05 12:10');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT entity_id AS buyurtma, action, at,
+       CAST(ROUND((julianday(at) - julianday(LAG(at) OVER (PARTITION BY entity_id ORDER BY at))) * 24 * 60) AS INTEGER) AS daqiqa
+FROM audit_log
+WHERE entity = 'order'
+ORDER BY entity_id, at;
+  </script></div>
+  <div class="callout info"><span class="ct">Process mining</span><p>audit_log’dagi «case (buyurtma) — faoliyat — vaqt» uchligi van der Aalst ta’rifidagi <b>hodisalar jurnali</b>ning o‘zi. Process mining vositalari (masalan, ochiq kodli PM4Py kutubxonasi) aynan shunday jadvaldan haqiqiy jarayon xaritasini tiklaydi. Siz esa birinchi qadamni SQL’ning o‘zida qildingiz: bosqichlar davomiyligi.</p></div>
+
+  <h3>Sinov ishlari: SQL tuzoqlari</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"JOIN qarzdorni «yo‘qotadi»","task":"<pre class=\"code\">SELECT i.id, COUNT(p.id)\nFROM invoices i\nJOIN payments p ON p.invoice_id = i.id\nWHERE i.status = 'issued'\nGROUP BY i.id;</pre><p>issued holatidagi 3 ta hisob-fakturadan faqat 6-sida to‘lov urinishlari bor.</p>","predict":{"q":"Nechta qator chiqadi?","o":["3 ta","1 ta","0 ta","Xato"],"a":1},"result":"1 ta (6-hisob-faktura)","why":"INNER JOIN faqat ikki tomonda ham mos qator bo‘lganlarni qoldiradi. Umuman to‘lamaganlar (7 va 11) yo‘qoladi — eng muhim qarzdorlar!","more":"To‘g‘risi: <code>LEFT JOIN payments</code> va <code>COUNT(p.id)</code> — 0 ko‘rsatadi."},
+   {"t":"Butun sonli bo‘lish","task":"<pre class=\"code\">SELECT 2 / 4 * 100;</pre>","predict":{"q":"Natija?","o":["50","0","0.5","50.0"],"a":1},"result":"<code>0</code>","why":"Ikkala operand INTEGER — butun bo‘lish: 2/4 = 0.","more":"<code>100.0 * 2 / 4</code> → 50.0."},
+   {"t":"NULL va NOT IN","task":"<pre class=\"code\">SELECT COUNT(*) FROM tasks\nWHERE assignee NOT IN ('ali', 'vali');</pre><p>Jadvalda assignee = NULL bo‘lgan 1 ta ochiq vazifa bor.</p>","predict":{"q":"NULL’li vazifa sanaladimi?","o":["Ha","Yo‘q","Xato beradi","Faqat ORDER BY bo‘lsa"],"a":1},"result":"Yo‘q — NULL taqqoslanmaydi","why":"<code>NULL NOT IN (...)</code> natijasi NULL (noma’lum), WHERE uni o‘tkazmaydi.","more":"Biriktirilmagan vazifalar ham kerak bo‘lsa: <code>OR assignee IS NULL</code>."},
+   {"t":"Matn sifatidagi sana","task":"<pre class=\"code\">SELECT '2026-11-10' &lt; '2026-11-9';</pre>","predict":{"q":"Natija (1 — rost, 0 — yolg‘on)?","o":["1","0","Xato","NULL"],"a":0},"result":"<code>1</code> — «10-noyabr 9-noyabrdan oldin»!","why":"Satrlar belgima-belgi solishtiriladi: '1' &lt; '9'.","more":"Sanalarni doim ISO formatda, nol bilan to‘ldirib saqlang: <code>2026-11-09</code>. Shunda matnli taqqoslash ham to‘g‘ri ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">11 ta topshiriq: 1–5 — hisobotlar, 6–7 — jarayon ko‘rsatkichlari, 8–9 — ma’lumotni o‘zgartirish, 10–11 — audit va process mining. Har birida baza boshlang‘ich holatda. Saralash so‘ralgan bo‘lsa — tartib ham tekshiriladi.</p>
+
+  <div class="w-sql" data-title="1. Buyurtmalar holati kesimida" data-desc="Har bir holat uchun: status, buyurtmalar soni (soni) va summasi (summa). Summa bo‘yicha kamayish tartibida." data-rows="4">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT status, COUNT(*) AS soni
+FROM orders
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT status, COUNT(*) AS soni, SUM(total) AS summa FROM orders GROUP BY status ORDER BY summa DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="2. Viloyatlar bo‘yicha tushum (HAVING)" data-desc="Bekor qilinganlardan tashqari buyurtmalar bo‘yicha har bir viloyat (region): buyurtmalar soni va tushum (SUM(total) AS tushum). Faqat tushumi 1 000 000 so‘mdan katta viloyatlar, tushum bo‘yicha kamayish tartibida." data-rows="6">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, region TEXT NOT NULL);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon'),(2,'Malika Karimova','Toshkent'),(3,'Sardor Aliyev','Andijon'),(4,'Nodira Yusupova','Namangan'),(5,'Bekzod Ergashev','Farg‘ona'),(6,'Laylo Rahimova','Toshkent'),(7,'Jasur Tojiyev','Samarqand');
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT c.region, COUNT(*) AS soni, SUM(o.total) AS tushum
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT c.region, COUNT(*) AS soni, SUM(o.total) AS tushum
+FROM orders o JOIN customers c ON c.id = o.customer_id
+WHERE o.status <> 'cancelled'
+GROUP BY c.region
+HAVING SUM(o.total) > 1000000
+ORDER BY tushum DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="3. Debitorlar (LEFT JOIN)" data-desc="Holati 'issued' bo‘lgan (to‘lanmagan) hisob-fakturalar: hisob-faktura id, mijoz ismi, summa (amount) va to‘lov urinishlari soni (urinishlar; urinish bo‘lmasa 0). Hisob-faktura id bo‘yicha saralang." data-rows="7">
+  <script type="text/plain" class="baza">
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, region TEXT NOT NULL);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+CREATE TABLE invoices(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id), amount INTEGER NOT NULL, due_date TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('issued','paid','overdue','void')));
+CREATE TABLE payments(id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), provider TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL, paid_at TEXT NOT NULL);
+INSERT INTO customers VALUES (1,'Aziz Valiyev','Andijon'),(2,'Malika Karimova','Toshkent'),(3,'Sardor Aliyev','Andijon'),(4,'Nodira Yusupova','Namangan'),(5,'Bekzod Ergashev','Farg‘ona'),(6,'Laylo Rahimova','Toshkent'),(7,'Jasur Tojiyev','Samarqand');
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+INSERT INTO invoices VALUES (1,1,450000,'2026-11-02','paid'),(2,2,1250000,'2026-11-02','paid'),(3,3,89000,'2026-11-03','void'),(4,4,2300000,'2026-11-03','paid'),(5,5,156000,'2026-11-04','paid'),(6,6,670000,'2026-11-04','issued'),(7,7,99000,'2026-11-05','issued'),(8,8,3150000,'2026-11-05','paid'),(9,9,540000,'2026-11-05','paid'),(10,10,1800000,'2026-11-06','paid'),(11,11,75000,'2026-11-07','issued'),(12,12,1120000,'2026-11-07','paid');
+INSERT INTO payments VALUES (1,1,'Payme',450000,'success','2026-11-01 10:16'),(2,2,'Click',1250000,'success','2026-11-01 12:41'),(3,4,'Payme',2300000,'failed','2026-11-02 18:31'),(4,4,'Payme',2300000,'success','2026-11-02 18:33'),(5,5,'Uzcard',156000,'success','2026-11-03 11:02'),(6,6,'Click',670000,'failed','2026-11-03 14:46'),(7,8,'Payme',3150000,'success','2026-11-04 10:21'),(8,9,'Click',540000,'success','2026-11-04 16:11'),(9,10,'Humo',1800000,'success','2026-11-05 09:31'),(10,12,'Payme',1120000,'success','2026-11-05 21:46'),(11,6,'Click',670000,'failed','2026-11-03 14:50');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT i.id, c.name, i.amount, COUNT(p.id) AS urinishlar
+FROM invoices i
+JOIN orders o ON o.id = i.order_id
+JOIN customers c ON c.id = o.customer_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT i.id, c.name, i.amount, COUNT(p.id) AS urinishlar
+FROM invoices i
+JOIN orders o ON o.id = i.order_id
+JOIN customers c ON c.id = o.customer_id
+LEFT JOIN payments p ON p.invoice_id = i.id
+WHERE i.status = 'issued'
+GROUP BY i.id, c.name, i.amount
+ORDER BY i.id;
+  </script></div>
+
+  <div class="w-sql" data-title="4. O‘rtachadan katta buyurtmalar (ichki so‘rov)" data-desc="Summasi barcha buyurtmalar o‘rtacha summasidan katta bo‘lgan buyurtmalar: id va total, total bo‘yicha kamayish tartibida. O‘rtachani raqam bilan yozmang — ichki so‘rov bilan hisoblang." data-rows="4">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT id, total
+FROM orders
+WHERE total > (
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT id, total FROM orders WHERE total > (SELECT AVG(total) FROM orders) ORDER BY total DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Buyurtmalar toifasi (CASE)" data-desc="Bekor qilinmagan buyurtmalarni toifalang: total &lt; 200000 — 'S', total &lt; 1000000 — 'M', qolgani — 'L'. Har bir toifa: toifa, soni, summa. Summa bo‘yicha kamayish tartibida." data-rows="7">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT CASE
+         WHEN total < 200000 THEN 'S'
+
+       END AS toifa,
+       COUNT(*) AS soni, SUM(total) AS summa
+FROM orders
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT CASE WHEN total < 200000 THEN 'S' WHEN total < 1000000 THEN 'M' ELSE 'L' END AS toifa,
+       COUNT(*) AS soni, SUM(total) AS summa
+FROM orders
+WHERE status <> 'cancelled'
+GROUP BY toifa
+ORDER BY summa DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="6. Uzoq davom etgan vazifalar" data-desc="Yakunlangan (state = 'completed') vazifalar ichidan bajarilishi 60 daqiqadan uzoq davom etganlari: id, name, assignee va daqiqa (butun son: CAST(ROUND(... * 24 * 60) AS INTEGER)). Daqiqa bo‘yicha kamayish tartibida." data-rows="6">
+  <script type="text/plain" class="baza">
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL, completed_at TEXT);
+INSERT INTO tasks VALUES (1,1,'check','ali','completed','2026-11-01 10:20','2026-11-01 11:00'),(2,1,'approve','vali','completed','2026-11-01 11:00','2026-11-01 11:30'),(3,4,'check','dilshod','completed','2026-11-02 18:35','2026-11-02 19:00'),(4,4,'approve','dilshod','completed','2026-11-02 19:00','2026-11-02 23:10'),(5,5,'check','malika','completed','2026-11-02 09:25','2026-11-02 10:00'),(6,5,'approve','vali','completed','2026-11-02 10:00','2026-11-03 09:00'),(7,6,'check','ali','completed','2026-11-05 10:05','2026-11-05 10:40'),(8,6,'approve',NULL,'open','2026-11-05 10:40',NULL),(9,7,'check','malika','completed','2026-11-04 16:15','2026-11-04 17:00'),(10,7,'approve','malika','completed','2026-11-04 17:00','2026-11-04 17:20'),(11,2,'check','ali','completed','2026-11-01 12:45','2026-11-01 13:00'),(12,2,'approve','dilshod','completed','2026-11-01 13:00','2026-11-01 13:40');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT id, name, assignee,
+       CAST(ROUND((julianday(completed_at) - julianday(created_at)) * 24 * 60) AS INTEGER) AS daqiqa
+FROM tasks
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT id, name, assignee,
+       CAST(ROUND((julianday(completed_at) - julianday(created_at)) * 24 * 60) AS INTEGER) AS daqiqa
+FROM tasks
+WHERE state = 'completed'
+  AND (julianday(completed_at) - julianday(created_at)) * 24 * 60 > 60
+ORDER BY daqiqa DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="7. KPI: jarayonlarning o‘rtacha davomiyligi" data-desc="Har bir jarayon turi (definition_key) bo‘yicha yakunlangan nusxalar soni (yakunlangan) va o‘rtacha davomiyligi soatda, 1 xona aniqlikda (ROUND(..., 1) AS ortacha_soat). definition_key bo‘yicha saralang." data-rows="6">
+  <script type="text/plain" class="baza">
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, definition_key TEXT NOT NULL, business_key TEXT NOT NULL, state TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT);
+INSERT INTO process_instances VALUES (1,'order-fulfilment','ORD-1','completed','2026-11-01 10:15','2026-11-03 18:00'),(2,'order-fulfilment','ORD-2','completed','2026-11-01 12:40','2026-11-02 16:40'),(3,'order-fulfilment','ORD-3','completed','2026-11-02 09:05','2026-11-02 09:35'),(4,'order-fulfilment','ORD-4','active','2026-11-02 18:30',NULL),(5,'refund','RF-1','completed','2026-11-02 09:20','2026-11-03 09:20'),(6,'refund','RF-2','active','2026-11-05 10:00',NULL),(7,'order-fulfilment','ORD-9','completed','2026-11-04 16:10','2026-11-05 12:10');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT definition_key, COUNT(*) AS yakunlangan
+FROM process_instances
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT definition_key, COUNT(*) AS yakunlangan,
+       ROUND(AVG((julianday(ended_at) - julianday(started_at)) * 24), 1) AS ortacha_soat
+FROM process_instances
+WHERE state = 'completed'
+GROUP BY definition_key
+ORDER BY definition_key;
+  </script></div>
+
+  <div class="w-sql" data-title="8. Muddati o‘tgan hisob-fakturalar (UPDATE)" data-desc="Bugun — 2026-11-06. Holati 'issued' va to‘lov muddati (due_date) bugundan oldin bo‘lgan hisob-fakturalarni 'overdue' holatiga o‘tkazing. Boshqa hisob-fakturalar o‘zgarmasin. Tekshiruv barcha hisob-fakturalar holatini solishtiradi." data-rows="4" data-tekshir="SELECT id, status FROM invoices ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE invoices(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id), amount INTEGER NOT NULL, due_date TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('issued','paid','overdue','void')));
+INSERT INTO invoices VALUES (1,1,450000,'2026-11-02','paid'),(2,2,1250000,'2026-11-02','paid'),(3,3,89000,'2026-11-03','void'),(4,4,2300000,'2026-11-03','paid'),(5,5,156000,'2026-11-04','paid'),(6,6,670000,'2026-11-04','issued'),(7,7,99000,'2026-11-05','issued'),(8,8,3150000,'2026-11-05','paid'),(9,9,540000,'2026-11-05','paid'),(10,10,1800000,'2026-11-06','paid'),(11,11,75000,'2026-11-07','issued'),(12,12,1120000,'2026-11-07','paid');
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE invoices
+SET status = 'overdue'
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE invoices SET status = 'overdue' WHERE status = 'issued' AND due_date < '2026-11-06';
+  </script></div>
+
+  <div class="w-sql" data-title="9. Buyurtmani bekor qilish (tranzaksiya)" data-desc="Malika 7-buyurtmani bekor qildi. Bitta tranzaksiyada: buyurtma holatini 'cancelled' qiling (faqat u 'new' bo‘lsa), uning hisob-fakturasini 'void' qiling (faqat 'issued' bo‘lsa) va audit_log’ga yozing: entity 'order', entity_id 7, actor 'malika', action 'cancelled', at '2026-11-06 10:00'." data-rows="7" data-tekshir="SELECT (SELECT status FROM orders WHERE id = 7), (SELECT status FROM invoices WHERE order_id = 7), (SELECT COUNT(*) FROM audit_log WHERE entity = 'order' AND entity_id = 7 AND action = 'cancelled'), (SELECT COUNT(*) FROM orders WHERE status = 'cancelled'), (SELECT COUNT(*) FROM invoices WHERE status = 'void')">
+  <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+CREATE TABLE invoices(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id), amount INTEGER NOT NULL, due_date TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('issued','paid','overdue','void')));
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+INSERT INTO invoices VALUES (1,1,450000,'2026-11-02','paid'),(2,2,1250000,'2026-11-02','paid'),(3,3,89000,'2026-11-03','void'),(4,4,2300000,'2026-11-03','paid'),(5,5,156000,'2026-11-04','paid'),(6,6,670000,'2026-11-04','issued'),(7,7,99000,'2026-11-05','issued'),(8,8,3150000,'2026-11-05','paid'),(9,9,540000,'2026-11-05','paid'),(10,10,1800000,'2026-11-06','paid'),(11,11,75000,'2026-11-07','issued'),(12,12,1120000,'2026-11-07','paid');
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('order',1,'web','created','2026-11-01 10:15'),('order',1,'payme','paid','2026-11-01 10:16'),('order',1,'ombor#17','packed','2026-11-01 15:40'),('order',1,'kuryer#5','shipped','2026-11-02 09:00'),('order',1,'kuryer#5','delivered','2026-11-03 18:00'),('order',2,'web','created','2026-11-01 12:40'),('order',2,'click','paid','2026-11-01 12:41'),('order',2,'ombor#17','packed','2026-11-01 14:10'),('order',2,'kuryer#2','shipped','2026-11-02 08:30'),('order',2,'kuryer#2','delivered','2026-11-02 16:40'),('order',9,'web','created','2026-11-04 16:10'),('order',9,'click','paid','2026-11-04 16:11'),('order',9,'ombor#9','packed','2026-11-05 09:20'),('order',9,'kuryer#5','shipped','2026-11-05 10:00'),('order',9,'kuryer#5','delivered','2026-11-05 12:10');
+  </script>
+  <script type="text/plain" class="kod">
+BEGIN;
+
+COMMIT;
+  </script>
+  <script type="text/plain" class="yechim">
+BEGIN;
+UPDATE orders SET status = 'cancelled' WHERE id = 7 AND status = 'new';
+UPDATE invoices SET status = 'void' WHERE order_id = 7 AND status = 'issued';
+INSERT INTO audit_log(entity, entity_id, actor, action, at) VALUES ('order', 7, 'malika', 'cancelled', '2026-11-06 10:00');
+COMMIT;
+  </script></div>
+
+  <div class="w-sql" data-title="10. SoD auditi (self-join)" data-desc="Bir jarayon nusxasida 'check' va 'approve' vazifalarini bitta xodim bajargan holatlarni toping: instance_id va assignee, instance_id bo‘yicha saralang. Maslahat: tasks jadvalini o‘zi bilan instance_id bo‘yicha bog‘lang (c — check, a — approve)." data-rows="6">
+  <script type="text/plain" class="baza">
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL, completed_at TEXT);
+INSERT INTO tasks VALUES (1,1,'check','ali','completed','2026-11-01 10:20','2026-11-01 11:00'),(2,1,'approve','vali','completed','2026-11-01 11:00','2026-11-01 11:30'),(3,4,'check','dilshod','completed','2026-11-02 18:35','2026-11-02 19:00'),(4,4,'approve','dilshod','completed','2026-11-02 19:00','2026-11-02 23:10'),(5,5,'check','malika','completed','2026-11-02 09:25','2026-11-02 10:00'),(6,5,'approve','vali','completed','2026-11-02 10:00','2026-11-03 09:00'),(7,6,'check','ali','completed','2026-11-05 10:05','2026-11-05 10:40'),(8,6,'approve',NULL,'open','2026-11-05 10:40',NULL),(9,7,'check','malika','completed','2026-11-04 16:15','2026-11-04 17:00'),(10,7,'approve','malika','completed','2026-11-04 17:00','2026-11-04 17:20'),(11,2,'check','ali','completed','2026-11-01 12:45','2026-11-01 13:00'),(12,2,'approve','dilshod','completed','2026-11-01 13:00','2026-11-01 13:40');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT c.instance_id, c.assignee
+FROM tasks c
+JOIN tasks a ON a.instance_id = c.instance_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT c.instance_id, c.assignee
+FROM tasks c
+JOIN tasks a ON a.instance_id = c.instance_id
+WHERE c.name = 'check' AND a.name = 'approve' AND a.assignee = c.assignee
+ORDER BY c.instance_id;
+  </script></div>
+
+  <div class="w-sql" data-title="11. Tor joy: eng sekin bosqich (CTE + LAG)" data-desc="audit_log’dagi buyurtma hodisalari bo‘yicha har bir faoliyat (action) uchun oldingi hodisadan o‘tgan o‘rtacha vaqtni daqiqada toping (butun son: CAST(ROUND(AVG(...)) AS INTEGER) AS ortacha_daqiqa). Birinchi hodisalar (oldingisi yo‘q) hisobga olinmasin. O‘rtacha vaqt bo‘yicha kamayish tartibida. Namuna 2 dagi LAG ifodasini WITH ichiga joylang." data-rows="10">
+  <script type="text/plain" class="baza">
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('order',1,'web','created','2026-11-01 10:15'),('order',1,'payme','paid','2026-11-01 10:16'),('order',1,'ombor#17','packed','2026-11-01 15:40'),('order',1,'kuryer#5','shipped','2026-11-02 09:00'),('order',1,'kuryer#5','delivered','2026-11-03 18:00'),('order',2,'web','created','2026-11-01 12:40'),('order',2,'click','paid','2026-11-01 12:41'),('order',2,'ombor#17','packed','2026-11-01 14:10'),('order',2,'kuryer#2','shipped','2026-11-02 08:30'),('order',2,'kuryer#2','delivered','2026-11-02 16:40'),('order',9,'web','created','2026-11-04 16:10'),('order',9,'click','paid','2026-11-04 16:11'),('order',9,'ombor#9','packed','2026-11-05 09:20'),('order',9,'kuryer#5','shipped','2026-11-05 10:00'),('order',9,'kuryer#5','delivered','2026-11-05 12:10');
+  </script>
+  <script type="text/plain" class="kod">
+WITH w AS (
+  SELECT action,
+         (julianday(at) - julianday(LAG(at) OVER (PARTITION BY entity_id ORDER BY at))) * 24 * 60 AS d
+  FROM audit_log
+  WHERE entity = 'order'
+)
+SELECT action
+FROM w
+  </script>
+  <script type="text/plain" class="yechim">
+WITH w AS (
+  SELECT action,
+         (julianday(at) - julianday(LAG(at) OVER (PARTITION BY entity_id ORDER BY at))) * 24 * 60 AS d
+  FROM audit_log
+  WHERE entity = 'order'
+)
+SELECT action, CAST(ROUND(AVG(d)) AS INTEGER) AS ortacha_daqiqa
+FROM w
+WHERE d IS NOT NULL
+GROUP BY action
+ORDER BY ortacha_daqiqa DESC;
+  </script></div>
+  <p>11-topshiriq natijasi: o‘rtacha eng uzoq — «delivered» (yetkazish, ~14 soat) va «shipped» (omborda yig‘ilgandan kuryerga topshirishgacha, ~12 soat). Jarayonni optimallashtirish shu ikki bosqichdan boshlanadi — bu mavzuni 14-ma’ruzada davom ettiramiz.</p>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Agregat WHERE’da</td><td>«misuse of aggregate» xatosi</td><td>HAVING</td></tr>
+    <tr><td>«Yo‘qlarini» topishda INNER JOIN</td><td>To‘lamaganlar natijadan tushib qoladi</td><td>LEFT JOIN + <code>COUNT(o‘ng.id)</code> yoki <code>IS NULL</code></td></tr>
+    <tr><td>Foizni butun sonlarda hisoblash</td><td>Har doim 0 yoki 100</td><td><code>100.0 * a / b</code></td></tr>
+    <tr><td>Bir nechta bog‘liq UPDATE tranzaksiyasiz</td><td>Buyurtma bekor, hisob-faktura ochiq qoladi</td><td><code>BEGIN … COMMIT</code></td></tr>
+    <tr><td>UPDATE’da holat sharti yo‘q</td><td>Yetkazilgan buyurtma ham «bekor» bo‘ladi</td><td><code>WHERE id = ? AND status = 'new'</code></td></tr>
+    <tr><td>NULL bilan <code>=</code> yoki <code>NOT IN</code></td><td>Biriktirilmagan vazifalar ko‘rinmaydi</td><td><code>IS NULL</code>, <code>COALESCE</code></td></tr>
+    <tr><td>Sanani '6.11.2026' kabi formatda saqlash</td><td>Saralash va taqqoslash buziladi, julianday ishlamaydi</td><td>ISO 8601: <code>2026-11-06 10:00</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ichki audit hisoboti</h3>
+    <p>Axborot xavfsizligi bo‘limi bitta so‘rovda uch turdagi xavfli holatlar ro‘yxatini so‘radi. Ustunlar: <code>tur</code>, <code>obyekt</code>, <code>foydalanuvchi</code>. <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><b>SOD</b> — bir nusxada check va approve’ni bitta xodim bajargan: obyekt <code>'PI-' || instance_id</code>, foydalanuvchi — assignee.</li>
+      <li><b>TUNGI</b> — <code>approve</code> vazifasi ish vaqtidan tashqarida yakunlangan (soat 09 dan oldin yoki 18:00 va undan keyin; <code>strftime('%H', completed_at)</code>): obyekt <code>'PI-' || instance_id</code>, foydalanuvchi — assignee.</li>
+      <li><b>OPERATOR</b> — operator qo‘lda yaratgan (<code>created_by LIKE 'operator:%'</code>) va summasi 1 000 000 dan katta buyurtmalar: obyekt <code>'ORD-' || id</code>, foydalanuvchi — <code>created_by</code> dagi ism (<code>substr(created_by, 10)</code>).</li>
+    </ul>
+    <p>Uchta so‘rovni <code>UNION ALL</code> bilan birlashtiring va <code>ORDER BY tur, obyekt</code> bilan saralang.</p>
+    <div class="w-sql" data-title="Ichki audit hisoboti" data-rows="14">
+    <script type="text/plain" class="baza">
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), total INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('new','paid','shipped','delivered','cancelled')), created_at TEXT NOT NULL, created_by TEXT NOT NULL);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL, completed_at TEXT);
+INSERT INTO orders VALUES (1,1,450000,'delivered','2026-11-01 10:15','web'),(2,2,1250000,'delivered','2026-11-01 12:40','web'),(3,3,89000,'cancelled','2026-11-02 09:05','web'),(4,1,2300000,'shipped','2026-11-02 18:30','operator:dilshod'),(5,4,156000,'paid','2026-11-03 11:00','web'),(6,5,670000,'new','2026-11-03 14:45','web'),(7,2,99000,'new','2026-11-04 07:55','web'),(8,3,3150000,'paid','2026-11-04 10:20','operator:malika'),(9,6,540000,'delivered','2026-11-04 16:10','web'),(10,7,1800000,'shipped','2026-11-05 09:30','web'),(11,6,75000,'new','2026-11-05 20:10','web'),(12,4,1120000,'paid','2026-11-05 21:45','operator:dilshod');
+INSERT INTO tasks VALUES (1,1,'check','ali','completed','2026-11-01 10:20','2026-11-01 11:00'),(2,1,'approve','vali','completed','2026-11-01 11:00','2026-11-01 11:30'),(3,4,'check','dilshod','completed','2026-11-02 18:35','2026-11-02 19:00'),(4,4,'approve','dilshod','completed','2026-11-02 19:00','2026-11-02 23:10'),(5,5,'check','malika','completed','2026-11-02 09:25','2026-11-02 10:00'),(6,5,'approve','vali','completed','2026-11-02 10:00','2026-11-03 09:00'),(7,6,'check','ali','completed','2026-11-05 10:05','2026-11-05 10:40'),(8,6,'approve',NULL,'open','2026-11-05 10:40',NULL),(9,7,'check','malika','completed','2026-11-04 16:15','2026-11-04 17:00'),(10,7,'approve','malika','completed','2026-11-04 17:00','2026-11-04 17:20'),(11,2,'check','ali','completed','2026-11-01 12:45','2026-11-01 13:00'),(12,2,'approve','dilshod','completed','2026-11-01 13:00','2026-11-01 13:40');
+    </script>
+    <script type="text/plain" class="kod">
+SELECT 'SOD' AS tur, 'PI-' || c.instance_id AS obyekt, c.assignee AS foydalanuvchi
+FROM tasks c
+JOIN tasks a ON a.instance_id = c.instance_id
+WHERE c.name = 'check' AND a.name = 'approve' AND a.assignee = c.assignee
+-- UNION ALL ...
+    </script>
+    <script type="text/plain" class="yechim">
+SELECT 'SOD' AS tur, 'PI-' || c.instance_id AS obyekt, c.assignee AS foydalanuvchi
+FROM tasks c
+JOIN tasks a ON a.instance_id = c.instance_id
+WHERE c.name = 'check' AND a.name = 'approve' AND a.assignee = c.assignee
+UNION ALL
+SELECT 'TUNGI', 'PI-' || instance_id, assignee
+FROM tasks
+WHERE name = 'approve' AND state = 'completed'
+  AND (strftime('%H', completed_at) < '09' OR strftime('%H', completed_at) >= '18')
+UNION ALL
+SELECT 'OPERATOR', 'ORD-' || id, substr(created_by, 10)
+FROM orders
+WHERE created_by LIKE 'operator:%' AND total > 1000000
+ORDER BY tur, obyekt;
+    </script></div>
+    <p><b>Tahlil:</b> dilshod bir nechta xavf belgisida takrorlanadi (o‘zi tekshirib, o‘zi tasdiqlagan, tunda tasdiqlagan, katta buyurtmalarni qo‘lda yaratgan). Bu hali firibgarlik isboti emas, lekin chuqur tekshiruv uchun aniq asos — ichki audit aynan shunday so‘rovlardan boshlanadi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"«Tushumi 1 mln dan oshgan viloyatlar» sharti qayerga yoziladi?","o":["HAVING SUM(total) > 1000000","WHERE SUM(total) > 1000000","ORDER BY SUM(total) > 1000000","GROUP BY total > 1000000"],"a":0,"e":"Agregat sharti — guruhlashdan keyin, HAVING’da."},
+   {"q":"To‘lov urinishlari bo‘lmagan hisob-fakturalarni ham ko‘rish uchun qaysi JOIN kerak?","o":["invoices LEFT JOIN payments","invoices JOIN payments","payments JOIN invoices","CROSS JOIN"],"a":0,"e":"LEFT JOIN chap jadvalning barcha qatorlarini saqlaydi."},
+   {"q":"Muvaffaqiyat foizini to‘g‘ri hisoblaydigan ifoda?","o":["100.0 * SUM(CASE WHEN status='success' THEN 1 ELSE 0 END) / COUNT(*)","SUM(status='success') / COUNT(*) * 100","COUNT(success) / 100","AVG(status)"],"a":0,"e":"CASE bilan shartli sanash va 100.0 bilan kasr bo‘lish."},
+   {"q":"Har bir buyurtma ichida oldingi hodisa vaqtini qaytaruvchi ifoda?","o":["LAG(at) OVER (PARTITION BY entity_id ORDER BY at)","MAX(at) GROUP BY entity_id","LAST(at)","PREV(at)"],"a":0,"e":"LAG — oyna funksiyasi, PARTITION BY — har bir case alohida."},
+   {"q":"Bir jarayonda check va approve’ni bitta xodim bajarganini qanday topasiz?","o":["tasks jadvalini o‘zi bilan instance_id bo‘yicha JOIN qilib, assignee’larni solishtirish","COUNT(DISTINCT assignee) = 0","ORDER BY assignee","LIMIT 1"],"a":0,"e":"Self-join — SoD auditining asosiy usuli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>SELECT so‘rovi qaysi mantiqiy tartibda bajariladi va bu nimaga ta’sir qiladi?</summary><p>FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. Shu sababli WHERE’da agregat va SELECT taxalluslari ishlatilmaydi, ORDER BY’da esa taxallus mumkin.</p></details>
+    <details class="qa"><summary>WHERE va HAVING farqini misol bilan tushuntiring.</summary><p>WHERE — qatorlar (bekor qilinganlarsiz), HAVING — guruhlar (tushumi 1 mln dan katta viloyatlar).</p></details>
+    <details class="qa"><summary>INNER JOIN va LEFT JOIN qachon ishlatiladi?</summary><p>INNER — ikki tomonda mos yozuv bor holatlar; LEFT — chap tomonning barcha yozuvlari kerak, o‘ng tomonda bo‘lmasa ham (qarzdorlar, vazifasiz nusxalar).</p></details>
+    <details class="qa"><summary>CASE qanday biznes masalalarida qo‘llanadi?</summary><p>Toifalash (S/M/L), shartli sanash (muvaffaqiyatli to‘lovlar), holat nomlarini o‘zbekchaga o‘girish, SLA darajasini belgilash.</p></details>
+    <details class="qa"><summary>Davomiylik va SLA SQLite’da qanday hisoblanadi?</summary><p><code>(julianday(end) - julianday(start)) * 24 * 60</code> — daqiqa; muddat bilan solishtirish WHERE yoki CASE’da.</p></details>
+    <details class="qa"><summary>Holatni o‘zgartiruvchi UPDATE’ni qanday xavfsiz yozish kerak?</summary><p>Aniq id va joriy holat sharti bilan, bog‘liq o‘zgarishlar bilan birga bitta tranzaksiyada, audit yozuvi bilan.</p></details>
+    <details class="qa"><summary>CTE (WITH) va oyna funksiyalarining afzalligi nimada?</summary><p>CTE murakkab so‘rovni nomlangan bosqichlarga bo‘ladi; oyna funksiyalari guruhlamasdan qo‘shni qatorlarni ko‘radi (LAG, ROW_NUMBER, RANK) — process mining va reytinglar uchun.</p></details>
+    <details class="qa"><summary>SQL ichki audit uchun qanday ishlatiladi?</summary><p>SoD buzilishlari (self-join), ish vaqtidan tashqari amallar (strftime), katta qo‘lda kiritilgan operatsiyalar, muvaffaqiyatsiz urinishlar seriyasi — UNION ALL bilan yagona hisobotga birlashtiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet-do‘kon uchun buyurtma, to‘lov va yetkazib berish jarayonlarini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida loyihaning <b>hisobot va nazorat so‘rovlari to‘plamini</b> tayyorlaysiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi do‘kon uchun bazani (kamida 6 jadval, 30+ qator test ma’lumoti) DB Browser for SQLite’da yarating.</li>
+    <li>Kamida 8 ta so‘rov yozing: 3 ta hisobot (GROUP BY/HAVING), 1 ta LEFT JOIN, 1 ta CASE, 1 ta SLA (julianday), 1 ta tranzaksiyali o‘zgartirish, 1 ta audit (self-join yoki oyna funksiyasi).</li>
+    <li>Har bir so‘rov uchun: biznes savoli, SQL, natija jadvali va 1–2 gaplik xulosa.</li>
+    <li>Eng sekin bosqichni aniqlab, uni tezlashtirish bo‘yicha 2 ta taklif bering.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Elektronika do‘koni: muddatli to‘lov (rassrochka) shartnomalari va kechikkan oylik to‘lovlar.",
+   "Kiyim-kechak do‘koni: qaytarishlar (return) ulushi va sabablari bo‘yicha hisobot.",
+   "Oziq-ovqat yetkazib berish: kuryerlar bo‘yicha o‘rtacha yetkazish vaqti va kechikishlar.",
+   "Kitob do‘koni: oldindan buyurtmalar va ombor qoldig‘i bo‘yicha avto-buyurtma.",
+   "Dorixona tarmog‘i: filiallar bo‘yicha tushum, retseptli dorilar ulushi.",
+   "Maishiy texnika: kafolat ta’miri arizalari va SLA buzilishlari.",
+   "Gul do‘koni: bayram kunlari yuklama va bekor qilingan buyurtmalar.",
+   "Sport tovarlari: aksiya (promo-kod) samaradorligi — chegirma va tushum.",
+   "Kosmetika do‘koni: sodiqlik kartasi keshbeki va takroriy xaridlar.",
+   "Bolalar tovarlari: viloyatlar bo‘yicha yetkazish narxi va muddati.",
+   "Qurilish mollari: yirik buyurtmalar uchun menejer tasdig‘i va SoD auditi.",
+   "Avtoehtiyot qismlari: yetkazib beruvchilardan kelish muddati va kechikish sabablari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>8 ta so‘rov to‘g‘ri ishlaydi va biznes savollariga javob beradi</td><td>2</td></tr>
+    <tr><td>Turli konstruksiyalar ishlatilgan (HAVING, LEFT JOIN, CASE, julianday, tranzaksiya, self-join/LAG)</td><td>1</td></tr>
+    <tr><td>Holatni o‘zgartirish xavfsiz (holat sharti, tranzaksiya, audit)</td><td>1</td></tr>
+    <tr><td>Natijalar tahlili va tor joy bo‘yicha takliflar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Mantiqiy tartib</b>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.</div>
+    <div><b>Hisobotlar</b>GROUP BY + agregatlar; guruh sharti — HAVING.</div>
+    <div><b>Yo‘qlarni topish</b>LEFT JOIN + COUNT(o‘ng.id) yoki IS NULL.</div>
+    <div><b>CASE</b>Toifalash va shartli sanash; foiz — 100.0 bilan.</div>
+    <div><b>Vaqt</b>julianday bilan davomiylik va SLA; sanalar faqat ISO formatda.</div>
+    <div><b>O‘zgartirish</b>Holat sharti + tranzaksiya + audit.</div>
+    <div><b>Audit va mining</b>Self-join (SoD), strftime (tungi amallar), LAG va CTE (tor joylar).</div>
+  </div>
+</section>

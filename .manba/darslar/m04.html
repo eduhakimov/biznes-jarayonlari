@@ -1,0 +1,667 @@
+<!--meta
+{
+  "lead": "Uzum Market’da bitta buyurtma ortida platforma, ombor, kuryer va to‘lov tizimi turadi. Ularning hammasi bir xil tushunadigan «jarayon tili» bormi? Bor — bu <b>BPMN</b>. Bu darsda BPMN qanday paydo bo‘lgani, uning asosiy belgilari, diagramma turlari va real jarayonni BPMN’da to‘g‘ri «gapirtirish» qoidalarini o‘rganasiz. Diagrammadagi <b>tokenni</b> o‘zingiz yurgizasiz, belgilarni tezlikda taniysiz va buzilgan diagrammani tuzatasiz.",
+  "goals": [
+    "BPMN nima ekanini, uni kim va qachon standartlashtirganini hamda 1.x va 2.0 versiyalarining farqini tushuntira olasiz",
+    "BPMN elementlarining 5 ta asosiy toifasini (oqim obyektlari, ma’lumotlar, bog‘lovchi obyektlar, suzish yo‘laklari, artefaktlar) farqlay olasiz",
+    "hodisa, faoliyat va shlyuz belgilarini ko‘rib tanib, ularning ma’nosini ayta olasiz",
+    "jarayon, hamkorlik, xoreografiya va suhbat diagrammalarini qaysi vaziyatda qo‘llashni tanlay olasiz",
+    "token tushunchasi yordamida diagramma qanday «bajarilishini» kuzata olasiz",
+    "real biznes jarayonini nomlash qoidalariga rioya qilib BPMN’da ifodalay va tipik xatolarni topa olasiz"
+  ],
+  "z": "Jarayonlarning umumiy tili",
+  "pyto": "BPMN — bu rasm chizish emas, <b>aniq qoidali til</b>. Har bir belgining shakli (doira, to‘rtburchak, romb), chegarasi (ingichka, qalin, ikki chiziqli) va ichidagi belgisi ma’no tashiydi. Shakl — <b>nima</b> ekanini, chegara — <b>qachon</b>ligini, ichki belgi — <b>qanday</b>ligini aytadi."
+}
+-->
+<div class="hook"><b class="q">Nega bank, Uzum va my.gov.uz jarayonlarini bir xil «chizish» kerak?</b><p>Tasavvur qiling: bank kredit bo‘limi o‘z jarayonini Word’da 12 sahifa matn bilan, IT bo‘limi esa kod ichidagi <code>if</code>lar bilan, auditor Excel jadvali bilan tasvirlaydi. Bitta o‘zgarish kiritilsa, uchala «haqiqat» ham bir-biridan uzoqlashadi. <b>BPMN</b> (Business Process Model and Notation) aynan shu muammoni hal qiladi: biznes tahlilchi chizgan diagrammani menejer ham, dasturchi ham, xavfsizlik auditori ham bir xil o‘qiydi, BPMN 2.0 da esa uni maxsus dvigatel hatto <b>bajarib</b> ham beradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"BPMN","d":"Business Process Model and Notation — biznes jarayonlarini grafik ko‘rinishda modellashtirish uchun OMG standarti. Amaldagi versiyasi — BPMN 2.0.2, xalqaro standart sifatida ISO/IEC 19510."},
+   {"t":"OMG","d":"Object Management Group — UML, BPMN, DMN, CMMN kabi standartlarni ishlab chiquvchi xalqaro notijorat konsorsium."},
+   {"t":"Oqim obyekti (Flow Object)","d":"Jarayon xatti-harakatini belgilovchi asosiy elementlar: hodisa, faoliyat va shlyuz."},
+   {"t":"Hodisa (Event)","d":"Jarayonda «sodir bo‘ladigan» narsa: boshlanish, oraliq holat yoki yakun. Doira bilan belgilanadi."},
+   {"t":"Faoliyat (Activity)","d":"Bajariladigan ish: vazifa (task) yoki kichik jarayon (sub-process). Burchaklari yumaloq to‘rtburchak."},
+   {"t":"Shlyuz (Gateway)","d":"Oqimni tarmoqlash va birlashtirishni boshqaruvchi element. Romb shaklida; ichki belgisi turini bildiradi."},
+   {"t":"Ketma-ketlik oqimi (Sequence Flow)","d":"Bir hovuz ichidagi elementlar bajarilish tartibini ko‘rsatuvchi yaxlit chiziqli strelka."},
+   {"t":"Xabar oqimi (Message Flow)","d":"Ikki ishtirokchi (hovuz) orasidagi xabar almashinuvi. Shtrix chiziq, boshida bo‘sh doira, oxirida bo‘sh uchburchak."},
+   {"t":"Hovuz va yo‘lak (Pool, Lane)","d":"Hovuz — jarayon ishtirokchisi (tashkilot, tizim). Yo‘lak — hovuz ichidagi rol yoki bo‘lim."},
+   {"t":"Token","d":"Jarayon bo‘ylab «yuruvchi» xayoliy belgi. Diagramma semantikasi tokenning qaysi elementdan qanday o‘tishi orqali tushuntiriladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMN va uning tarixi" data-sub="4.1-mavzu">
+  <h2>BPMN tushunchasi va rivojlanish tarixi</h2>
+  <p class="lead-p">Oldingi ma’ruzada modellashtirish standartlarini (UML, IDEF0, EPC, BPMN) solishtirgan edik. Bugun ulardan eng ommaviysi — BPMN bilan chuqur tanishamiz.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>BPMN</strong> (Business Process Model and Notation — biznes jarayonlari modeli va notatsiyasi) — biznes jarayonlarini <b>grafik diagramma</b> ko‘rinishida tasvirlash uchun standartlashtirilgan belgilar tizimi, ularning ma’nosi (semantikasi) va XML ko‘rinishidagi almashinuv formati. Uni OMG konsorsiumi qo‘llab-quvvatlaydi.</p></div>
+  <p>BPMN’ning asosiy g‘oyasi — <b>biznes va IT o‘rtasidagi ko‘prik</b>. Standartning o‘zida maqsad shunday qo‘yilgan: notatsiya jarayonni boshlang‘ich eskizini chizadigan biznes-tahlilchidan tortib, uni texnik amalga oshiruvchi dasturchi va keyin kuzatib boruvchi menejergacha <b>barcha manfaatdor tomonlarga tushunarli</b> bo‘lishi kerak.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Biznes uchun</h4><p>Jarayonni matnsiz, bir varaqda ko‘rish: kim, nima, qaysi tartibda, qanday qaror bilan.</p></div>
+    <div class="feature"><div class="ic">:ik-kod:</div><h4>IT uchun</h4><p>BPMN 2.0 XML — Camunda, Flowable, jBPM kabi dvigatellar uni to‘g‘ridan-to‘g‘ri bajaradi.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Xavfsizlik va audit uchun</h4><p>Kim qaysi qadamni bajarishi (rollar), qayerda tasdiqlash borligi, qaysi ma’lumot qayerga oqishi ko‘rinib turadi.</p></div>
+  </div>
+
+  <h3>Rivojlanish tarixi</h3>
+  <div class="timeline">
+    <div class="tl"><span class="yr">2004 · may</span><h4>BPMN 1.0 — BPMI tashabbusi</h4><p>Business Process Management Initiative (BPMI) konsorsiumi birinchi versiyani e’lon qildi. Asosiy muallif — IBM vakili Stiven Uayt (Stephen A. White). Maqsad: barcha uchun yagona jarayon notatsiyasi.</p></div>
+    <div class="tl"><span class="yr">2005</span><h4>BPMI va OMG birlashdi</h4><p>BPMI OMG tarkibiga qo‘shildi, BPMN rivoji OMG qo‘liga o‘tdi.</p></div>
+    <div class="tl"><span class="yr">2006</span><h4>OMG standarti</h4><p>OMG BPMN 1.0 ni rasmiy standart sifatida qabul qildi.</p></div>
+    <div class="tl"><span class="yr">2008 · 2009</span><h4>BPMN 1.1 va 1.2</h4><p>Belgilarga aniqliklar kiritildi (masalan, signal hodisasi qo‘shildi), lekin standart hali faqat «chizish tili» edi — bajarish semantikasi va XML formati yo‘q.</p></div>
+    <div class="tl"><span class="yr">2011 · yanvar</span><h4>BPMN 2.0 — katta burilish</h4><p>Nomi <b>Business Process Modeling Notation</b>dan <b>Business Process Model and Notation</b>ga o‘zgardi. Qo‘shildi: metamodel, XML almashinuv formati, bajarish semantikasi, xoreografiya va suhbat diagrammalari, yangi hodisa turlari (masalan, eskalatsiya, to‘xtatmaydigan hodisalar).</p></div>
+    <div class="tl"><span class="yr">2013</span><h4>ISO/IEC 19510 va BPMN 2.0.2</h4><p>BPMN xalqaro standart ISO/IEC 19510:2013 sifatida qabul qilindi; shu yil oxirida OMG 2.0.2 tahririni chiqardi. Bugungi modellashtirish vositalarining deyarli hammasi aynan BPMN 2.0.x ni qo‘llaydi.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">4.1-jadval. BPMN 1.x va BPMN 2.0 farqi</div>
+  <table><thead><tr><th>Jihat</th><th>BPMN 1.x</th><th>BPMN 2.0</th></tr></thead><tbody>
+    <tr><td>Nomi</td><td>Business Process <b>Modeling</b> Notation</td><td>Business Process <b>Model and</b> Notation</td></tr>
+    <tr><td>Maqsad</td><td>Asosan grafik notatsiya (chizish)</td><td>Notatsiya + metamodel + bajarish semantikasi</td></tr>
+    <tr><td>Fayl formati</td><td>Standart format yo‘q (vositalar o‘zicha saqlardi)</td><td>Standart XML (<code>.bpmn</code>), XSD sxemasi, diagramma koordinatalari (BPMN DI)</td></tr>
+    <tr><td>Diagramma turlari</td><td>Jarayon va hamkorlik</td><td>+ xoreografiya va suhbat diagrammalari</td></tr>
+    <tr><td>Hodisalar</td><td>Asosiy turlar</td><td>+ eskalatsiya, to‘xtatmaydigan (non-interrupting) chegara hodisalari, hodisa kichik jarayonlari</td></tr>
+    <tr><td>Bajarish</td><td>Boshqa tilga (BPEL) o‘girish kerak edi</td><td>BPMS dvigateli modelni to‘g‘ridan-to‘g‘ri bajaradi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>OMG’da BPMN’ning ikki «qarindoshi» bor: <b>DMN</b> (Decision Model and Notation) — qarorlar jadvallari uchun (masalan, «kredit skoringi qoidalari») va <b>CMMN</b> (Case Management Model and Notation) — tartibi oldindan aniq bo‘lmagan «ish yuritish» holatlari uchun. Uchalasini birga «Triple Crown» deb atashadi. Kredit arizasi jarayoni — BPMN’da, «kredit berilsinmi?» qoidalari — DMN jadvalida yoziladi.</p></div>
+  <div class="callout warn"><span class="ct">BPMN nima emas?</span><p>BPMN tashkiliy tuzilma (org-chart), ma’lumotlar modeli (ER-diagramma), strategiya yoki dastur sinflarini chizish uchun mo‘ljallanmagan. Ularni BPMN’ga «tiqishtirish» — eng ko‘p uchraydigan xatolardan biri. Ma’lumotlar — 10-ma’ruzada ER-model bilan, tizim tuzilmasi — UML bilan (3-laboratoriya) ifodalanadi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"BPMN’ni dastlab OMG emas, BPMI konsorsiumi ishlab chiqqan.","a":true,"e":"BPMN 1.0 (2004) BPMI tomonidan e’lon qilingan, 2005-yilda BPMI OMG bilan birlashgan."},
+   {"s":"BPMN 1.2 da diagrammani XML faylga saqlashning standart formati bor edi.","a":false,"e":"Standart XML almashinuv formati va metamodel BPMN 2.0 bilan paydo bo‘lgan."},
+   {"s":"BPMN 2.0 dagi «Model and Notation» nomi standart endi faqat chizish emas, balki model semantikasini ham belgilashini bildiradi.","a":true,"e":"2.0 da metamodel va bajarish semantikasi qo‘shilgan, shuning uchun nom ham o‘zgargan."},
+   {"s":"Kredit skoringi qoidalari jadvalini chizish uchun BPMN eng to‘g‘ri tanlov.","a":false,"e":"Qaror jadvallari uchun OMG’ning DMN standarti mo‘ljallangan; BPMN’da esa «Qoidani qo‘llash» (business rule) vazifasi DMN jadvaliga murojaat qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Notatsiya elementlari" data-sub="4.2-mavzu">
+  <h2>BPMN notatsiyasining asosiy elementlari</h2>
+  <p class="lead-p">BPMN 2.0 da yuzdan ortiq belgi bor, lekin ularning hammasi <b>beshta toifaga</b> bo‘linadi. Kundalik diagrammalarning 80–90 foizi esa 10–12 ta asosiy belgidan tuziladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 900 250" role="img" aria-label="BPMN elementlarining beshta toifasi">
+      <style>
+        .m04c-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6}
+        .m04c-t{fill:var(--text);font:600 13px var(--f-body);text-anchor:middle}
+        .m04c-m{fill:var(--muted);font:12px var(--f-body);text-anchor:middle}
+        .m04c-h{fill:var(--accent);font:700 14px var(--f-display);text-anchor:middle}
+        .m04c-l{fill:none;stroke:var(--text);stroke-width:1.6}
+        .m04c-box{fill:none;stroke:var(--line-2);stroke-dasharray:4 4}
+      </style>
+      <defs><marker id="m04c-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+      <marker id="m04c-hol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker></defs>
+      <rect class="m04c-box" x="6" y="6" width="300" height="236" rx="14"/>
+      <text class="m04c-h" x="156" y="30">1. Oqim obyektlari</text>
+      <circle class="m04c-s" cx="52" cy="80" r="17"/><text class="m04c-m" x="52" y="118">Hodisa</text>
+      <rect class="m04c-s" x="100" y="58" width="96" height="46" rx="9"/><text class="m04c-m" x="148" y="118">Faoliyat</text>
+      <path class="m04c-s" d="M255 58 L277 80 L255 102 L233 80Z"/><text class="m04c-m" x="255" y="118">Shlyuz</text>
+      <text class="m04c-m" x="156" y="160">Jarayon xatti-harakatini belgilaydi:</text>
+      <text class="m04c-m" x="156" y="178">nima sodir bo‘ladi, nima qilinadi,</text>
+      <text class="m04c-m" x="156" y="196">oqim qanday tarmoqlanadi</text>
+      <rect class="m04c-box" x="316" y="6" width="190" height="236" rx="14"/>
+      <text class="m04c-h" x="411" y="30">2. Ma’lumotlar</text>
+      <path class="m04c-s" d="M346 56 h22 l10 10 v38 h-32z"/><text class="m04c-m" x="362" y="124">Ma’lumot</text><text class="m04c-m" x="362" y="139">obyekti</text>
+      <path class="m04c-s" d="M420 64 a26 8 0 0 1 52 0 v34 a26 8 0 0 1 -52 0z"/><path class="m04c-l" d="M420 64 a26 8 0 0 0 52 0"/><text class="m04c-m" x="446" y="124">Ma’lumotlar</text><text class="m04c-m" x="446" y="139">ombori</text>
+      <text class="m04c-m" x="411" y="180">Hujjat, forma, baza:</text><text class="m04c-m" x="411" y="198">jarayonga nima kiradi/chiqadi</text>
+      <rect class="m04c-box" x="516" y="6" width="190" height="236" rx="14"/>
+      <text class="m04c-h" x="611" y="30">3. Bog‘lovchilar</text>
+      <line class="m04c-l" x1="540" y1="62" x2="680" y2="62" marker-end="url(#m04c-ar)"/><text class="m04c-m" x="611" y="80">ketma-ketlik oqimi</text>
+      <line class="m04c-l" x1="546" y1="110" x2="680" y2="110" stroke-dasharray="7 5" marker-end="url(#m04c-hol)"/><circle cx="542" cy="110" r="4" fill="var(--bg)" stroke="var(--text)"/><text class="m04c-m" x="611" y="128">xabar oqimi</text>
+      <line class="m04c-l" x1="540" y1="158" x2="682" y2="158" stroke-dasharray="2 4"/><text class="m04c-m" x="611" y="176">assotsiatsiya</text>
+      <rect class="m04c-box" x="716" y="6" width="178" height="236" rx="14"/>
+      <text class="m04c-h" x="805" y="30">4. Yo‘laklar · 5. Artefakt</text>
+      <rect class="m04c-s" x="736" y="48" width="140" height="72"/><line class="m04c-l" x1="756" y1="48" x2="756" y2="120"/><line class="m04c-l" x1="756" y1="84" x2="876" y2="84"/>
+      <text class="m04c-m" x="815" y="136">hovuz va yo‘laklar</text>
+      <path class="m04c-l" d="M752 160 h-10 v40 h10"/><text class="m04c-m" x="790" y="184">matnli izoh</text>
+      <rect x="828" y="160" width="52" height="40" rx="8" fill="none" stroke="var(--text)" stroke-dasharray="8 3 2 3"/><text class="m04c-m" x="854" y="220">guruh</text>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> BPMN 2.0 elementlarining beshta toifasi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">4.2-jadval. Toifalar va ularning tarkibi</div>
+  <table><thead><tr><th>Toifa</th><th>Elementlar</th><th>Uzum Market misolida</th></tr></thead><tbody>
+    <tr><td><b>Oqim obyektlari</b> (Flow Objects)</td><td>hodisalar, faoliyatlar, shlyuzlar</td><td>«Buyurtma keldi», «Mahsulotni yig‘ish», «Mahsulot bormi?»</td></tr>
+    <tr><td><b>Ma’lumotlar</b> (Data)</td><td>ma’lumot obyekti, ma’lumot kirishi/chiqishi, ma’lumotlar ombori</td><td>«Buyurtma» hujjati, «Ombor qoldiqlari» bazasi</td></tr>
+    <tr><td><b>Bog‘lovchi obyektlar</b> (Connecting Objects)</td><td>ketma-ketlik oqimi, xabar oqimi, assotsiatsiya, ma’lumot assotsiatsiyasi</td><td>Platforma → ombor tartibi; Uzum → mijozga SMS</td></tr>
+    <tr><td><b>Suzish yo‘laklari</b> (Swimlanes)</td><td>hovuz (pool), yo‘lak (lane)</td><td>Hovuz: «Uzum Market»; yo‘laklar: «Savdo platformasi», «Ombor»</td></tr>
+    <tr><td><b>Artefaktlar</b> (Artifacts)</td><td>matnli izoh, guruh</td><td>«SLA: 2 soat ichida» izohi</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: Uzum Market buyurtmasi — elementlarni bosing, tokenni yurgizing</h3>
+  <p>Quyidagi diagramma — haqiqiy BPMN 2.0 belgilarida chizilgan buyurtma jarayoni. <b>Istalgan elementni bosing</b> — uning toifasi, inglizcha nomi va ma’nosi chiqadi. Keyin ombor holatini tanlab <b>«Tokenni yurgizish»</b>ni bosing: to‘q sariq doira (token) jarayon bo‘ylab yuradi, o‘ng tomonda esa har bir qadam <b>audit jurnaliga</b> yoziladi — xuddi haqiqiy BPMS’dagi kabi.</p>
+
+  <div class="card" id="m04-ex">
+    <style>
+      #m04-ex svg{width:100%;height:auto;display:block}
+      #m04-ex .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6;transition:.2s}
+      #m04-ex .pl{fill:transparent;stroke:var(--text);stroke-width:1.4}
+      #m04-ex .band{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+      #m04-ex .t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-ex .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-ex .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #m04-ex .msg{fill:none;stroke:var(--text);stroke-width:1.4;stroke-dasharray:7 5}
+      #m04-ex .as{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:2 4}
+      #m04-ex [data-k]{cursor:pointer}
+      #m04-ex [data-k]:hover .s,#m04-ex [data-k]:hover .pl,#m04-ex [data-k]:hover .band{stroke:var(--accent);stroke-width:2.6}
+      #m04-ex .sel .s,#m04-ex .sel .pl{stroke:var(--accent-2)!important;stroke-width:3!important}
+      #m04-ex .act .s{fill:rgba(var(--accent-rgb),.28)}
+      #m04-ex .m04-row{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:12px}
+      @media (max-width:760px){#m04-ex .m04-row{grid-template-columns:1fr}}
+      #m04-ex .m04-info,#m04-ex .m04-log{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:120px}
+      #m04-ex .m04-info b{color:var(--accent)}
+      #m04-ex .m04-info small{display:block;color:var(--muted);font-family:var(--f-mono);margin:2px 0 6px}
+      #m04-ex .m04-log{font:12px/1.55 var(--f-mono);max-height:210px;overflow:auto;white-space:pre-wrap}
+      #m04-ex .tok{fill:var(--accent-2);stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px rgba(251,146,60,.9))}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Uzum Market: buyurtmani bajarish jarayoni</h4>
+    <svg viewBox="0 0 900 400" role="img" aria-label="Uzum Market buyurtma jarayoni BPMN diagrammasi">
+      <defs>
+        <marker id="m04-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+        <marker id="m04-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+        <marker id="m04-ci" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><circle cx="5" cy="5" r="4" fill="var(--bg)" stroke="var(--text)"/></marker>
+      </defs>
+      <g data-k="poolMijoz"><rect class="pl" x="20" y="12" width="860" height="52"/><text class="t" x="450" y="43" style="font-size:14px">Mijoz (Uzum ilovasi)</text></g>
+      <g data-k="poolUzum"><rect class="pl" x="20" y="84" width="860" height="300"/><rect class="band" x="20" y="84" width="28" height="300"/><text class="t" transform="translate(39 234) rotate(-90)" style="font-size:13px">Uzum Market</text></g>
+      <g data-k="lane1"><rect class="pl" x="48" y="84" width="832" height="150"/><rect class="band" x="48" y="84" width="24" height="150"/><text class="t" transform="translate(64 159) rotate(-90)">Savdo platformasi</text></g>
+      <g data-k="lane2"><rect class="pl" x="48" y="234" width="832" height="150"/><rect class="band" x="48" y="234" width="24" height="150"/><text class="t" transform="translate(64 309) rotate(-90)">Ombor</text></g>
+      <!-- flows -->
+      <line class="msg" x1="110" y1="64" x2="110" y2="131" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="ln" x1="127" y1="150" x2="148" y2="150" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="260" y1="150" x2="298" y2="150" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="344" y1="150" x2="398" y2="150" marker-end="url(#m04-ar)"/><text class="tm" x="368" y="142">Yo‘q</text>
+      <line class="ln" x1="510" y1="150" x2="551" y2="150" marker-end="url(#m04-ar)"/>
+      <path class="ln" d="M322 172 V309 H378" marker-end="url(#m04-ar)"/><text class="tm" x="336" y="200">Ha</text>
+      <line class="ln" x1="490" y1="309" x2="528" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="640" y1="309" x2="678" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="ln" x1="790" y1="309" x2="821" y2="309" marker-end="url(#m04-ar)"/>
+      <line class="msg" x1="455" y1="122" x2="455" y2="66" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="msg" x1="840" y1="290" x2="840" y2="66" marker-start="url(#m04-ci)" marker-end="url(#m04-ho)"/>
+      <line class="as" x1="186" y1="190" x2="196" y2="178"/>
+      <line class="as" x1="246" y1="190" x2="236" y2="178"/>
+      <line class="as" x1="575" y1="272" x2="585" y2="281"/>
+      <!-- nodes -->
+      <g data-k="start"><circle class="s" cx="110" cy="150" r="17"/><path d="M101 144h18v12h-18zM101 144l9 7 9-7" fill="none" stroke="var(--text)" stroke-width="1.3"/><text class="tm" x="110" y="186">Buyurtma</text><text class="tm" x="110" y="199">keldi</text></g>
+      <g data-k="t1"><rect class="s" x="150" y="122" width="110" height="56" rx="10"/><text class="t" x="205" y="146">Buyurtmani</text><text class="t" x="205" y="162">tekshirish</text></g>
+      <g data-k="data"><path class="s" d="M168 190h20l8 8v30h-28z"/><text class="tm" x="160" y="226" style="text-anchor:end">Buyurtma</text></g>
+      <g data-k="store"><path class="s" d="M230 196a18 6 0 0 1 36 0v24a18 6 0 0 1-36 0z"/><path d="M230 196a18 6 0 0 0 36 0" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="296" y="216">Ombor</text><text class="tm" x="296" y="229">qoldiqlari</text></g>
+      <g data-k="gw"><path class="s" d="M322 128L344 150L322 172L300 150Z"/><path d="M314 142l16 16M330 142l-16 16" stroke="var(--text)" stroke-width="2.4"/><text class="tm" x="322" y="116">Mahsulot bormi?</text></g>
+      <g data-k="t2"><rect class="s" x="400" y="122" width="110" height="56" rx="10"/><path d="M406 128h14v10h-14z" fill="var(--text)"/><path d="M406 128l7 6 7-6" fill="none" stroke="var(--bg-2)" stroke-width="1.2"/><text class="t" x="455" y="154">Rad xabarini</text><text class="t" x="455" y="170">yuborish</text></g>
+      <g data-k="end2"><circle class="s" cx="570" cy="150" r="17" style="stroke-width:4"/><text class="tm" x="570" y="186">Buyurtma</text><text class="tm" x="570" y="199">bekor qilindi</text></g>
+      <g data-k="t3"><rect class="s" x="380" y="281" width="110" height="56" rx="10"/><text class="t" x="435" y="305">Mahsulotni</text><text class="t" x="435" y="321">yig‘ish</text></g>
+      <g data-k="t4"><rect class="s" x="530" y="281" width="110" height="56" rx="10"/><text class="t" x="585" y="313">Qadoqlash</text></g>
+      <g data-k="note"><path d="M556 244h-8v28h8" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="560" y="262" style="text-anchor:start">SLA: 2 soat ichida</text><rect x="544" y="242" width="120" height="32" fill="transparent"/></g>
+      <g data-k="t5"><rect class="s" x="680" y="281" width="110" height="56" rx="10"/><text class="t" x="735" y="305">Kuryerga</text><text class="t" x="735" y="321">topshirish</text></g>
+      <g data-k="end1"><circle class="s" cx="840" cy="309" r="17" style="stroke-width:4"/><path d="M831 303h18v12h-18z" fill="var(--text)"/><path d="M831 303l9 7 9-7" fill="none" stroke="var(--bg-2)" stroke-width="1.2"/><text class="tm" x="840" y="345">Buyurtma</text><text class="tm" x="840" y="358">jo‘natildi</text></g>
+      <circle class="tok" r="9" cx="-30" cy="-30"/>
+    </svg>
+    <div class="row" style="margin-top:10px">
+      <span>Omborda mahsulot:</span>
+      <div class="seg m04-stock"><button type="button" class="on" data-v="1">bor</button><button type="button" data-v="0">yo‘q</button></div>
+      <button class="btn sm primary m04-run" type="button">:ik-ijro: Tokenni yurgizish</button>
+      <span class="chip m04-cnt">O‘rganilgan elementlar: <b>0 / 16</b></span>
+    </div>
+    <div class="m04-row">
+      <div class="m04-info"><b>Elementni tanlang</b><p style="margin:.3em 0 0">Diagrammadagi istalgan belgini bosing.</p></div>
+      <div class="m04-log">audit jurnali bo‘sh — tokenni yurgizing</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-ex'); if(!w) return;
+    var INFO={
+      poolMijoz:['Hovuz (Pool) — «qora quti»','Suzish yo‘laklari · Participant','Mijoz — alohida ishtirokchi. Uning ichki jarayoni bizni qiziqtirmaydi, shuning uchun hovuz bo‘sh («qora quti»). U bilan faqat <b>xabar oqimlari</b> orqali muloqot qilinadi.'],
+      poolUzum:['Hovuz (Pool)','Suzish yo‘laklari · Participant','Jarayon egasi — Uzum Market. Hovuz chegarasi — tashkilot chegarasi: ketma-ketlik oqimi undan <b>tashqariga chiqa olmaydi</b>.'],
+      lane1:['Yo‘lak (Lane)','Suzish yo‘laklari · Lane','Hovuz ichidagi rol yoki bo‘lim — «Savdo platformasi». Yo‘lakdagi vazifalarni shu rol bajaradi. Xavfsizlikda yo‘laklar <b>kirish huquqlari</b> (kim nima qila oladi) bilan bevosita bog‘lanadi.'],
+      lane2:['Yo‘lak (Lane)','Suzish yo‘laklari · Lane','«Ombor» bo‘limi. Ombor xodimi buyurtmani tekshira olmaydi, savdo platformasi esa mahsulotni yig‘maydi — vazifalar taqsimoti diagrammada ko‘rinib turadi.'],
+      start:['Xabar boshlang‘ich hodisasi','Oqim obyekti · Message Start Event','Ingichka chegarali doira — <b>boshlanish</b>. Ichidagi konvert — jarayonni <b>xabar</b> (mijoz buyurtmasi) ishga tushiradi. Boshlang‘ich hodisaga ketma-ketlik oqimi kirmaydi.'],
+      t1:['Vazifa (Task)','Oqim obyekti · Task','Bo‘linmaydigan ish birligi. Nomi «fe’l + ot»: <b>Buyurtmani tekshirish</b>. Ma’lumotlar omboridan qoldiqlarni o‘qiydi.'],
+      data:['Ma’lumot obyekti','Ma’lumotlar · Data Object','Jarayon davomida yaratiladigan yoki ishlatiladigan axborot — «Buyurtma» hujjati. Vazifaga nuqtali chiziq (ma’lumot assotsiatsiyasi) bilan bog‘langan.'],
+      store:['Ma’lumotlar ombori','Ma’lumotlar · Data Store','Jarayon tugagandan keyin ham saqlanib qoladigan ma’lumot — ombor qoldiqlari bazasi. Masalan, PostgreSQL jadvali.'],
+      gw:['Istisno qiluvchi shlyuz (XOR)','Oqim obyekti · Exclusive Gateway','Romb ichida «X» — chiquvchi yo‘llardan <b>faqat bittasi</b> tanlanadi. Shlyuz nomi — savol, chiquvchi oqimlar — javoblar («Ha», «Yo‘q»). Shlyuz o‘zi qaror qabul qilmaydi: qaror oldingi vazifada qilingan, shlyuz faqat yo‘naltiradi.'],
+      t2:['Yuborish vazifasi (Send Task)','Oqim obyekti · Send Task','Burchakdagi to‘ldirilgan konvert — vazifa tashqi ishtirokchiga <b>xabar yuboradi</b>. Shuning uchun undan mijoz hovuziga xabar oqimi chiqqan.'],
+      end2:['Yakuniy hodisa','Oqim obyekti · End Event','Qalin chegarali doira — jarayonning shu yo‘li tugadi. Natija nomi: «Buyurtma bekor qilindi».'],
+      t3:['Vazifa (Task)','Oqim obyekti · Task','Ombor yo‘lagidagi vazifa: mahsulotni javondan yig‘ish. Korzinka yoki Uzum omborlarida bu qadam skaner bilan tasdiqlanadi.'],
+      t4:['Vazifa (Task)','Oqim obyekti · Task','Qadoqlash. Unga matnli izoh (SLA) bog‘langan.'],
+      note:['Matnli izoh (Text Annotation)','Artefakt · Text Annotation','Diagramma o‘quvchisi uchun qo‘shimcha ma’lumot. Jarayon bajarilishiga ta’sir qilmaydi. Assotsiatsiya (nuqtali chiziq) bilan bog‘lanadi.'],
+      t5:['Vazifa (Task)','Oqim obyekti · Task','Buyurtmani kuryerga (masalan, Yandex Go yoki Uzum kuryeri) topshirish.'],
+      end1:['Xabar yakuniy hodisasi','Oqim obyekti · Message End Event','Qalin doira ichida <b>to‘ldirilgan</b> konvert — jarayon tugashi bilan xabar yuboriladi: mijozga «Buyurtmangiz yo‘lda» bildirishnomasi. To‘ldirilgan belgi = yuboradi (throw), bo‘sh belgi = kutadi (catch).']
+    };
+    var seen={}, cnt=w.querySelector('.m04-cnt b'), info=w.querySelector('.m04-info');
+    function pick(k,g){
+      w.querySelectorAll('[data-k]').forEach(function(x){x.classList.remove('sel');}); if(g) g.classList.add('sel');
+      var d=INFO[k]; info.innerHTML='<b>'+d[0]+'</b><small>'+d[1]+'</small><p style="margin:0">'+d[2]+'</p>';
+      if(!seen[k]){seen[k]=1; cnt.textContent=Object.keys(seen).length+' / 16';}
+    }
+    w.querySelectorAll('[data-k]').forEach(function(g){ g.addEventListener('click',function(e){ e.stopPropagation(); pick(g.getAttribute('data-k'),g); }); });
+    var stock=1; w.querySelectorAll('.m04-stock button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m04-stock button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); stock=+b.dataset.v; }); });
+    var tok=w.querySelector('.tok'), log=w.querySelector('.m04-log'), busy=false;
+    var LANE={start:'Savdo platformasi',t1:'Savdo platformasi',gw:'Savdo platformasi',t2:'Savdo platformasi',end2:'Savdo platformasi',t3:'Ombor',t4:'Ombor',t5:'Ombor',end1:'Ombor'};
+    var NAME={start:'Buyurtma keldi',t1:'Buyurtmani tekshirish',gw:'Mahsulot bormi?',t2:'Rad xabarini yuborish',end2:'Buyurtma bekor qilindi',t3:'Mahsulotni yig‘ish',t4:'Qadoqlash',t5:'Kuryerga topshirish',end1:'Buyurtma jo‘natildi'};
+    var P={start:[110,150],t1:[205,150],gw:[322,150],t2:[455,150],end2:[570,150],t3:[435,309],t4:[585,309],t5:[735,309],end1:[840,309]};
+    function mv(a,b,ms,cb){ var t0=Date.now(); function f(){ var k=Math.min(1,(Date.now()-t0)/ms); tok.setAttribute('cx',a[0]+(b[0]-a[0])*k); tok.setAttribute('cy',a[1]+(b[1]-a[1])*k); if(k<1) setTimeout(f,16); else cb(); } f(); }
+    function hi(k,on){ var g=w.querySelector('[data-k="'+k+'"]'); if(g) g.classList.toggle('act',on); }
+    var clock=0;
+    function stamp(){ clock+=Math.floor(3+Math.random()*9); var m=clock%60, h=10+Math.floor(clock/60); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+    function run(path,i){
+      if(i>=path.length){ busy=false; tok.setAttribute('cx',-30); log.textContent+='\n✓ Token yakuniy hodisaga yetdi — jarayon nusxasi (instance) tugadi.'; return; }
+      var cur=path[i], pt=P[cur.k||cur];
+      var k=cur.k||cur; hi(k,true);
+      log.textContent+='\n['+stamp()+'] '+(k.charAt(0)==='e'&&k.indexOf('end')===0?'YAKUN  ':k==='start'?'BOSHL. ':k==='gw'?'SHLYUZ ':'VAZIFA ')+NAME[k]+'  · rol: '+LANE[k]+(k==='gw'?'  → '+(stock?'Ha':'Yo‘q'):'');
+      log.scrollTop=log.scrollHeight;
+      setTimeout(function(){ hi(k,false); var nx=path[i+1]; if(!nx){ run(path,i+1); return; }
+        var nk=nx.k||nx, via=nx.via; var go=function(){ mv(via||pt,P[nk],500,function(){ run(path,i+1); }); };
+        if(via){ mv(pt,via,350,go); } else go(); },650);
+    }
+    w.querySelector('.m04-run').addEventListener('click',function(){
+      if(busy) return; busy=true; clock=0; log.textContent='Jarayon nusxasi #'+(1000+Math.floor(Math.random()*9000))+' ishga tushdi. Ombor: '+(stock?'mahsulot bor':'mahsulot yo‘q');
+      tok.setAttribute('cx',110); tok.setAttribute('cy',150);
+      var path=stock?['start','t1','gw',{k:'t3',via:[322,309]},'t4','t5','end1']:['start','t1','gw','t2','end2'];
+      run(path,0);
+    });
+  })();
+  </script>
+
+  <h3>Hodisa, faoliyat, shlyuz: uchta asosiy belgi</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Hodisa — doira</h4><p style="margin:0">Chegarasi turini bildiradi: <b>ingichka</b> — boshlang‘ich, <b>ikki chiziqli</b> — oraliq, <b>qalin</b> — yakuniy. Ichidagi belgi — sabab (trigger): konvert, soat, chaqmoq… Batafsil — keyingi ma’ruzada.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Faoliyat — yumaloq to‘rtburchak</h4><p style="margin:0"><b>Vazifa</b> (task) — bo‘linmaydigan ish. <b>Kichik jarayon</b> (sub-process) — ichida o‘z diagrammasi bor ish, yig‘ilgan holda pastida <b>[+]</b> belgisi turadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Shlyuz — romb</h4><p style="margin:0"><b>X</b> — faqat bitta yo‘l (XOR), <b>+</b> — barcha yo‘llar parallel (AND), <b>O</b> — bir yoki bir nechta yo‘l (OR), ichida beshburchakli ikki doira — hodisaga asoslangan.</p></div>
+  </div>
+  <div class="callout tip"><span class="ct">Eslab qolish usuli</span><p>Shakl — <b>nima</b>: doira = sodir bo‘ladigan narsa, to‘rtburchak = qilinadigan ish, romb = yo‘l ayrilishi. Chiziq — <b>qanday bog‘langan</b>: yaxlit = tartib (bir tashkilot ichida), shtrix = xabar (tashkilotlar orasida), nuqtali = izoh yoki ma’lumot.</p></div>
+
+  <div class="w-match" data-title="Belgi va uning nomi"><script type="application/json">
+  [["Ingichka chegarali doira","Boshlang‘ich hodisa"],["Qalin chegarali doira","Yakuniy hodisa"],["Ikki chiziqli doira","Oraliq hodisa"],["Ichida «X» bo‘lgan romb","Istisno qiluvchi (XOR) shlyuz"],["Ichida «+» bo‘lgan romb","Parallel (AND) shlyuz"],["Pastida [+] belgisi bor yumaloq to‘rtburchak","Yig‘ilgan kichik jarayon"],["Shtrix chiziq, boshida bo‘sh doira","Xabar oqimi"],["Burchagi bukilgan varaq","Ma’lumot obyekti"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Diagramma turlari" data-sub="4.3-mavzu">
+  <h2>BPMN diagrammalarining turlari</h2>
+  <p class="lead-p">BPMN 2.0 bitta jarayonni turli «zum» darajalarida ko‘rsatishga imkon beradi: bitta tashkilot ichida nima bo‘ladi, tashkilotlar o‘zaro qanday xabar almashadi va umuman kim kim bilan gaplashadi.</p>
+  <div class="table-wrap"><div class="cap">4.3-jadval. BPMN 2.0 dagi diagramma turlari</div>
+  <table><thead><tr><th>Tur</th><th>Nimani ko‘rsatadi</th><th>Asosiy belgilar</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Jarayon</b> (Process, orkestratsiya)</td><td>Bitta ishtirokchi ichidagi ishlar tartibi</td><td>hodisa, vazifa, shlyuz, ketma-ketlik oqimi, yo‘laklar</td><td>Bankning kredit arizasini ko‘rib chiqish ichki jarayoni</td></tr>
+    <tr><td><b>Hamkorlik</b> (Collaboration)</td><td>Bir nechta hovuz va ular orasidagi xabar oqimlari</td><td>hovuzlar + xabar oqimlari</td><td>Mijoz ↔ Bank ↔ Kredit byurosi (KATM)</td></tr>
+    <tr><td><b>Xoreografiya</b> (Choreography)</td><td>Faqat ishtirokchilar orasidagi xabar almashinuvi ketma-ketligi (ichki ishlarsiz)</td><td>xoreografiya vazifalari (yuqori/pastki tasmada ishtirokchilar)</td><td>Uzum → Payme: «to‘lov so‘rovi», Payme → Uzum: «to‘lov tasdig‘i»</td></tr>
+    <tr><td><b>Suhbat</b> (Conversation)</td><td>Kim kim bilan qaysi mavzuda «gaplashishi»ning umumiy xaritasi</td><td>olti burchakli suhbat belgilari, ishtirokchilar</td><td>my.gov.uz, vazirliklar va fuqaro o‘rtasidagi aloqalar xaritasi</td></tr>
+  </tbody></table></div>
+  <p>Jarayon diagrammalari o‘z navbatida uch xil bo‘ladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ichki, bajarilmaydigan</h4><p>Private non-executable: hujjatlashtirish va tahlil uchun. Ko‘pchilik biznes-diagrammalar shunday.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Ichki, bajariladigan</h4><p>Private executable: BPMS dvigateli ishga tushiradigan model — har bir vazifada texnik sozlamalar bor.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Ommaviy</h4><p>Public: tashqi hamkorga faqat u bilan bog‘liq qadamlar ko‘rsatiladi, ichki «sir»lar yashiriladi.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>Ommaviy (public) jarayon — <b>axborotni minimallashtirish</b> tamoyilining namunasi: bankingizning hamkoriga skoring qoidalari va ichki tasdiqlash bosqichlari ko‘rsatilmaydi, faqat «ariza yuboring — javob oling» interfeysi beriladi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 900 230" role="img" aria-label="Hamkorlik va xoreografiya diagrammasi">
+      <style>
+        .m04d-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .m04d-b{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+        .m04d-t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+        .m04d-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+        .m04d-h{fill:var(--accent);font:700 14px var(--f-display);text-anchor:middle}
+      </style>
+      <defs><marker id="m04d-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+      <marker id="m04d-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <text class="m04d-h" x="220" y="20">Hamkorlik diagrammasi</text>
+      <rect class="m04d-b" x="20" y="32" width="400" height="56"/><text class="m04d-t" x="220" y="65">Mijoz</text>
+      <rect class="m04d-b" x="20" y="148" width="400" height="70"/><text class="m04d-t" transform="translate(34 183) rotate(-90)">Bank</text><line x1="46" y1="148" x2="46" y2="218" stroke="var(--text)"/>
+      <circle class="m04d-s" cx="80" cy="183" r="13"/><rect class="m04d-s" x="110" y="163" width="100" height="40" rx="8"/><text class="m04d-m" x="160" y="187">Arizani tekshirish</text>
+      <rect class="m04d-s" x="240" y="163" width="100" height="40" rx="8"/><text class="m04d-m" x="290" y="187">Javob yuborish</text><circle class="m04d-s" cx="380" cy="183" r="13" style="stroke-width:3.5"/>
+      <line x1="93" y1="183" x2="108" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="210" y1="183" x2="238" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="340" y1="183" x2="365" y2="183" stroke="var(--text)" marker-end="url(#m04d-ar)"/>
+      <line x1="80" y1="88" x2="80" y2="168" stroke="var(--text)" stroke-dasharray="6 4" marker-end="url(#m04d-ho)"/><text class="m04d-m" x="118" y="120">ariza</text>
+      <line x1="290" y1="163" x2="290" y2="90" stroke="var(--text)" stroke-dasharray="6 4" marker-end="url(#m04d-ho)"/><text class="m04d-m" x="324" y="120">qaror</text>
+      <text class="m04d-h" x="680" y="20">Xoreografiya diagrammasi</text>
+      <circle class="m04d-s" cx="480" cy="125" r="13"/>
+      <g><rect class="m04d-s" x="510" y="82" width="150" height="86" rx="10"/><rect class="m04d-b" x="510" y="82" width="150" height="20" rx="4"/><text class="m04d-m" x="585" y="96">Uzum Market</text><text class="m04d-t" x="585" y="130">To‘lov so‘rovi</text><rect x="510" y="148" width="150" height="20" rx="4" fill="var(--text)" opacity=".12" stroke="var(--text)"/><text class="m04d-m" x="585" y="162">Payme</text></g>
+      <g><rect class="m04d-s" x="690" y="82" width="150" height="86" rx="10"/><rect class="m04d-b" x="690" y="82" width="150" height="20" rx="4"/><text class="m04d-m" x="765" y="96">Payme</text><text class="m04d-t" x="765" y="130">To‘lov tasdig‘i</text><rect x="690" y="148" width="150" height="20" rx="4" fill="var(--text)" opacity=".12" stroke="var(--text)"/><text class="m04d-m" x="765" y="162">Uzum Market</text></g>
+      <circle class="m04d-s" cx="870" cy="125" r="13" style="stroke-width:3.5"/>
+      <line x1="493" y1="125" x2="508" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="660" y1="125" x2="688" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/><line x1="840" y1="125" x2="855" y2="125" stroke="var(--text)" marker-end="url(#m04d-ar)"/>
+      <text class="m04d-m" x="680" y="200">oq tasma — xabarni boshlovchi, kulrang — qabul qiluvchi ishtirokchi</text>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> Bitta jarayonning ikki ko‘rinishi: hamkorlik (chapda) va xoreografiya (o‘ngda)</figcaption>
+  </figure>
+
+  <h3>Muvofiqlik sinflari: «qancha belgi kerak?»</h3>
+  <p>BPMN 2.0 jarayon modellashtirish uchun belgilarni <b>muvofiqlik sinflari</b>ga (conformance subclasses) ajratadi. Bu vositalar va jamoalar uchun «qaysi belgilar to‘plamini ishlatamiz?» degan savolga javob beradi.</p>
+  <div class="table-wrap"><div class="cap">4.4-jadval. Jarayon modellashtirishning muvofiqlik sinflari</div>
+  <table><thead><tr><th>Sinf</th><th>Kim uchun</th><th>Tarkibi (qisqacha)</th></tr></thead><tbody>
+    <tr><td><b>Descriptive</b> (tavsiflovchi)</td><td>Biznes foydalanuvchilar, birinchi eskizlar</td><td>Hovuz/yo‘lak, vazifa, kichik jarayon, oddiy, xabar va taymer hodisalari, XOR va AND shlyuzlar, oqimlar, ma’lumot obyekti va ombori, izoh</td></tr>
+    <tr><td><b>Analytic</b> (tahliliy)</td><td>Biznes-tahlilchilar, hujjatlashtirish</td><td>+ ko‘proq hodisa turlari (xato, eskalatsiya, signal, shartli…), chegara hodisalari, OR va hodisaga asoslangan shlyuzlar, sikl belgilari</td></tr>
+    <tr><td><b>Common Executable</b> (bajariladigan)</td><td>Dasturchilar, BPMS</td><td>Bajarish uchun zarur texnik atributlar: ma’lumot turlari, interfeyslar, shart ifodalari</td></tr>
+  </tbody></table></div>
+
+  <div class="w-quiz" data-title="Qaysi diagramma kerak?"><script type="application/json">
+  [{"q":"Bank ichida kredit arizasi qaysi bo‘limlar orqali o‘tishini ko‘rsatish kerak.","o":["Jarayon diagrammasi (yo‘laklar bilan)","Xoreografiya diagrammasi","Suhbat diagrammasi","UML sinflar diagrammasi"],"a":0,"e":"Bitta ishtirokchi (bank) ichidagi ishlar tartibi — jarayon (orkestratsiya) diagrammasi; bo‘limlar — yo‘laklar."},
+   {"q":"Uzum, Payme va kuryer xizmati o‘rtasida qaysi xabarlar qaysi tartibda almashinishini, ularning ichki ishlarisiz ko‘rsatish kerak.","o":["Xoreografiya diagrammasi","Jarayon diagrammasi","Ma’lumotlar oqimi diagrammasi","Gant diagrammasi"],"a":0,"e":"Xoreografiya — ishtirokchilar orasidagi xabar almashinuvining ketma-ketligi."},
+   {"q":"Talaba va universitet (HEMIS) jarayonlari, ular orasidagi ariza va javob xabarlari bilan birga ko‘rsatilishi kerak.","o":["Hamkorlik diagrammasi","Suhbat diagrammasi","Xoreografiya diagrammasi","Faqat jarayon diagrammasi"],"a":0,"e":"Ikki hovuz + ichki jarayonlar + xabar oqimlari = hamkorlik."},
+   {"q":"Hamkor bankka ichki skoring qoidalarini oshkor qilmasdan, faqat u bilan bog‘liq qadamlarni ko‘rsatish kerak.","o":["Ommaviy (public) jarayon","Ichki bajariladigan jarayon","Suhbat diagrammasi","Ma’lumot obyekti"],"a":0,"e":"Public process tashqi tomonga faqat o‘zaro muloqot nuqtalarini ko‘rsatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayonni ifodalash" data-sub="4.4-mavzu">
+  <h2>BPMN yordamida biznes jarayonlarini ifodalash</h2>
+  <p class="lead-p">Belgilarni bilish — alifboni bilishdek gap. Endi undan «gap tuzishni» o‘rganamiz: real jarayonni qanday qilib to‘g‘ri, o‘qiladigan va tekshiriladigan BPMN diagrammaga aylantirish kerak.</p>
+
+  <h3>Modellashtirish algoritmi: 6 qadam</h3>
+  <ol class="steps">
+    <li><div class="st-title">Chegaralarni belgilang</div><p>Jarayon <b>nima bilan boshlanadi</b> (trigger) va <b>qanday natijalar</b> bilan tugaydi? Kredit misolida: «Ariza kelib tushdi» → «Kredit berildi» yoki «Ariza rad etildi».</p></li>
+    <li><div class="st-title">Ishtirokchilar va rollarni toping</div><p>Tashqi ishtirokchilar — alohida hovuzlar (Mijoz, KATM). Ichki rollar — yo‘laklar (Kredit menejeri, Risk bo‘limi, Kredit qo‘mitasi).</p></li>
+    <li><div class="st-title">«Baxtli yo‘l»ni chizing</div><p>Hammasi muvaffaqiyatli bo‘lgandagi asosiy ketma-ketlik (happy path). 5–9 ta vazifa yetarli; ortiqchasini kichik jarayonga yig‘ing.</p></li>
+    <li><div class="st-title">Qarorlar va istisnolarni qo‘shing</div><p>Har bir «agar…» — shlyuz. Shlyuz nomi savol, chiquvchi oqimlar — javoblar. Rad etish, xato, muddat o‘tishi — alohida yakuniy hodisalar bilan.</p></li>
+    <li><div class="st-title">Ma’lumot va xabarlarni ulang</div><p>Qaysi hujjat yaratiladi (ma’lumot obyekti), qaysi baza o‘qiladi (ma’lumotlar ombori), kim bilan xabar almashiladi (xabar oqimi).</p></li>
+    <li><div class="st-title">Tekshiring</div><p>Har bir yo‘l yakuniy hodisaga yetadimi? Nomlar qoidaga mosmi? Ketma-ketlik oqimi hovuzdan chiqmaganmi? Diagrammani jarayon egasi bilan birga «token yurgizib» o‘qing.</p></li>
+  </ol>
+
+  <h3>Nomlash qoidalari</h3>
+  <div class="table-wrap"><div class="cap">4.5-jadval. BPMN elementlarini nomlash</div>
+  <table><thead><tr><th>Element</th><th>Qoida</th><th>To‘g‘ri ✓</th><th>Noto‘g‘ri ✕</th></tr></thead><tbody>
+    <tr><td>Vazifa</td><td>fe’l (harakat nomi) + ot</td><td>Arizani tekshirish, Shartnomani imzolash</td><td>Ariza, Tekshiruv, Menejer</td></tr>
+    <tr><td>Hodisa</td><td>ot + holat (nima sodir bo‘ldi)</td><td>Ariza kelib tushdi, To‘lov qabul qilindi</td><td>Boshlash, Tugatish</td></tr>
+    <tr><td>Shlyuz (XOR/OR)</td><td>savol</td><td>Hujjatlar to‘liqmi?, Skoring bali qanday?</td><td>Tekshirish, Qaror</td></tr>
+    <tr><td>Shlyuzdan chiquvchi oqim</td><td>savolga javob (shart)</td><td>Ha / Yo‘q, ≥ 700 ball / &lt; 700 ball</td><td>yorliqsiz oqimlar</td></tr>
+    <tr><td>Yo‘lak</td><td>rol yoki bo‘lim (shaxs ismi emas)</td><td>Kredit menejeri, Risk bo‘limi</td><td>Akmal aka</td></tr>
+  </tbody></table></div>
+
+  <h3>To‘liq misol: bank kredit arizasi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Bank kredit arizasi jarayoni">
+      <style>
+        .m04k-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .m04k-b{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+        .m04k-p{fill:none;stroke:var(--text);stroke-width:1.3}
+        .m04k-t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle}
+        .m04k-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+        .m04k-l{fill:none;stroke:var(--text);stroke-width:1.4}
+      </style>
+      <defs><marker id="m04k-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <rect class="m04k-p" x="10" y="10" width="880" height="310"/><rect class="m04k-b" x="10" y="10" width="26" height="310"/><text class="m04k-t" transform="translate(28 165) rotate(-90)">Bank</text>
+      <rect class="m04k-p" x="36" y="10" width="854" height="100"/><rect class="m04k-b" x="36" y="10" width="22" height="100"/><text class="m04k-m" transform="translate(51 60) rotate(-90)">Kredit menejeri</text>
+      <rect class="m04k-p" x="36" y="110" width="854" height="105"/><rect class="m04k-b" x="36" y="110" width="22" height="105"/><text class="m04k-m" transform="translate(51 162) rotate(-90)">Risk bo‘limi</text>
+      <rect class="m04k-p" x="36" y="215" width="854" height="105"/><rect class="m04k-b" x="36" y="215" width="22" height="105"/><text class="m04k-m" transform="translate(51 267) rotate(-90)">Kredit qo‘mitasi</text>
+      <circle class="m04k-s" cx="90" cy="60" r="15"/><text class="m04k-m" x="90" y="92">Ariza keldi</text>
+      <rect class="m04k-s" x="120" y="36" width="100" height="48" rx="9"/><text class="m04k-t" x="170" y="56">Hujjatlarni</text><text class="m04k-t" x="170" y="70">tekshirish</text>
+      <path class="m04k-s" d="M260 40L280 60L260 80L240 60Z"/><path d="M253 53l14 14M267 53l-14 14" stroke="var(--text)" stroke-width="2"/><text class="m04k-m" x="260" y="30">To‘liqmi?</text>
+      <rect class="m04k-s" x="300" y="36" width="100" height="48" rx="9"/><text class="m04k-t" x="350" y="56">Qo‘shimcha</text><text class="m04k-t" x="350" y="70">hujjat so‘rash</text>
+      <circle class="m04k-s" cx="440" cy="60" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="440" y="92">Ariza to‘xtatildi</text>
+      <rect class="m04k-s" x="210" y="138" width="110" height="48" rx="9"/><text class="m04k-t" x="265" y="158">Skoring</text><text class="m04k-t" x="265" y="172">hisoblash</text>
+      <path class="m04k-s" d="M370 142L390 162L370 182L350 162Z"/><path d="M363 155l14 14M377 155l-14 14" stroke="var(--text)" stroke-width="2"/><text class="m04k-m" x="370" y="132">Skoring?</text>
+      <rect class="m04k-s" x="420" y="240" width="110" height="48" rx="9"/><text class="m04k-t" x="475" y="260">Kreditni</text><text class="m04k-t" x="475" y="274">tasdiqlash</text>
+      <rect class="m04k-s" x="590" y="36" width="110" height="48" rx="9"/><text class="m04k-t" x="645" y="56">Shartnomani</text><text class="m04k-t" x="645" y="70">rasmiylashtirish</text>
+      <circle class="m04k-s" cx="760" cy="60" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="760" y="92">Kredit berildi</text>
+      <rect class="m04k-s" x="590" y="138" width="110" height="48" rx="9"/><text class="m04k-t" x="645" y="158">Rad javobini</text><text class="m04k-t" x="645" y="172">yuborish</text>
+      <circle class="m04k-s" cx="760" cy="162" r="15" style="stroke-width:3.5"/><text class="m04k-m" x="760" y="194">Ariza rad etildi</text>
+      <line class="m04k-l" x1="105" y1="60" x2="118" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="220" y1="60" x2="238" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="280" y1="60" x2="298" y2="60" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="289" y="52">Yo‘q</text>
+      <line class="m04k-l" x1="400" y1="60" x2="423" y2="60" marker-end="url(#m04k-ar)"/>
+      <path class="m04k-l" d="M260 80V136" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="272" y="104">Ha</text>
+      <line class="m04k-l" x1="320" y1="162" x2="348" y2="162" marker-end="url(#m04k-ar)"/>
+      <path class="m04k-l" d="M390 162H588" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="470" y="154">&lt; 600 ball</text>
+      <path class="m04k-l" d="M370 182V264H418" marker-end="url(#m04k-ar)"/><text class="m04k-m" x="404" y="226">≥ 600 ball</text>
+      <path class="m04k-l" d="M530 264H560V60H588" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="700" y1="60" x2="743" y2="60" marker-end="url(#m04k-ar)"/>
+      <line class="m04k-l" x1="700" y1="162" x2="743" y2="162" marker-end="url(#m04k-ar)"/>
+      <text class="m04k-m" x="720" y="285">Ma’lumotni kiritgan menejer kreditni</text><text class="m04k-m" x="720" y="300">o‘zi tasdiqlay olmaydi (vakolatlar ajratilgan)</text>
+    </svg>
+    <figcaption><b>4.3-rasm.</b> Kredit arizasi: uchta yo‘lak, ikkita XOR shlyuz, uchta yakuniy natija</figcaption>
+  </figure>
+  <div class="callout note"><span class="ct">Axborot xavfsizligi bilan bog‘liqlik</span><p>Diagrammada arizani kiritgan <b>Kredit menejeri</b> va kreditni tasdiqlaydigan <b>Kredit qo‘mitasi</b> turli yo‘laklarda. Bu — <b>vakolatlarni ajratish</b> (segregation of duties, SoD) tamoyili: bir shaxs ham kiritib, ham tasdiqlasa, firibgarlik xavfi keskin oshadi. BPMN diagrammasi auditorga bunday nazoratlar bor-yo‘qligini bir qarashda ko‘rsatadi. Bu mavzuga 13-ma’ruzada qaytamiz.</p></div>
+
+  <div class="w-order" data-title="Kredit jarayonini modellashtirish qadamlari" data-desc="Analitik kredit jarayonini noldan chizmoqda. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Trigger va natijalarni aniqlash: «Ariza keldi» → «Kredit berildi» / «Rad etildi»","Ishtirokchilarni topish: Bank hovuzi, yo‘laklar — menejer, risk, qo‘mita","Baxtli yo‘lni chizish: tekshirish → skoring → tasdiqlash → shartnoma","Shlyuzlarni qo‘shish: «To‘liqmi?», «Skoring?» va javob yorliqlari","Ma’lumot obyektlari va xabar oqimlarini ulash","Diagrammani jarayon egasi bilan token yurgizib tekshirish"]
+  </script></div>
+
+  <h3>Laboratoriya: buzilgan diagrammani tuzating</h3>
+  <p>Quyida yangi xodim chizgan «Dekanatdan ma’lumotnoma olish» diagrammasi. Unda <b>6 ta xato</b> bor (BPMN qoidalari buzilgan yoki nomlash noto‘g‘ri). Xato deb o‘ylagan elementni bosing. To‘g‘ri topsangiz — qizil belgi va izoh chiqadi; xato bo‘lmagan joyni bossangiz, jarima ochkosi beriladi.</p>
+  <div class="card" id="m04-fix">
+    <style>
+      #m04-fix svg{width:100%;height:auto;display:block}
+      #m04-fix .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+      #m04-fix .pl{fill:transparent;stroke:var(--text);stroke-width:1.3}
+      #m04-fix .band{fill:var(--surface-2);stroke:var(--text);stroke-width:1.2}
+      #m04-fix .t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-fix .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle;pointer-events:none}
+      #m04-fix .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #m04-fix .hit{fill:none;stroke:transparent;stroke-width:14}
+      #m04-fix [data-e]{cursor:pointer}
+      #m04-fix [data-e]:hover .s,#m04-fix [data-e]:hover .ln{stroke:var(--accent);stroke-width:2.4}
+      #m04-fix .found .s,#m04-fix .found .ln{stroke:var(--bad)!important;stroke-width:3!important}
+      #m04-fix .okk .s,#m04-fix .okk .ln{stroke:var(--ok)!important}
+      #m04-fix .m04f-out{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:60px}
+      #m04-fix .m04f-list{margin:8px 0 0;padding-left:20px;font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Xato ovchisi: 6 ta xatoni toping</h4>
+    <svg viewBox="0 0 900 340" role="img" aria-label="Xatoli BPMN diagrammasi">
+      <defs>
+        <marker id="m04f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+        <marker id="m04f-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker>
+        <marker id="m04f-ci" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8"><circle cx="5" cy="5" r="4" fill="var(--bg)" stroke="var(--text)"/></marker>
+      </defs>
+      <rect class="pl" x="10" y="10" width="880" height="100"/><rect class="band" x="10" y="10" width="26" height="100"/><text class="t" transform="translate(28 60) rotate(-90)">Talaba</text>
+      <rect class="pl" x="10" y="130" width="880" height="200"/><rect class="band" x="10" y="130" width="26" height="200"/><text class="t" transform="translate(28 230) rotate(-90)">Dekanat</text>
+      <g data-e="ok1"><circle class="s" cx="80" cy="60" r="15"/><text class="tm" x="80" y="94">Ma’lumotnoma kerak</text></g>
+      <g data-e="ok2"><rect class="s" x="120" y="36" width="110" height="48" rx="9"/><text class="t" x="175" y="56">Ariza</text><text class="t" x="175" y="70">yuborish</text></g>
+      <g data-e="ok3"><circle class="s" cx="290" cy="60" r="15" style="stroke-width:3.5"/><text class="tm" x="290" y="94">Ariza yuborildi</text></g>
+      <line class="ln" x1="95" y1="60" x2="118" y2="60" marker-end="url(#m04f-ar)"/><line class="ln" x1="230" y1="60" x2="273" y2="60" marker-end="url(#m04f-ar)"/>
+      <g data-e="e1"><line class="hit" x1="175" y1="84" x2="175" y2="186"/><line class="ln" x1="175" y1="84" x2="175" y2="186" marker-end="url(#m04f-ar)"/></g>
+      <g data-e="e5"><circle class="s" cx="80" cy="210" r="15"/><text class="tm" x="80" y="244">Ariza keldi</text></g>
+      <line class="ln" x1="95" y1="210" x2="118" y2="210" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok4"><rect class="s" x="120" y="188" width="110" height="46" rx="9"/><text class="t" x="175" y="207">Arizani ro‘yxatga</text><text class="t" x="175" y="221">olish</text></g>
+      <line class="ln" x1="230" y1="211" x2="268" y2="211" marker-end="url(#m04f-ar)"/>
+      <g data-e="e3"><path class="s" d="M290 189L312 211L290 233L268 211Z"/><path d="M282 203l16 16M298 203l-16 16" stroke="var(--text)" stroke-width="2"/><text class="tm" x="290" y="180">To‘lov qilinganmi?</text></g>
+      <path class="ln" d="M312 211H340V165H368" marker-end="url(#m04f-ar)"/>
+      <path class="ln" d="M312 211H340V275H368" marker-end="url(#m04f-ar)"/>
+      <g data-e="e2"><rect class="s" x="370" y="142" width="110" height="46" rx="9"/><text class="t" x="425" y="169">Ma’lumotnoma</text></g>
+      <line class="ln" x1="480" y1="165" x2="523" y2="165" marker-end="url(#m04f-ar)"/>
+      <g data-e="e4"><circle class="s" cx="540" cy="165" r="15" style="stroke-width:3.5"/><line class="hit" x1="555" y1="165" x2="618" y2="165"/><line class="ln" x1="555" y1="165" x2="618" y2="165" marker-end="url(#m04f-ar)"/><text class="tm" x="540" y="199">Berildi</text></g>
+      <g data-e="ok5"><rect class="s" x="620" y="142" width="110" height="46" rx="9"/><text class="t" x="675" y="162">Arxivga</text><text class="t" x="675" y="176">joylash</text></g>
+      <line class="ln" x1="730" y1="165" x2="783" y2="165" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok6"><circle class="s" cx="800" cy="165" r="15" style="stroke-width:3.5"/><text class="tm" x="800" y="199">Arxivlandi</text></g>
+      <g data-e="ok7"><rect class="s" x="370" y="252" width="110" height="46" rx="9"/><text class="t" x="425" y="272">To‘lov talab</text><text class="t" x="425" y="286">qilish</text></g>
+      <line class="ln" x1="480" y1="275" x2="558" y2="275" marker-end="url(#m04f-ar)"/>
+      <g data-e="ok8"><rect class="s" x="560" y="252" width="110" height="46" rx="9"/><text class="t" x="615" y="272">Hisobchiga</text><text class="t" x="615" y="286">xabar berish</text></g>
+      <g data-e="e6"><line class="hit" x1="670" y1="275" x2="728" y2="275"/><line class="ln" x1="676" y1="275" x2="728" y2="275" stroke-dasharray="6 4" marker-start="url(#m04f-ci)" marker-end="url(#m04f-ho)"/></g>
+      <g data-e="ok9"><rect class="s" x="730" y="252" width="110" height="46" rx="9"/><text class="t" x="785" y="272">To‘lovni</text><text class="t" x="785" y="286">tekshirish</text></g>
+      <g data-e="e5b"><path class="hit" d="M785 298V318H80V227"/><path class="ln" d="M785 298V318H80V227" marker-end="url(#m04f-ar)"/></g>
+    </svg>
+    <div class="row" style="margin-top:8px"><span class="chip m04f-sc">Topildi: <b>0 / 6</b> · Jarima: <b>0</b></span><button class="btn sm m04f-show" type="button">:ik-koz: Javoblarni ko‘rsatish</button><button class="btn sm m04f-reset" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m04f-out">Xato deb o‘ylagan element yoki chiziqni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-fix'); if(!w) return;
+    var ERR={
+      e1:'Talaba hovuzidan Dekanat hovuziga <b>ketma-ketlik oqimi</b> o‘tgan. Hovuzlar orasida faqat <b>xabar oqimi</b> (shtrix chiziq) bo‘ladi — ikki tashkilot bir-birining ichki tartibini boshqarmaydi.',
+      e2:'Vazifa nomi faqat ot: «Ma’lumotnoma». Vazifa — harakat, «fe’l + ot» bo‘lishi kerak: <b>«Ma’lumotnomani tayyorlash»</b>.',
+      e3:'XOR shlyuzdan chiquvchi oqimlarda <b>yorliq (shart) yo‘q</b>. Qaysi yo‘l «Ha», qaysisi «Yo‘q» ekani noma’lum — dvigatel ham, o‘quvchi ham tanlay olmaydi.',
+      e4:'<b>Yakuniy hodisadan oqim chiqqan</b>. Yakuniy hodisa — yo‘lning oxiri, undan ketma-ketlik oqimi chiqmaydi. «Arxivga joylash» yakuniy hodisadan oldin bo‘lishi kerak.',
+      e5:'<b>Boshlang‘ich hodisaga oqim kiryapti</b> (pastdagi qaytish chizig‘i). Boshlang‘ich hodisaga kiruvchi ketma-ketlik oqimi bo‘lmaydi; qaytish kerak bo‘lsa, birinchi vazifa oldiga XOR birlashtiruvchi shlyuz qo‘yiladi.',
+      e6:'Bir hovuz ichida <b>xabar oqimi</b> chizilgan. Xabar oqimi faqat turli ishtirokchilar (hovuzlar) orasida bo‘ladi; bitta tashkilot ichida — ketma-ketlik oqimi.'
+    };
+    var MAP={e5b:'e5'};
+    var found={}, pen=0, out=w.querySelector('.m04f-out'), sc=w.querySelector('.m04f-sc');
+    function upd(){ var n=Object.keys(found).length; sc.innerHTML='Topildi: <b>'+n+' / 6</b> · Jarima: <b>'+pen+'</b>'; if(n===6) out.innerHTML+='<p style="margin:.5em 0 0;color:var(--ok)"><b>:ik-kubok: Barcha xatolar topildi!</b> '+(pen===0?'Bironta ham jarimasiz — zo‘r natija.':'Jarimalar: '+pen+'. Keyingi safar shoshilmang.')+'</p>'; }
+    w.querySelectorAll('[data-e]').forEach(function(g){ g.addEventListener('click',function(){
+      var k=g.getAttribute('data-e'); k=MAP[k]||k;
+      if(ERR[k]){ if(!found[k]){ found[k]=1; } w.querySelectorAll('[data-e="'+k+'"],[data-e="'+k+'b"]').forEach(function(x){x.classList.add('found');}); out.innerHTML='<b style="color:var(--bad)">:ik-xato: Xato topildi.</b> '+ERR[k]; }
+      else { if(!g.classList.contains('okk')){ pen++; g.classList.add('okk'); } out.innerHTML='<b style="color:var(--ok)">:ik-ok: Bu element to‘g‘ri.</b> Bu yerda BPMN qoidasi buzilmagan. (Jarima +1)'; }
+      upd(); }); });
+    w.querySelector('.m04f-show').addEventListener('click',function(){ var h='<b>Barcha 6 ta xato:</b><ol class="m04f-list">'; Object.keys(ERR).forEach(function(k){ h+='<li>'+ERR[k]+'</li>'; w.querySelectorAll('[data-e="'+k+'"],[data-e="'+k+'b"]').forEach(function(x){x.classList.add('found');}); }); out.innerHTML=h+'</ol>'; });
+    w.querySelector('.m04f-reset').addEventListener('click',function(){ found={}; pen=0; w.querySelectorAll('[data-e]').forEach(function(x){x.classList.remove('found','okk');}); out.textContent='Xato deb o‘ylagan element yoki chiziqni bosing.'; upd(); });
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun yomon</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hovuzlar orasida ketma-ketlik oqimi</td><td>Standart bo‘yicha taqiqlangan; tashkilotlar bir-birining jarayonini boshqarmaydi</td><td>Xabar oqimi (shtrix)</td></tr>
+    <tr><td>Bir hovuz ichida xabar oqimi</td><td>Bitta ishtirokchi o‘ziga «xat» yozmaydi</td><td>Ketma-ketlik oqimi yoki yo‘laklarni ajrating</td></tr>
+    <tr><td>Vazifa nomi ot yoki rol: «Hisobot», «Menejer»</td><td>Nima qilinishi noma’lum</td><td>«Hisobotni tayyorlash»</td></tr>
+    <tr><td>Shlyuz nomi «Tekshirish», oqimlarda yorliq yo‘q</td><td>Shlyuz ish bajarmaydi, faqat yo‘naltiradi; shartsiz yo‘l tanlanmaydi</td><td>Oldin vazifa «Hujjatlarni tekshirish», keyin shlyuz «To‘liqmi?» + «Ha»/«Yo‘q»</td></tr>
+    <tr><td>Yakuniy hodisa yo‘q, yo‘l vazifada «osilib» qoladi</td><td>Jarayon qayerda va qanday natija bilan tugashi noaniq</td><td>Har bir yo‘l nomlangan yakuniy hodisa bilan tugaydi</td></tr>
+    <tr><td>Yo‘laklarga shaxs ismi yozilgan</td><td>Xodim almashsa, model eskiradi; huquqlar shaxsga emas, rolga beriladi</td><td>Rol nomi: «Kassir», «Ombor mudiri»</td></tr>
+    <tr><td>Bitta diagrammada 40 ta vazifa</td><td>O‘qib bo‘lmaydi</td><td>Kichik jarayonlarga bo‘lish (7±2 qoidasi)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>BPMN — OMG standarti; 2004-yil BPMI’da tug‘ilgan, 2011-yil BPMN 2.0 (XML + bajarish semantikasi), ISO/IEC 19510.</li>
+    <li>5 toifa: oqim obyektlari, ma’lumotlar, bog‘lovchilar, suzish yo‘laklari, artefaktlar.</li>
+    <li>Doira — hodisa, yumaloq to‘rtburchak — faoliyat, romb — shlyuz.</li>
+    <li>Yaxlit strelka — hovuz ichida tartib; shtrix — hovuzlar orasida xabar.</li>
+    <li>4 diagramma turi: jarayon, hamkorlik, xoreografiya, suhbat.</li>
+    <li>Nomlash: vazifa = fe’l + ot, hodisa = ot + holat, shlyuz = savol.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Buyurtma keldi → tekshirish → «Bormi?» → yig‘ish → qadoqlash → kuryer. Har bir yo‘lak — alohida bo‘lim va alohida huquqlar.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank krediti</b>Kiritgan va tasdiqlagan — turli yo‘laklarda: vakolatlarni ajratish diagrammada ko‘rinadi.</div>
+    <div><span class="e">:ik-globus:</span><b>my.gov.uz</b>Fuqaro, portal va vazirlik — uch hovuz, ular orasida faqat xabar oqimlari (ariza, so‘rov, javob).</div>
+  </div>
+
+  <h3>O‘yin: belgini tani</h3>
+  <p>Ekranda BPMN belgisi chiqadi — 4 variantdan uning nomini tanlang. 12 ta raund, xato qilsangiz to‘g‘ri javob ko‘rsatiladi. Rekordingizni yangilashga harakat qiling!</p>
+  <div class="card" id="m04-game">
+    <style>
+      #m04-game .g-stage{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center}
+      @media (max-width:640px){#m04-game .g-stage{grid-template-columns:1fr}}
+      #m04-game .g-sym{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:10px}
+      #m04-game .g-sym svg{width:100%;height:auto;display:block}
+      #m04-game .g-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #m04-game .g-opts button{padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .9rem var(--f-body);cursor:pointer;text-align:left}
+      #m04-game .g-opts button:hover{border-color:var(--accent)}
+      #m04-game .g-opts button.r{background:rgba(52,211,153,.18);border-color:var(--ok)}
+      #m04-game .g-opts button.w{background:rgba(251,113,133,.18);border-color:var(--bad)}
+      #m04-game .g-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin:10px 0}
+      #m04-game .g-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:.3s}
+    </style>
+    <div class="row" style="justify-content:space-between"><h4 style="margin:0">:ik-oyin: BPMN belgilari viktorinasi</h4><span class="chip g-st">Raund 0 / 12 · Ball: 0 · Rekord: 0</span></div>
+    <div class="g-bar"><i></i></div>
+    <div class="g-stage"><div class="g-sym"></div><div><p class="g-q" style="margin:0 0 10px">Boshlash tugmasini bosing.</p><div class="g-opts"></div></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary g-go" type="button">:ik-ijro: Boshlash</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-game'); if(!w) return;
+    var B='fill="var(--bg-2)" stroke="var(--text)" stroke-width="2.2"', L='fill="none" stroke="var(--text)" stroke-width="2.2"';
+    function sv(x){ return '<svg viewBox="0 0 200 120">'+x+'</svg>'; }
+    var env='<path d="M86 52h28v18h-28zM86 52l14 10 14-10" '+L.replace('2.2','1.8')+'/>';
+    var SYM=[
+      ['Boshlang‘ich hodisa',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','2')+'/>')],
+      ['Oraliq hodisa',sv('<circle cx="100" cy="60" r="30" '+B+'/><circle cx="100" cy="60" r="25" '+L+'/>')],
+      ['Yakuniy hodisa',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','6')+'/>')],
+      ['Xabar boshlang‘ich hodisasi',sv('<circle cx="100" cy="60" r="30" '+B+'/>'+env)],
+      ['Taymer oraliq hodisasi',sv('<circle cx="100" cy="60" r="30" '+B+'/><circle cx="100" cy="60" r="25" '+L+'/><circle cx="100" cy="60" r="16" '+L+'/><path d="M100 60V48M100 60l9 5" '+L+'/>')],
+      ['Terminatsiya yakuniy hodisasi',sv('<circle cx="100" cy="60" r="30" '+B.replace('2.2','6')+'/><circle cx="100" cy="60" r="16" fill="var(--text)"/>')],
+      ['Vazifa',sv('<rect x="40" y="25" width="120" height="70" rx="12" '+B+'/>')],
+      ['Yig‘ilgan kichik jarayon',sv('<rect x="40" y="25" width="120" height="70" rx="12" '+B+'/><rect x="92" y="78" width="16" height="16" '+L+'/><path d="M100 81v10M95 86h10" '+L+'/>')],
+      ['Istisno qiluvchi (XOR) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><path d="M88 48l24 24M112 48l-24 24" stroke="var(--text)" stroke-width="5"/>')],
+      ['Parallel (AND) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><path d="M100 42v36M82 60h36" stroke="var(--text)" stroke-width="5"/>')],
+      ['Inklyuziv (OR) shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><circle cx="100" cy="60" r="15" fill="none" stroke="var(--text)" stroke-width="4"/>')],
+      ['Hodisaga asoslangan shlyuz',sv('<path d="M100 20L140 60L100 100L60 60Z" '+B+'/><circle cx="100" cy="60" r="17" '+L.replace('2.2','1.6')+'/><circle cx="100" cy="60" r="13" '+L.replace('2.2','1.6')+'/><path d="M100 51l9 6-3 10h-12l-3-10z" '+L.replace('2.2','1.6')+'/>')],
+      ['Ketma-ketlik oqimi',sv('<line x1="30" y1="60" x2="160" y2="60" '+L+'/><path d="M158 50L178 60L158 70z" fill="var(--text)"/>')],
+      ['Xabar oqimi',sv('<circle cx="32" cy="60" r="7" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/><line x1="40" y1="60" x2="158" y2="60" '+L+' stroke-dasharray="10 7"/><path d="M158 50L178 60L158 70z" fill="var(--bg)" stroke="var(--text)" stroke-width="2"/>')],
+      ['Assotsiatsiya',sv('<line x1="30" y1="60" x2="170" y2="60" '+L+' stroke-dasharray="2 6" stroke-linecap="round"/>')],
+      ['Ma’lumot obyekti',sv('<path d="M78 20h32l14 14v66h-46z" '+B+'/><path d="M110 20v14h14" '+L+'/>')],
+      ['Ma’lumotlar ombori',sv('<path d="M66 34a34 10 0 0 1 68 0v52a34 10 0 0 1 -68 0z" '+B+'/><path d="M66 34a34 10 0 0 0 68 0M66 44a34 10 0 0 0 68 0" '+L+'/>')],
+      ['Hovuz va yo‘laklar',sv('<rect x="20" y="15" width="160" height="90" '+B+'/><line x1="44" y1="15" x2="44" y2="105" '+L+'/><line x1="44" y1="60" x2="180" y2="60" '+L+'/>')],
+      ['Matnli izoh',sv('<path d="M70 25h-16v70h16" '+L+'/><text x="62" y="64" fill="var(--muted)" font-size="14" font-family="sans-serif">izoh matni…</text>')],
+      ['Guruh',sv('<rect x="30" y="20" width="140" height="80" rx="14" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-dasharray="14 5 3 5"/>')]
+    ];
+    var st=w.querySelector('.g-st'), sym=w.querySelector('.g-sym'), q=w.querySelector('.g-q'), opts=w.querySelector('.g-opts'), bar=w.querySelector('.g-bar i');
+    var round=0, score=0, best=0, order=[];
+    try{ best=+localStorage.getItem('m04-game-best')||0; }catch(e){}
+    function sh(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function stat(){ st.textContent='Raund '+round+' / 12 · Ball: '+score+' · Rekord: '+best; bar.style.width=(round/12*100)+'%'; }
+    function next(){
+      if(round>=12){ if(score>best){ best=score; try{localStorage.setItem('m04-game-best',best);}catch(e){} } stat(); sym.innerHTML=''; q.innerHTML='<b>O‘yin tugadi: '+score+' / 12.</b> '+(score>=11?'Siz BPMN belgilarini a’lo bilasiz!':score>=8?'Yaxshi! Adashgan belgilaringizni 4.1-rasmda yana ko‘rib chiqing.':'4.2-mavzuni qayta ko‘rib, yana urinib ko‘ring.'); opts.innerHTML=''; return; }
+      var i=order[round]; round++; stat(); sym.innerHTML=SYM[i][1]; q.textContent='Bu qaysi BPMN belgisi?';
+      var alt=sh(SYM.map(function(s,j){return j;}).filter(function(j){return j!==i;})).slice(0,3); var all=sh(alt.concat([i]));
+      opts.innerHTML=''; all.forEach(function(j){ var b=document.createElement('button'); b.type='button'; b.textContent=SYM[j][0]; b.addEventListener('click',function(){
+        opts.querySelectorAll('button').forEach(function(x){ x.disabled=true; if(x.textContent===SYM[i][0]) x.classList.add('r'); });
+        if(j===i){ score++; } else b.classList.add('w'); stat(); setTimeout(next, j===i?600:1500); }); opts.appendChild(b); });
+    }
+    w.querySelector('.g-go').addEventListener('click',function(){ round=0; score=0; order=sh(SYM.map(function(s,j){return j;})).slice(0,12); next(); });
+    stat();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Yo‘lak (lane) — hovuz ichidagi rol yoki bo‘lim.","a":true,"e":"Hovuz — ishtirokchi (tashkilot), yo‘lak — uning ichidagi rol."},
+   {"s":"Matnli izoh jarayon bajarilish tartibini o‘zgartiradi.","a":false,"e":"Artefaktlar (izoh, guruh) faqat tushuntirish uchun, ular oqimga ta’sir qilmaydi."},
+   {"s":"Xabar oqimi bitta hovuz ichidagi ikki vazifani bog‘lashi mumkin.","a":false,"e":"Xabar oqimi faqat turli ishtirokchilar orasida bo‘ladi."},
+   {"s":"Xoreografiya diagrammasida ishtirokchilarning ichki vazifalari ko‘rsatilmaydi.","a":true,"e":"Xoreografiya faqat xabar almashinuvi ketma-ketligini ko‘rsatadi."},
+   {"s":"Hodisaning ichidagi belgi to‘ldirilgan bo‘lsa, u xabarni kutadi (catch).","a":false,"e":"To‘ldirilgan belgi — yuboradi (throw), bo‘sh belgi — kutadi (catch)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"BPMN 2.0 qaysi yili e’lon qilingan va qaysi tashkilot standarti?","o":["2011-yil, OMG","2004-yil, ISO","2008-yil, IEEE","2016-yil, W3C"],"a":0,"e":"BPMN 2.0 2011-yil yanvarida OMG tomonidan rasman chiqarilgan."},
+   {"q":"BPMN 1.x dan 2.0 ga o‘tishda qo‘shilgan eng muhim imkoniyat qaysi?","o":["Standart XML formati va bajarish semantikasi","Ranglar palitrasi","Matnli izoh belgisi","Ketma-ketlik oqimi"],"a":0,"e":"2.0 da metamodel, XML almashinuv formati va bajarish semantikasi paydo bo‘ldi."},
+   {"q":"Qaysi biri «oqim obyektlari» toifasiga KIRMAYDI?","o":["Ma’lumot obyekti","Hodisa","Faoliyat","Shlyuz"],"a":0,"e":"Ma’lumot obyekti — «Ma’lumotlar» toifasida."},
+   {"q":"Qalin chegarali doira nimani bildiradi?","o":["Yakuniy hodisa","Boshlang‘ich hodisa","Oraliq hodisa","Kichik jarayon"],"a":0,"e":"Ingichka — boshlanish, ikki chiziqli — oraliq, qalin — yakun."},
+   {"q":"Ikki tashkilot (hovuz) orasidagi aloqa qaysi bog‘lovchi bilan ko‘rsatiladi?","o":["Xabar oqimi","Ketma-ketlik oqimi","Assotsiatsiya","Guruh"],"a":0,"e":"Hovuzlar orasida faqat xabar oqimi."},
+   {"q":"Ichida «+» bo‘lgan romb qanday ishlaydi?","o":["Barcha chiquvchi yo‘llar parallel faollashadi","Faqat bitta yo‘l tanlanadi","Bir yoki bir nechta yo‘l tanlanadi","Birinchi kelgan hodisa yo‘lni tanlaydi"],"a":0,"e":"Parallel (AND) shlyuz barcha yo‘llarga token yuboradi."},
+   {"q":"Faqat ishtirokchilar orasidagi xabar almashinuvi ketma-ketligini ko‘rsatuvchi diagramma:","o":["Xoreografiya","Jarayon","Hamkorlik","Ommaviy jarayon"],"a":0,"e":"Xoreografiya diagrammasi ichki ishlarni emas, xabarlarni modellashtiradi."},
+   {"q":"Qaysi vazifa nomi BPMN qoidalariga mos?","o":["Arizani ro‘yxatga olish","Ariza","Ro‘yxatchi","Ariza ro‘yxatda"],"a":0,"e":"Vazifa nomi — fe’l (harakat) + ot."},
+   {"q":"XOR shlyuzdan chiquvchi oqimlarga nima yozilishi kerak?","o":["Shartlar (savolga javoblar)","Rol nomlari","Vaqt muddati","Hech narsa"],"a":0,"e":"Shlyuz nomi — savol, oqimlar — javoblar."},
+   {"q":"Kreditni kiritgan va tasdiqlagan xodimlarning turli yo‘laklarda bo‘lishi qaysi xavfsizlik tamoyilini aks ettiradi?","o":["Vakolatlarni ajratish (segregation of duties)","Shifrlash","Zaxira nusxa olish","Ikki faktorli autentifikatsiya"],"a":0,"e":"Bir shaxs ham kiritib, ham tasdiqlamasligi — SoD tamoyili."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BPMN nima va uning asosiy maqsadi nima?</summary><p>Biznes jarayonlarini grafik tasvirlash uchun OMG standarti. Maqsadi — barcha manfaatdor tomonlar (biznes, IT, audit) uchun tushunarli yagona notatsiya yaratish va BPMN 2.0 da modelni bajariladigan qilish.</p></details>
+    <details class="qa"><summary>BPMN’ning rivojlanish bosqichlarini sanab bering.</summary><p>2004 — BPMN 1.0 (BPMI), 2005 — BPMI va OMG birlashuvi, 2006 — OMG standarti, 2008–2009 — 1.1 va 1.2, 2011 — BPMN 2.0, 2013 — ISO/IEC 19510 va 2.0.2 tahriri.</p></details>
+    <details class="qa"><summary>BPMN 2.0 da qanday yangiliklar paydo bo‘ldi?</summary><p>Yangi nom (Model and Notation), metamodel, standart XML formati va BPMN DI, bajarish semantikasi, xoreografiya va suhbat diagrammalari, eskalatsiya va to‘xtatmaydigan hodisalar.</p></details>
+    <details class="qa"><summary>BPMN elementlarining beshta toifasini ayting.</summary><p>Oqim obyektlari (hodisa, faoliyat, shlyuz), ma’lumotlar, bog‘lovchi obyektlar, suzish yo‘laklari (hovuz, yo‘lak), artefaktlar (izoh, guruh).</p></details>
+    <details class="qa"><summary>Ketma-ketlik oqimi va xabar oqimining farqi nimada?</summary><p>Ketma-ketlik oqimi bitta hovuz ichidagi bajarilish tartibini ko‘rsatadi (yaxlit chiziq). Xabar oqimi turli hovuzlar orasidagi xabar almashinuvini ko‘rsatadi (shtrix chiziq, bo‘sh doira va bo‘sh uchburchak).</p></details>
+    <details class="qa"><summary>Hovuz va yo‘lakning farqi nimada?</summary><p>Hovuz — jarayon ishtirokchisi (tashkilot yoki tizim), yo‘lak — hovuz ichidagi rol yoki bo‘lim. Hovuzlar xabar orqali, yo‘laklar ketma-ketlik oqimi orqali bog‘lanadi.</p></details>
+    <details class="qa"><summary>BPMN 2.0 dagi diagramma turlarini misollar bilan tushuntiring.</summary><p>Jarayon (bankning ichki kredit jarayoni), hamkorlik (mijoz ↔ bank), xoreografiya (Uzum ↔ Payme xabarlari ketma-ketligi), suhbat (my.gov.uz va idoralar aloqa xaritasi).</p></details>
+    <details class="qa"><summary>Token tushunchasi nima uchun kerak?</summary><p>Token — jarayon bo‘ylab harakatlanuvchi xayoliy belgi. Elementlarning (ayniqsa shlyuzlarning) xatti-harakati tokenlar qanday yaratilishi, yo‘naltirilishi va iste’mol qilinishi orqali tushuntiriladi.</p></details>
+    <details class="qa"><summary>Vazifa, hodisa va shlyuzni nomlash qoidalarini ayting.</summary><p>Vazifa — fe’l + ot («Arizani tekshirish»), hodisa — ot + holat («Ariza kelib tushdi»), shlyuz — savol («To‘liqmi?»), chiquvchi oqimlar — javoblar.</p></details>
+    <details class="qa"><summary>BPMN diagrammasi axborot xavfsizligi auditida qanday yordam beradi?</summary><p>Rollar (yo‘laklar) va ularning vazifalari, tasdiqlash nuqtalari, ma’lumotlar oqimi ko‘rinadi — vakolatlarni ajratish, kirish huquqlari va audit jurnali kerak bo‘lgan joylarni aniqlash osonlashadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxonaning biznes jarayonlarini tahlil qilish va BPMN asosida modellashtirish loyihalash»</b> (12 soat). Ushbu ma’ruza bo‘yicha loyihaning birinchi bosqichini bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilotning bitta asosiy jarayonini tanlang va uning trigger hodisasi hamda kamida ikkita yakuniy natijasini yozing.</li>
+    <li>Ishtirokchilarni (hovuzlar) va ichki rollarni (yo‘laklar) jadval ko‘rinishida aniqlang.</li>
+    <li>Jarayonni <a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> yoki draw.io’da kamida 8 ta elementdan iborat BPMN diagramma ko‘rinishida chizing (kamida bitta XOR shlyuz, bitta ma’lumot obyekti, bitta xabar oqimi).</li>
+    <li>Diagrammadagi har bir nomni 4.5-jadvaldagi qoidalar bo‘yicha tekshirib chiqing va bitta xavfsizlik nazorati (vakolatlarni ajratish, tasdiqlash, audit) qayerda turishini izoh bilan belgilang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: buyurtmani qabul qilish va omborga yuborish jarayoni","Payme: hamyonni to‘ldirish va to‘lovni tasdiqlash jarayoni","Xalq banki: iste’mol krediti arizasini ko‘rib chiqish jarayoni","my.gov.uz: sudlanmaganlik haqida ma’lumotnoma olish jarayoni","Universitet (HEMIS): talabaning akademik ta’tilga chiqish arizasi jarayoni","Mehmonxona (Samarqand): xonani onlayn bron qilish va joylashtirish jarayoni","Korzinka: omborga yangi tovar partiyasini qabul qilish jarayoni","Express24: restorandan taom yetkazib berish jarayoni","Yandex Go: taksi chaqirish va safar uchun to‘lov jarayoni","Poliklinika: shifokor qabuliga onlayn yozilish jarayoni","Avtosalon: avtomobil sotib olish shartnomasini rasmiylashtirish jarayoni","IT kompaniya: yangi xodimni ishga qabul qilish va tizimlarga kirish huquqi berish jarayoni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Diagramma BPMN 2.0 qoidalariga mos (hovuz/oqim/hodisa qoidalari buzilmagan)</td><td>2</td></tr>
+    <tr><td>Trigger, natijalar, ishtirokchilar va rollar to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>Nomlash qoidalariga rioya qilingan, shlyuz oqimlari yorliqlangan</td><td>1</td></tr>
+    <tr><td>Xavfsizlik nazorati nuqtasi asoslangan holda belgilangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>BPMN</b>Biznes va IT uchun yagona jarayon tili; OMG standarti, ISO/IEC 19510.</div>
+    <div><b>Tarix</b>2004 BPMI → 2006 OMG → 2011 BPMN 2.0 (XML, semantika) → 2013 ISO va 2.0.2.</div>
+    <div><b>5 toifa</b>Oqim obyektlari, ma’lumotlar, bog‘lovchilar, suzish yo‘laklari, artefaktlar.</div>
+    <div><b>3 asosiy belgi</b>Doira — hodisa, yumaloq to‘rtburchak — faoliyat, romb — shlyuz.</div>
+    <div><b>Ikki xil oqim</b>Yaxlit — hovuz ichida tartib; shtrix — hovuzlar orasida xabar.</div>
+    <div><b>4 diagramma turi</b>Jarayon, hamkorlik, xoreografiya, suhbat; jarayon — ichki/ommaviy.</div>
+    <div><b>Token</b>Diagramma qanday «bajarilishini» tushunishning kaliti.</div>
+    <div><b>Nomlash va xavfsizlik</b>Fe’l + ot, ot + holat, savol; rollar = yo‘laklar = kirish huquqlari.</div>
+  </div>
+</section>

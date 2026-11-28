@@ -1,0 +1,477 @@
+<!--meta
+{
+  "lead": "Oddiy diagramma «hammasi yaxshi bo‘lsa» ishlaydi. Haqiqiy jarayon esa vaqtga, xabarlarga va xatolarga javob berishi kerak: mehmon 15 daqiqada to‘lamasa — bron bekor qilinadi, 10 daqiqada eslatma ketadi, kartada pul yetmasa — xato yo‘li ochiladi. Bugun <b>hodisalar, vazifa turlari va ketma-ketlik oqimlari</b>ni amalda qo‘llaysiz: chegara hodisalari simulyatorida vaqtni «boshqarasiz», BPMN taymer ifodalarini (ISO 8601) hisoblaysiz va audit jurnalidan jarayon nusxasini tiklaysiz.",
+  "goals": [
+    "boshlang‘ich, oraliq, chegara va yakuniy hodisalarni triggerlari bilan to‘g‘ri tanlab, diagrammaga joylashtira olasiz",
+    "to‘xtatuvchi va to‘xtatmaydigan chegara hodisalari farqini simulyatorda ko‘rsatib bera olasiz",
+    "vazifa turlarini (foydalanuvchi, xizmat, yuborish, qabul qilish, skript, qo‘lda) vaziyatga mos qo‘llay olasiz",
+    "shartli va standart ketma-ketlik oqimlarini to‘g‘ri chizib, ulanish qoidalarini tekshira olasiz",
+    "BPMN taymer qiymatlarini ISO 8601 formatida yozib, Python’da hisoblay olasiz",
+    "audit jurnali (event log) asosida jarayon nusxasini tiklab, SLA buzilishlarini aniqlay olasiz"
+  ],
+  "z": "Vaqt, xabar va xato",
+  "pyto": "Har bir kutish joyida o‘zingizga savol bering: <b>«Agar bu hech qachon sodir bo‘lmasa-chi?»</b> Javob — chegara hodisasi: taymer, xato yoki xabar. Aks holda jarayon nusxasi abadiy «osilib» qoladi."
+}
+-->
+<div class="hook"><b class="q">Nega bron 15 daqiqadan keyin o‘zi bekor bo‘ladi?</b><p>Samarqanddagi mehmonxona saytida xona tanladingiz — tizim uni siz uchun «ushlab» turadi va oldindan to‘lovni kutadi. Agar hech kim kutishni cheklamasa, to‘lanmagan bronlar xonalarni abadiy band qilib qo‘yadi va mehmonxona pul yo‘qotadi. Shuning uchun «To‘lovni kutish» vazifasiga <b>taymer</b> yopishtiriladi: 10 daqiqada eslatma (vazifani to‘xtatmasdan), 15 daqiqada bekor qilish (to‘xtatib). Bitta chiziqcha — shtrix yoki yaxlit chegara — natijani butunlay o‘zgartiradi. Bugun buni simulyatorda o‘zingiz ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Chegara hodisasi (Boundary Event)","d":"Faoliyat chegarasiga biriktirilgan oraliq kutuvchi hodisa; faoliyat faol bo‘lgan paytda «tinglaydi»."},
+   {"t":"To‘xtatuvchi (interrupting)","d":"Trigger kelganda faoliyat bekor qilinadi, token chegara hodisasi yo‘liga o‘tadi. Chegarasi yaxlit chiziq."},
+   {"t":"To‘xtatmaydigan (non-interrupting)","d":"Trigger kelganda faoliyat davom etadi, qo‘shimcha token yangi yo‘lga chiqadi. Chegarasi shtrix chiziq."},
+   {"t":"ISO 8601 davomiyligi","d":"Taymer qiymati formati: PT15M — 15 daqiqa, PT1H30M — 1,5 soat, P2D — 2 kun. Camunda kabi dvijoklar shuni ishlatadi."},
+   {"t":"Qabul qilish vazifasi (Receive Task)","d":"Tashqi ishtirokchidan xabar kelishini kutuvchi vazifa (masalan, to‘lov tasdig‘i)."},
+   {"t":"Shartli oqim (Conditional Flow)","d":"Faoliyatdan chiquvchi, sharti rost bo‘lsa token o‘tadigan oqim; boshida kichik romb belgisi bor."},
+   {"t":"Audit jurnali (event log)","d":"Har bir jarayon nusxasida qaysi element qachon va kim tomonidan bajarilganini yozib boruvchi jurnal."},
+   {"t":"SLA","d":"Service Level Agreement — xizmat ko‘rsatish muddati kelishuvi: masalan, ariza 2 soatda ko‘rib chiqilishi kerak."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">BPMN hodisalari (taymer, xabar, xato, chegara hodisalari), vazifa turlari va ketma-ketlik oqimlaridan (shartli, standart) foydalanib, vaqt va istisnolarga javob beradigan jarayon modelini qurish hamda hodisalar mantiqini dasturiy tahlil qilish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer, Camunda Modeler (xususiyatlar panelida taymer va shartlarni kiritish uchun) yoki demo.bpmn.io, Python 3 (yoki shu sahifadagi brauzer Python’i).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani takrorlang va «Hodisani tanlang» testini bajaring (10 daqiqa).</li>
+    <li>Chegara hodisalari simulyatorida kamida 4 ta ssenariyni sinab, natijalarni jadvalga yozing.</li>
+    <li>Namunaviy topshiriq: mehmonxona broni jarayonini Camunda Modeler’da taymerlar (ISO 8601 qiymatlari bilan), xato chegara hodisasi va vazifa turlari bilan chizing.</li>
+    <li>Python’da 6 ta mustaqil topshiriqni bajaring, so‘ng Boss level — hodisalar dvijoki.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Simulyator natijalari jadvali (kamida 4 ssenariy: to‘lov vaqti, mablag‘, 10-daqiqa taymer turi, natija)</li>
+    <li data-pts="1">Mehmonxona jarayoni diagrammasi (.svg + .bpmn): 2 ta taymer chegara hodisasi, 1 ta xato chegara hodisasi, kamida 3 xil vazifa turi</li>
+    <li data-pts="1">Xususiyatlar panelidan taymer qiymatlari (PT10M, PT15M) ekran rasmi</li>
+    <li data-pts="1">Python topshiriqlari va boss level kodi, testlar natijasi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Amaliyotda eng ko‘p ishlatiladigan hodisalar</div>
+  <table><thead><tr><th>Hodisa</th><th>Ko‘rinishi</th><th>Qachon</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Xabar boshlang‘ich</td><td>ingichka doira + bo‘sh konvert</td><td>Jarayonni tashqi so‘rov boshlaydi</td><td>my.gov.uz’dan ariza keldi</td></tr>
+    <tr><td>Taymer boshlang‘ich</td><td>ingichka doira + soat</td><td>Jadval bo‘yicha jarayon</td><td>Har oyning 1-sanasida stipendiya hisoblash</td></tr>
+    <tr><td>Taymer oraliq (oqimda)</td><td>ikki chiziqli doira + soat</td><td>Ma’lum vaqt kutish</td><td>Buyurtmadan 24 soat o‘tgach baho so‘rash</td></tr>
+    <tr><td>Xabar oraliq kutuvchi</td><td>ikki chiziqli + bo‘sh konvert</td><td>Javob kelishini kutish</td><td>KATM javobini kutish</td></tr>
+    <tr><td>Taymer chegara (to‘xtatuvchi)</td><td>vazifa chetida, yaxlit</td><td>Muddat tugasa — vazifani bekor qilish</td><td>15 daqiqada to‘lanmasa — bron bekor</td></tr>
+    <tr><td>Taymer chegara (to‘xtatmaydigan)</td><td>vazifa chetida, shtrix</td><td>Muddatda eslatma, ish davom etadi</td><td>10 daqiqada SMS eslatma</td></tr>
+    <tr><td>Xato chegara</td><td>vazifa chetida + chaqmoq</td><td>Biznes xatosini ushlash</td><td>«Mablag‘ yetarli emas»</td></tr>
+    <tr><td>Xabar yakuniy</td><td>qalin doira + to‘la konvert</td><td>Tugashda xabar yuborish</td><td>Mijozga «bron tasdiqlandi» xati</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">6.2-jadval. BPMN taymer qiymatlari (ISO 8601)</div>
+  <table><thead><tr><th>Tur</th><th>Misol</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td>Davomiylik (timeDuration)</td><td><code>PT15M</code>, <code>PT1H30M</code>, <code>P2D</code>, <code>P1DT6H</code></td><td>15 daqiqa, 1,5 soat, 2 kun, 1 kun 6 soat</td></tr>
+    <tr><td>Aniq sana (timeDate)</td><td><code>2026-12-31T23:59:00</code></td><td>Aynan shu lahzada</td></tr>
+    <tr><td>Davriylik (timeCycle)</td><td><code>R3/PT10M</code></td><td>Har 10 daqiqada, 3 marta</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: M — oy yoki daqiqa?</span><p>ISO 8601 da <code>P1M</code> — <b>1 oy</b>, <code>PT1M</code> — <b>1 daqiqa</b>. «T» harfi vaqt qismini boshlaydi. Bitta harf xatosi taymerni 43 000 marta uzaytiradi — bunday xato audit va SLA hisobotlarida ham chalkashlik keltiradi.</p></div>
+  <div class="w-quiz" data-title="Hodisani tanlang"><script type="application/json">
+  [{"q":"Korzinka ombori: har kuni soat 06:00 da qoldiqlarni hisoblash jarayoni ishga tushishi kerak.","o":["Taymer boshlang‘ich hodisasi (timeCycle)","Xabar boshlang‘ich hodisasi","Oddiy boshlang‘ich hodisa","Signal yakuniy hodisasi"],"a":0,"e":"Jadval bo‘yicha boshlanish — taymer boshlang‘ich hodisasi, davriy qiymat bilan."},
+   {"q":"Express24: kuryer 30 daqiqada buyurtmani olmasa, dispetcherga ogohlantirish borishi, lekin kuryerni kutish davom etishi kerak.","o":["To‘xtatmaydigan taymer chegara hodisasi PT30M","To‘xtatuvchi taymer chegara hodisasi PT30M","Taymer yakuniy hodisasi","Xato chegara hodisasi"],"a":0,"e":"Kutish davom etadi — non-interrupting (shtrix)."},
+   {"q":"Payme to‘lov xizmati «karta bloklangan» javobini qaytardi; jarayon boshqa yo‘lga o‘tishi kerak.","o":["Xizmat vazifasidagi xato chegara hodisasi","Taymer oraliq hodisasi","Shartli boshlang‘ich hodisa","Bog‘lovchi hodisa"],"a":0,"e":"Biznes xatosi xizmat vazifasidan «tashlanadi», chegaradagi xato hodisasi ushlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hodisalar, vazifalar, oqimlar" data-sub="6.1-mavzu">
+  <h2>BPMN hodisalari, vazifalari va ketma-ketlik oqimlaridan foydalanish</h2>
+  <p class="lead-p">Avval simulyatorda chegara hodisalarining xatti-harakatini o‘rganamiz, so‘ng namunaviy jarayonni Camunda Modeler’da quramiz.</p>
+
+  <h3>Laboratoriya: chegara hodisalari simulyatori</h3>
+  <p>Mehmonxona bron jarayoni. «Oldindan to‘lovni kutish» (qabul qilish vazifasi) ga ikkita taymer yopishtirilgan: <b>10 daqiqa</b> — eslatma, <b>15 daqiqa</b> — bekor qilish. «Kartadan yechish» (xizmat vazifasi) ga <b>xato</b> chegara hodisasi biriktirilgan. To‘lov vaqtini, mablag‘ holatini va 10-daqiqalik taymer turini tanlab, <b>Ishga tushirish</b>ni bosing. Soat yuradi, tokenlar harakatlanadi, o‘ngda audit jurnali yoziladi.</p>
+  <div class="card" id="a06-be">
+    <style>
+      #a06-be svg{width:100%;height:auto;display:block}
+      #a06-be .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.6;transition:.2s}
+      #a06-be .t{fill:var(--text);font:600 11.5px var(--f-body);text-anchor:middle}
+      #a06-be .tm{fill:var(--muted);font:10.5px var(--f-body);text-anchor:middle}
+      #a06-be .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+      #a06-be .act .s{fill:rgba(var(--accent-rgb),.3)}
+      #a06-be .can .s{stroke:var(--bad);stroke-width:3}
+      #a06-be .fire .s{fill:rgba(251,146,60,.45)}
+      #a06-be .tok{fill:var(--accent-2);stroke:#fff;stroke-width:2}
+      #a06-be .ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:760px){#a06-be .ctl{grid-template-columns:1fr}}
+      #a06-be .ctl>div{padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem}
+      #a06-be input[type=range]{width:100%;accent-color:var(--accent)}
+      #a06-be .clk{font:700 1.4rem var(--f-mono);color:var(--accent)}
+      #a06-be .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      @media (max-width:760px){#a06-be .row2{grid-template-columns:1fr}}
+      #a06-be .lg{font:12px/1.55 var(--f-mono);padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);height:170px;overflow:auto;white-space:pre-wrap}
+      #a06-be .vd{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: Bron: to‘lovni kutish, eslatma, bekor qilish va xato</h4>
+    <svg viewBox="0 0 900 320" role="img" aria-label="Chegara hodisalari bilan bron jarayoni">
+      <defs><marker id="a06-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <line class="ln" x1="77" y1="140" x2="118" y2="140" marker-end="url(#a06-ar)"/>
+      <line class="ln" x1="250" y1="140" x2="328" y2="140" marker-end="url(#a06-ar)"/><text class="tm" x="290" y="132">to‘lov keldi</text>
+      <line class="ln" x1="460" y1="140" x2="531" y2="140" marker-end="url(#a06-ar)"/>
+      <path class="ln" d="M160 184V262H198" marker-end="url(#a06-ar)"/>
+      <path class="ln" d="M215 96V44H268" marker-end="url(#a06-ar)"/>
+      <line class="ln" x1="390" y1="44" x2="451" y2="44" marker-end="url(#a06-ar)"/>
+      <line class="ln" x1="320" y1="262" x2="381" y2="262" marker-end="url(#a06-ar)"/>
+      <path class="ln" d="M410 184V262H478" marker-end="url(#a06-ar)"/>
+      <line class="ln" x1="600" y1="262" x2="661" y2="262" marker-end="url(#a06-ar)"/>
+      <g data-n="st"><circle class="s" cx="60" cy="140" r="17"/><text class="tm" x="60" y="176">Bron</text><text class="tm" x="60" y="188">yaratildi</text></g>
+      <g data-n="A"><rect class="s" x="120" y="110" width="130" height="60" rx="10"/><rect x="126" y="115" width="15" height="10" fill="none" stroke="var(--text)"/><path d="M126 115l7.5 5 7.5-5" fill="none" stroke="var(--text)"/><text class="t" x="185" y="142">Oldindan</text><text class="t" x="185" y="157">to‘lovni kutish</text></g>
+      <g data-n="B"><rect class="s" x="330" y="110" width="130" height="60" rx="10"/><circle cx="342" cy="121" r="5" fill="none" stroke="var(--text)"/><circle cx="342" cy="121" r="2" fill="none" stroke="var(--text)"/><text class="t" x="395" y="142">Kartadan</text><text class="t" x="395" y="157">yechish</text></g>
+      <g data-n="E1"><circle class="s" cx="550" cy="140" r="17" style="stroke-width:4"/><text class="tm" x="550" y="176">Bron</text><text class="tm" x="550" y="188">tasdiqlandi</text></g>
+      <g data-n="T15"><circle class="s" cx="160" cy="170" r="14"/><circle cx="160" cy="170" r="10.5" fill="none" stroke="var(--text)"/><circle cx="160" cy="170" r="6.5" fill="none" stroke="var(--text)"/><path d="M160 170v-4M160 170l3 2" stroke="var(--text)"/><text class="tm" x="132" y="200">PT15M</text></g>
+      <g data-n="T10"><circle class="s t10c" cx="215" cy="110" r="14" stroke-dasharray="4 3"/><circle class="t10i" cx="215" cy="110" r="10.5" fill="none" stroke="var(--text)" stroke-dasharray="4 3"/><circle cx="215" cy="110" r="6.5" fill="none" stroke="var(--text)"/><path d="M215 110v-4M215 110l3 2" stroke="var(--text)"/><text class="tm" x="250" y="92">PT10M</text></g>
+      <g data-n="ER"><circle class="s" cx="410" cy="170" r="14"/><circle cx="410" cy="170" r="10.5" fill="none" stroke="var(--text)"/><path d="M403 176l3-10 4 6 3-7-1 10-3-5z" fill="none" stroke="var(--text)"/><text class="tm" x="446" y="196">Mablag‘ yetarli emas</text></g>
+      <g data-n="D"><rect class="s" x="270" y="18" width="120" height="52" rx="10"/><rect x="276" y="23" width="13" height="9" fill="var(--text)"/><text class="t" x="330" y="45">Eslatma SMS</text><text class="t" x="330" y="59">yuborish</text></g>
+      <g data-n="E3"><circle class="s" cx="470" cy="44" r="17" style="stroke-width:4"/><text class="tm" x="530" y="48">Eslatma yuborildi</text></g>
+      <g data-n="C"><rect class="s" x="200" y="236" width="120" height="52" rx="10"/><text class="t" x="260" y="259">Bronni</text><text class="t" x="260" y="273">bekor qilish</text></g>
+      <g data-n="E2"><circle class="s" cx="400" cy="262" r="17" style="stroke-width:4"/><text class="tm" x="400" y="298">Bron bekor qilindi</text></g>
+      <g data-n="X"><rect class="s" x="480" y="236" width="120" height="52" rx="10"/><rect x="486" y="241" width="13" height="9" fill="var(--text)"/><text class="t" x="540" y="259">Xato xabarini</text><text class="t" x="540" y="273">yuborish</text></g>
+      <g data-n="E4"><circle class="s" cx="680" cy="262" r="17" style="stroke-width:4"/><text class="tm" x="680" y="298">To‘lov amalga oshmadi</text></g>
+      <g class="toks"></g>
+      <text class="clk" x="840" y="40" style="text-anchor:end;font:700 26px var(--f-mono);fill:var(--accent)">00:00</text>
+    </svg>
+    <div class="ctl">
+      <div>To‘lov keladi: <b class="pv">8-daqiqada</b><input type="range" class="pt" min="1" max="21" value="8" aria-label="to‘lov vaqti"><span style="font-size:.8rem;color:var(--muted)">21 = to‘lov kelmaydi</span></div>
+      <div>Kartada mablag‘:<br><span class="seg mb"><button type="button" class="on" data-v="1">yetarli</button><button type="button" data-v="0">yetarli emas</button></span></div>
+      <div>10-daqiqa taymeri:<br><span class="seg ti"><button type="button" class="on" data-v="0">to‘xtatmaydigan</button><button type="button" data-v="1">to‘xtatuvchi</button></span></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary go" type="button">:ik-ijro: Ishga tushirish</button><span class="chip cnt">Sinalgan ssenariylar: <b>0</b></span></div>
+    <div class="row2"><div class="lg">audit jurnali…</div><div class="vd">Parametrlarni tanlang va ishga tushiring.</div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-be'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', pay=8, fund=1, intr=0, busy=false, tried={};
+    var P={st:[60,140],A:[185,140],B:[395,140],E1:[550,140],D:[330,44],E3:[470,44],C:[260,262],E2:[400,262],X:[540,262],E4:[680,262],T15:[160,170],T10:[215,110],ER:[410,170]};
+    var pv=w.querySelector('.pv'), lg=w.querySelector('.lg'), vd=w.querySelector('.vd'), clk=w.querySelector('.clk');
+    w.querySelector('.pt').addEventListener('input',function(){ pay=+this.value; pv.textContent=pay>20?'kelmaydi':pay+'-daqiqada'; });
+    function seg(sel,cb){ w.querySelectorAll(sel+' button').forEach(function(b){ b.addEventListener('click',function(){ if(busy) return; w.querySelectorAll(sel+' button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); cb(+b.dataset.v); }); }); }
+    seg('.mb',function(v){ fund=v; }); seg('.ti',function(v){ intr=v; var d=v?null:'4 3'; ['.t10c','.t10i'].forEach(function(c){ var e=w.querySelector(c); if(d) e.setAttribute('stroke-dasharray',d); else e.removeAttribute('stroke-dasharray'); }); });
+    function cls(n,c,on){ var g=w.querySelector('[data-n="'+n+'"]'); if(g) g.classList.toggle(c,on); }
+    function tok(at){ var c=document.createElementNS(NS,'circle'); c.setAttribute('r',8); c.setAttribute('class','tok'); c.setAttribute('cx',P[at][0]); c.setAttribute('cy',P[at][1]); w.querySelector('.toks').appendChild(c); return c; }
+    function mv(c,pts,cb){ var i=0; (function nx(){ if(i>=pts.length){ cb&&cb(); return; } var a=[+c.getAttribute('cx'),+c.getAttribute('cy')], b=pts[i], t0=Date.now(); (function f(){ var k=Math.min(1,(Date.now()-t0)/260); c.setAttribute('cx',a[0]+(b[0]-a[0])*k); c.setAttribute('cy',a[1]+(b[1]-a[1])*k); if(k<1) setTimeout(f,16); else { i++; nx(); } })(); })(); }
+    function L(m,s){ lg.textContent+='\n[00:'+(m<10?'0':'')+m+'] '+s; lg.scrollTop=lg.scrollHeight; }
+    w.querySelector('.go').addEventListener('click',function(){
+      if(busy) return; busy=true; tried[pay+'-'+fund+'-'+intr]=1; w.querySelector('.cnt b').textContent=Object.keys(tried).length;
+      w.querySelector('.toks').innerHTML=''; ['A','B','E1','D','E3','C','E2','X','E4','T15','T10','ER'].forEach(function(n){ cls(n,'act',false); cls(n,'can',false); cls(n,'fire',false); });
+      lg.textContent='Bron #'+(5000+Math.floor(Math.random()*4999))+' · to‘lov: '+(pay>20?'kelmaydi':pay+'-daq')+' · mablag‘: '+(fund?'yetarli':'yetarli emas')+' · PT10M: '+(intr?'to‘xtatuvchi':'to‘xtatmaydigan');
+      vd.textContent='Jarayon ishlamoqda…';
+      var main=tok('st'), m=0, Aon=true, rem=false, res='';
+      L(0,'BOSHL. Bron yaratildi'); mv(main,[[120,140],P.A],function(){ cls('A','act',true); L(0,'VAZIFA Oldindan to‘lovni kutish — faol'); tick(); });
+      function end(){ busy=false; vd.innerHTML=res; }
+      function tick(){
+        if(!Aon) return; m++; clk.textContent='00:'+(m<10?'0':'')+m;
+        setTimeout(function(){
+          if(pay===m&&!(m===15||(m===10&&intr))){ Aon=false; cls('A','act',false); L(m,'XABAR to‘lov tasdig‘i keldi → kutish tugadi'); mv(main,[[330,140],P.B],function(){ cls('B','act',true); L(m,'XIZMAT Kartadan yechish (Payme API)');
+              setTimeout(function(){ cls('B','act',false);
+                if(fund){ L(m,'XIZMAT muvaffaqiyatli'); mv(main,[[531,140],P.E1],function(){ cls('E1','act',true); L(m,'YAKUN Bron tasdiqlandi'); res='<b style="color:var(--ok)">:ik-ok: Bron tasdiqlandi.</b> To‘lov '+m+'-daqiqada keldi'+(m>10?' — undan oldin 10-daqiqada eslatma ham ketgan edi':'')+'.'+(rem?' Eslatma tokeni alohida yo‘lda tugadi: bitta jarayon nusxasida ikkita yakuniy hodisa — bu to‘xtatmaydigan hodisaning odatiy natijasi.':''); end(); }); }
+                else { cls('ER','fire',true); L(m,'XATO «Mablag‘ yetarli emas» — chegara hodisasi ushladi, vazifa to‘xtatildi'); cls('B','can',true); mv(main,[[410,170],[410,262],P.X],function(){ cls('X','act',true); L(m,'YUBORISH Xato xabari mijozga'); mv(main,[[661,262],P.E4],function(){ L(m,'YAKUN To‘lov amalga oshmadi'); res='<b style="color:var(--bad)">:ik-xato: To‘lov amalga oshmadi.</b> Xizmat vazifasi biznes xatosini «tashladi», <b>xato chegara hodisasi</b> uni ushlab, tokenni muqobil yo‘lga yubordi. Xato chegara hodisasi har doim to‘xtatuvchi.'; end(); }); }); }
+              },700); }); return; }
+          if(m===10){ cls('T10','fire',true);
+            if(!intr){ rem=true; L(m,'TAYMER PT10M (to‘xtatmaydigan) → yangi token: eslatma; kutish davom etadi'); var t2=tok('T10'); mv(t2,[[215,44],P.D],function(){ cls('D','act',true); L(m,'YUBORISH Eslatma SMS'); mv(t2,[[451,44],P.E3],function(){ cls('D','act',false); L(m,'YAKUN Eslatma yuborildi (2-token)'); }); }); }
+            else { Aon=false; cls('A','act',false); cls('A','can',true); L(m,'TAYMER PT10M (to‘xtatuvchi) → kutish BEKOR qilindi!'); mv(main,[[215,110],[215,44],P.D],function(){ cls('D','act',true); L(m,'YUBORISH Eslatma SMS'); mv(main,[[451,44],P.E3],function(){ L(m,'YAKUN Eslatma yuborildi'); res='<b style="color:var(--warn)">:ik-ogoh: Mantiqiy xato!</b> Eslatma taymeri <b>to‘xtatuvchi</b> bo‘lgani uchun 10-daqiqada to‘lovni kutish bekor bo‘ldi. Mijoz endi to‘lasa ham, uni hech kim kutmaydi, bron esa bekor ham qilinmadi — xona «osilib» qoldi. Eslatma uchun <b>to‘xtatmaydigan</b> (shtrix) taymer kerak.'; end(); }); }); return; }
+          }
+          if(m===15){ cls('T15','fire',true); Aon=false; cls('A','act',false); cls('A','can',true); L(m,'TAYMER PT15M (to‘xtatuvchi) → kutish bekor qilindi'); mv(main,[[160,170],[160,262],P.C],function(){ cls('C','act',true); L(m,'VAZIFA Bronni bekor qilish'); mv(main,[[381,262],P.E2],function(){ cls('C','act',false); L(m,'YAKUN Bron bekor qilindi'); res='<b style="color:var(--bad)">:ik-taqiq: Bron bekor qilindi.</b> To‘lov 15 daqiqa ichida kelmadi — <b>to‘xtatuvchi</b> taymer kutishni to‘xtatib, bekor qilish yo‘lini ochdi. Xona boshqa mehmonlar uchun bo‘shatildi.'+(rem?' 10-daqiqada eslatma ham yuborilgan edi.':''); end(); }); }); return; }
+          tick();
+        },300);
+      }
+    });
+  })();
+  </script>
+  <div class="w-tf" data-title="Simulyatordan xulosalar"><script type="application/json">
+  [{"s":"To‘lov 12-daqiqada kelsa, mijozga eslatma ham yuboriladi, bron ham tasdiqlanadi.","a":true,"e":"10-daqiqada to‘xtatmaydigan taymer eslatma tokenini chiqardi, kutish davom etdi va 12-daqiqada to‘lov keldi."},
+   {"s":"10-daqiqalik taymer to‘xtatuvchi bo‘lsa, 12-daqiqada kelgan to‘lov ham qabul qilinadi.","a":false,"e":"10-daqiqada kutish bekor bo‘lgan — to‘lovni kutayotgan vazifa yo‘q."},
+   {"s":"Xato chegara hodisasi faqat «Kartadan yechish» vazifasi bajarilayotganda ishlaydi.","a":true,"e":"Chegara hodisasi faqat o‘zi biriktirilgan faoliyat faol bo‘lganda tinglaydi."},
+   {"s":"To‘lov kelmasa, bitta jarayon nusxasida ikkita yakuniy hodisaga yetiladi (eslatma va bekor qilish).","a":true,"e":"To‘xtatmaydigan taymer ikkinchi tokenni yaratgan; har bir token o‘z yakuniga yetadi. Nusxa barcha tokenlar tugaganda yakunlanadi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq. Mehmonxona broni Camunda Modeler’da</h3>
+  <ol class="steps">
+    <li><div class="st-title">Boshlanish</div><p>Xabar boshlang‘ich hodisasi «Bron so‘rovi keldi» (palitradan doira → ustidagi kalit belgisi (Change type) → Message Start Event).</p></li>
+    <li><div class="st-title">Vazifa turlari</div><p>«Xonalar bandligini tekshirish» — <b>xizmat vazifasi</b> (bron tizimi API), «Oldindan to‘lovni kutish» — <b>qabul qilish vazifasi</b>, «Kartadan yechish» — <b>xizmat vazifasi</b>, «Tasdiq xatini yuborish» — <b>yuborish vazifasi</b>. Turni kalit belgisi orqali almashtiring.</p></li>
+    <li><div class="st-title">Shartli va standart oqim</div><p>«Xonalar bandligini tekshirish» dan keyin XOR «Bo‘sh xona bormi?». «Ha» oqimiga xususiyatlar panelida shart yozing: <code>${bo_sh_xona &gt; 0}</code>; «Yo‘q» oqimini <b>Default flow</b> qiling (boshida qiya chiziqcha paydo bo‘ladi).</p></li>
+    <li><div class="st-title">Taymerlarni biriktiring</div><p>«Oldindan to‘lovni kutish» ustiga Timer Boundary Event tashlang → Timer definition type: <b>Duration</b>, qiymat <code>PT15M</code>. Ikkinchisini qo‘shib, «Interrupting» belgisini oling (shtrix bo‘ladi), qiymat <code>PT10M</code>.</p></li>
+    <li><div class="st-title">Xato hodisasi</div><p>«Kartadan yechish» ga Error Boundary Event, Error code: <code>INSUFFICIENT_FUNDS</code>, yo‘li — «Xato xabarini yuborish» → «To‘lov amalga oshmadi».</p></li>
+    <li><div class="st-title">Yakunlar</div><p>To‘rt yakun: «Bron tasdiqlandi» (xabar yakuniy), «Bron bekor qilindi», «Eslatma yuborildi», «To‘lov amalga oshmadi». Saqlang: <code>a06_bron.bpmn</code>, eksport: .svg.</p></li>
+  </ol>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>Taymerlar faqat biznes uchun emas: <b>sessiya muddati</b>, <b>bir martalik kod (OTP) amal qilish vaqti</b>, «3 marta xato paroldan keyin 15 daqiqa bloklash» — bularning barchasi BPMN’da taymer hodisalari bilan modellashtiriladi. Xato hodisasi esa xavfsizlik nazorati muvaffaqiyatsiz bo‘lgan (masalan, «Imzo yaroqsiz») holatlarni alohida yo‘lga — audit va xabardor qilishga — yo‘naltiradi.</p></div>
+  <div class="w-match" data-title="Vazifa va uning turi"><script type="application/json">
+  [["Bron tizimi API’sidan bo‘sh xonalar ro‘yxatini olish","Xizmat vazifasi"],["Click’dan to‘lov tasdig‘ini kutish","Qabul qilish vazifasi"],["Mehmonga tasdiq xatini jo‘natish","Yuborish vazifasi"],["Administrator pasportni ko‘zdan kechirib, kalitni topshiradi","Qo‘lda bajariladigan vazifa"],["Menejer CRM’da chegirmani tasdiqlaydi","Foydalanuvchi vazifasi"],["Dvijok ichida tunlar soni × narx formulasini hisoblash","Skript vazifasi"]]
+  </script></div>
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Default oqim yo‘q","task":"<p>XOR «Bo‘sh xona bormi?» dan ikki oqim: <code>${bo_sh_xona &gt; 0}</code> va <code>${bo_sh_xona == 0}</code>. Tizim xatosi tufayli <code>bo_sh_xona = -1</code> keldi.</p>","predict":{"q":"Dvijok nima qiladi?","o":["Birinchi oqimni tanlaydi","Ikkinchi oqimni tanlaydi","Istisno (xato) — mos oqim topilmadi","Ikkalasini parallel bajaradi"],"a":2},"result":"Istisno: XOR’dan chiqish uchun hech bir shart rost emas.","why":"Shartlar barcha holatlarni qamramagan, standart oqim yo‘q.","more":"Bitta oqimni Default flow qilish bunday «teshik»larni yopadi."},
+   {"t":"Taymer: PT1M yoki P1M?","task":"<p>Analitik OTP kodining amal qilish muddatini <code>P1M</code> deb yozdi.</p>","predict":{"q":"Kod qancha amal qiladi?","o":["1 daqiqa","1 oy","1 soat","Xato — format noto‘g‘ri"],"a":1},"result":"<b>1 oy</b> — xavfsizlik nuqtai nazaridan jiddiy xato.","why":"T harfisiz M — oy. Daqiqa uchun <code>PT1M</code>.","more":"Shunday qiymatlarni avtomatik tekshirish uchun 1-mustaqil topshiriqni bajaring."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">6 ta topshiriq: taymer ifodalari, chegara hodisalari mantig‘i, hodisa qoidalari, audit jurnali va oqimlarni tekshirish. <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-py" data-title="1. ISO 8601 taymer → daqiqa" data-desc="Taymer davomiyligi kiritiladi (P[nD][T[nH][nM]]). Uni daqiqaga aylantirib «N daqiqa» deb chiqaring. Format noto‘g‘ri bo‘lsa (yoki faqat «P»/«PT») — «Noto‘g‘ri format». Maslahat: re.fullmatch." data-stdin="PT1H30M">
+  <script type="text/plain" class="kod">
+import re
+s = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"PT15M","out":"15 daqiqa"},{"in":"PT1H30M","out":"90 daqiqa"},{"in":"P2D","out":"2880 daqiqa"},{"in":"P1DT6H","out":"1800 daqiqa"},{"in":"15M","out":"Noto‘g‘ri format","nom":"P yo‘q"},{"in":"PT","out":"Noto‘g‘ri format","nom":"bo‘sh"},{"in":"PT2H5M","out":"125 daqiqa"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+s = input().strip()
+m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", s)
+if not m or s in ("P", "PT"):
+    print("Noto‘g‘ri format")
+else:
+    d, h, mi = (int(x) if x else 0 for x in m.groups())
+    print(d * 1440 + h * 60 + mi, "daqiqa")
+  </script></div>
+
+  <div class="w-py" data-title="2. Chegara taymeri: kim birinchi?" data-desc="Uch qator: vazifa davomiyligi D, taymer T (daqiqa) va tur («to‘xtatuvchi» yoki «to‘xtatmaydigan»). D &lt; T bo‘lsa — «Vazifa D-daqiqada tugadi». Aks holda to‘xtatuvchi: «Taymer T-daqiqada ishladi: vazifa to‘xtatildi»; to‘xtatmaydigan: «Taymer T-daqiqada ishladi: eslatma yuborildi» va keyingi qatorda «Vazifa D-daqiqada tugadi»." data-stdin="25\n15\nto‘xtatmaydigan">
+  <script type="text/plain" class="kod">
+d = int(input())
+t = int(input())
+tur = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"25\n15\nto‘xtatmaydigan","out":"Taymer 15-daqiqada ishladi: eslatma yuborildi\nVazifa 25-daqiqada tugadi"},{"in":"25\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi"},{"in":"8\n15\nto‘xtatuvchi","out":"Vazifa 8-daqiqada tugadi"},{"in":"15\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi","nom":"teng: taymer"}]</script>
+  <script type="text/plain" class="yechim">
+d = int(input())
+t = int(input())
+tur = input().strip()
+if d < t:
+    print(f"Vazifa {d}-daqiqada tugadi")
+elif tur == "to‘xtatuvchi":
+    print(f"Taymer {t}-daqiqada ishladi: vazifa to‘xtatildi")
+else:
+    print(f"Taymer {t}-daqiqada ishladi: eslatma yuborildi")
+    print(f"Vazifa {d}-daqiqada tugadi")
+  </script></div>
+
+  <div class="w-py" data-title="3. Hodisa qoidalari lug‘ati" data-desc="Birinchi qatorda N, keyin N qator «trigger joy». Triggerlar: oddiy, xabar, taymer, xato, signal, shartli, terminatsiya, eskalatsiya. Joylar: boshlang‘ich, oraliq-kutuvchi, oraliq-yuboruvchi, chegara, yakuniy. BPMN 2.0 bo‘yicha (jarayon darajasidagi boshlang‘ich) har biriga «trigger joy: Ruxsat etilgan» yoki «… : Ruxsat etilmagan» chiqaring." data-stdin="3\ntaymer yakuniy\nxato chegara\noddiy boshlang‘ich">
+  <script type="text/plain" class="kod">
+RUXSAT = {
+    "oddiy": {"boshlang‘ich", "oraliq-yuboruvchi", "yakuniy"},
+    # qolgan triggerlarni to‘ldiring
+}
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\ntaymer yakuniy\nxato chegara\noddiy boshlang‘ich","out":"taymer yakuniy: Ruxsat etilmagan\nxato chegara: Ruxsat etilgan\noddiy boshlang‘ich: Ruxsat etilgan"},{"in":"5\nxabar oraliq-yuboruvchi\nterminatsiya boshlang‘ich\neskalatsiya boshlang‘ich\nshartli oraliq-kutuvchi\nsignal yakuniy","out":"xabar oraliq-yuboruvchi: Ruxsat etilgan\nterminatsiya boshlang‘ich: Ruxsat etilmagan\neskalatsiya boshlang‘ich: Ruxsat etilmagan\nshartli oraliq-kutuvchi: Ruxsat etilgan\nsignal yakuniy: Ruxsat etilgan"},{"in":"4\nxato oraliq-kutuvchi\ntaymer chegara\noddiy chegara\neskalatsiya oraliq-yuboruvchi","out":"xato oraliq-kutuvchi: Ruxsat etilmagan\ntaymer chegara: Ruxsat etilgan\noddiy chegara: Ruxsat etilmagan\neskalatsiya oraliq-yuboruvchi: Ruxsat etilgan"}]</script>
+  <script type="text/plain" class="yechim">
+HAMMA = {"boshlang‘ich", "oraliq-kutuvchi", "oraliq-yuboruvchi", "chegara", "yakuniy"}
+RUXSAT = {
+    "oddiy": {"boshlang‘ich", "oraliq-yuboruvchi", "yakuniy"},
+    "xabar": HAMMA,
+    "taymer": {"boshlang‘ich", "oraliq-kutuvchi", "chegara"},
+    "xato": {"chegara", "yakuniy"},
+    "signal": HAMMA,
+    "shartli": {"boshlang‘ich", "oraliq-kutuvchi", "chegara"},
+    "terminatsiya": {"yakuniy"},
+    "eskalatsiya": {"oraliq-yuboruvchi", "chegara", "yakuniy"},
+}
+n = int(input())
+for _ in range(n):
+    trigger, joy = input().split()
+    javob = "Ruxsat etilgan" if joy in RUXSAT.get(trigger, set()) else "Ruxsat etilmagan"
+    print(f"{trigger} {joy}: {javob}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Audit jurnalidan nusxani tiklash" data-desc="Birinchi qatorda jarayon nusxasi ID’si. Keyin «vaqt;nusxa;element» qatorlari (vaqt HH:MM), oxirida «tamom». Qatorlar aralash tartibda. Shu nusxa elementlarini vaqt bo‘yicha tartiblab « -> » bilan chiqaring (vaqt teng bo‘lsa — jurnal tartibida). Nusxa topilmasa — «Bunday nusxa topilmadi»." data-stdin="B-102\n10:05;B-101;Bron yaratildi\n10:07;B-102;To‘lovni kutish\n10:06;B-102;Bron yaratildi\n10:15;B-102;Bron tasdiqlandi\n10:09;B-102;Kartadan yechish\ntamom">
+  <script type="text/plain" class="kod">
+nusxa = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"B-102\n10:05;B-101;Bron yaratildi\n10:07;B-102;To‘lovni kutish\n10:06;B-102;Bron yaratildi\n10:15;B-102;Bron tasdiqlandi\n10:09;B-102;Kartadan yechish\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Kartadan yechish -> Bron tasdiqlandi"},{"in":"B-101\n10:05;B-101;Bron yaratildi\n10:06;B-101;To‘lovni kutish\n10:16;B-101;Bronni bekor qilish\n10:16;B-101;Bron bekor qilindi\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Bronni bekor qilish -> Bron bekor qilindi","nom":"teng vaqtlar"},{"in":"X-1\n09:00;B-1;Bron yaratildi\ntamom","out":"Bunday nusxa topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+nusxa = input().strip()
+yozuvlar = []
+qator = input()
+while qator != "tamom":
+    vaqt, n, element = qator.split(";")
+    if n == nusxa:
+        yozuvlar.append((vaqt, element))
+    qator = input()
+if not yozuvlar:
+    print("Bunday nusxa topilmadi")
+else:
+    yozuvlar.sort(key=lambda x: x[0])
+    print(" -> ".join(e for v, e in yozuvlar))
+  </script></div>
+
+  <div class="w-py" data-title="5. SLA nazorati va eskalatsiya" data-desc="Qatorlar «vazifa;boshlanish;tugash;sla» (daqiqalarda), oxirida «tamom». Davomiylik SLA’dan oshsa — «Eskalatsiya: vazifa — K daqiqa kechikdi». Kamida bitta kechikish bo‘lsa, oxirida «Jami kechikishlar: N». Hech biri bo‘lmasa — faqat «Barcha vazifalar SLA ichida»." data-stdin="Arizani ro‘yxatga olish;0;12;10\nHujjatlarni tekshirish;12;40;30\nJavob yuborish;40;75;20\ntamom">
+  <script type="text/plain" class="kod">
+qator = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Arizani ro‘yxatga olish;0;12;10\nHujjatlarni tekshirish;12;40;30\nJavob yuborish;40;75;20\ntamom","out":"Eskalatsiya: Arizani ro‘yxatga olish — 2 daqiqa kechikdi\nEskalatsiya: Javob yuborish — 15 daqiqa kechikdi\nJami kechikishlar: 2"},{"in":"Xonani tekshirish;0;3;5\nTo‘lovni kutish;3;13;15\ntamom","out":"Barcha vazifalar SLA ichida"},{"in":"Kuryer chaqirish;100;160;60\nYetkazish;160;221;60\ntamom","out":"Eskalatsiya: Yetkazish — 1 daqiqa kechikdi\nJami kechikishlar: 1","nom":"chegara: teng SLA"}]</script>
+  <script type="text/plain" class="yechim">
+n = 0
+qator = input()
+while qator != "tamom":
+    vazifa, bosh, tug, sla = qator.split(";")
+    davom = int(tug) - int(bosh)
+    if davom > int(sla):
+        print(f"Eskalatsiya: {vazifa} — {davom - int(sla)} daqiqa kechikdi")
+        n += 1
+    qator = input()
+if n:
+    print("Jami kechikishlar:", n)
+else:
+    print("Barcha vazifalar SLA ichida")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ketma-ketlik oqimlari validatori" data-desc="Birinchi qatorda elementlar «id:tur» (tur: start, task, gateway, end) probel bilan. Keyin «A->B» oqimlari, oxirida «tamom». Har bir oqimni shu tartibda tekshiring: noma’lum element → «A->B: noma’lum element»; A=B → «A->B: o‘ziga ulangan»; B boshlang‘ich → «A->B: boshlang‘ich hodisaga kirish»; A yakuniy → «A->B: yakuniy hodisadan chiqish». Xato bo‘lmasa — «Oqimlar to‘g‘ri»." data-stdin="S:start T1:task G:gateway T2:task E:end\nS->T1\nT1->G\nG->T2\nT2->S\nE->T1\ntamom">
+  <script type="text/plain" class="kod">
+turlar = dict(x.split(":") for x in input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"S:start T1:task G:gateway T2:task E:end\nS->T1\nT1->G\nG->T2\nT2->S\nE->T1\ntamom","out":"T2->S: boshlang‘ich hodisaga kirish\nE->T1: yakuniy hodisadan chiqish"},{"in":"S:start A:task E:end\nS->A\nA->E\ntamom","out":"Oqimlar to‘g‘ri"},{"in":"S:start A:task E:end\nS->A\nA->A\nA->X\nE->S\ntamom","out":"A->A: o‘ziga ulangan\nA->X: noma’lum element\nE->S: boshlang‘ich hodisaga kirish","nom":"bir nechta xato"}]</script>
+  <script type="text/plain" class="yechim">
+turlar = dict(x.split(":") for x in input().split())
+xato = False
+qator = input()
+while qator != "tamom":
+    a, b = qator.split("->")
+    if a not in turlar or b not in turlar:
+        print(f"{qator}: noma’lum element")
+        xato = True
+    elif a == b:
+        print(f"{qator}: o‘ziga ulangan")
+        xato = True
+    elif turlar[b] == "start":
+        print(f"{qator}: boshlang‘ich hodisaga kirish")
+        xato = True
+    elif turlar[a] == "end":
+        print(f"{qator}: yakuniy hodisadan chiqish")
+        xato = True
+    qator = input()
+if not xato:
+    print("Oqimlar to‘g‘ri")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Eslatma uchun to‘xtatuvchi taymer</td><td>Asosiy ish bekor bo‘ladi, jarayon «osilib» qoladi</td><td>To‘xtatmaydigan (shtrix) taymer</td></tr>
+    <tr><td>Kutish vazifasida taymer yo‘q</td><td>Javob kelmasa, nusxa abadiy kutadi</td><td>Har bir kutishga muddat (taymer chegara hodisasi)</td></tr>
+    <tr><td>Taymer qiymati <code>P15M</code> (15 oy!)</td><td>Muddat noto‘g‘ri, SLA buziladi</td><td><code>PT15M</code></td></tr>
+    <tr><td>Xato hodisasi oqim o‘rtasida (oraliq kutuvchi)</td><td>Standartda yo‘q</td><td>Xato — faqat chegarada yoki yakunda</td></tr>
+    <tr><td>Chegara hodisasiga kiruvchi oqim chizish</td><td>Qoidaga zid — chegara hodisasiga oqim kirmaydi</td><td>Faqat chiquvchi oqim</td></tr>
+    <tr><td>Shartli oqimlarda standart oqim yo‘q</td><td>Kutilmagan qiymatda istisno</td><td>Bitta oqimni Default flow qilish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: taymer parseri" data-desc="Dastur «PT…» ko‘rinishidagi qiymatni (faqat soat va daqiqa) daqiqaga aylantirishi kerak: PT2H10M → «130 daqiqa». 3 ta xato bor." data-stdin="PT2H10M">
+  <script type="text/plain" class="kod">
+s = input().strip()
+soat = daqiqa = 0
+if "H" in s:
+    soat = int(s[s.index("T")+1 : s.index("H")])
+if "M" in s:
+    daqiqa = int(s[s.index("H") : s.index("M")])
+print(soat + daqiqa * 60, "daqiqa")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"PT2H10M","out":"130 daqiqa"},{"in":"PT45M","out":"45 daqiqa","nom":"faqat daqiqa"},{"in":"PT3H","out":"180 daqiqa","nom":"faqat soat"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().strip()
+soat = daqiqa = 0
+if "H" in s:
+    soat = int(s[s.index("T")+1 : s.index("H")])
+if "M" in s:
+    boshi = s.index("H") + 1 if "H" in s else s.index("T") + 1
+    daqiqa = int(s[boshi : s.index("M")])
+print(soat * 60 + daqiqa, "daqiqa")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: bronlar oqimi — hodisalar dvijoki</h3>
+    <p>Mehmonxona bir kunda ko‘p bron oladi. Birinchi qatorda ikki son: eslatma taymeri E va bekor qilish taymeri B (daqiqa, E &lt; B). Ikkinchi qatorda har bir bron uchun to‘lov vaqti (daqiqa) yoki «-» (to‘lov kelmadi), probel bilan. Qoidalar: to‘lov B-daqiqadan oldin kelsa (p &lt; B) — tasdiqlanadi; aks holda bekor qilinadi. Eslatma (to‘xtatmaydigan) kutish E-daqiqadan keyin ham davom etgan bronlarga yuboriladi (p &gt; E yoki to‘lov kelmagan). Chiqaring: «Tasdiqlandi: a», «Bekor qilindi: b», «Eslatmalar: c», «Konversiya: X%» (a / jami × 100, butun songa yaxlitlang). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Hodisalar dvijoki" data-stdin="10 15\n3 12 - 15 9 10 22 -" data-rows="14">
+    <script type="text/plain" class="kod">
+e, b = map(int, input().split())
+tolovlar = input().split()
+# hisoblang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"10 15\n3 12 - 15 9 10 22 -","out":"Tasdiqlandi: 4\nBekor qilindi: 4\nEslatmalar: 5\nKonversiya: 50%"},{"in":"5 30\n1 2 3 4","out":"Tasdiqlandi: 4\nBekor qilindi: 0\nEslatmalar: 0\nKonversiya: 100%"},{"in":"10 15\n- - 16","out":"Tasdiqlandi: 0\nBekor qilindi: 3\nEslatmalar: 3\nKonversiya: 0%"},{"in":"20 60\n21 59 60 5 20 -","out":"Tasdiqlandi: 4\nBekor qilindi: 2\nEslatmalar: 4\nKonversiya: 67%","nom":"chegaralar"}]</script>
+    <script type="text/plain" class="yechim">
+e, b = map(int, input().split())
+tolovlar = input().split()
+tasdiq = bekor = eslatma = 0
+for t in tolovlar:
+    p = None if t == "-" else int(t)
+    if p is not None and p < b:
+        tasdiq += 1
+    else:
+        bekor += 1
+    if p is None or p > e:
+        eslatma += 1
+jami = len(tolovlar)
+print("Tasdiqlandi:", tasdiq)
+print("Bekor qilindi:", bekor)
+print("Eslatmalar:", eslatma)
+print(f"Konversiya: {round(tasdiq / jami * 100)}%")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Vazifa bajarilayotganda 2 kun o‘tsa rahbarga xabar ketishi, lekin vazifa davom etishi kerak. Qaysi taymer?","o":["To‘xtatmaydigan chegara taymeri P2D","To‘xtatuvchi chegara taymeri P2D","Oraliq taymer PT2D","Taymer boshlang‘ich hodisasi"],"a":0,"e":"Vazifa davom etadi — non-interrupting; 2 kun — P2D."},
+   {"q":"<code>PT90M</code> va <code>PT1H30M</code> haqida qaysi fikr to‘g‘ri?","o":["Ikkalasi ham 90 daqiqa","Birinchisi noto‘g‘ri format","Ikkinchisi 130 daqiqa","Birinchisi 90 oy"],"a":0,"e":"ISO 8601 da daqiqalar 60 dan oshishi mumkin; ikkalasi 90 daqiqa."},
+   {"q":"Payme API chaqiruvi uchun qaysi vazifa turi to‘g‘ri?","o":["Xizmat vazifasi","Qo‘lda bajariladigan vazifa","Foydalanuvchi vazifasi","Qabul qilish vazifasi"],"a":0,"e":"Avtomatik tizim chaqiruvi — service task."},
+   {"q":"Chegara hodisasiga nechta kiruvchi ketma-ketlik oqimi bo‘lishi mumkin?","o":["0 ta","1 ta","2 ta","Cheklanmagan"],"a":0,"e":"Chegara hodisasi faoliyatga biriktiriladi; unga oqim kirmaydi, faqat chiqadi."},
+   {"q":"Audit jurnali yozuvida eng kamida qaysi maydonlar bo‘lishi kerak?","o":["Vaqt, nusxa ID, element (va bajaruvchi)","Faqat element nomi","Faqat vaqt","Diagramma koordinatalari"],"a":0,"e":"Kim, nima, qachon, qaysi nusxada — audit va process mining uchun asos."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Chegara hodisasi nima va u qachon «tinglaydi»?</summary><p>Faoliyatga biriktirilgan oraliq kutuvchi hodisa; faqat shu faoliyat faol bo‘lgan vaqtda ishga tushishi mumkin.</p></details>
+    <details class="qa"><summary>To‘xtatuvchi va to‘xtatmaydigan chegara hodisalari qanday chiziladi va farqlanadi?</summary><p>To‘xtatuvchi — yaxlit ikki chiziq, faoliyatni bekor qiladi. To‘xtatmaydigan — shtrix ikki chiziq, faoliyat davom etadi, qo‘shimcha token chiqadi.</p></details>
+    <details class="qa"><summary>Taymer qiymatlarining uch turini ayting.</summary><p>timeDuration (PT15M), timeDate (aniq sana-vaqt), timeCycle (R3/PT10M — takrorlanish).</p></details>
+    <details class="qa"><summary>P1M va PT1M farqi nima?</summary><p>P1M — 1 oy, PT1M — 1 daqiqa; T harfi vaqt qismini boshlaydi.</p></details>
+    <details class="qa"><summary>Xato hodisasidan qayerlarda foydalanish mumkin?</summary><p>Yakuniy hodisa (xatoni tashlaydi), chegara hodisasi (ushlaydi, doim to‘xtatuvchi) va hodisa kichik jarayonining boshlang‘ich hodisasi.</p></details>
+    <details class="qa"><summary>Qabul qilish vazifasi va xabar oraliq kutuvchi hodisa farqi nimada?</summary><p>Ikkalasi ham xabarni kutadi; vazifa — faoliyat bo‘lgani uchun unga chegara hodisalari biriktirish va bajaruvchi belgilash mumkin, hodisa esa lahzalik.</p></details>
+    <details class="qa"><summary>Shartli oqim va standart oqim qanday belgilanadi?</summary><p>Shartli — faoliyatdan chiquvchi oqim boshida kichik romb; standart — boshida qiya chiziqcha, boshqa shartlar bajarilmaganda tanlanadi.</p></details>
+    <details class="qa"><summary>Audit jurnali jarayon xavfsizligida qanday rol o‘ynaydi?</summary><p>Kim, qachon, qaysi amalni bajarganini qayd etadi: hodisalarni tekshirish, SoD buzilishlarini aniqlash, SLA nazorati va process mining uchun asos.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mehmonxona xizmatlarini bron qilish va mijozlarga xizmat ko‘rsatish biznes jarayonini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya bo‘yicha:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi xizmat jarayonini Camunda Modeler’da chizing: kamida 2 ta taymer (biri to‘xtatmaydigan), 1 ta xato chegara hodisasi, 4 xil vazifa turi, shartli va standart oqim.</li>
+    <li>Barcha taymerlar uchun ISO 8601 qiymatlarini jadvalda asoslang (nima uchun aynan shuncha vaqt).</li>
+    <li>Jarayonning 3 ta nusxasi uchun audit jurnalini qo‘lda tuzing (vaqt; nusxa; element; bajaruvchi) va 4-topshiriq dasturi bilan tiklang.</li>
+    <li>Qaysi taymer xavfsizlik nazorati vazifasini bajarishini (masalan, OTP muddati, kalit kartani bloklash) izohlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Mehmonxona: xonani onlayn bron qilish va oldindan to‘lov","Mehmonxona: kech chiqish (late check-out) so‘rovi","Mehmonxona: xonaga ovqat buyurtmasi (room service)","Mehmonxona: mehmon shikoyatini ko‘rib chiqish","Mehmonxona: transfer (aeroportdan olib kelish) buyurtmasi","Mehmonxona: elektron kalit kartani berish va bloklash","Mehmonxona: konferens-zalni bron qilish","Mehmonxona: guruh (tur firma) bronini rasmiylashtirish","Mehmonxona: bronni bekor qilish va pulni qaytarish","Mehmonxona: kir yuvish xizmati buyurtmasi","Mehmonxona: VIP mehmonni kutib olish","Mehmonxona: chiqishda hisob-kitob va mehmon fikrini so‘rash"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Hodisalar va chegara hodisalari to‘g‘ri tanlangan (to‘xtatuvchi/to‘xtatmaydigan asoslangan)</td><td>2</td></tr>
+    <tr><td>Vazifa turlari va shartli/standart oqimlar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Taymer qiymatlari ISO 8601 da to‘g‘ri yozilgan va asoslangan</td><td>1</td></tr>
+    <tr><td>Audit jurnali va xavfsizlik izohi berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Har bir kutishga muddat</b>Qabul qilish vazifasi yoki kutuvchi hodisa — doim taymer chegara hodisasi bilan.</div>
+    <div><b>Yaxlit va shtrix</b>To‘xtatuvchi — bekor qiladi; to‘xtatmaydigan — eslatadi, ish davom etadi.</div>
+    <div><b>Xato hodisasi</b>Biznes xatolarini alohida yo‘lga yo‘naltiradi; chegarada doim to‘xtatuvchi.</div>
+    <div><b>Vazifa turlari</b>Kim bajaradi: inson, tizim (xizmat), xabar (yuborish/qabul qilish), dvijok (skript).</div>
+    <div><b>Oqimlar</b>Shartli — romb belgisi; standart — qiya chiziqcha; boshlang‘ichga kirmaydi, yakundan chiqmaydi.</div>
+    <div><b>ISO 8601</b>PT15M — daqiqa, P1M — oy; bitta harf muddatni butunlay o‘zgartiradi.</div>
+    <div><b>Audit jurnali</b>Vaqt, nusxa, element, bajaruvchi — tiklash, SLA va xavfsizlik nazoratining asosi.</div>
+  </div>
+</section>

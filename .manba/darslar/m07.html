@@ -1,0 +1,521 @@
+<!--meta
+{
+  "lead": "Ombor xodimi har kuni yuzlab hisob-fakturani Excel’dan buxgalteriya dasturiga qo‘lda ko‘chiradi; bank menejeri har bir arizada bir xil beshta tekshiruvni takrorlaydi. Bunday ishni robotga topshirish vasvasasi katta. Lekin <b>yomon jarayonni avtomatlashtirsangiz, yomon natijani tezroq olasiz</b>. Bu darsda qaysi jarayonni, qachon va qaysi texnologiya bilan avtomatlashtirish kerakligini hamda bu qarorni raqamlar (ROI, qoplash muddati, xato darajasi) bilan asoslashni o‘rganasiz.",
+  "goals": [
+    "biznes jarayonlarini avtomatlashtirish tushunchasi, darajalari va asosiy tamoyillarini tushuntira olasiz",
+    "jarayonni avtomatlashtirishga nomzod sifatida mezonlar (hajm, qoidaviylik, ma’lumot tuzilganligi, barqarorlik, istisnolar) bo‘yicha baholay olasiz",
+    "skript, API integratsiya, BPMS, biznes qoidalari mexanizmi, RPA, IDP va SI texnologiyalarini vazifaga qarab tanlay olasiz",
+    "RPA botining kuchli va zaif tomonlarini, xavfsizlik talablarini (servis hisobi, parollar ombori, audit) asoslay olasiz",
+    "sikl vaqti, xato darajasi, STP ulushi, FTE, ROI va qoplash muddatini hisoblay olasiz",
+    "avtomatlashtirish loyihasini Python’da hisob-kitob bilan asoslay olasiz"
+  ],
+  "z": "Avval soddalashtir, keyin avtomatlashtir",
+  "pyto": "Avtomatlashtirishdan oldin uchta savol: <b>1)</b> Bu qadamni umuman olib tashlash mumkinmi? <b>2)</b> Qoidasini bir varaqqa yozib bera olamanmi? <b>3)</b> Tizim xato qilsa, kim va qanday biladi? Uchinchi savolga javob yo‘q bo‘lsa — hali erta."
+}
+-->
+<div class="hook"><b class="q">Robot ishga oldikmi — demak, muammo hal bo‘ldimi?</b><p>Korzinka’ning bir tarqatish markazida har kuni 3 ta xodim taxminan 400 ta ta’minotchi hisob-fakturasini Excel’dan buxgalteriya tizimiga qo‘lda ko‘chiradi deb tasavvur qiling. Har birida 3–4 daqiqa, oyiga qariyb 500 soat. Rahbar: «RPA bot olamiz, hammasini u qiladi!» Bot ishga tushdi… va ikki haftadan so‘ng buxgalteriya dasturi yangilanib, «Summa» maydoni «Jami summa» deb qayta nomlandi. Bot to‘xtadi, navbatda 900 ta hujjat. Avtomatlashtirish — tugma emas, <b>muhandislik qarori</b>. Bugun shu qarorni qanday qabul qilishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani avval o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Biznes jarayonini avtomatlashtirish (BPA)","d":"Jarayon qadamlarini inson o‘rniga texnologiya bajaradigan qilib qayta loyihalash: qarorlar, ma’lumot ko‘chirish, bildirishnomalar, hujjat aylanishi."},
+   {"t":"RPA (Robotic Process Automation)","d":"Dasturiy «robot» foydalanuvchi interfeysida odam kabi ishlaydi: maydonga yozadi, tugma bosadi, fayl ochadi. API bo‘lmagan eski tizimlar uchun qulay, lekin interfeys o‘zgarsa sinadi."},
+   {"t":"Biznes qoidalari mexanizmi (BRE, DMN)","d":"«Agar … bo‘lsa, … qil» qoidalarini dastur kodidan ajratib, jadval ko‘rinishida saqlaydigan va bajaradigan vosita. DMN — qaror jadvallari standarti."},
+   {"t":"IDP (Intelligent Document Processing)","d":"Skaner yoki PDF hujjatlardan (hisob-faktura, pasport) ma’lumotni OCR va SI yordamida ajratib olish."},
+   {"t":"Giperavtomatlashtirish (hyperautomation)","d":"BPMS, RPA, IDP, integratsiya va SI’ni birgalikda qo‘llab, iloji boricha ko‘p jarayonni boshidan oxirigacha avtomatlashtirish yondashuvi."},
+   {"t":"Istisno (exception)","d":"Jarayonning «baxtli yo‘l»iga (happy path) sig‘maydigan holat: noto‘liq ma’lumot, tizim xatosi, qoida bilan hal bo‘lmaydigan vaziyat. Odatda inson navbatiga yuboriladi."},
+   {"t":"Inson nazoratida (human-in-the-loop)","d":"Avtomatik tizim qarorni tayyorlaydi yoki taklif qiladi, yakuniy yoki istisnoli qarorni inson qabul qiladi."},
+   {"t":"FTE (Full-Time Equivalent)","d":"To‘liq stavkadagi bir xodim ish vaqti ekvivalenti (oyiga taxminan 160–170 soat). «Bot 2 FTE tejadi» — ikki xodim ishiga teng vaqt."},
+   {"t":"ROI (Return on Investment)","d":"Investitsiya rentabelligi: (olingan foyda − xarajat) / xarajat × 100%. Loyiha o‘zini necha foiz oqlaganini ko‘rsatadi."},
+   {"t":"Qoplash muddati (payback period)","d":"Boshlang‘ich investitsiya oylik sof tejash hisobiga necha oyda qaytishi: investitsiya / (oylik tejash − oylik xarajat)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Avtomatlashtirish tushunchasi" data-sub="7.1-mavzu">
+  <h2>Biznes jarayonlarini avtomatlashtirish tushunchasi</h2>
+  <p class="lead-p">6-ma’ruzada axborot tizimida avtomatlashtirish darajalarini ko‘rdik (qo‘lda → STP). Endi savolni kengroq qo‘yamiz: avtomatlashtirish nima, u nimaga xizmat qiladi va qanday <b>tamoyillar</b>ga tayanadi?</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Biznes jarayonini avtomatlashtirish</strong> — jarayonning takrorlanuvchi, qoidaga asoslangan qadamlarini dasturiy va texnik vositalar yordamida inson ishtirokisiz yoki minimal ishtirok bilan bajarish maqsadida jarayonni <b>qayta loyihalash</b> va joriy etish. Kalit so‘z — «qayta loyihalash»: avtomatlashtirish eski qog‘oz jarayonning raqamli nusxasi emas.</p></div>
+
+  <h3>Nima uchun avtomatlashtiriladi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-tez:</div><h4>Tezlik</h4><p>Ariza soatlar emas, soniyalarda ko‘rib chiqiladi. Mijoz kutmaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-ok:</div><h4>Aniqlik va izchillik</h4><p>Qoida har safar bir xil qo‘llanadi: «kayfiyat», charchoq yoki «tanish-bilish» ta’sir qilmaydi.</p></div>
+    <div class="feature"><div class="ic">:ik-osish:</div><h4>Masshtab</h4><p>Bayram kunlari buyurtmalar 5 barobar oshsa ham, yangi xodim yollash shart emas.</p></div>
+    <div class="feature"><div class="ic">:ik-koz:</div><h4>Nazorat va shaffoflik</h4><p>Har bir qadam jurnalda: kim, qachon, nima qildi. Audit va monitoring osonlashadi.</p></div>
+    <div class="feature"><div class="ic">:ik-pul:</div><h4>Xarajat</h4><p>Bir operatsiya narxi kamayadi; xatolarni tuzatish xarajati qisqaradi.</p></div>
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Odamlar uchun</h4><p>Xodim zerikarli ko‘chirishdan qutulib, mijoz bilan ishlash va murakkab holatlarga vaqt topadi.</p></div>
+  </div>
+
+  <h3>Avtomatlashtirish qamrovi</h3>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Avtomatlashtirish qamrovi bo‘yicha darajalar</div>
+  <table><thead><tr><th>Daraja</th><th>Nima avtomatlashtiriladi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Vazifa (task)</td><td>Bitta takroriy amal</td><td>Kunlik savdo hisobotini Excel’ga avtomatik yuklash (skript)</td></tr>
+    <tr><td>Ish oqimi (workflow)</td><td>Bir bo‘lim ichidagi qadamlar ketma-ketligi</td><td>Ta’til arizasi: xodim → rahbar → kadrlar bo‘limi, eslatmalar bilan</td></tr>
+    <tr><td>Uchdan-uchgacha jarayon (end-to-end)</td><td>Bir nechta bo‘lim va tizimni kesib o‘tuvchi jarayon</td><td>«Buyurtmadan to‘lovgacha» (order-to-cash): buyurtma → ombor → yetkazish → hisob-faktura → to‘lov</td></tr>
+    <tr><td>Giperavtomatlashtirish</td><td>Ko‘plab jarayonlar, turli texnologiyalar birgalikda</td><td>Bankda kredit: IDP hujjatni o‘qiydi, qoida skoring qiladi, BPMS marshrutlaydi, chatbot mijozga javob beradi</td></tr>
+  </tbody></table></div>
+
+  <h3>Avtomatlashtirishning asosiy tamoyillari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Avval soddalashtir, keyin avtomatlashtir</div><p>Ortiqcha qadamni robotga berish — uni abadiylashtirish. <b>ECRS</b> usuli: olib tashla (Eliminate), birlashtir (Combine), tartibini o‘zgartir (Rearrange), soddalashtir (Simplify) — va shundan keyingina avtomatlashtir. Bill Geytsga nisbat beriladigan fikr: samarasiz jarayonga qo‘llangan avtomatlashtirish samarasizlikni kuchaytiradi.</p></li>
+    <li><div class="st-title">Standartlashtir</div><p>Bir xil ish uch filialda uch xil bajarilsa, avval yagona standartga keltiring. Aks holda uchta robot kerak bo‘ladi.</p></li>
+    <li><div class="st-title">Ma’lumotni manbada bir marta kirit</div><p>Hisob-fakturani qo‘lda qayta yozish o‘rniga uni ta’minotchidan elektron (EDO orqali) olish — RPA’dan ham yaxshiroq yechim.</p></li>
+    <li><div class="st-title">Istisnolarni loyihala</div><p>«Baxtli yo‘l» 80% holatni qamraydi. Qolgan 20% uchun aniq marshrut kerak: kimga, qanday muddatda, qanday ma’lumot bilan yuboriladi.</p></li>
+    <li><div class="st-title">Inson nazoratini saqla</div><p>Yuqori xavfli qarorlarda (katta summa, mijozni bloklash) tizim taklif qiladi, inson tasdiqlaydi.</p></li>
+    <li><div class="st-title">Kuzatuvchanlik</div><p>Har bir avtomatik amal jurnalga yoziladi; ko‘rsatkichlar paneli robot «jim» qolganini darhol ko‘rsatadi.</p></li>
+    <li><div class="st-title">Xavfsizlik — loyihaning o‘zida (security by design)</div><p>Botga alohida servis hisobi, minimal huquq, parollar maxfiy omborda (vault), vazifalarni ajratish saqlanadi: bot to‘lovni <b>tayyorlaydi</b>, lekin o‘zi <b>tasdiqlamaydi</b>.</p></li>
+    <li><div class="st-title">Bosqichma-bosqich joriy et</div><p>Avval pilot (bitta filial, bitta jarayon), o‘lchov, keyin kengaytirish.</p></li>
+  </ol>
+
+  <div class="w-match" data-title="ECRS: harakatni usulga moslang"><script type="application/json">
+  [["Rahbarning ikkinchi «nazorat» imzosini olib tashlash (birinchisi bilan bir xil tekshiruv)","Eliminate — olib tashlash"],["Uchta alohida forma o‘rniga bitta yagona ariza formasi","Combine — birlashtirish"],["Ombor tekshiruvini to‘lovdan oldin emas, parallel bajarish","Rearrange — tartibni o‘zgartirish"],["20 maydonli formani 7 ta majburiy maydonga qisqartirish","Simplify — soddalashtirish"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"Avtomatlashtirish — mavjud qog‘oz jarayonni aynan raqamli ko‘rinishga ko‘chirish.","a":false,"e":"Avtomatlashtirish jarayonni qayta loyihalashni talab qiladi; aks holda ortiqcha qadamlar ham avtomatlashib qoladi."},
+   {"s":"Order-to-cash — bir nechta bo‘lim va tizimni kesib o‘tuvchi uchdan-uchgacha jarayonga misol.","a":true,"e":"Buyurtma, ombor, yetkazish, hisob-faktura va to‘lov — turli bo‘limlar."},
+   {"s":"Avtomatlashtirilgan jarayonda istisnolarni ko‘rib chiqish shart emas, chunki tizim xato qilmaydi.","a":false,"e":"Istisnolar har doim bor: noto‘liq ma’lumot, tashqi tizim ishlamasligi, nostandart holat. Ular uchun marshrut loyihalanadi."},
+   {"s":"Botga to‘lovni ham tayyorlash, ham tasdiqlash huquqini berish — vazifalarni ajratish tamoyiliga zid.","a":true,"e":"SoD: tayyorlovchi va tasdiqlovchi turli sub’ektlar bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tanlash mezonlari" data-sub="7.2-mavzu">
+  <h2>Avtomatlashtiriladigan jarayonlarni tanlash mezonlari</h2>
+  <p class="lead-p">Tashkilotda yuzlab jarayon bor, byudjet esa cheklangan. Qaysi biridan boshlash kerak? Javob — jarayonlarni bir xil mezonlar bo‘yicha <b>ballash</b> va eng yaxshi «nomzod»larni tanlash.</p>
+
+  <div class="table-wrap"><div class="cap">7.2-jadval. Avtomatlashtirishga nomzodni baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Yaxshi nomzod</th><th>Yomon nomzod</th></tr></thead><tbody>
+    <tr><td><b>Hajm va chastota</b></td><td>Kuniga yuzlab marta takrorlanadi</td><td>Oyiga bir-ikki marta</td></tr>
+    <tr><td><b>Qoidaviylik</b></td><td>Qarorni aniq qoidalar bilan yozish mumkin</td><td>Tajriba, sezgi, muzokara talab qilinadi</td></tr>
+    <tr><td><b>Ma’lumot tuzilganligi</b></td><td>Jadval, forma, standart maydonlar</td><td>Erkin matnli xat, qo‘lyozma, rasm</td></tr>
+    <tr><td><b>Barqarorlik</b></td><td>Jarayon va ekranlar kamdan-kam o‘zgaradi</td><td>Har oy yangi qoida, yangi forma</td></tr>
+    <tr><td><b>Istisnolar ulushi</b></td><td>5–10% dan kam</td><td>Har uchinchi holat nostandart</td></tr>
+    <tr><td><b>Xato narxi</b></td><td>Qo‘lda xato qimmatga tushadi (jarima, yo‘qotish)</td><td>Xato arzimas</td></tr>
+    <tr><td><b>Raqamli kirish</b></td><td>Barcha tizimlarda API yoki kamida ekran interfeysi bor</td><td>Qog‘oz, telefon qo‘ng‘irog‘i, muhr</td></tr>
+  </tbody></table></div>
+
+  <p>Endi bu mezonlarni raqamga aylantiramiz. Quyidagi kalkulyatorda tayyor misollardan birini tanlang yoki slayderlarni o‘zingiz suring. Kalkulyator <b>yaroqlilik ballini</b>, texnologiya bo‘yicha <b>tavsiya</b>ni, oylik tejash, <b>qoplash muddati</b> va birinchi yil uchun <b>ROI</b>ni hisoblaydi. (Narxlar taxminiy, o‘quv maqsadida.)</p>
+
+  <div class="card" id="m07-calc">
+    <style>
+      #m07-calc .m07-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+      @media (max-width:720px){#m07-calc .m07-g{grid-template-columns:1fr}}
+      #m07-calc label{display:block;font-size:.9rem;color:var(--text-2)}
+      #m07-calc label b{color:var(--text);font-family:var(--f-mono)}
+      #m07-calc input[type=range]{width:100%;accent-color:var(--accent)}
+      #m07-calc .m07-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+      #m07-calc .m07-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+      #m07-calc .m07-out div{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+      #m07-calc .m07-out small{display:block;color:var(--muted);font-size:.78rem}
+      #m07-calc .m07-out b{font:700 1.15rem var(--f-mono)}
+      #m07-calc .m07-bar{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+      #m07-calc .m07-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--ok));transition:width .3s}
+      #m07-calc .m07-rec{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: «Avtomatlashtiraymi?» kalkulyatori</h4>
+    <div class="m07-pre">
+      <button class="btn sm" type="button" data-p="0">Hisob-fakturalarni 1C ga kiritish</button>
+      <button class="btn sm" type="button" data-p="1">Kredit qo‘mitasi qarori</button>
+      <button class="btn sm" type="button" data-p="2">HEMIS’dan stipendiya ro‘yxati</button>
+      <button class="btn sm" type="button" data-p="3">Mehmonxona VIP shikoyatlari</button>
+    </div>
+    <div class="m07-g">
+      <label>Oyiga operatsiyalar soni: <b data-v="vol"></b><input type="range" data-k="vol" min="10" max="20000" step="10"></label>
+      <label>Bitta operatsiyaga qo‘lda sarflanadigan vaqt, daqiqa: <b data-v="t"></b><input type="range" data-k="t" min="1" max="60"></label>
+      <label>Qoidaviylik (1 — sezgi, 5 — aniq qoidalar): <b data-v="r"></b><input type="range" data-k="r" min="1" max="5"></label>
+      <label>Ma’lumot tuzilganligi (1 — erkin matn, 5 — forma/jadval): <b data-v="s"></b><input type="range" data-k="s" min="1" max="5"></label>
+      <label>Jarayon barqarorligi (1 — tez-tez o‘zgaradi, 5 — barqaror): <b data-v="b"></b><input type="range" data-k="b" min="1" max="5"></label>
+      <label>Istisnolar ulushi, %: <b data-v="e"></b><input type="range" data-k="e" min="0" max="60"></label>
+      <label>Qo‘lda xato darajasi, %: <b data-v="err"></b><input type="range" data-k="err" min="0" max="10" step="0.5"></label>
+      <label>Bitta xatoni tuzatish narxi, ming so‘m: <b data-v="ce"></b><input type="range" data-k="ce" min="0" max="500" step="10"></label>
+      <label>Xodimning soatlik narxi, ming so‘m: <b data-v="h"></b><input type="range" data-k="h" min="15" max="120" step="5"></label>
+      <label>Joriy etish xarajati, mln so‘m: <b data-v="inv"></b><input type="range" data-k="inv" min="5" max="600" step="5"></label>
+      <label>Oylik qo‘llab-quvvatlash (litsenziya, server), mln so‘m: <b data-v="m"></b><input type="range" data-k="m" min="0" max="40" step="0.5"></label>
+    </div>
+    <div class="row" style="margin-top:12px"><span>Yaroqlilik balli: <b class="m07-sc" style="font-family:var(--f-mono)"></b> / 100</span></div>
+    <div class="m07-bar"><i class="m07-fill" style="width:0"></i></div>
+    <div class="m07-out">
+      <div><small>Qo‘lda mehnat, soat/oy</small><b class="m07-hr"></b></div>
+      <div><small>Bo‘shaydigan FTE</small><b class="m07-fte"></b></div>
+      <div><small>Oylik tejash, mln so‘m</small><b class="m07-sav"></b></div>
+      <div><small>Qoplash muddati</small><b class="m07-pb"></b></div>
+      <div><small>1-yil ROI</small><b class="m07-roi"></b></div>
+    </div>
+    <div class="m07-rec"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-calc'); if(!w) return;
+    var P=[{vol:8000,t:4,r:5,s:4,b:4,e:8,err:2,ce:80,h:30,inv:120,m:3},
+           {vol:300,t:45,r:2,s:3,b:3,e:40,err:1,ce:400,h:60,inv:350,m:8},
+           {vol:40,t:30,r:5,s:5,b:4,e:5,err:3,ce:150,h:35,inv:60,m:1},
+           {vol:120,t:25,r:1,s:1,b:2,e:55,err:2,ce:300,h:40,inv:200,m:6}];
+    var inp={}; w.querySelectorAll('input[data-k]').forEach(function(i){inp[i.dataset.k]=i;i.addEventListener('input',calc);});
+    function set(p){Object.keys(p).forEach(function(k){inp[k].value=p[k];});calc();}
+    w.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){set(P[+b.dataset.p]);});});
+    function f(x,d){return x.toLocaleString('ru-RU',{maximumFractionDigits:d===undefined?1:d}).replace(/ /g,' ');}
+    function calc(){
+      var v={};Object.keys(inp).forEach(function(k){v[k]=parseFloat(inp[k].value);w.querySelector('[data-v="'+k+'"]').textContent=f(v[k]);});
+      var hours=v.vol*v.t/60, autoShare=1-v.e/100;
+      var savedH=hours*autoShare, fte=savedH/165;
+      var sav=(savedH*v.h*1000 + v.vol*autoShare*(v.err/100)*v.ce*1000)/1e6;
+      var net=sav-v.m;
+      var sc=Math.min(1,hours/165)*30+(v.r-1)/4*20+(v.s-1)/4*15+(v.b-1)/4*15+Math.max(0,1-v.e/50)*20;
+      sc=Math.round(sc);
+      w.querySelector('.m07-sc').textContent=sc;w.querySelector('.m07-fill').style.width=sc+'%';
+      w.querySelector('.m07-hr').textContent=f(hours,0);
+      w.querySelector('.m07-fte').textContent=f(fte,2);
+      w.querySelector('.m07-sav').textContent=f(sav,1);
+      var pb=net>0?Math.ceil(v.inv/net):null;
+      w.querySelector('.m07-pb').textContent=pb?pb+' oy':'qoplanmaydi';
+      var roi=((sav*12)-(v.inv+v.m*12))/(v.inv+v.m*12)*100;
+      w.querySelector('.m07-roi').textContent=f(roi,0)+'%';
+      var t;
+      if(v.s<=2) t=':ik-ogoh: <b>Ma’lumot tuzilmagan.</b> Avval uni tuzilgan holga keltiring: elektron forma, EDO yoki IDP/OCR. Hozir RPA qo‘ysangiz, bot har ikkinchi hujjatda to‘xtaydi.';
+      else if(v.b<=2) t=':ik-ogoh: <b>Jarayon beqaror.</b> Avval standartlashtiring va soddalashtiring (ECRS). Tez-tez o‘zgaradigan ekranlarga RPA — eng mo‘rt yechim.';
+      else if(v.r<=2) t=':ik-odam: <b>Qaror tajribaga tayanadi.</b> To‘liq avtomatlashtirish xavfli: tizim ma’lumotni yig‘ib, tavsiya bersin (qaror qo‘llab-quvvatlash), qarorni inson qabul qilsin.';
+      else if(sc>=70&&pb&&pb<=12) t=':ik-ok: <b>Kuchli nomzod.</b> API bo‘lsa — integratsiya va BPMS/qoidalar mexanizmi; API bo‘lmagan eski tizimga — RPA (servis hisobi, parollar ombori va audit bilan). Istisnolar uchun inson navbatini loyihalang.';
+      else if(pb&&pb<=24) t=':ik-grafik: <b>O‘rtacha nomzod.</b> Qisman avtomatlashtiring: eng takroriy qadamlar (ma’lumot yig‘ish, tekshiruv) avtomatik, qaror — inson. Pilotdan boshlang.';
+      else t=':ik-pauza: <b>Hozircha iqtisodiy jihatdan asoslanmagan.</b> Hajm kichik yoki xarajat katta. Arzonroq yechim (shablon, skript) yoki keyinroq qayta baholang.';
+      w.querySelector('.m07-rec').innerHTML=t;
+    }
+    set(P[0]);
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Kalkulyator qanday hisoblaydi?</span><p>Qo‘lda mehnat = hajm × vaqt / 60. Avtomatik qism = 1 − istisnolar ulushi. Oylik tejash = bo‘shagan soat × soatlik narx + oldi olingan xatolar × xato narxi. Qoplash muddati = investitsiya / (oylik tejash − oylik xarajat). ROI (1 yil) = (12 oylik tejash − (investitsiya + 12 oylik xarajat)) / (investitsiya + 12 oylik xarajat) × 100%. Ball esa mezonlarning tortilgan yig‘indisi: hajm 30, qoidaviylik 20, tuzilganlik 15, barqarorlik 15, istisnolar 20.</p></div>
+
+  <div class="w-quiz" data-title="Qaysi biri yaxshi nomzod?"><script type="application/json">
+  [{"q":"Qaysi jarayon avtomatlashtirishga eng yaxshi nomzod?","o":["Payme to‘lovlarini kunlik bank ko‘chirmasi bilan solishtirish (kuniga minglab yozuv, aniq qoidalar)","Yirik mijoz bilan shartnoma shartlarini muzokara qilish","Yangi mahsulot logotipini tanlash","Yiliga bir marta o‘tkaziladigan inventarizatsiya buyrug‘ini yozish"],"a":0,"e":"Katta hajm, tuzilgan ma’lumot, aniq qoida — klassik nomzod (reconciliation)."},
+   {"q":"Jarayonda istisnolar ulushi 45%. Eng to‘g‘ri yondashuv?","o":["Avval istisnolar sababini tahlil qilib, jarayonni standartlashtirish","Darhol RPA bot qo‘yish","Istisnolarni e’tiborsiz qoldirish","Jarayonni butunlay tugatish"],"a":0,"e":"Istisnolar ko‘p bo‘lsa, avtomatlashtirish 55% dan kam holatni qamraydi va bot tez-tez to‘xtaydi."},
+   {"q":"Mijozlarning erkin matnli e-mail shikoyatlari uchun avtomatlashtirishning birinchi qadami qaysi?","o":["Matnni tasniflash (SI) va to‘g‘ri bo‘limga yo‘naltirish, javobni inson beradi","Barcha xatlarga avtomatik bir xil javob","RPA bilan xatni nusxalab, jadvalga qo‘yish","Hech narsa qilmaslik"],"a":0,"e":"Ma’lumot tuzilmagan va qaror murakkab — SI yordamchi rolida, inson nazoratida."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Texnologiyalar" data-sub="7.3-mavzu">
+  <h2>Biznes jarayonlarini avtomatlashtirish texnologiyalari</h2>
+  <p class="lead-p">«Avtomatlashtirish texnologiyasi» — bitta dastur emas, asboblar qutisi. To‘g‘ri asbobni tanlash — vazifaning tabiatiga bog‘liq: qayerda API bor, qayerda faqat ekran, qayerda qaror murakkab.</p>
+
+  <div class="table-wrap"><div class="cap">7.3-jadval. Avtomatlashtirish texnologiyalari xaritasi</div>
+  <table><thead><tr><th>Texnologiya</th><th>Nimani avtomatlashtiradi</th><th>Qachon tanlanadi</th><th>Misol vositalar</th></tr></thead><tbody>
+    <tr><td><b>Skript va rejalashtiruvchi</b></td><td>Alohida vazifa: fayl ko‘chirish, hisobot</td><td>Kichik, ichki, tez yechim</td><td>Python, PowerShell, cron, Windows Task Scheduler</td></tr>
+    <tr><td><b>API integratsiya / iPaaS</b></td><td>Tizimlar orasida ma’lumot almashinuvi</td><td>Tizimlarda API bor — eng ishonchli yo‘l</td><td>REST/SOAP API, Apache Camel, MuleSoft, n8n, Zapier</td></tr>
+    <tr><td><b>BPMS / workflow</b></td><td>Ko‘p qadamli, ko‘p ishtirokchili jarayon</td><td>Vazifalar navbati, muddat, eskalatsiya kerak</td><td>Camunda, Bizagi, ELMA, Flowable</td></tr>
+    <tr><td><b>Biznes qoidalari (BRE/DMN)</b></td><td>Qarorlar: chegirma, skoring, marshrut</td><td>Qoidalar ko‘p va tez-tez o‘zgaradi</td><td>DMN jadvallari (Camunda), Drools</td></tr>
+    <tr><td><b>RPA</b></td><td>Ekrandagi odam harakatlari</td><td>API yo‘q eski tizim, barqaror interfeys</td><td>UiPath, Automation Anywhere, Power Automate Desktop</td></tr>
+    <tr><td><b>IDP / OCR</b></td><td>Hujjatdan ma’lumot ajratish</td><td>Skaner, PDF, rasm ko‘rinishidagi kiruvchi ma’lumot</td><td>Tesseract OCR, ABBYY, bulut OCR xizmatlari</td></tr>
+    <tr><td><b>Chatbot / SI</b></td><td>Mijoz bilan muloqot, tasniflash, prognoz</td><td>Erkin matn, ko‘p takroriy savollar</td><td>Telegram botlar, LLM asosidagi yordamchilar (15-ma’ruza)</td></tr>
+    <tr><td><b>Low-code platformalar</b></td><td>Forma + jarayon + hisobot</td><td>Bo‘lim ichki ilovasi, tez prototip</td><td>Power Apps, Appsmith, Budibase</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Oltin qoida</span><p>Texnologiya tanlash tartibi: <b>API → BPMS/qoidalar → RPA</b>. RPA — «oxirgi chora» va «vaqtinchalik ko‘prik»: u interfeysga bog‘liq, shuning uchun eng mo‘rt. Ammo eski tizimda API yo‘q bo‘lsa va uni o‘zgartirish yillar talab qilsa — RPA bir necha haftada natija beradi.</p></div>
+
+  <h3>RPA bot qanday ishlaydi — va qanday sinadi</h3>
+  <p>Quyidagi simulyatorda RPA bot Excel jadvalidagi hisob-fakturalarni buxgalteriya dasturining «Kirim hujjati» formasiga kiritadi. Avval oddiy rejimda ishga tushiring. Keyin <b>«Dastur yangilandi»</b> belgisini qo‘yib, qayta ishga tushiring — bot maydonni <b>yorlig‘i bo‘yicha</b> qidirgani uchun nima bo‘lishini kuzating. Shuningdek, jadvaldagi bitta yozuvda summa noto‘g‘ri formatda — bot uni qanday ushlaydi?</p>
+
+  <div class="card" id="m07-rpa">
+    <style>
+      #m07-rpa .m07-rg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:760px){#m07-rpa .m07-rg{grid-template-columns:1fr}}
+      #m07-rpa table{width:100%;border-collapse:collapse;font:12px var(--f-mono)}
+      #m07-rpa td,#m07-rpa th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+      #m07-rpa th{background:var(--surface-2)}
+      #m07-rpa tr.cur td{background:rgba(var(--accent-rgb),.15)}
+      #m07-rpa tr.done td:last-child{color:var(--ok)}
+      #m07-rpa tr.exc td:last-child{color:var(--bad)}
+      #m07-rpa .m07-app{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
+      #m07-rpa .m07-ttl{background:linear-gradient(90deg,#1e3a5f,#0f766e);color:#fff;padding:6px 10px;font:600 12px var(--f-body)}
+      #m07-rpa .m07-frm{padding:10px 12px;display:grid;gap:7px}
+      #m07-rpa .m07-frm label{display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center;font-size:.85rem}
+      #m07-rpa .m07-frm input{font:12px var(--f-mono);padding:4px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);color:var(--text)}
+      #m07-rpa .m07-frm input.hl{outline:2px solid var(--accent-2)}
+      #m07-rpa .m07-save{justify-self:end;padding:5px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:.85rem}
+      #m07-rpa .m07-save.hl{outline:2px solid var(--accent-2)}
+      #m07-rpa .m07-log{margin-top:10px;height:150px;overflow:auto;background:var(--code-bg);color:#d6e2ea;border-radius:12px;padding:8px 10px;font:12px/1.5 var(--f-mono)}
+      #m07-rpa .m07-log .x{color:#fca5a5}
+      #m07-rpa .m07-log .o{color:#86efac}
+      #m07-rpa .m07-sum{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font:600 .9rem var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-robot: RPA bot simulyatori</h4>
+    <div class="m07-rg">
+      <div><b style="font-size:.85rem">Excel: kirim_fakturalar.xlsx</b>
+        <table><thead><tr><th>№</th><th>Ta’minotchi</th><th>Summa</th><th>Holat</th></tr></thead><tbody class="m07-rows"></tbody></table></div>
+      <div class="m07-app"><div class="m07-ttl">Buxgalteriya · Kirim hujjati</div>
+        <div class="m07-frm">
+          <label><span>Hujjat №</span><input class="m07-f0" readonly></label>
+          <label><span>Ta’minotchi</span><input class="m07-f1" readonly></label>
+          <label><span class="m07-lab">Summa</span><input class="m07-f2" readonly></label>
+          <button class="m07-save" type="button" tabindex="-1">Saqlash</button>
+        </div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm primary m07-go" type="button">:ik-ijro: Botni ishga tushirish</button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m07-upd"> Dastur yangilandi («Summa» → «Jami summa»)</label>
+    </div>
+    <div class="m07-sum"><span>Qayta ishlandi: <b class="m07-ok">0</b></span><span>Inson navbatida: <b class="m07-ex">0</b></span><span>Tejalgan vaqt: <b class="m07-tm">0</b> daqiqa</span></div>
+    <div class="m07-log" aria-live="polite">Bot kutmoqda…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-rpa'); if(!w) return;
+    var D=[['F-1021','Nestle O‘zbekiston','12400000'],['F-1022','Coca-Cola Ichimligi','8750000'],['F-1023','Agromir','3 200 000 so‘m'],['F-1024','Lactalis','5110000'],['F-1025','Artel','21900000']];
+    var tb=w.querySelector('.m07-rows'),log=w.querySelector('.m07-log'),busy=false;
+    var f=[w.querySelector('.m07-f0'),w.querySelector('.m07-f1'),w.querySelector('.m07-f2')],sv=w.querySelector('.m07-save'),lab=w.querySelector('.m07-lab');
+    function rows(){tb.innerHTML='';D.forEach(function(r){var tr=document.createElement('tr');tr.innerHTML='<td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>—</td>';tb.appendChild(tr);});}
+    function L(t,c){var d=document.createElement('div');if(c)d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+    function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+    async function type(el,txt){el.classList.add('hl');el.value='';for(var i=0;i<txt.length;i++){el.value+=txt[i];await wait(18);}el.classList.remove('hl');}
+    function find(label){return lab.textContent===label?f[2]:null;}
+    w.querySelector('.m07-upd').addEventListener('change',function(){lab.textContent=this.checked?'Jami summa':'Summa';});
+    w.querySelector('.m07-go').addEventListener('click',async function(){
+      if(busy)return;busy=true;rows();log.innerHTML='';var ok=0,ex=0;
+      w.querySelector('.m07-ok').textContent=0;w.querySelector('.m07-ex').textContent=0;w.querySelector('.m07-tm').textContent=0;
+      L('[bot-ombor-01] Sessiya ochildi. Parol vault’dan olindi (ekranga chiqmaydi).');
+      var trs=tb.querySelectorAll('tr');
+      for(var i=0;i<D.length;i++){
+        var r=D[i],tr=trs[i];tr.className='cur';L('Yozuv '+r[0]+': o‘qildi');
+        f.forEach(function(x){x.value='';});
+        await type(f[0],r[0]);await type(f[1],r[1]);
+        var el=find('Summa');
+        if(!el){tr.className='exc';tr.lastChild.textContent='istisno';ex++;L('TIZIM ISTISNOSI: «Summa» yorlig‘li maydon topilmadi. Yozuv inson navbatiga, administratorga xabar.','x');w.querySelector('.m07-ex').textContent=ex;await wait(250);continue;}
+        if(!/^\d+$/.test(r[2])){tr.className='exc';tr.lastChild.textContent='istisno';ex++;L('BIZNES ISTISNOSI: summa formati noto‘g‘ri («'+r[2]+'»). Hisobchiga tekshirish uchun yuborildi.','x');w.querySelector('.m07-ex').textContent=ex;await wait(250);continue;}
+        await type(el,r[2]);sv.classList.add('hl');await wait(220);sv.classList.remove('hl');
+        tr.className='done';tr.lastChild.textContent='kiritildi';ok++;L('Saqlandi: '+r[0]+', '+Number(r[2]).toLocaleString('ru-RU').replace(/ /g,' ')+' so‘m. Audit: bot-ombor-01','o');
+        w.querySelector('.m07-ok').textContent=ok;w.querySelector('.m07-tm').textContent=ok*4;await wait(150);
+      }
+      L('Yakun: '+ok+' ta kiritildi, '+ex+' ta istisno inson navbatida. Hisobot rahbarga yuborildi.');busy=false;
+    });
+    rows();
+  })();
+  </script>
+
+  <p>Simulyatordan uchta saboq:</p>
+  <ul>
+    <li><b>Ikki xil istisno bor.</b> <i>Biznes istisnosi</i> — ma’lumotning o‘zi noto‘g‘ri (summa matn bilan yozilgan): bunday yozuvni insonga yuborish to‘g‘ri, bot «sinmagan». <i>Tizim istisnosi</i> — muhit o‘zgargan (maydon topilmadi): botni tuzatish kerak, aks holda barcha yozuvlar navbatga tushadi.</li>
+    <li><b>RPA interfeysga bog‘liq.</b> Bitta yorliq o‘zgarishi butun botni to‘xtatdi. API’da bunday muammo kam: shartnoma (kontrakt) versiyalanadi.</li>
+    <li><b>Bot — bu ham foydalanuvchi.</b> Unga alohida hisob, maxfiy omborda saqlanadigan parol, minimal huquq va audit kerak. Botning paroli Excel faylida yozilgan bo‘lsa — bu tayyor insident.</li>
+  </ul>
+
+  <div class="w-match" data-title="Vazifa → texnologiya"><script type="application/json">
+  [["Har kecha HEMIS’dan baholarni eksport qilib, stipendiya hisobiga uzatish (API mavjud)","API integratsiya / skript"],["Ta’til arizasi: xodim → rahbar → kadrlar, muddat o‘tsa eslatma","BPMS / workflow"],["API’si yo‘q 15 yillik dasturga kuniga 500 ta yozuv kiritish","RPA"],["Skanerlangan hisob-fakturadan STIR va summani ajratish","IDP / OCR"],["Chegirma foizini mijoz toifasi va summa bo‘yicha aniqlash, qoidalar har oy o‘zgaradi","Biznes qoidalari (DMN)"],["Telegram’da «buyurtmam qayerda?» savollariga javob","Chatbot"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Samaradorlik ko‘rsatkichlari" data-sub="7.4-mavzu">
+  <h2>Avtomatlashtirishning samaradorlik ko‘rsatkichlari</h2>
+  <p class="lead-p">«Bot ishlayapti» — natija emas. Rahbariyat va auditor «nima o‘zgardi?» deb so‘raydi. Javob — avtomatlashtirishdan <b>oldin</b> va <b>keyin</b> o‘lchangan ko‘rsatkichlar.</p>
+
+  <div class="table-wrap"><div class="cap">7.4-jadval. Avtomatlashtirish samaradorligi ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula / ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Sikl vaqti (cycle time)</b></td><td>Jarayon boshidan oxirigacha o‘rtacha vaqt</td><td>Kredit arizasi: 2 kun → 15 daqiqa</td></tr>
+    <tr><td><b>O‘tkazuvchanlik (throughput)</b></td><td>Vaqt birligida qayta ishlangan holatlar</td><td>Kuniga 400 → 2 000 faktura</td></tr>
+    <tr><td><b>Xato darajasi</b></td><td>Xatoli holatlar / jami × 100%</td><td>2% → 0,2%</td></tr>
+    <tr><td><b>STP ulushi</b></td><td>Inson aralashuvisiz yakunlangan / jami × 100%</td><td>0% → 85%</td></tr>
+    <tr><td><b>Bir operatsiya narxi</b></td><td>Jami xarajat / operatsiyalar soni</td><td>6 000 → 1 500 so‘m</td></tr>
+    <tr><td><b>FTE tejash</b></td><td>Bo‘shagan soatlar / oylik ish soati</td><td>500 soat / 165 ≈ 3 FTE</td></tr>
+    <tr><td><b>SLA bajarilishi</b></td><td>Muddatida yakunlanganlar ulushi</td><td>70% → 98%</td></tr>
+    <tr><td><b>ROI</b></td><td>(Foyda − Xarajat) / Xarajat × 100%</td><td>1-yil: 38%</td></tr>
+    <tr><td><b>Qoplash muddati</b></td><td>Investitsiya / (oylik tejash − oylik xarajat)</td><td>8 oy</td></tr>
+    <tr><td><b>Qoniqish</b></td><td>Mijoz va xodim so‘rovnomasi (NPS va h.k.)</td><td>Xodimlar «zerikarli ish kamaydi» deydi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout warn"><span class="ct">Diqqat: soxta samaradorlik</span><p>FTE tejash ≠ pul tejash. Agar bo‘shagan xodimlar boshqa qimmatli ishga o‘tkazilmasa yoki ish hajmi oshmasa, «3 FTE tejaldi» faqat qog‘ozda qoladi. Shuningdek, botni qo‘llab-quvvatlash xarajatini (litsenziya, server, tuzatish uchun dasturchi vaqti) hisobga olmagan ROI — chiroyli, lekin yolg‘on raqam.</p></div>
+
+  <p>Qoplash muddatini oyma-oy jamg‘arma tejash orqali kuzatish eng tushunarli usul. Vizualizatorda kuzating: investitsiya 120 mln, oylik tejash 18 mln, oylik xarajat 3 mln.</p>
+  <div class="w-trace" data-title="Qoplash muddati oyma-oy">
+  <script type="text/plain" class="kod">
+investitsiya = 120
+oylik_tejash = 18
+oylik_xarajat = 3
+jamgarma = -investitsiya
+oy = 0
+while jamgarma < 0:
+    oy += 1
+    jamgarma += oylik_tejash - oylik_xarajat
+print("Qoplash muddati:", oy, "oy")
+print("Shu oy oxiridagi jamg‘arma:", jamgarma, "mln")
+  </script></div>
+
+  <h3>Kod topshiriqlari</h3>
+  <div class="w-py" data-title="1. Qoplash muddati va ROI" data-desc="Kiritiladi (mln so‘m, butun sonlar): investitsiya, oylik tejash, oylik xarajat. Chiqaring: «Sof tejash: X mln/oy», «Qoplash: Y oy» (yuqoriga yaxlitlang; sof tejash ≤ 0 bo‘lsa «Qoplash: yo‘q») va «ROI 1-yil: Z%» (Z — butun songa round bilan). ROI = (12·tejash − (investitsiya + 12·xarajat)) / (investitsiya + 12·xarajat) · 100." data-stdin="120\n18\n3">
+  <script type="text/plain" class="kod">
+import math
+inv = int(input())
+tejash = int(input())
+xarajat = int(input())
+# hisoblang va 3 qator chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"zararli loyiha"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"aniq bo‘linadi"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+inv = int(input())
+tejash = int(input())
+xarajat = int(input())
+sof = tejash - xarajat
+print(f"Sof tejash: {sof} mln/oy")
+if sof > 0:
+    print(f"Qoplash: {math.ceil(inv / sof)} oy")
+else:
+    print("Qoplash: yo‘q")
+jami_xarajat = inv + 12 * xarajat
+roi = (12 * tejash - jami_xarajat) / jami_xarajat * 100
+print(f"ROI 1-yil: {round(roi)}%")
+  </script></div>
+
+  <div class="w-py" data-title="2. FTE va STP ulushi" data-desc="Kiritiladi: oylik operatsiyalar soni, bitta operatsiyaga daqiqa, avtomatik yakunlangan operatsiyalar soni. Chiqaring: «Qo‘lda mehnat: X soat» (bir xona aniqlik), «STP: Y%» (bir xona) va «Tejalgan FTE: Z» (ikki xona; tejalgan soat = avtomatik operatsiyalar × daqiqa / 60; 1 FTE = 165 soat)." data-stdin="8000\n4\n6800">
+  <script type="text/plain" class="kod">
+n = int(input())
+daq = int(input())
+avto = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8000\n4\n6800","out":"Qo‘lda mehnat: 533.3 soat\nSTP: 85.0%\nTejalgan FTE: 2.75"},{"in":"300\n45\n90","out":"Qo‘lda mehnat: 225.0 soat\nSTP: 30.0%\nTejalgan FTE: 0.41"},{"in":"1000\n6\n0","out":"Qo‘lda mehnat: 100.0 soat\nSTP: 0.0%\nTejalgan FTE: 0.00","nom":"avtomatlashtirilmagan"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+daq = int(input())
+avto = int(input())
+print(f"Qo‘lda mehnat: {n * daq / 60:.1f} soat")
+print(f"STP: {avto / n * 100:.1f}%")
+print(f"Tejalgan FTE: {avto * daq / 60 / 165:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Xatolar narxi: oldin va keyin" data-desc="Kiritiladi: oylik operatsiyalar soni, qo‘lda xato darajasi (%, kasr bo‘lishi mumkin), avtomatlashtirilgandan keyingi xato darajasi (%), bitta xatoni tuzatish narxi (so‘m). Chiqaring: «Oldin: X xato», «Keyin: Y xato» (butun qismi, int) va «Tejash: Z so‘m» (Z = (X − Y) × narx)." data-stdin="8000\n2\n0.2\n80000">
+  <script type="text/plain" class="kod">
+n = int(input())
+oldin = float(input())
+keyin = float(input())
+narx = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+oldin = float(input())
+keyin = float(input())
+narx = int(input())
+x = int(n * oldin / 100)
+y = int(n * keyin / 100)
+print(f"Oldin: {x} xato")
+print(f"Keyin: {y} xato")
+print(f"Tejash: {(x - y) * narx} so‘m")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jarayonni soddalashtirmay avtomatlashtirish</td><td>Ortiqcha qadamlar «betonlanadi», xarajat oshadi</td><td>Avval ECRS, keyin avtomatlashtirish</td></tr>
+    <tr><td>Faqat «baxtli yo‘l»ni loyihalash</td><td>Birinchi nostandart holatda jarayon to‘xtaydi</td><td>Biznes va tizim istisnolari uchun alohida marshrut</td></tr>
+    <tr><td>API bor joyda RPA</td><td>Mo‘rt, sekin, qimmat qo‘llab-quvvatlash</td><td>API → BPMS/qoidalar → RPA tartibida tanlash</td></tr>
+    <tr><td>Bot shaxsiy xodim hisobidan ishlaydi</td><td>Kim nima qilgani aralashadi, SoD buziladi</td><td>Alohida servis hisobi, vault, audit</td></tr>
+    <tr><td>Boshlang‘ich o‘lchov qilinmagan</td><td>Samaradorlikni isbotlab bo‘lmaydi</td><td>Avtomatlashtirishdan oldin baseline: vaqt, xato, narx</td></tr>
+    <tr><td>ROI’da qo‘llab-quvvatlash xarajati yo‘q</td><td>Loyiha «qog‘ozda» foydali, amalda zarar</td><td>Litsenziya, server, tuzatish vaqtini hisobga olish</td></tr>
+    <tr><td>Yuqori xavfli qarorni to‘liq avtomatlashtirish</td><td>Katta yo‘qotish, nizolar, reputatsiya</td><td>Inson nazoratida (human-in-the-loop) va chegaraviy summalar</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Avtomatlashtirish = jarayonni qayta loyihalash; avval soddalashtir (ECRS), keyin avtomatlashtir.</li>
+    <li>Qamrov: vazifa → ish oqimi → uchdan-uchgacha → giperavtomatlashtirish.</li>
+    <li>Nomzod mezonlari: hajm, qoidaviylik, tuzilganlik, barqarorlik, istisnolar, xato narxi, raqamli kirish.</li>
+    <li>Texnologiya tartibi: API → BPMS/DMN → RPA; hujjat uchun IDP, matn uchun chatbot/SI.</li>
+    <li>RPA: biznes istisnosi va tizim istisnosi; bot = foydalanuvchi (servis hisobi, vault, audit).</li>
+    <li>KPI: sikl vaqti, xato darajasi, STP, FTE, narx/operatsiya, ROI, qoplash muddati — oldin va keyin.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-tanga:</span><b>To‘lovlarni solishtirish</b>Payme/Click tushumlari va bank ko‘chirmasini har kuni avtomatik solishtirish — klassik yuqori hajmli, qoidali jarayon.</div>
+    <div><span class="e">:ik-hujjat:</span><b>Elektron hisob-faktura</b>Fakturani qog‘ozdan qayta yozish o‘rniga EDO orqali tuzilgan holda olish — «manbada bir marta kiritish».</div>
+    <div><span class="e">:ik-chat:</span><b>Bank chatboti</b>Karta balansi va limit savollariga bot javob beradi, nizoli to‘lovlar operatorga o‘tadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"RPA bot foydalanuvchi interfeysi o‘zgarganda ham odatda ishlashda davom etadi.","a":false,"e":"RPA ekran elementlariga bog‘liq; yorliq yoki joylashuv o‘zgarsa, bot tizim istisnosiga tushadi."},
+   {"s":"Qoplash muddati = investitsiya / (oylik tejash − oylik xarajat).","a":true,"e":"Sof oylik tejash investitsiyani necha oyda qaytarishini ko‘rsatadi."},
+   {"s":"STP ulushi 100% ga yetmasa, avtomatlashtirish muvaffaqiyatsiz hisoblanadi.","a":false,"e":"Ko‘p jarayonlarda 70–90% STP ajoyib natija; qolgani ongli ravishda insonga qoldirilgan istisnolar."},
+   {"s":"Avtomatlashtirishdan oldin jarayonning boshlang‘ich ko‘rsatkichlarini o‘lchash kerak.","a":true,"e":"Baseline bo‘lmasa, «yaxshilandi» deb isbotlab bo‘lmaydi."},
+   {"s":"Erkin matnli, har safar boshqacha so‘rovlar — RPA uchun ideal nomzod.","a":false,"e":"Tuzilmagan ma’lumot va o‘zgaruvchan qarorlar RPA uchun yomon nomzod; SI tasnifi + inson yaxshiroq."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Avtomatlashtirishning birinchi tamoyili qaysi?","o":["Avval soddalashtir, keyin avtomatlashtir","Avval eng qimmat texnologiyani sotib ol","Hamma jarayonni bir vaqtda avtomatlashtir","Istisnolarni keyinga qoldir"],"a":0,"e":"Ortiqcha qadamlarni avtomatlashtirish samarasizlikni kuchaytiradi."},
+   {"q":"ECRS qisqartmasidagi «C» nimani anglatadi?","o":["Combine — birlashtirish","Control — nazorat","Compute — hisoblash","Cancel — bekor qilish"],"a":0,"e":"Eliminate, Combine, Rearrange, Simplify."},
+   {"q":"Qaysi jarayon avtomatlashtirishga eng yomon nomzod?","o":["Har safar boshqacha bo‘ladigan strategik muzokaralar","Kunlik to‘lovlarni solishtirish","Ish haqi hisob-varag‘ini tarqatish","Buyurtma holati haqida SMS yuborish"],"a":0,"e":"Qoidasiz, kam takrorlanuvchi, tajribaga tayanadigan ish."},
+   {"q":"Eski tizimda API yo‘q, interfeys barqaror, kuniga yuzlab bir xil yozuv. Eng mos texnologiya?","o":["RPA","IDP","Chatbot","DMN"],"a":0,"e":"API yo‘q, ekran barqaror, takroriy kiritish — RPA."},
+   {"q":"Chegirma qoidalari har oy o‘zgaradi va ularni tahlilchi o‘zi tahrirlashi kerak. Nima tanlanadi?","o":["Biznes qoidalari mexanizmi (DMN jadvallari)","Kod ichiga qattiq yozilgan if lar","RPA","OCR"],"a":0,"e":"Qoidalar koddan ajratiladi va jadvalda boshqariladi."},
+   {"q":"RPA bot «Summa» maydonini topa olmadi, chunki dastur yangilandi. Bu qanday istisno?","o":["Tizim istisnosi","Biznes istisnosi","Kompensatsiya","SLA"],"a":0,"e":"Muhit o‘zgargan — botni tuzatish kerak."},
+   {"q":"Investitsiya 90 mln, oylik tejash 20 mln, oylik xarajat 5 mln. Qoplash muddati?","o":["6 oy","4,5 oy","18 oy","3 oy"],"a":0,"e":"90 / (20 − 5) = 6."},
+   {"q":"Oyiga 8000 operatsiyadan 6800 tasi inson aralashuvisiz yakunlangan. STP ulushi?","o":["85%","15%","68%","80%"],"a":0,"e":"6800 / 8000 = 0,85."},
+   {"q":"Botning paroli qayerda saqlanishi kerak?","o":["Maxfiy ma’lumotlar omborida (vault), botga faqat ishlash vaqtida beriladi","Bot skriptining ichida ochiq matn bilan","Umumiy papkadagi Excel faylda","Bot ishlaydigan xodimning stikerida"],"a":0,"e":"Maxfiy ma’lumotlar markazlashgan, shifrlangan omborda, foydalanish jurnallanadi."},
+   {"q":"«3 FTE tejaldi» degan hisobot qachon real pul tejashni bildiradi?","o":["Bo‘shagan vaqt boshqa qimmatli ishga yoki o‘sayotgan hajmga yo‘naltirilsa","Har doim","Hech qachon","Faqat bot litsenziyasi bepul bo‘lsa"],"a":0,"e":"Vaqt tejash pulga aylanishi uchun bo‘shagan resurs foydali ishlatilishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Biznes jarayonini avtomatlashtirish deganda nima tushuniladi?</summary><p>Takrorlanuvchi, qoidaga asoslangan qadamlarni dasturiy va texnik vositalar bilan inson ishtirokisiz yoki minimal ishtirok bilan bajarish maqsadida jarayonni qayta loyihalash va joriy etish.</p></details>
+    <details class="qa"><summary>Avtomatlashtirish qamrovining to‘rt darajasini misollar bilan ayting.</summary><p>Vazifa (hisobot skripti), ish oqimi (ta’til arizasi), uchdan-uchgacha jarayon (order-to-cash), giperavtomatlashtirish (bankda kredit — IDP, qoidalar, BPMS, chatbot birgalikda).</p></details>
+    <details class="qa"><summary>ECRS usuli nima va u nima uchun avtomatlashtirishdan oldin qo‘llanadi?</summary><p>Eliminate, Combine, Rearrange, Simplify — ortiqcha qadamlarni olib tashlash, birlashtirish, tartibini o‘zgartirish va soddalashtirish. Aks holda samarasiz qadamlar ham avtomatlashadi.</p></details>
+    <details class="qa"><summary>Avtomatlashtirishga nomzodni tanlashning asosiy mezonlari qaysilar?</summary><p>Hajm va chastota, qoidaviylik, ma’lumot tuzilganligi, barqarorlik, istisnolar ulushi, xato narxi, raqamli kirish (API yoki interfeys).</p></details>
+    <details class="qa"><summary>API integratsiya, BPMS va RPA ni qaysi holatlarda tanlaysiz?</summary><p>API — tizimlarda API bo‘lsa (eng ishonchli); BPMS — ko‘p qadamli, ko‘p ishtirokchili jarayonlar, navbat va muddatlar kerak bo‘lsa; RPA — API yo‘q eski tizim va barqaror interfeys bo‘lsa.</p></details>
+    <details class="qa"><summary>RPA’dagi biznes istisnosi va tizim istisnosining farqi nimada?</summary><p>Biznes istisnosi — ma’lumot yoki holat qoidaga to‘g‘ri kelmaydi, insonga yuboriladi. Tizim istisnosi — muhit buzilgan (maydon topilmadi, tizim ishlamayapti), botni yoki muhitni tuzatish kerak.</p></details>
+    <details class="qa"><summary>Avtomatlashtirishda qaysi xavfsizlik talablari qo‘yiladi?</summary><p>Alohida servis hisoblari, minimal huquq, parollarni vault’da saqlash, vazifalarni ajratish (bot tayyorlaydi, inson tasdiqlaydi), har bir amalni audit jurnaliga yozish.</p></details>
+    <details class="qa"><summary>STP ulushi va xato darajasi qanday hisoblanadi?</summary><p>STP = inson aralashuvisiz yakunlangan holatlar / jami × 100%. Xato darajasi = xatoli holatlar / jami × 100%.</p></details>
+    <details class="qa"><summary>ROI va qoplash muddatini hisoblash formulalarini yozing.</summary><p>ROI = (Foyda − Xarajat) / Xarajat × 100%. Qoplash muddati = investitsiya / (oylik tejash − oylik xarajat).</p></details>
+    <details class="qa"><summary>Nima uchun avtomatlashtirishdan oldin boshlang‘ich o‘lchov (baseline) zarur?</summary><p>Usiz natijani isbotlab bo‘lmaydi: sikl vaqti, xato darajasi va operatsiya narxining «oldin» qiymatlari «keyin» bilan solishtiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Savdo korxonasida buyurtmalarni qabul qilish va qayta ishlash biznes jarayonini avtomatlashtirish loyihalash»</b> (12 soat). Ushbu darsda loyihaning <b>asoslash qismi</b>ni tayyorlaysiz: qaysi qadamlarni nima bilan avtomatlashtirish va bu o‘zini qachon oqlashi.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi korxonaning buyurtma jarayonini AS-IS ko‘rinishida (kamida 8 qadam) BPMN’da chizing; har bir qadam uchun vaqt va bajaruvchini yozing.</li>
+    <li>ECRS bo‘yicha kamida 3 ta yaxshilashni taklif qiling va TO-BE modelni chizing.</li>
+    <li>Har bir qadamni 7.2-jadval mezonlari bo‘yicha 1–5 ballda baholang va eng yaxshi 3 nomzodni tanlang.</li>
+    <li>Har bir nomzod uchun texnologiyani tanlang (API / BPMS / DMN / RPA / IDP / chatbot) va istisnolar marshrutini yozing.</li>
+    <li>ROI, qoplash muddati, STP va FTE’ni Python’da hisoblang (7.4-mavzu kodlaridan foydalaning); xavfsizlik talablari ro‘yxatini ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ulgurji oziq-ovqat distribyutori: do‘konlardan telefon va Telegram orqali keladigan buyurtmalar, oyiga ~6000 ta.",
+   "Qurilish mollari do‘koni: ustalarning buyurtmasi, omborda qoldiqni tekshirish va yetkazib berish.",
+   "Dorixona tarmog‘i: filiallardan markaziy omborga ichki buyurtmalar (retseptli dorilar nazorati bilan).",
+   "Maishiy texnika onlayn do‘koni: muddatli to‘lov (nasiya) bilan buyurtma rasmiylashtirish.",
+   "Novvoyxona tarmog‘i: kafe va do‘konlardan ertangi kun uchun non buyurtmalarini yig‘ish.",
+   "Kiyim-kechak brendi: Instagram’dan keladigan buyurtmalar va o‘lcham bo‘yicha almashtirish.",
+   "Avtomobil ehtiyot qismlari: VIN-kod bo‘yicha qismni tanlash va buyurtma qilish.",
+   "Ofis jihozlari ta’minotchisi: korporativ mijozlarning tender asosidagi buyurtmalari.",
+   "Mebel ishlab chiqaruvchi: individual o‘lchamli buyurtma, avans to‘lovi va ishlab chiqarishga topshirish.",
+   "Kosmetika do‘koni: marketpleys (Uzum) va o‘z sayti buyurtmalarini yagona tizimda qayta ishlash.",
+   "Gul yetkazib berish xizmati: bayram kunlaridagi cho‘qqi yuklama va aniq vaqtga yetkazish.",
+   "Elektronika ulgurji savdosi: valyuta kursi bo‘yicha narxlash va kafolat taloni berish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>AS-IS va TO-BE modellari to‘g‘ri, ECRS yaxshilashlari asoslangan</td><td>1</td></tr>
+    <tr><td>Nomzodlarni baholash jadvali mezonlar bo‘yicha to‘liq</td><td>1</td></tr>
+    <tr><td>Texnologiya tanlovi va istisnolar marshruti asoslangan</td><td>1</td></tr>
+    <tr><td>ROI, qoplash muddati, STP, FTE to‘g‘ri hisoblangan (Python kodi bilan)</td><td>1</td></tr>
+    <tr><td>Xavfsizlik talablari (servis hisobi, vault, SoD, audit) jarayonga bog‘langan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Qayta loyihalash</b>Avtomatlashtirish — raqamli nusxa emas; avval ECRS bilan soddalashtiring.</div>
+    <div><b>Tamoyillar</b>Standartlashtirish, manbada bir marta kiritish, istisnolar, inson nazorati, kuzatuvchanlik, xavfsizlik, pilot.</div>
+    <div><b>Nomzod tanlash</b>Hajm, qoidaviylik, tuzilganlik, barqarorlik, istisnolar — ballash bilan.</div>
+    <div><b>Texnologiyalar</b>API → BPMS/DMN → RPA; IDP hujjat uchun, chatbot/SI matn uchun.</div>
+    <div><b>RPA</b>Tez natija, lekin mo‘rt; biznes va tizim istisnolarini ajrating.</div>
+    <div><b>Bot ham foydalanuvchi</b>Servis hisobi, vault, minimal huquq, SoD va audit.</div>
+    <div><b>KPI</b>Sikl vaqti, xato darajasi, STP, FTE, narx/operatsiya, SLA — oldin va keyin.</div>
+    <div><b>Iqtisod</b>ROI va qoplash muddati qo‘llab-quvvatlash xarajati bilan birga hisoblanadi.</div>
+  </div>
+</section>

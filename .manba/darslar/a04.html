@@ -1,0 +1,614 @@
+<!--meta
+{
+  "lead": "Ma’ruzalarda BPMN belgilarini o‘rgandik — endi ular bilan ishlaydigan <b>muhitni</b> qo‘lga olamiz. Bugun bpmn.io / Camunda Modeler interfeysini o‘rganasiz, birinchi jarayoningizni chizasiz, uni <b>.bpmn (XML)</b> fayl sifatida saqlaysiz va shu faylni <b>Python</b> bilan o‘qib, tahlil qiluvchi kichik dasturlar yozasiz. Sahifaning o‘zida ishlaydigan <b>mini BPMN muharriri</b> diagrammangizni tekshiradi va bpmn.io ochadigan haqiqiy XML yaratadi.",
+  "goals": [
+    "BPMN modellashtirish vositalarini (bpmn.io, Camunda Modeler, draw.io) solishtirib, vazifaga mosini tanlay olasiz",
+    "modeler interfeysi (palitra, kontekst menyu, xususiyatlar paneli) va tezkor tugmalardan foydalana olasiz",
+    "oddiy jarayonni chizib, .bpmn, .svg va .png formatlarida saqlay olasiz",
+    "BPMN 2.0 XML faylining tuzilishini (definitions, process, sequenceFlow, BPMNDiagram) tushuntira olasiz",
+    "Python va xml.etree yordamida .bpmn faylni o‘qib, elementlarni sanash, nomlarni tekshirish va yo‘lni topish dasturlarini yoza olasiz",
+    "diagrammani validatsiya qilib, osilib qolgan elementlar va noto‘g‘ri shlyuzlarni aniqlay olasiz"
+  ],
+  "z": "Chizamiz, saqlaymiz, o‘qiymiz",
+  "pyto": "BPMN fayli — bu oddiy XML matn. Uni chizish vositasi ochadi, BPMS dvijoki bajaradi, Python esa tahlil qiladi. Bitta fayl — uchta «o‘quvchi». Shuning uchun element <b>id</b> lari va <b>nomlari</b> toza bo‘lsin."
+}
+-->
+<div class="hook"><b class="q">Diagramma — rasmmi yoki dastur?</b><p>Siz bpmn.io’da chizgan chiroyli diagrammani «Download» qilsangiz, ichida rasm emas, <b>XML matn</b> bo‘ladi: har bir vazifa, shlyuz va strelka — teg, atribut va id. Aynan shu fayl Camunda dvijokida jarayon sifatida ishga tushadi, auditor esa uni skript bilan tekshirib, «tasdiqlash bosqichi tushib qolmaganmi?» degan savolga javob oladi. Bugun ikkala tomonni ham ko‘rasiz: chizishni ham, fayl ichini «o‘qishni» ham.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Modeler (modellashtirish vositasi)","d":"BPMN diagrammalarini chizish, tahrirlash va saqlash dasturi: bpmn.io, Camunda Modeler, draw.io, Bizagi Modeler."},
+   {"t":"Palitra (palette)","d":"Chap paneldagi belgilar to‘plami: hodisa, vazifa, shlyuz, hovuz va asboblar (qo‘l, lasso, bo‘shliq)."},
+   {"t":"Kontekst menyu (context pad)","d":"Element yonida chiqadigan kichik menyu: keyingi elementni qo‘shish, ulash, turini almashtirish, o‘chirish."},
+   {"t":"Xususiyatlar paneli (properties panel)","d":"O‘ng paneldagi tanlangan element sozlamalari: id, nom, shart ifodasi, taymer qiymati, bajaruvchi."},
+   {"t":".bpmn fayl","d":"BPMN 2.0 XML formatidagi fayl. Ichida jarayon semantikasi (process) va chizma koordinatalari (BPMNDiagram) bor."},
+   {"t":"BPMN DI","d":"Diagram Interchange — XML ning chizma qismi: har bir shakl koordinatalari (Bounds) va strelka nuqtalari (waypoint)."},
+   {"t":"Validatsiya","d":"Diagrammani qoidalarga mosligini tekshirish: boshlang‘ich/yakuniy hodisa bor, osilib qolgan element yo‘q, shlyuzlar to‘g‘ri."},
+   {"t":"xml.etree.ElementTree","d":"Python’ning standart XML kutubxonasi: faylni daraxt ko‘rinishida o‘qish, elementlarni qidirish va o‘zgartirish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">BPMN modellashtirish muhiti bilan ishlash ko‘nikmasini hosil qilish: oddiy biznes jarayonini yaratish, saqlash va eksport qilish, BPMN 2.0 XML tuzilishini o‘rganish hamda .bpmn faylni dasturiy tahlil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer (Chrome/Firefox), <a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> (onlayn, bepul) yoki Camunda Modeler (desktop, bepul), ixtiyoriy draw.io; Python 3.10+ (yoki shu sahifadagi brauzer Python’i), matn muharriri (VS Code).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va vositalar jadvali bilan tanishing; tezkor tugmalar trenajyorini bajaring (10 daqiqa).</li>
+    <li>Namunaviy topshiriq: demo.bpmn.io’da «Kutubxonadan kitob olish» jarayonini qadamma-qadam chizing, .bpmn va .svg formatida saqlang.</li>
+    <li>Sahifadagi mini BPMN muharririda o‘z jarayoningizni yig‘ing, validatsiyadan o‘tkazing va XML’ini demo.bpmn.io’ga import qiling.</li>
+    <li>XML tuzilishini o‘rganing, sinov ishlarida natijani oldindan ayting.</li>
+    <li>Python’da 6 ta mustaqil topshiriqni bajaring (har biri avtomatik tekshiriladi), so‘ng Boss level — mini-validator.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Namunaviy jarayon diagrammasi (.svg yoki .png) va .bpmn fayli</li>
+    <li data-pts="1">O‘z jarayoningiz: diagramma, mini muharrir validatsiyasi natijasi (ekran rasmi)</li>
+    <li data-pts="1">.bpmn faylidan 15–20 qatorlik parcha va unda process, task, sequenceFlow, BPMNShape teglariga izoh</li>
+    <li data-pts="1">Python topshiriqlari kodi va testlar natijasi (ekran rasmi), boss level kodi</li>
+    <li data-pts="1">Xulosa: qaysi vositani tanladingiz va nega; XML formatining afzalligi (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">4.1-jadval. BPMN modellashtirish vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Turi</th><th>Kuchli tomoni</th><th>Qachon tanlash</th></tr></thead><tbody>
+    <tr><td><b>bpmn.io</b> (demo.bpmn.io)</td><td>Onlayn, ochiq kodli (bpmn-js)</td><td>O‘rnatish shart emas, toza BPMN 2.0 XML</td><td>Tez eskiz, o‘quv mashg‘ulotlari</td></tr>
+    <tr><td><b>Camunda Modeler</b></td><td>Desktop, bepul</td><td>Xususiyatlar paneli, bajariladigan modellar, DMN</td><td>Model keyin BPMS’da ishga tushirilsa</td></tr>
+    <tr><td><b>draw.io</b> (diagrams.net)</td><td>Onlayn/desktop, bepul</td><td>Universal chizish, BPMN shakllar kutubxonasi</td><td>Taqdimot uchun rasm; XML BPMN 2.0 standartida emas</td></tr>
+    <tr><td><b>Bizagi Modeler</b></td><td>Desktop</td><td>Biznes-tahlilchilar uchun qulay, hujjat generatsiyasi</td><td>Korporativ hujjatlashtirish</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: draw.io ≠ BPMN fayl</span><p>draw.io’da BPMN <b>shakllarini</b> chizish mumkin, lekin u o‘z formatida (.drawio) saqlaydi — bu fayl BPMS dvijokida ishlamaydi va standart BPMN XML emas. Bajariladigan yoki boshqa vositaga ko‘chiriladigan model uchun bpmn.io / Camunda Modeler ishlating.</p></div>
+  <h3>bpmn.io interfeysi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 900 300" role="img" aria-label="bpmn.io muharriri interfeysi sxemasi">
+      <style>
+        .a04i-b{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}
+        .a04i-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .a04i-t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+        .a04i-m{fill:var(--muted);font:11px var(--f-body);text-anchor:middle}
+        .a04i-n{fill:var(--accent-2);font:800 14px var(--f-display);text-anchor:middle}
+      </style>
+      <rect class="a04i-b" x="10" y="10" width="880" height="280" rx="12"/>
+      <rect class="a04i-b" x="24" y="30" width="44" height="240" rx="8"/>
+      <circle class="a04i-s" cx="46" cy="58" r="10"/><circle class="a04i-s" cx="46" cy="88" r="10"/><circle class="a04i-s" cx="46" cy="118" r="10" style="stroke-width:3"/><path class="a04i-s" d="M46 136l11 11-11 11-11-11z"/><rect class="a04i-s" x="34" y="168" width="24" height="18" rx="4"/><rect class="a04i-s" x="34" y="198" width="24" height="18" rx="2"/><rect class="a04i-s" x="34" y="228" width="24" height="18"/>
+      <circle class="a04i-s" cx="140" cy="150" r="17"/><rect class="a04i-s" x="190" y="122" width="120" height="56" rx="10"/><text class="a04i-t" x="250" y="155">Kitobni tekshirish</text>
+      <line x1="157" y1="150" x2="188" y2="150" stroke="var(--text)" stroke-width="1.5"/>
+      <rect class="a04i-b" x="318" y="112" width="70" height="76" rx="6"/><circle class="a04i-s" cx="335" cy="130" r="7"/><path class="a04i-s" d="M362 122l8 8-8 8-8-8z"/><rect class="a04i-s" x="328" y="148" width="16" height="12" rx="2"/><path d="M356 154l14 0" stroke="var(--text)"/><path d="M332 172h10M335 169l6 6M341 169l-6 6" stroke="var(--text)"/>
+      <rect class="a04i-b" x="650" y="30" width="226" height="240" rx="8"/>
+      <text class="a04i-t" x="763" y="56">Xususiyatlar paneli</text><rect class="a04i-s" x="666" y="70" width="194" height="24" rx="4"/><text class="a04i-m" x="763" y="86">ID: Activity_0k2x9</text><rect class="a04i-s" x="666" y="102" width="194" height="24" rx="4"/><text class="a04i-m" x="763" y="118">Name: Kitobni tekshirish</text><rect class="a04i-s" x="666" y="134" width="194" height="24" rx="4"/><text class="a04i-m" x="763" y="150">Assignee / Condition…</text>
+      <rect class="a04i-b" x="420" y="236" width="210" height="34" rx="8"/><text class="a04i-m" x="525" y="257">Yuklash · Saqlash (.bpmn/.svg) · Ctrl+Z</text>
+      <text class="a04i-n" x="46" y="290">1</text><text class="a04i-n" x="250" y="210">2</text><text class="a04i-n" x="400" y="108">3</text><text class="a04i-n" x="763" y="290">4</text><text class="a04i-n" x="525" y="230">5</text>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Modeler oynasi: 1 — palitra, 2 — kanvas (chizish maydoni), 3 — kontekst menyu, 4 — xususiyatlar paneli (Camunda Modeler’da), 5 — fayl amallari</figcaption>
+  </figure>
+  <p>Tezkor tugmalarni bilish ishni ikki baravar tezlashtiradi. Trenajyorda ularni yodlang:</p>
+  <div class="w-kbd" data-title="bpmn.io tezkor tugmalari"><script type="application/json">
+  [{"d":"Oxirgi amalni bekor qilish","k":"Ctrl+Z"},{"d":"Bekor qilingan amalni qaytarish","k":"Ctrl+Y"},{"d":"Barcha elementlarni tanlash","k":"Ctrl+A"},{"d":"Diagrammadan element qidirish","k":"Ctrl+F"},{"d":"Qo‘l asbobi (kanvasni surish)","k":"H"},{"d":"Lasso — sohani belgilab tanlash","k":"L"},{"d":"Bo‘shliq asbobi (elementlarni surib joy ochish)","k":"S"},{"d":"Global ulash asbobi","k":"C"},{"d":"Tanlangan element nomini tahrirlash","k":"E"},{"d":"Tanlangan elementni o‘chirish","k":"Delete"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BPMN muhiti va jarayon" data-sub="4.1-mavzu">
+  <h2>BPMN muhiti bilan ishlash va biznes jarayonini yaratish</h2>
+  <p class="lead-p">Birinchi diagrammani noldan yaratamiz va uni fayl sifatida saqlaymiz. Har bir qadamdan so‘ng «Bajardim» tugmasini bosing.</p>
+
+  <h3>Namunaviy topshiriq. Universitet kutubxonasidan kitob olish</h3>
+  <p><b>Ssenariy:</b> talaba ARM (axborot-resurs markazi) tizimida kitob so‘raydi. Kutubxonachi kitob bor-yo‘qligini tekshiradi. Bor bo‘lsa — kitobni beradi va qaytarish muddatini belgilaydi; yo‘q bo‘lsa — talabani navbatga yozadi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Yangi diagramma</div><p><a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> ni oching → «Create new BPMN diagram». Kanvasda tayyor boshlang‘ich hodisa paydo bo‘ladi. Camunda Modeler’da: File → New File → BPMN diagram.</p></li>
+    <li><div class="st-title">Boshlang‘ich hodisani nomlang</div><p>Doirani ikki marta bosing (yoki tanlab <kbd>E</kbd>) va yozing: «Kitob so‘rovi keldi». Nom — ot + holat.</p></li>
+    <li><div class="st-title">Vazifa qo‘shing</div><p>Hodisani tanlang → kontekst menyudagi yumaloq to‘rtburchakni bosing («Append task»). Nom: «Kitob mavjudligini tekshirish». Strelka avtomatik chiziladi.</p></li>
+    <li><div class="st-title">Shlyuz va ikki yo‘l</div><p>Vazifadan rombni qo‘shing («Append gateway»), nom: «Kitob bormi?». Undan ikkita vazifa: «Kitobni berish» va «Navbatga yozish». Har bir strelkani tanlab, nomini yozing: «Ha», «Yo‘q».</p></li>
+    <li><div class="st-title">Yakuniy hodisalar</div><p>Har bir yo‘l oxiriga qalin doira: «Kitob berildi» va «Navbatga qo‘yildi». Hech bir element «osilib» qolmasin.</p></li>
+    <li><div class="st-title">Hovuz va yo‘laklar</div><p>Palitradan «Create pool/participant» → butun jarayonni o‘rab oling, nom: «ARM». Hovuz kontekst menyusidan «Add lane below»: «Kutubxonachi» va «ARM tizimi». Vazifalarni mos yo‘lakka suring.</p></li>
+    <li><div class="st-title">Saqlang va eksport qiling</div><p>Pastki chap tugmalar: <b>Download BPMN diagram</b> (.bpmn) va <b>Download as SVG image</b>. Camunda Modeler’da: File → Save (Ctrl+S), File → Export as image. Faylni <code>a04_familiya.bpmn</code> deb nomlang.</p></li>
+    <li><div class="st-title">XML ichiga qarang</div><p>.bpmn faylni VS Code yoki Bloknot’da oching. <code>&lt;bpmn:task&gt;</code>, <code>&lt;bpmn:sequenceFlow&gt;</code> va <code>&lt;bpmndi:BPMNShape&gt;</code> teglarini toping.</p></li>
+  </ol>
+
+  <h3>BPMN 2.0 XML tuzilishi</h3>
+  <p>.bpmn fayl ikki qismdan iborat: <b>semantika</b> (<code>process</code> — nima va qaysi tartibda) va <b>chizma</b> (<code>BPMNDiagram</code> — qayerda va qanday ko‘rinishda). Dvijok faqat birinchi qismni bajaradi, modeler ikkalasini o‘qiydi.</p>
+  <pre class="code"><span class="code-cap">kutubxona.bpmn (qisqartirilgan)</span>&lt;<span class="tk">bpmn:definitions</span> <span class="tb">xmlns:bpmn</span>=<span class="ts">"http://www.omg.org/spec/BPMN/20100524/MODEL"</span>
+                  <span class="tb">xmlns:bpmndi</span>=<span class="ts">"http://www.omg.org/spec/BPMN/20100524/DI"</span> <span class="tb">id</span>=<span class="ts">"Defs_1"</span>&gt;
+  &lt;<span class="tk">bpmn:process</span> <span class="tb">id</span>=<span class="ts">"Process_ARM"</span> <span class="tb">isExecutable</span>=<span class="ts">"false"</span>&gt;
+    &lt;<span class="tk">bpmn:startEvent</span> <span class="tb">id</span>=<span class="ts">"S1"</span> <span class="tb">name</span>=<span class="ts">"Kitob so‘rovi keldi"</span>/&gt;
+    &lt;<span class="tk">bpmn:task</span> <span class="tb">id</span>=<span class="ts">"T1"</span> <span class="tb">name</span>=<span class="ts">"Kitob mavjudligini tekshirish"</span>/&gt;
+    &lt;<span class="tk">bpmn:exclusiveGateway</span> <span class="tb">id</span>=<span class="ts">"G1"</span> <span class="tb">name</span>=<span class="ts">"Kitob bormi?"</span>/&gt;
+    &lt;<span class="tk">bpmn:sequenceFlow</span> <span class="tb">id</span>=<span class="ts">"F1"</span> <span class="tb">sourceRef</span>=<span class="ts">"S1"</span> <span class="tb">targetRef</span>=<span class="ts">"T1"</span>/&gt;
+    &lt;<span class="tk">bpmn:sequenceFlow</span> <span class="tb">id</span>=<span class="ts">"F3"</span> <span class="tb">name</span>=<span class="ts">"Ha"</span> <span class="tb">sourceRef</span>=<span class="ts">"G1"</span> <span class="tb">targetRef</span>=<span class="ts">"T2"</span>/&gt;
+    <span class="tc">&lt;!-- … qolgan elementlar … --&gt;</span>
+  &lt;/<span class="tk">bpmn:process</span>&gt;
+  &lt;<span class="tk">bpmndi:BPMNDiagram</span> <span class="tb">id</span>=<span class="ts">"D1"</span>&gt;
+    &lt;<span class="tk">bpmndi:BPMNPlane</span> <span class="tb">bpmnElement</span>=<span class="ts">"Process_ARM"</span>&gt;
+      &lt;<span class="tk">bpmndi:BPMNShape</span> <span class="tb">bpmnElement</span>=<span class="ts">"T1"</span>&gt;&lt;<span class="tk">dc:Bounds</span> <span class="tb">x</span>=<span class="ts">"200"</span> <span class="tb">y</span>=<span class="ts">"80"</span> <span class="tb">width</span>=<span class="ts">"100"</span> <span class="tb">height</span>=<span class="ts">"80"</span>/&gt;&lt;/…&gt;
+      &lt;<span class="tk">bpmndi:BPMNEdge</span> <span class="tb">bpmnElement</span>=<span class="ts">"F1"</span>&gt;&lt;<span class="tk">di:waypoint</span> <span class="tb">x</span>=<span class="ts">"156"</span> <span class="tb">y</span>=<span class="ts">"120"</span>/&gt;…&lt;/…&gt;
+    &lt;/<span class="tk">bpmndi:BPMNPlane</span>&gt;
+  &lt;/<span class="tk">bpmndi:BPMNDiagram</span>&gt;
+&lt;/<span class="tk">bpmn:definitions</span>&gt;</pre>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Asosiy XML teglar</div>
+  <table><thead><tr><th>Teg</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>definitions</code></td><td>Ildiz element; nomlar fazosi (namespace) e’lon qilinadi</td></tr>
+    <tr><td><code>process</code></td><td>Jarayon; <code>isExecutable="true"</code> bo‘lsa — dvijok uni ishga tushira oladi</td></tr>
+    <tr><td><code>startEvent</code>, <code>endEvent</code>, <code>intermediateCatchEvent</code>…</td><td>Hodisalar; trigger ichki teg bilan: <code>&lt;timerEventDefinition/&gt;</code>, <code>&lt;messageEventDefinition/&gt;</code></td></tr>
+    <tr><td><code>task</code>, <code>userTask</code>, <code>serviceTask</code>, <code>sendTask</code>…</td><td>Vazifalar (tur — teg nomida)</td></tr>
+    <tr><td><code>exclusiveGateway</code>, <code>parallelGateway</code>, <code>inclusiveGateway</code>, <code>eventBasedGateway</code></td><td>Shlyuzlar</td></tr>
+    <tr><td><code>sequenceFlow</code> (<code>sourceRef</code>, <code>targetRef</code>)</td><td>Ketma-ketlik oqimi: qayerdan → qayerga (id orqali)</td></tr>
+    <tr><td><code>collaboration</code>, <code>participant</code>, <code>laneSet</code>, <code>lane</code></td><td>Hovuzlar, yo‘laklar; <code>messageFlow</code> — xabar oqimi</td></tr>
+    <tr><td><code>bpmndi:BPMNShape</code> / <code>BPMNEdge</code></td><td>Chizma: shakl koordinatalari va strelka nuqtalari</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Xavfsizlik nuqtai nazari</span><p>.bpmn — tashqaridan keladigan XML. Uni dasturda ochishda <b>XXE</b> (XML External Entity) hujumlariga ehtiyot bo‘ling: ishonchsiz fayllarni tashqi entity’larni bloklaydigan parserlar bilan o‘qing (Python’da <code>defusedxml</code> kutubxonasi). Standart <code>xml.etree</code> tashqi entity’larni yuklamaydi, lekin «milliard kulgi» (entity expansion) kabi hujumlarga to‘liq chidamli emas.</p></div>
+
+  <h3>Laboratoriya: mini BPMN muharriri</h3>
+  <p>Bu muharrir sahifaning o‘zida ishlaydi. <b>Palitradan</b> belgi tanlang va kanvasni bosing — element qo‘shiladi. <b>Ulash</b> rejimida avval manbani, keyin manzilni bosing. Elementni ikki marta bosib nomini o‘zgartirasiz, sichqoncha bilan suring. <b>Tekshirish</b> diagrammani BPMN qoidalari bo‘yicha validatsiya qiladi, <b>XML</b> esa demo.bpmn.io’ga import qilsa bo‘ladigan haqiqiy BPMN 2.0 faylni yaratadi.</p>
+  <div class="card" id="a04-ed">
+    <style>
+      #a04-ed .ed-pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a04-ed .ed-pal button{padding:7px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .84rem var(--f-body);cursor:pointer}
+      #a04-ed .ed-pal button.on{background:rgba(var(--accent-rgb),.25);border-color:var(--accent)}
+      #a04-ed svg.cv{width:100%;height:auto;display:block;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;touch-action:none;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:20px 20px}
+      #a04-ed .s{fill:var(--bg);stroke:var(--text);stroke-width:1.8}
+      #a04-ed .sel .s{stroke:var(--accent-2);stroke-width:3}
+      #a04-ed .bad .s{stroke:var(--bad);stroke-width:3}
+      #a04-ed .t{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle;pointer-events:none}
+      #a04-ed .tm{fill:var(--muted);font:11px var(--f-body);text-anchor:middle;pointer-events:none}
+      #a04-ed .e{fill:none;stroke:var(--text);stroke-width:1.6}
+      #a04-ed .eh{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+      #a04-ed .nd{cursor:pointer}
+      #a04-ed .ed-hint{font-size:.86rem;color:var(--text-2);margin:6px 0}
+      #a04-ed .ed-out{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.9rem}
+      #a04-ed .ed-out ul{margin:.3em 0 0;padding-left:18px}
+      #a04-ed textarea{width:100%;min-height:200px;margin-top:8px;font:12px/1.45 var(--f-mono);background:var(--code-bg);color:#E2E8F0;border-radius:10px;border:1px solid var(--line);padding:10px;box-sizing:border-box}
+    </style>
+    <h4 style="margin-top:0">:ik-qalam: Mini BPMN muharriri</h4>
+    <div class="ed-pal">
+      <button type="button" data-m="sel" class="on">↖ Tanlash/surish</button>
+      <button type="button" data-m="start">○ Boshlang‘ich</button>
+      <button type="button" data-m="task">▭ Vazifa</button>
+      <button type="button" data-m="xor">◇× XOR</button>
+      <button type="button" data-m="and">◇+ AND</button>
+      <button type="button" data-m="end">● Yakuniy</button>
+      <button type="button" data-m="conn">→ Ulash</button>
+      <button type="button" data-m="del">✕ O‘chirish</button>
+    </div>
+    <div class="ed-hint">Rejim: <b class="ed-mode">Tanlash/surish</b> — elementni suring, ikki marta bosib nomlang.</div>
+    <svg class="cv" viewBox="0 0 900 380" role="img" aria-label="BPMN chizish maydoni">
+      <defs><marker id="a04-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
+      <g class="eg"></g><g class="ng"></g>
+    </svg>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm primary ed-val" type="button">:ik-tekshir: Tekshirish</button>
+      <button class="btn sm ed-xml" type="button">:ik-kod: XML yaratish</button>
+      <button class="btn sm ed-demo" type="button">:ik-kitob: Namunani yuklash</button>
+      <button class="btn sm ed-clr" type="button">:ik-axlat: Tozalash</button>
+    </div>
+    <div class="ed-out">Diagramma bo‘sh. «Namunani yuklash» bilan boshlang yoki o‘zingiz chizing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-ed'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', svg=w.querySelector('svg.cv'), NG=w.querySelector('.ng'), EG=w.querySelector('.eg'), out=w.querySelector('.ed-out');
+    var mode='sel', nodes=[], edges=[], seq=1, pick=null, drag=null, badIds={};
+    var MN={sel:'Tanlash/surish — elementni suring, ikki marta bosib nomlang; strelkani bir marta bosib shart yozing.',start:'Boshlang‘ich hodisa — kanvasni bosing.',task:'Vazifa — kanvasni bosing.',xor:'XOR shlyuz — kanvasni bosing.',and:'AND shlyuz — kanvasni bosing.',end:'Yakuniy hodisa — kanvasni bosing.',conn:'Ulash — avval manba, keyin manzil elementini bosing.',del:'O‘chirish — element yoki strelkani bosing.'};
+    var DEF={start:'Jarayon boshlandi',task:'Yangi vazifa',xor:'Savol?',and:'',end:'Jarayon tugadi'};
+    function S(tag,a,p){ var e=document.createElementNS(NS,tag); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+    function size(n){ return n.type==='task'?{w:110,h:56}:(n.type==='xor'||n.type==='and')?{w:48,h:48}:{w:36,h:36}; }
+    function pt(ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):{x:0,y:0}; }
+    function clip(n,dx,dy){ var L=Math.sqrt(dx*dx+dy*dy)||1, z=size(n), hw=z.w/2, hh=z.h/2, t;
+      if(n.type==='task') t=Math.min(hw/Math.abs(dx||1e-9),hh/Math.abs(dy||1e-9)); else if(n.type==='xor'||n.type==='and') t=1/(Math.abs(dx)/hw+Math.abs(dy)/hh); else t=hw/L;
+      return [n.x+dx*t,n.y+dy*t]; }
+    function ends(e){ var a=byId(e.s), b=byId(e.t); var p=clip(a,b.x-a.x,b.y-a.y), q=clip(b,a.x-b.x,a.y-b.y); return [p,q]; }
+    var lastTap={id:null,t:0};
+    function byId(id){ for(var i=0;i<nodes.length;i++) if(nodes[i].id===id) return nodes[i]; return null; }
+    function wrap(txt,max){ var ws=String(txt).split(' '), ls=[], c=''; ws.forEach(function(x){ if((c+' '+x).trim().length>max&&c){ ls.push(c); c=x; } else c=(c+' '+x).trim(); }); if(c) ls.push(c); return ls.slice(0,3); }
+    function draw(){
+      NG.innerHTML=''; EG.innerHTML='';
+      edges.forEach(function(e){ var p=ends(e), g=S('g',{'data-e':e.id},EG);
+        S('line',{x1:p[0][0],y1:p[0][1],x2:p[1][0],y2:p[1][1],'class':'e','marker-end':'url(#a04-ar)'},g);
+        var h=S('line',{x1:p[0][0],y1:p[0][1],x2:p[1][0],y2:p[1][1],'class':'eh'},g);
+        if(e.name){ var tx=S('text',{x:(p[0][0]+p[1][0])/2,y:(p[0][1]+p[1][1])/2-6,'class':'tm'},g); tx.textContent=e.name; }
+        h.addEventListener('click',function(ev){ ev.stopPropagation(); if(mode==='del'){ edges=edges.filter(function(x){return x!==e;}); draw(); } else if(mode==='sel'){ var v=prompt('Oqim yorlig‘i (shart), masalan «Ha»:',e.name||''); if(v!==null){ e.name=v.trim(); draw(); } } });
+      });
+      nodes.forEach(function(n){ var g=S('g',{'class':'nd'+(pick===n.id?' sel':'')+(badIds[n.id]?' bad':''),'data-n':n.id},NG);
+        if(n.type==='task'){ S('rect',{x:n.x-55,y:n.y-28,width:110,height:56,rx:10,'class':'s'},g); wrap(n.name,16).forEach(function(l,i,a){ var t=S('text',{x:n.x,y:n.y+4+(i-(a.length-1)/2)*14,'class':'t'},g); t.textContent=l; }); }
+        else if(n.type==='xor'||n.type==='and'){ S('path',{d:'M'+n.x+' '+(n.y-24)+'L'+(n.x+24)+' '+n.y+'L'+n.x+' '+(n.y+24)+'L'+(n.x-24)+' '+n.y+'Z','class':'s'},g);
+          if(n.type==='xor') S('path',{d:'M'+(n.x-8)+' '+(n.y-8)+'l16 16M'+(n.x+8)+' '+(n.y-8)+'l-16 16',stroke:'var(--text)','stroke-width':3},g); else S('path',{d:'M'+n.x+' '+(n.y-11)+'v22M'+(n.x-11)+' '+n.y+'h22',stroke:'var(--text)','stroke-width':3},g);
+          if(n.name){ var t2=S('text',{x:n.x,y:n.y-32,'class':'tm'},g); t2.textContent=n.name; } }
+        else { var c=S('circle',{cx:n.x,cy:n.y,r:18,'class':'s'},g); if(n.type==='end') c.style.strokeWidth='4.5';
+          wrap(n.name,18).forEach(function(l,i){ var t3=S('text',{x:n.x,y:n.y+34+i*13,'class':'tm'},g); t3.textContent=l; }); }
+        g.addEventListener('pointerdown',function(ev){ ev.stopPropagation();
+          if(mode==='sel'){ var now=Date.now(); if(lastTap.id===n.id&&now-lastTap.t<450){ lastTap={id:null,t:0}; drag=null; var v=prompt('Element nomi:',n.name); if(v!==null){ n.name=v.trim(); } draw(); return; } lastTap={id:n.id,t:now}; var p0=pt(ev); drag={n:n,dx:n.x-p0.x,dy:n.y-p0.y,moved:false}; pick=n.id; try{svg.setPointerCapture(ev.pointerId);}catch(x){} }
+          else if(mode==='del'){ nodes=nodes.filter(function(x){return x!==n;}); edges=edges.filter(function(x){return x.s!==n.id&&x.t!==n.id;}); draw(); }
+          else if(mode==='conn'){ if(!pick){ pick=n.id; draw(); } else if(pick!==n.id){ var src=byId(pick), lab=''; if(src&&src.type==='xor'){ lab=prompt('XOR shlyuzdan chiquvchi oqim sharti (masalan, «Ha»):','')||''; } edges.push({id:'Flow_'+(seq++),s:pick,t:n.id,name:lab.trim()}); pick=null; draw(); } }
+        });
+      });
+    }
+    svg.addEventListener('pointermove',function(ev){ if(!drag) return; var p=pt(ev); drag.n.x=Math.max(30,Math.min(870,Math.round(p.x+drag.dx))); drag.n.y=Math.max(30,Math.min(350,Math.round(p.y+drag.dy))); drag.moved=true; draw(); });
+    svg.addEventListener('pointerup',function(){ if(drag){ drag=null; draw(); } });
+    svg.addEventListener('pointerdown',function(ev){ if(ev.target.closest('.nd')||ev.target.closest('[data-e]')) return; var p=pt(ev);
+      if(DEF.hasOwnProperty(mode)){ var pre={start:'StartEvent_',task:'Activity_',xor:'Gateway_',and:'Gateway_',end:'EndEvent_'}[mode]; nodes.push({id:pre+(seq++),type:mode,x:Math.round(p.x),y:Math.round(p.y),name:DEF[mode]}); badIds={}; draw(); }
+      else { pick=null; draw(); } });
+    w.querySelectorAll('.ed-pal button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.ed-pal button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; pick=null; w.querySelector('.ed-mode').textContent=MN[mode]; draw(); }); });
+    function validate(){
+      var res=[], bad={}, inc={}, outg={};
+      nodes.forEach(function(n){ inc[n.id]=[]; outg[n.id]=[]; });
+      edges.forEach(function(e){ if(outg[e.s]) outg[e.s].push(e); if(inc[e.t]) inc[e.t].push(e); });
+      var st=nodes.filter(function(n){return n.type==='start';}), en=nodes.filter(function(n){return n.type==='end';});
+      res.push([st.length===1, 'Boshlang‘ich hodisa: '+st.length+' ta'+(st.length===1?'':' (aynan 1 ta bo‘lishi tavsiya etiladi)')]);
+      res.push([en.length>=1, 'Yakuniy hodisa: '+en.length+' ta'+(en.length?'':' (kamida 1 ta kerak)')]);
+      nodes.forEach(function(n){ var a=inc[n.id].length, b=outg[n.id].length, nm='«'+(n.name||n.id)+'»';
+        if(n.type==='start'){ if(a) {res.push([0,nm+': boshlang‘ich hodisaga oqim kirmaydi']); bad[n.id]=1;} if(!b){res.push([0,nm+': boshlang‘ich hodisadan oqim chiqmagan']); bad[n.id]=1;} }
+        else if(n.type==='end'){ if(b){res.push([0,nm+': yakuniy hodisadan oqim chiqmaydi']); bad[n.id]=1;} if(!a){res.push([0,nm+': yakuniy hodisaga oqim kirmagan']); bad[n.id]=1;} }
+        else if(n.type==='task'){ if(!a||!b){ res.push([0,nm+': vazifada '+(!a?'kiruvchi':'chiquvchi')+' oqim yo‘q (osilib qolgan)']); bad[n.id]=1; } if((n.name||'').trim().split(/\s+/).length<2){ res.push([0,nm+': vazifa nomi «fe’l + ot» bo‘lsin (kamida 2 so‘z)']); bad[n.id]=1; } }
+        else { var split=a===1&&b>=2, join=a>=2&&b===1; if(!split&&!join){ res.push([0,nm+': shlyuz yo tarmoqlovchi (1 kirish, ≥2 chiqish), yo birlashtiruvchi (≥2 kirish, 1 chiqish) bo‘lishi kerak; hozir '+a+' kirish, '+b+' chiqish']); bad[n.id]=1; }
+          if(n.type==='xor'&&split){ if(!/\?\s*$/.test(n.name||'')){ res.push([0,nm+': XOR shlyuz nomi savol bo‘lsin («…?»)']); bad[n.id]=1; } if(outg[n.id].some(function(e){return !e.name;})){ res.push([0,nm+': XOR dan chiquvchi har bir oqimga shart yozing (Ha/Yo‘q)']); bad[n.id]=1; } } }
+      });
+      if(st.length){ var seen={}, q=st.map(function(n){return n.id;}); while(q.length){ var x=q.shift(); if(seen[x]) continue; seen[x]=1; (outg[x]||[]).forEach(function(e){ q.push(e.t); }); }
+        var un=nodes.filter(function(n){return !seen[n.id];}); res.push([!un.length, un.length?'Boshlang‘ich hodisadan yetib bo‘lmaydigan elementlar: '+un.map(function(n){return '«'+(n.name||n.id)+'»';}).join(', '):'Barcha elementlarga boshlang‘ich hodisadan yetib boriladi']); un.forEach(function(n){bad[n.id]=1;}); }
+      badIds=bad; draw();
+      var errs=res.filter(function(r){return !r[0];}).length;
+      out.innerHTML='<b style="color:'+(errs?'var(--bad)':'var(--ok)')+'">'+(errs?'✕ Topilgan muammolar: '+errs:'✓ Diagramma validatsiyadan o‘tdi! XML yaratib, demo.bpmn.io’da oching.')+'</b><ul>'+res.map(function(r){return '<li style="color:'+(r[0]?'var(--ok)':'var(--bad)')+'">'+(r[0]?'✓ ':'✕ ')+r[1]+'</li>';}).join('')+'</ul>';
+    }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function xml(){
+      var T={start:'startEvent',task:'task',xor:'exclusiveGateway',and:'parallelGateway',end:'endEvent'};
+      var x='<?xml version="1.0" encoding="UTF-8"?>\n<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">\n  <bpmn:process id="Process_1" isExecutable="false">\n';
+      nodes.forEach(function(n){ x+='    <bpmn:'+T[n.type]+' id="'+n.id+'"'+(n.name?' name="'+esc(n.name)+'"':'');
+        var ii=edges.filter(function(e){return e.t===n.id;}), oo=edges.filter(function(e){return e.s===n.id;});
+        if(!ii.length&&!oo.length) x+=' />\n'; else { x+='>\n'; ii.forEach(function(e){ x+='      <bpmn:incoming>'+e.id+'</bpmn:incoming>\n'; }); oo.forEach(function(e){ x+='      <bpmn:outgoing>'+e.id+'</bpmn:outgoing>\n'; }); x+='    </bpmn:'+T[n.type]+'>\n'; } });
+      edges.forEach(function(e){ x+='    <bpmn:sequenceFlow id="'+e.id+'"'+(e.name?' name="'+esc(e.name)+'"':'')+' sourceRef="'+e.s+'" targetRef="'+e.t+'" />\n'; });
+      x+='  </bpmn:process>\n  <bpmndi:BPMNDiagram id="BPMNDiagram_1">\n    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">\n';
+      nodes.forEach(function(n){ var z=size(n); x+='      <bpmndi:BPMNShape id="'+n.id+'_di" bpmnElement="'+n.id+'"><dc:Bounds x="'+Math.round(n.x-z.w/2)+'" y="'+Math.round(n.y-z.h/2)+'" width="'+z.w+'" height="'+z.h+'" /></bpmndi:BPMNShape>\n'; });
+      edges.forEach(function(e){ var p=ends(e); x+='      <bpmndi:BPMNEdge id="'+e.id+'_di" bpmnElement="'+e.id+'"><di:waypoint x="'+Math.round(p[0][0])+'" y="'+Math.round(p[0][1])+'" /><di:waypoint x="'+Math.round(p[1][0])+'" y="'+Math.round(p[1][1])+'" /></bpmndi:BPMNEdge>\n'; });
+      return x+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';
+    }
+    w.querySelector('.ed-val').addEventListener('click',validate);
+    w.querySelector('.ed-xml').addEventListener('click',function(){ if(!nodes.length){ out.textContent='Avval diagramma chizing.'; return; } out.innerHTML='<b>BPMN 2.0 XML tayyor.</b> Matnni nusxalab, kompyuterda <code>jarayon.bpmn</code> fayliga saqlang va demo.bpmn.io sahifasiga sudrab tashlang (yoki «Open diagram»). Elementlar soni: '+nodes.length+', oqimlar: '+edges.length+'.<textarea readonly spellcheck="false"></textarea>'; out.querySelector('textarea').value=xml(); });
+    w.querySelector('.ed-clr').addEventListener('click',function(){ nodes=[]; edges=[]; seq=1; pick=null; badIds={}; draw(); out.textContent='Diagramma tozalandi.'; });
+    w.querySelector('.ed-demo').addEventListener('click',function(){
+      nodes=[{id:'StartEvent_1',type:'start',x:60,y:150,name:'Kitob so‘rovi keldi'},{id:'Activity_2',type:'task',x:190,y:150,name:'Kitob mavjudligini tekshirish'},{id:'Gateway_3',type:'xor',x:330,y:150,name:'Kitob bormi?'},{id:'Activity_4',type:'task',x:470,y:80,name:'Kitobni berish'},{id:'Activity_5',type:'task',x:620,y:80,name:'Qaytarish muddatini belgilash'},{id:'EndEvent_6',type:'end',x:770,y:80,name:'Kitob berildi'},{id:'Activity_7',type:'task',x:470,y:240,name:'Navbatga'},{id:'EndEvent_8',type:'end',x:770,y:240,name:'Navbatga qo‘yildi'}];
+      edges=[{id:'Flow_9',s:'StartEvent_1',t:'Activity_2',name:''},{id:'Flow_10',s:'Activity_2',t:'Gateway_3',name:''},{id:'Flow_11',s:'Gateway_3',t:'Activity_4',name:'Ha'},{id:'Flow_12',s:'Activity_4',t:'Activity_5',name:''},{id:'Flow_13',s:'Activity_5',t:'EndEvent_6',name:''},{id:'Flow_14',s:'Gateway_3',t:'Activity_7',name:''}];
+      seq=15; pick=null; badIds={}; draw(); out.innerHTML='Namuna yuklandi — lekin unda ataylab qoldirilgan <b>uchta kamchilik</b> bor (oqim yorlig‘i, vazifa nomi, ulanmagan yo‘l). «Tekshirish»ni bosing, so‘ng tuzating: oqimni ikki marta emas, bir marta bosib yorliq yozing; vazifani ikki marta bosib qayta nomlang; «Ulash» rejimida yetishmayotgan strelkani chizing.';
+    });
+    draw();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Yo‘qolgan targetRef","task":"<p>.bpmn faylda <code>&lt;sequenceFlow id=\"F7\" sourceRef=\"T2\" targetRef=\"T9\"/&gt;</code> bor, lekin <code>T9</code> id li element yo‘q. Faylni demo.bpmn.io’da oching.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi normal ochiladi","Import ogohlantirish/xato beradi, oqim chizilmaydi","Modeler T9 ni avtomatik yaratadi","Fayl bo‘sh ko‘rinadi"],"a":1},"result":"Modeler import paytida noma’lum havola haqida ogohlantiradi va bu oqimni to‘g‘ri ko‘rsata olmaydi.","why":"Oqim elementlarni <b>id orqali</b> bog‘laydi. Mavjud bo‘lmagan id — «uzilgan havola». Shuning uchun XML’ni qo‘lda tahrirlaganda id’larga ehtiyot bo‘ling.","more":"Keyingi topshiriqlarda shunday uzilishlarni Python bilan o‘zingiz topasiz."},
+   {"t":"Chizmasiz XML","task":"<p>.bpmn fayldan butun <code>&lt;bpmndi:BPMNDiagram&gt;</code> bo‘limini o‘chirib, faylni Camunda dvijokiga yuklaysiz.</p>","predict":{"q":"Jarayon ishlaydimi?","o":["Ha — dvijokka chizma kerak emas","Yo‘q — koordinatasiz jarayon bajarilmaydi","Faqat birinchi vazifa bajariladi","Dvijok koordinatalarni o‘zi hisoblab, keyin ishlaydi"],"a":0},"result":"Jarayon dvijokda bajariladi, lekin modelerda diagramma «ko‘rinmaydi» yoki avtomatik joylashtirish kerak bo‘ladi.","why":"Semantika (<code>process</code>) va chizma (<code>BPMNDiagram</code>) — alohida qismlar. Dvijok faqat semantikani bajaradi.","more":"Shu sabab BPMN 2.0 XML’ni vositadan vositaga ko‘chirganda tartib (layout) saqlanadi, chunki DI ham standartlashtirilgan."},
+   {"t":"Teg nomi va nomlar fazosi","task":"<p>Python’da: <code>ET.fromstring(matn)</code> dan keyin elementning <code>tag</code> xususiyatini chiqarasiz.</p>","predict":{"q":"Vazifa uchun nima chiqadi?","o":["task","bpmn:task","{http://www.omg.org/spec/BPMN/20100524/MODEL}task","Task"],"a":2},"result":"<code>{http://www.omg.org/spec/BPMN/20100524/MODEL}task</code>","why":"ElementTree prefiks (<code>bpmn:</code>) o‘rniga to‘liq nomlar fazosini <code>{…}</code> ichida yozadi.","more":"Qisqa nom olish: <code>el.tag.split('}')[-1]</code> → <code>task</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Barcha topshiriqlarda .bpmn fayl mazmuni <b>bitta qator</b> ko‘rinishida kiritiladi: <code>matn = input()</code>. «Kiritiladigan qiymatlar» maydonida namunaviy XML bor — o‘zingiz o‘zgartirib sinashingiz mumkin. Har birida <b>Tekshirish</b> — turli XML fayllar bilan testlar.</p>
+  <div class="callout tip"><span class="ct">Yordamchi andoza</span><p><code>import xml.etree.ElementTree as ET</code> → <code>ildiz = ET.fromstring(matn)</code> → <code>for el in ildiz.iter():</code> barcha elementlarni aylanadi; <code>tur = el.tag.split('}')[-1]</code> — teg nomi; <code>el.get('name', '')</code> — atribut qiymati.</p></div>
+
+  <div class="w-py" data-title="1. Elementlar sanog‘i" data-desc="XML’dagi hodisalar (teg nomi Event bilan tugaydi), vazifalar (teg nomi kichik harflarda task bilan tugaydi), shlyuzlar (Gateway bilan tugaydi) va sequenceFlow oqimlarini sanang. To‘rt qator chiqaring: «Hodisalar: N», «Vazifalar: N», «Shlyuzlar: N», «Oqimlar: N»." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;Arizani tekshirish&quot;/&gt;&lt;exclusiveGateway id=&quot;G1&quot; name=&quot;Hujjatlar to‘liqmi?&quot;/&gt;&lt;userTask id=&quot;T2&quot; name=&quot;Qo‘shimcha hujjat so‘rash&quot;/&gt;&lt;serviceTask id=&quot;T3&quot; name=&quot;Ma’lumotnoma yaratish&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ma’lumotnoma berildi&quot;/&gt;&lt;endEvent id=&quot;E2&quot; name=&quot;Ariza to‘xtatildi&quot;/&gt;&lt;sequenceFlow id=&quot;F1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;F2&quot; sourceRef=&quot;T1&quot; targetRef=&quot;G1&quot;/&gt;&lt;sequenceFlow id=&quot;F3&quot; name=&quot;Ha&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;F4&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;F5&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;F6&quot; sourceRef=&quot;T2&quot; targetRef=&quot;E2&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "Hodisalar: 3\nVazifalar: 3\nShlyuzlar: 1\nOqimlar: 6", "nom": "ma’lumotnoma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"Start\" name=\"Buyurtma keldi\"/><task id=\"A1\" name=\"Buyurtma\"/><exclusiveGateway id=\"GW\" name=\"Tekshiruv\"/><sendTask id=\"A2\" name=\"Mijozga xabar yuborish\"/><task id=\"A3\" name=\"Qadoqlash\"/><parallelGateway id=\"PG\"/><endEvent id=\"End\" name=\"Yakunlandi\"/><task id=\"A4\" name=\"Kuryer chaqirish\"/><sequenceFlow id=\"q1\" sourceRef=\"Start\" targetRef=\"A1\"/><sequenceFlow id=\"q2\" sourceRef=\"A1\" targetRef=\"GW\"/><sequenceFlow id=\"q3\" name=\"Ha\" sourceRef=\"GW\" targetRef=\"A2\"/><sequenceFlow id=\"q4\" sourceRef=\"A2\" targetRef=\"End\"/><sequenceFlow id=\"q5\" sourceRef=\"PG\" targetRef=\"A3\"/></process></definitions>", "out": "Hodisalar: 2\nVazifalar: 4\nShlyuzlar: 2\nOqimlar: 5", "nom": "buyurtma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><parallelGateway id=\"P1s\"/><task id=\"T1\" name=\"KATM so‘rovini yuborish\"/><task id=\"T2\" name=\"Daromadni tekshirish\"/><parallelGateway id=\"P1j\"/><exclusiveGateway id=\"X1\" name=\"Skoring yetarlimi?\"/><task id=\"T3\" name=\"Kreditni tasdiqlash\"/><task id=\"T4\" name=\"Rad javobini yuborish\"/><exclusiveGateway id=\"Xbad\" name=\"Qayta?\"/><task id=\"T9\" name=\"Arxivlash\"/><endEvent id=\"E1\" name=\"Ko‘rib chiqildi\"/><sequenceFlow id=\"f1\" sourceRef=\"S1\" targetRef=\"P1s\"/><sequenceFlow id=\"f2\" sourceRef=\"P1s\" targetRef=\"T1\"/><sequenceFlow id=\"f3\" sourceRef=\"P1s\" targetRef=\"T2\"/><sequenceFlow id=\"f4\" sourceRef=\"T1\" targetRef=\"P1j\"/><sequenceFlow id=\"f5\" sourceRef=\"T2\" targetRef=\"P1j\"/><sequenceFlow id=\"f6\" sourceRef=\"P1j\" targetRef=\"X1\"/><sequenceFlow id=\"f7\" name=\"Ha\" sourceRef=\"X1\" targetRef=\"T3\"/><sequenceFlow id=\"f8\" name=\"Yo‘q\" sourceRef=\"X1\" targetRef=\"T4\"/><sequenceFlow id=\"f9\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"f10\" sourceRef=\"T4\" targetRef=\"E1\"/><sequenceFlow id=\"f11\" sourceRef=\"T9\" targetRef=\"Xbad\"/><sequenceFlow id=\"f12\" sourceRef=\"Xbad\" targetRef=\"E1\"/></process></definitions>", "out": "Hodisalar: 2\nVazifalar: 5\nShlyuzlar: 4\nOqimlar: 12", "nom": "kredit"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+h = v = s = o = 0
+for el in ildiz.iter():
+    tur = el.tag.split('}')[-1]
+    if tur.endswith('Event'):
+        h += 1
+    elif tur.lower().endswith('task'):
+        v += 1
+    elif tur.endswith('Gateway'):
+        s += 1
+    elif tur == 'sequenceFlow':
+        o += 1
+print("Hodisalar:", h)
+print("Vazifalar:", v)
+print("Shlyuzlar:", s)
+print("Oqimlar:", o)
+  </script></div>
+
+  <div class="w-py" data-title="2. Vazifalar ro‘yxati" data-desc="Barcha vazifalarni (har qanday turdagi task) hujjatdagi tartibda raqamlab chiqaring: «1. Arizani tekshirish». Nom bo‘lmasa — bo‘sh qoldiring." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;Arizani tekshirish&quot;/&gt;&lt;exclusiveGateway id=&quot;G1&quot; name=&quot;Hujjatlar to‘liqmi?&quot;/&gt;&lt;userTask id=&quot;T2&quot; name=&quot;Qo‘shimcha hujjat so‘rash&quot;/&gt;&lt;serviceTask id=&quot;T3&quot; name=&quot;Ma’lumotnoma yaratish&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ma’lumotnoma berildi&quot;/&gt;&lt;endEvent id=&quot;E2&quot; name=&quot;Ariza to‘xtatildi&quot;/&gt;&lt;sequenceFlow id=&quot;F1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;F2&quot; sourceRef=&quot;T1&quot; targetRef=&quot;G1&quot;/&gt;&lt;sequenceFlow id=&quot;F3&quot; name=&quot;Ha&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;F4&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;F5&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;F6&quot; sourceRef=&quot;T2&quot; targetRef=&quot;E2&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "1. Arizani tekshirish\n2. Qo‘shimcha hujjat so‘rash\n3. Ma’lumotnoma yaratish", "nom": "ma’lumotnoma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"Start\" name=\"Buyurtma keldi\"/><task id=\"A1\" name=\"Buyurtma\"/><exclusiveGateway id=\"GW\" name=\"Tekshiruv\"/><sendTask id=\"A2\" name=\"Mijozga xabar yuborish\"/><task id=\"A3\" name=\"Qadoqlash\"/><parallelGateway id=\"PG\"/><endEvent id=\"End\" name=\"Yakunlandi\"/><task id=\"A4\" name=\"Kuryer chaqirish\"/><sequenceFlow id=\"q1\" sourceRef=\"Start\" targetRef=\"A1\"/><sequenceFlow id=\"q2\" sourceRef=\"A1\" targetRef=\"GW\"/><sequenceFlow id=\"q3\" name=\"Ha\" sourceRef=\"GW\" targetRef=\"A2\"/><sequenceFlow id=\"q4\" sourceRef=\"A2\" targetRef=\"End\"/><sequenceFlow id=\"q5\" sourceRef=\"PG\" targetRef=\"A3\"/></process></definitions>", "out": "1. Buyurtma\n2. Mijozga xabar yuborish\n3. Qadoqlash\n4. Kuryer chaqirish", "nom": "buyurtma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S\" name=\"Talaba ariza berdi\"/><userTask id=\"U1\" name=\"Arizani ro‘yxatga olish\"/><userTask id=\"U2\" name=\"Dekan imzosini olish\"/><serviceTask id=\"U3\" name=\"HEMIS’da buyruq yaratish\"/><endEvent id=\"E\" name=\"Ariza bajarildi\"/><sequenceFlow id=\"a\" sourceRef=\"S\" targetRef=\"U1\"/><sequenceFlow id=\"b\" sourceRef=\"U1\" targetRef=\"U2\"/><sequenceFlow id=\"c\" sourceRef=\"U2\" targetRef=\"U3\"/><sequenceFlow id=\"d\" sourceRef=\"U3\" targetRef=\"E\"/></process></definitions>", "out": "1. Arizani ro‘yxatga olish\n2. Dekan imzosini olish\n3. HEMIS’da buyruq yaratish", "nom": "HEMIS"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+n = 0
+for el in ildiz.iter():
+    if el.tag.split('}')[-1].lower().endswith('task'):
+        n += 1
+        print(f"{n}. {el.get('name', '')}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Boshlanish va yakun nazorati" data-desc="startEvent va endEvent sonini chiqaring: «Boshlang‘ich: N», «Yakuniy: N». Keyin uchinchi qatorda: boshlang‘ich aynan 1 ta va yakuniy kamida 1 ta bo‘lsa «Natija: OK», aks holda «Natija: XATO»." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;Arizani tekshirish&quot;/&gt;&lt;exclusiveGateway id=&quot;G1&quot; name=&quot;Hujjatlar to‘liqmi?&quot;/&gt;&lt;userTask id=&quot;T2&quot; name=&quot;Qo‘shimcha hujjat so‘rash&quot;/&gt;&lt;serviceTask id=&quot;T3&quot; name=&quot;Ma’lumotnoma yaratish&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ma’lumotnoma berildi&quot;/&gt;&lt;endEvent id=&quot;E2&quot; name=&quot;Ariza to‘xtatildi&quot;/&gt;&lt;sequenceFlow id=&quot;F1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;F2&quot; sourceRef=&quot;T1&quot; targetRef=&quot;G1&quot;/&gt;&lt;sequenceFlow id=&quot;F3&quot; name=&quot;Ha&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;F4&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;F5&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;F6&quot; sourceRef=&quot;T2&quot; targetRef=&quot;E2&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "Boshlang‘ich: 1\nYakuniy: 2\nNatija: OK", "nom": "to‘g‘ri"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"b1\" name=\"Boshlandi\"/><startEvent id=\"b2\" name=\"Qayta boshlandi\"/><task id=\"v1\" name=\"Hujjat\"/><endEvent id=\"o1\" name=\"Tugadi\"/><sequenceFlow id=\"z1\" sourceRef=\"b1\" targetRef=\"v1\"/></process></definitions>", "out": "Boshlang‘ich: 2\nYakuniy: 1\nNatija: XATO", "nom": "ikki boshlanish"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><parallelGateway id=\"P1s\"/><task id=\"T1\" name=\"KATM so‘rovini yuborish\"/><task id=\"T2\" name=\"Daromadni tekshirish\"/><parallelGateway id=\"P1j\"/><exclusiveGateway id=\"X1\" name=\"Skoring yetarlimi?\"/><task id=\"T3\" name=\"Kreditni tasdiqlash\"/><task id=\"T4\" name=\"Rad javobini yuborish\"/><exclusiveGateway id=\"Xbad\" name=\"Qayta?\"/><task id=\"T9\" name=\"Arxivlash\"/><endEvent id=\"E1\" name=\"Ko‘rib chiqildi\"/><sequenceFlow id=\"f1\" sourceRef=\"S1\" targetRef=\"P1s\"/><sequenceFlow id=\"f2\" sourceRef=\"P1s\" targetRef=\"T1\"/><sequenceFlow id=\"f3\" sourceRef=\"P1s\" targetRef=\"T2\"/><sequenceFlow id=\"f4\" sourceRef=\"T1\" targetRef=\"P1j\"/><sequenceFlow id=\"f5\" sourceRef=\"T2\" targetRef=\"P1j\"/><sequenceFlow id=\"f6\" sourceRef=\"P1j\" targetRef=\"X1\"/><sequenceFlow id=\"f7\" name=\"Ha\" sourceRef=\"X1\" targetRef=\"T3\"/><sequenceFlow id=\"f8\" name=\"Yo‘q\" sourceRef=\"X1\" targetRef=\"T4\"/><sequenceFlow id=\"f9\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"f10\" sourceRef=\"T4\" targetRef=\"E1\"/><sequenceFlow id=\"f11\" sourceRef=\"T9\" targetRef=\"Xbad\"/><sequenceFlow id=\"f12\" sourceRef=\"Xbad\" targetRef=\"E1\"/></process></definitions>", "out": "Boshlang‘ich: 1\nYakuniy: 1\nNatija: OK", "nom": "kredit"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+bosh = yakun = 0
+for el in ildiz.iter():
+    tur = el.tag.split('}')[-1]
+    if tur == 'startEvent':
+        bosh += 1
+    elif tur == 'endEvent':
+        yakun += 1
+print("Boshlang‘ich:", bosh)
+print("Yakuniy:", yakun)
+if bosh == 1 and yakun >= 1:
+    print("Natija: OK")
+else:
+    print("Natija: XATO")
+  </script></div>
+
+  <div class="w-py" data-title="4. Osilib qolgan elementlar" data-desc="Oqim obyektlari (Event, task, Gateway bilan tugaydigan teglar) uchun sequenceFlow’lardan kiruvchi va chiquvchi oqimlarni hisoblang. Hujjat tartibida: boshlang‘ichdan boshqa element kiruvchisiz bo‘lsa «ID: kiruvchi oqim yo‘q», yakuniydan boshqa element chiquvchisiz bo‘lsa «ID: chiquvchi oqim yo‘q» (bitta element uchun avval kiruvchi). Muammo bo‘lmasa — «Hammasi ulangan»." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;Start&quot; name=&quot;Buyurtma keldi&quot;/&gt;&lt;task id=&quot;A1&quot; name=&quot;Buyurtma&quot;/&gt;&lt;exclusiveGateway id=&quot;GW&quot; name=&quot;Tekshiruv&quot;/&gt;&lt;sendTask id=&quot;A2&quot; name=&quot;Mijozga xabar yuborish&quot;/&gt;&lt;task id=&quot;A3&quot; name=&quot;Qadoqlash&quot;/&gt;&lt;parallelGateway id=&quot;PG&quot;/&gt;&lt;endEvent id=&quot;End&quot; name=&quot;Yakunlandi&quot;/&gt;&lt;task id=&quot;A4&quot; name=&quot;Kuryer chaqirish&quot;/&gt;&lt;sequenceFlow id=&quot;q1&quot; sourceRef=&quot;Start&quot; targetRef=&quot;A1&quot;/&gt;&lt;sequenceFlow id=&quot;q2&quot; sourceRef=&quot;A1&quot; targetRef=&quot;GW&quot;/&gt;&lt;sequenceFlow id=&quot;q3&quot; name=&quot;Ha&quot; sourceRef=&quot;GW&quot; targetRef=&quot;A2&quot;/&gt;&lt;sequenceFlow id=&quot;q4&quot; sourceRef=&quot;A2&quot; targetRef=&quot;End&quot;/&gt;&lt;sequenceFlow id=&quot;q5&quot; sourceRef=&quot;PG&quot; targetRef=&quot;A3&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"Start\" name=\"Buyurtma keldi\"/><task id=\"A1\" name=\"Buyurtma\"/><exclusiveGateway id=\"GW\" name=\"Tekshiruv\"/><sendTask id=\"A2\" name=\"Mijozga xabar yuborish\"/><task id=\"A3\" name=\"Qadoqlash\"/><parallelGateway id=\"PG\"/><endEvent id=\"End\" name=\"Yakunlandi\"/><task id=\"A4\" name=\"Kuryer chaqirish\"/><sequenceFlow id=\"q1\" sourceRef=\"Start\" targetRef=\"A1\"/><sequenceFlow id=\"q2\" sourceRef=\"A1\" targetRef=\"GW\"/><sequenceFlow id=\"q3\" name=\"Ha\" sourceRef=\"GW\" targetRef=\"A2\"/><sequenceFlow id=\"q4\" sourceRef=\"A2\" targetRef=\"End\"/><sequenceFlow id=\"q5\" sourceRef=\"PG\" targetRef=\"A3\"/></process></definitions>", "out": "A3: chiquvchi oqim yo‘q\nPG: kiruvchi oqim yo‘q\nA4: kiruvchi oqim yo‘q\nA4: chiquvchi oqim yo‘q", "nom": "buyurtma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "Hammasi ulangan", "nom": "to‘g‘ri"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><parallelGateway id=\"P1s\"/><task id=\"T1\" name=\"KATM so‘rovini yuborish\"/><task id=\"T2\" name=\"Daromadni tekshirish\"/><parallelGateway id=\"P1j\"/><exclusiveGateway id=\"X1\" name=\"Skoring yetarlimi?\"/><task id=\"T3\" name=\"Kreditni tasdiqlash\"/><task id=\"T4\" name=\"Rad javobini yuborish\"/><exclusiveGateway id=\"Xbad\" name=\"Qayta?\"/><task id=\"T9\" name=\"Arxivlash\"/><endEvent id=\"E1\" name=\"Ko‘rib chiqildi\"/><sequenceFlow id=\"f1\" sourceRef=\"S1\" targetRef=\"P1s\"/><sequenceFlow id=\"f2\" sourceRef=\"P1s\" targetRef=\"T1\"/><sequenceFlow id=\"f3\" sourceRef=\"P1s\" targetRef=\"T2\"/><sequenceFlow id=\"f4\" sourceRef=\"T1\" targetRef=\"P1j\"/><sequenceFlow id=\"f5\" sourceRef=\"T2\" targetRef=\"P1j\"/><sequenceFlow id=\"f6\" sourceRef=\"P1j\" targetRef=\"X1\"/><sequenceFlow id=\"f7\" name=\"Ha\" sourceRef=\"X1\" targetRef=\"T3\"/><sequenceFlow id=\"f8\" name=\"Yo‘q\" sourceRef=\"X1\" targetRef=\"T4\"/><sequenceFlow id=\"f9\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"f10\" sourceRef=\"T4\" targetRef=\"E1\"/><sequenceFlow id=\"f11\" sourceRef=\"T9\" targetRef=\"Xbad\"/><sequenceFlow id=\"f12\" sourceRef=\"Xbad\" targetRef=\"E1\"/></process></definitions>", "out": "T9: kiruvchi oqim yo‘q", "nom": "kredit"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"b1\" name=\"Boshlandi\"/><startEvent id=\"b2\" name=\"Qayta boshlandi\"/><task id=\"v1\" name=\"Hujjat\"/><endEvent id=\"o1\" name=\"Tugadi\"/><sequenceFlow id=\"z1\" sourceRef=\"b1\" targetRef=\"v1\"/></process></definitions>", "out": "b2: chiquvchi oqim yo‘q\nv1: chiquvchi oqim yo‘q\no1: kiruvchi oqim yo‘q", "nom": "ikki boshlanish"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+def tur(el):
+    return el.tag.split('}')[-1]
+
+tugunlar = []
+for el in ildiz.iter():
+    t = tur(el)
+    if t.endswith('Event') or t.lower().endswith('task') or t.endswith('Gateway'):
+        tugunlar.append(el)
+kir = {el.get('id'): 0 for el in tugunlar}
+chiq = {el.get('id'): 0 for el in tugunlar}
+for el in ildiz.iter():
+    if tur(el) == 'sequenceFlow':
+        if el.get('targetRef') in kir:
+            kir[el.get('targetRef')] += 1
+        if el.get('sourceRef') in chiq:
+            chiq[el.get('sourceRef')] += 1
+muammo = False
+for el in tugunlar:
+    i = el.get('id')
+    if tur(el) != 'startEvent' and kir[i] == 0:
+        print(f"{i}: kiruvchi oqim yo‘q")
+        muammo = True
+    if tur(el) != 'endEvent' and chiq[i] == 0:
+        print(f"{i}: chiquvchi oqim yo‘q")
+        muammo = True
+if not muammo:
+    print("Hammasi ulangan")
+  </script></div>
+
+  <div class="w-py" data-title="5. Nomlash qoidalari auditi" data-desc="Hujjat tartibida tekshiring: vazifa nomi 2 so‘zdan kam bo‘lsa — «ID: vazifa nomi fe’l + ot bo‘lsin»; exclusiveGateway yoki inclusiveGateway nomi bor-u, lekin «?» bilan tugamasa (nomsiz birlashtiruvchi shlyuzlar tekshirilmaydi) — «ID: shlyuz nomi savol bo‘lsin». Muammo bo‘lmasa — «Nomlar tartibda»." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;Start&quot; name=&quot;Buyurtma keldi&quot;/&gt;&lt;task id=&quot;A1&quot; name=&quot;Buyurtma&quot;/&gt;&lt;exclusiveGateway id=&quot;GW&quot; name=&quot;Tekshiruv&quot;/&gt;&lt;sendTask id=&quot;A2&quot; name=&quot;Mijozga xabar yuborish&quot;/&gt;&lt;task id=&quot;A3&quot; name=&quot;Qadoqlash&quot;/&gt;&lt;parallelGateway id=&quot;PG&quot;/&gt;&lt;endEvent id=&quot;End&quot; name=&quot;Yakunlandi&quot;/&gt;&lt;task id=&quot;A4&quot; name=&quot;Kuryer chaqirish&quot;/&gt;&lt;sequenceFlow id=&quot;q1&quot; sourceRef=&quot;Start&quot; targetRef=&quot;A1&quot;/&gt;&lt;sequenceFlow id=&quot;q2&quot; sourceRef=&quot;A1&quot; targetRef=&quot;GW&quot;/&gt;&lt;sequenceFlow id=&quot;q3&quot; name=&quot;Ha&quot; sourceRef=&quot;GW&quot; targetRef=&quot;A2&quot;/&gt;&lt;sequenceFlow id=&quot;q4&quot; sourceRef=&quot;A2&quot; targetRef=&quot;End&quot;/&gt;&lt;sequenceFlow id=&quot;q5&quot; sourceRef=&quot;PG&quot; targetRef=&quot;A3&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"Start\" name=\"Buyurtma keldi\"/><task id=\"A1\" name=\"Buyurtma\"/><exclusiveGateway id=\"GW\" name=\"Tekshiruv\"/><sendTask id=\"A2\" name=\"Mijozga xabar yuborish\"/><task id=\"A3\" name=\"Qadoqlash\"/><parallelGateway id=\"PG\"/><endEvent id=\"End\" name=\"Yakunlandi\"/><task id=\"A4\" name=\"Kuryer chaqirish\"/><sequenceFlow id=\"q1\" sourceRef=\"Start\" targetRef=\"A1\"/><sequenceFlow id=\"q2\" sourceRef=\"A1\" targetRef=\"GW\"/><sequenceFlow id=\"q3\" name=\"Ha\" sourceRef=\"GW\" targetRef=\"A2\"/><sequenceFlow id=\"q4\" sourceRef=\"A2\" targetRef=\"End\"/><sequenceFlow id=\"q5\" sourceRef=\"PG\" targetRef=\"A3\"/></process></definitions>", "out": "A1: vazifa nomi fe’l + ot bo‘lsin\nGW: shlyuz nomi savol bo‘lsin\nA3: vazifa nomi fe’l + ot bo‘lsin", "nom": "buyurtma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "Nomlar tartibda", "nom": "to‘g‘ri"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"s\" name=\"Bron so‘rovi keldi\"/><task id=\"t1\" name=\"Xona mavjudligini tekshirish\"/><exclusiveGateway id=\"g1\" name=\"Xona bormi?\"/><task id=\"t2\" name=\"Bronni tasdiqlash\"/><task id=\"t3\" name=\"Muqobil taklif yuborish\"/><exclusiveGateway id=\"g2\"/><endEvent id=\"e\" name=\"So‘rov yopildi\"/><sequenceFlow id=\"k1\" sourceRef=\"s\" targetRef=\"t1\"/><sequenceFlow id=\"k2\" sourceRef=\"t1\" targetRef=\"g1\"/><sequenceFlow id=\"k3\" name=\"Ha\" sourceRef=\"g1\" targetRef=\"t2\"/><sequenceFlow id=\"k4\" name=\"Yo‘q\" sourceRef=\"g1\" targetRef=\"t3\"/><sequenceFlow id=\"k5\" sourceRef=\"t2\" targetRef=\"g2\"/><sequenceFlow id=\"k6\" sourceRef=\"t3\" targetRef=\"g2\"/><sequenceFlow id=\"k7\" sourceRef=\"g2\" targetRef=\"e\"/></process></definitions>", "out": "Nomlar tartibda", "nom": "mehmonxona"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+muammo = False
+for el in ildiz.iter():
+    t = el.tag.split('}')[-1]
+    nom = el.get('name', '').strip()
+    if t.lower().endswith('task') and len(nom.split()) < 2:
+        print(f"{el.get('id')}: vazifa nomi fe’l + ot bo‘lsin")
+        muammo = True
+    elif t in ('exclusiveGateway', 'inclusiveGateway') and nom and not nom.endswith('?'):
+        print(f"{el.get('id')}: shlyuz nomi savol bo‘lsin")
+        muammo = True
+if not muammo:
+    print("Nomlar tartibda")
+  </script></div>
+
+  <div class="w-py" data-title="6. Chiziqli jarayon yo‘li" data-desc="Jarayon chiziqli (har bir elementdan bitta oqim chiqadi). Boshlang‘ich hodisadan boshlab oqimlar bo‘ylab yurib, elementlar nomlarini « -> » bilan bitta qatorda chiqaring." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S&quot; name=&quot;Talaba ariza berdi&quot;/&gt;&lt;userTask id=&quot;U1&quot; name=&quot;Arizani ro‘yxatga olish&quot;/&gt;&lt;userTask id=&quot;U2&quot; name=&quot;Dekan imzosini olish&quot;/&gt;&lt;serviceTask id=&quot;U3&quot; name=&quot;HEMIS’da buyruq yaratish&quot;/&gt;&lt;endEvent id=&quot;E&quot; name=&quot;Ariza bajarildi&quot;/&gt;&lt;sequenceFlow id=&quot;a&quot; sourceRef=&quot;S&quot; targetRef=&quot;U1&quot;/&gt;&lt;sequenceFlow id=&quot;b&quot; sourceRef=&quot;U1&quot; targetRef=&quot;U2&quot;/&gt;&lt;sequenceFlow id=&quot;c&quot; sourceRef=&quot;U2&quot; targetRef=&quot;U3&quot;/&gt;&lt;sequenceFlow id=&quot;d&quot; sourceRef=&quot;U3&quot; targetRef=&quot;E&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S\" name=\"Talaba ariza berdi\"/><userTask id=\"U1\" name=\"Arizani ro‘yxatga olish\"/><userTask id=\"U2\" name=\"Dekan imzosini olish\"/><serviceTask id=\"U3\" name=\"HEMIS’da buyruq yaratish\"/><endEvent id=\"E\" name=\"Ariza bajarildi\"/><sequenceFlow id=\"a\" sourceRef=\"S\" targetRef=\"U1\"/><sequenceFlow id=\"b\" sourceRef=\"U1\" targetRef=\"U2\"/><sequenceFlow id=\"c\" sourceRef=\"U2\" targetRef=\"U3\"/><sequenceFlow id=\"d\" sourceRef=\"U3\" targetRef=\"E\"/></process></definitions>", "out": "Talaba ariza berdi -> Arizani ro‘yxatga olish -> Dekan imzosini olish -> HEMIS’da buyruq yaratish -> Ariza bajarildi", "nom": "HEMIS"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><endEvent id=\"Z\" name=\"To‘lov yakunlandi\"/><sendTask id=\"K2\" name=\"Chekni yuborish\"/><startEvent id=\"A\" name=\"To‘lov so‘raldi\"/><serviceTask id=\"K1\" name=\"Kartadan yechish\"/><sequenceFlow id=\"x1\" sourceRef=\"A\" targetRef=\"K1\"/><sequenceFlow id=\"x2\" sourceRef=\"K1\" targetRef=\"K2\"/><sequenceFlow id=\"x3\" sourceRef=\"K2\" targetRef=\"Z\"/></process></definitions>", "out": "To‘lov so‘raldi -> Kartadan yechish -> Chekni yuborish -> To‘lov yakunlandi", "nom": "aralash tartib"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+nomlar = {}
+keyingi = {}
+bosh = None
+for el in ildiz.iter():
+    t = el.tag.split('}')[-1]
+    if t == 'sequenceFlow':
+        keyingi[el.get('sourceRef')] = el.get('targetRef')
+    elif el.get('id'):
+        nomlar[el.get('id')] = el.get('name', '')
+        if t == 'startEvent':
+            bosh = el.get('id')
+yol = []
+joriy = bosh
+while joriy is not None:
+    yol.append(nomlar[joriy])
+    joriy = keyingi.get(joriy)
+print(" -> ".join(yol))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Diagramma faqat .png/.svg sifatida saqlangan</td><td>Keyin tahrirlab yoki bajarib bo‘lmaydi</td><td>Doim .bpmn (XML) + rasm</td></tr>
+    <tr><td>draw.io faylini BPMN fayl deb topshirish</td><td>BPMS va bpmn.io uni ochmaydi</td><td>bpmn.io / Camunda Modeler’da chizish</td></tr>
+    <tr><td>Strelka elementga «yopishmagan» (bo‘sh joyda tugagan)</td><td>XML’da targetRef yo‘q yoki noto‘g‘ri — model buzuq</td><td>Ulashda element ramkasi yashil bo‘lguncha olib boring</td></tr>
+    <tr><td>Python’da <code>el.tag == "task"</code></td><td>Hech narsa topilmaydi — teg nomlar fazosi bilan</td><td><code>el.tag.split('}')[-1]</code></td></tr>
+    <tr><td>Faqat <code>task</code> ni sanash</td><td><code>userTask</code>, <code>serviceTask</code> tushib qoladi</td><td><code>tur.lower().endswith('task')</code></td></tr>
+    <tr><td>Ishonchsiz .bpmn faylni tekshiruvsiz parse qilish</td><td>XML hujumlari (XXE, entity expansion) xavfi</td><td>defusedxml, fayl hajmini cheklash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: shlyuzlar sanog‘i" data-desc="Dastur XML’dagi shlyuzlarni sanab, «Shlyuzlar: N» deb chiqarishi kerak. Unda 3 ta xato bor." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;Arizani tekshirish&quot;/&gt;&lt;exclusiveGateway id=&quot;G1&quot; name=&quot;Hujjatlar to‘liqmi?&quot;/&gt;&lt;userTask id=&quot;T2&quot; name=&quot;Qo‘shimcha hujjat so‘rash&quot;/&gt;&lt;serviceTask id=&quot;T3&quot; name=&quot;Ma’lumotnoma yaratish&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ma’lumotnoma berildi&quot;/&gt;&lt;endEvent id=&quot;E2&quot; name=&quot;Ariza to‘xtatildi&quot;/&gt;&lt;sequenceFlow id=&quot;F1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;F2&quot; sourceRef=&quot;T1&quot; targetRef=&quot;G1&quot;/&gt;&lt;sequenceFlow id=&quot;F3&quot; name=&quot;Ha&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;F4&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;F5&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;F6&quot; sourceRef=&quot;T2&quot; targetRef=&quot;E2&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
+  <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+n = 0
+for el in ildiz:
+    if el.tag == "exclusiveGateway":
+        n =+ 1
+print("Shlyuzlar:", n)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><task id=\"T1\" name=\"Arizani tekshirish\"/><exclusiveGateway id=\"G1\" name=\"Hujjatlar to‘liqmi?\"/><userTask id=\"T2\" name=\"Qo‘shimcha hujjat so‘rash\"/><serviceTask id=\"T3\" name=\"Ma’lumotnoma yaratish\"/><endEvent id=\"E1\" name=\"Ma’lumotnoma berildi\"/><endEvent id=\"E2\" name=\"Ariza to‘xtatildi\"/><sequenceFlow id=\"F1\" sourceRef=\"S1\" targetRef=\"T1\"/><sequenceFlow id=\"F2\" sourceRef=\"T1\" targetRef=\"G1\"/><sequenceFlow id=\"F3\" name=\"Ha\" sourceRef=\"G1\" targetRef=\"T3\"/><sequenceFlow id=\"F4\" name=\"Yo‘q\" sourceRef=\"G1\" targetRef=\"T2\"/><sequenceFlow id=\"F5\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"F6\" sourceRef=\"T2\" targetRef=\"E2\"/></process></definitions>", "out": "Shlyuzlar: 1", "nom": "ma’lumotnoma"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><parallelGateway id=\"P1s\"/><task id=\"T1\" name=\"KATM so‘rovini yuborish\"/><task id=\"T2\" name=\"Daromadni tekshirish\"/><parallelGateway id=\"P1j\"/><exclusiveGateway id=\"X1\" name=\"Skoring yetarlimi?\"/><task id=\"T3\" name=\"Kreditni tasdiqlash\"/><task id=\"T4\" name=\"Rad javobini yuborish\"/><exclusiveGateway id=\"Xbad\" name=\"Qayta?\"/><task id=\"T9\" name=\"Arxivlash\"/><endEvent id=\"E1\" name=\"Ko‘rib chiqildi\"/><sequenceFlow id=\"f1\" sourceRef=\"S1\" targetRef=\"P1s\"/><sequenceFlow id=\"f2\" sourceRef=\"P1s\" targetRef=\"T1\"/><sequenceFlow id=\"f3\" sourceRef=\"P1s\" targetRef=\"T2\"/><sequenceFlow id=\"f4\" sourceRef=\"T1\" targetRef=\"P1j\"/><sequenceFlow id=\"f5\" sourceRef=\"T2\" targetRef=\"P1j\"/><sequenceFlow id=\"f6\" sourceRef=\"P1j\" targetRef=\"X1\"/><sequenceFlow id=\"f7\" name=\"Ha\" sourceRef=\"X1\" targetRef=\"T3\"/><sequenceFlow id=\"f8\" name=\"Yo‘q\" sourceRef=\"X1\" targetRef=\"T4\"/><sequenceFlow id=\"f9\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"f10\" sourceRef=\"T4\" targetRef=\"E1\"/><sequenceFlow id=\"f11\" sourceRef=\"T9\" targetRef=\"Xbad\"/><sequenceFlow id=\"f12\" sourceRef=\"Xbad\" targetRef=\"E1\"/></process></definitions>", "out": "Shlyuzlar: 4", "nom": "kredit"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"s\" name=\"Bron so‘rovi keldi\"/><task id=\"t1\" name=\"Xona mavjudligini tekshirish\"/><exclusiveGateway id=\"g1\" name=\"Xona bormi?\"/><task id=\"t2\" name=\"Bronni tasdiqlash\"/><task id=\"t3\" name=\"Muqobil taklif yuborish\"/><exclusiveGateway id=\"g2\"/><endEvent id=\"e\" name=\"So‘rov yopildi\"/><sequenceFlow id=\"k1\" sourceRef=\"s\" targetRef=\"t1\"/><sequenceFlow id=\"k2\" sourceRef=\"t1\" targetRef=\"g1\"/><sequenceFlow id=\"k3\" name=\"Ha\" sourceRef=\"g1\" targetRef=\"t2\"/><sequenceFlow id=\"k4\" name=\"Yo‘q\" sourceRef=\"g1\" targetRef=\"t3\"/><sequenceFlow id=\"k5\" sourceRef=\"t2\" targetRef=\"g2\"/><sequenceFlow id=\"k6\" sourceRef=\"t3\" targetRef=\"g2\"/><sequenceFlow id=\"k7\" sourceRef=\"g2\" targetRef=\"e\"/></process></definitions>", "out": "Shlyuzlar: 2", "nom": "mehmonxona"}]</script>
+  <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+n = 0
+for el in ildiz.iter():
+    if el.tag.split('}')[-1].endswith('Gateway'):
+        n += 1
+print("Shlyuzlar:", n)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: BPMN mini-validator</h3>
+    <p>Auditorlik dasturi uchun validator yozing. Avval hujjat tartibida har bir shlyuz uchun bitta qator: kiruvchi oqim 1 ta va chiquvchi ≥ 2 ta bo‘lsa — «ID: tarmoqlovchi», kiruvchi ≥ 2 ta va chiquvchi 1 ta bo‘lsa — «ID: birlashtiruvchi», aks holda — «ID: noto‘g‘ri (kirish A, chiqish B)». Oxirgi qatorda boshlang‘ich hodisa(lar)dan oqimlar bo‘ylab yetib bo‘lmaydigan oqim obyektlari: «Yetib borilmaydi: ID1, ID2» (hujjat tartibida) yoki «Barcha elementlarga yetib boriladi». <span class="xp">+50 XP</span></p>
+    <p><b>Maslahat:</b> avval <code>kir</code> va <code>chiq</code> lug‘atlarini (id → ro‘yxat) to‘ldiring; yetib borishni navbat (BFS) bilan toping.</p>
+    <div class="w-py" data-title="Mini-validator" data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;parallelGateway id=&quot;P1s&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;KATM so‘rovini yuborish&quot;/&gt;&lt;task id=&quot;T2&quot; name=&quot;Daromadni tekshirish&quot;/&gt;&lt;parallelGateway id=&quot;P1j&quot;/&gt;&lt;exclusiveGateway id=&quot;X1&quot; name=&quot;Skoring yetarlimi?&quot;/&gt;&lt;task id=&quot;T3&quot; name=&quot;Kreditni tasdiqlash&quot;/&gt;&lt;task id=&quot;T4&quot; name=&quot;Rad javobini yuborish&quot;/&gt;&lt;exclusiveGateway id=&quot;Xbad&quot; name=&quot;Qayta?&quot;/&gt;&lt;task id=&quot;T9&quot; name=&quot;Arxivlash&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ko‘rib chiqildi&quot;/&gt;&lt;sequenceFlow id=&quot;f1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;P1s&quot;/&gt;&lt;sequenceFlow id=&quot;f2&quot; sourceRef=&quot;P1s&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;f3&quot; sourceRef=&quot;P1s&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;f4&quot; sourceRef=&quot;T1&quot; targetRef=&quot;P1j&quot;/&gt;&lt;sequenceFlow id=&quot;f5&quot; sourceRef=&quot;T2&quot; targetRef=&quot;P1j&quot;/&gt;&lt;sequenceFlow id=&quot;f6&quot; sourceRef=&quot;P1j&quot; targetRef=&quot;X1&quot;/&gt;&lt;sequenceFlow id=&quot;f7&quot; name=&quot;Ha&quot; sourceRef=&quot;X1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;f8&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;X1&quot; targetRef=&quot;T4&quot;/&gt;&lt;sequenceFlow id=&quot;f9&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;f10&quot; sourceRef=&quot;T4&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;f11&quot; sourceRef=&quot;T9&quot; targetRef=&quot;Xbad&quot;/&gt;&lt;sequenceFlow id=&quot;f12&quot; sourceRef=&quot;Xbad&quot; targetRef=&quot;E1&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;" data-rows="16">
+    <script type="text/plain" class="kod">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+# validator mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"S1\" name=\"Ariza keldi\"/><parallelGateway id=\"P1s\"/><task id=\"T1\" name=\"KATM so‘rovini yuborish\"/><task id=\"T2\" name=\"Daromadni tekshirish\"/><parallelGateway id=\"P1j\"/><exclusiveGateway id=\"X1\" name=\"Skoring yetarlimi?\"/><task id=\"T3\" name=\"Kreditni tasdiqlash\"/><task id=\"T4\" name=\"Rad javobini yuborish\"/><exclusiveGateway id=\"Xbad\" name=\"Qayta?\"/><task id=\"T9\" name=\"Arxivlash\"/><endEvent id=\"E1\" name=\"Ko‘rib chiqildi\"/><sequenceFlow id=\"f1\" sourceRef=\"S1\" targetRef=\"P1s\"/><sequenceFlow id=\"f2\" sourceRef=\"P1s\" targetRef=\"T1\"/><sequenceFlow id=\"f3\" sourceRef=\"P1s\" targetRef=\"T2\"/><sequenceFlow id=\"f4\" sourceRef=\"T1\" targetRef=\"P1j\"/><sequenceFlow id=\"f5\" sourceRef=\"T2\" targetRef=\"P1j\"/><sequenceFlow id=\"f6\" sourceRef=\"P1j\" targetRef=\"X1\"/><sequenceFlow id=\"f7\" name=\"Ha\" sourceRef=\"X1\" targetRef=\"T3\"/><sequenceFlow id=\"f8\" name=\"Yo‘q\" sourceRef=\"X1\" targetRef=\"T4\"/><sequenceFlow id=\"f9\" sourceRef=\"T3\" targetRef=\"E1\"/><sequenceFlow id=\"f10\" sourceRef=\"T4\" targetRef=\"E1\"/><sequenceFlow id=\"f11\" sourceRef=\"T9\" targetRef=\"Xbad\"/><sequenceFlow id=\"f12\" sourceRef=\"Xbad\" targetRef=\"E1\"/></process></definitions>", "out": "P1s: tarmoqlovchi\nP1j: birlashtiruvchi\nX1: tarmoqlovchi\nXbad: noto‘g‘ri (kirish 1, chiqish 1)\nYetib borilmaydi: Xbad, T9", "nom": "kredit"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"s\" name=\"Bron so‘rovi keldi\"/><task id=\"t1\" name=\"Xona mavjudligini tekshirish\"/><exclusiveGateway id=\"g1\" name=\"Xona bormi?\"/><task id=\"t2\" name=\"Bronni tasdiqlash\"/><task id=\"t3\" name=\"Muqobil taklif yuborish\"/><exclusiveGateway id=\"g2\"/><endEvent id=\"e\" name=\"So‘rov yopildi\"/><sequenceFlow id=\"k1\" sourceRef=\"s\" targetRef=\"t1\"/><sequenceFlow id=\"k2\" sourceRef=\"t1\" targetRef=\"g1\"/><sequenceFlow id=\"k3\" name=\"Ha\" sourceRef=\"g1\" targetRef=\"t2\"/><sequenceFlow id=\"k4\" name=\"Yo‘q\" sourceRef=\"g1\" targetRef=\"t3\"/><sequenceFlow id=\"k5\" sourceRef=\"t2\" targetRef=\"g2\"/><sequenceFlow id=\"k6\" sourceRef=\"t3\" targetRef=\"g2\"/><sequenceFlow id=\"k7\" sourceRef=\"g2\" targetRef=\"e\"/></process></definitions>", "out": "g1: tarmoqlovchi\ng2: birlashtiruvchi\nBarcha elementlarga yetib boriladi", "nom": "mehmonxona"}, {"in": "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" id=\"D1\"><process id=\"P1\"><startEvent id=\"Start\" name=\"Buyurtma keldi\"/><task id=\"A1\" name=\"Buyurtma\"/><exclusiveGateway id=\"GW\" name=\"Tekshiruv\"/><sendTask id=\"A2\" name=\"Mijozga xabar yuborish\"/><task id=\"A3\" name=\"Qadoqlash\"/><parallelGateway id=\"PG\"/><endEvent id=\"End\" name=\"Yakunlandi\"/><task id=\"A4\" name=\"Kuryer chaqirish\"/><sequenceFlow id=\"q1\" sourceRef=\"Start\" targetRef=\"A1\"/><sequenceFlow id=\"q2\" sourceRef=\"A1\" targetRef=\"GW\"/><sequenceFlow id=\"q3\" name=\"Ha\" sourceRef=\"GW\" targetRef=\"A2\"/><sequenceFlow id=\"q4\" sourceRef=\"A2\" targetRef=\"End\"/><sequenceFlow id=\"q5\" sourceRef=\"PG\" targetRef=\"A3\"/></process></definitions>", "out": "GW: noto‘g‘ri (kirish 1, chiqish 1)\nPG: noto‘g‘ri (kirish 0, chiqish 1)\nYetib borilmaydi: A3, PG, A4", "nom": "buyurtma"}]</script>
+    <script type="text/plain" class="yechim">
+import xml.etree.ElementTree as ET
+matn = input()
+ildiz = ET.fromstring(matn)
+def tur(el):
+    return el.tag.split('}')[-1]
+
+tugunlar = [el for el in ildiz.iter() if tur(el).endswith('Event') or tur(el).lower().endswith('task') or tur(el).endswith('Gateway')]
+kir = {el.get('id'): [] for el in tugunlar}
+chiq = {el.get('id'): [] for el in tugunlar}
+for el in ildiz.iter():
+    if tur(el) == 'sequenceFlow':
+        s, t = el.get('sourceRef'), el.get('targetRef')
+        if s in chiq:
+            chiq[s].append(t)
+        if t in kir:
+            kir[t].append(s)
+for el in tugunlar:
+    if tur(el).endswith('Gateway'):
+        i = el.get('id')
+        a, b = len(kir[i]), len(chiq[i])
+        if a == 1 and b >= 2:
+            print(f"{i}: tarmoqlovchi")
+        elif a >= 2 and b == 1:
+            print(f"{i}: birlashtiruvchi")
+        else:
+            print(f"{i}: noto‘g‘ri (kirish {a}, chiqish {b})")
+korildi = set()
+navbat = [el.get('id') for el in tugunlar if tur(el) == 'startEvent']
+while navbat:
+    x = navbat.pop(0)
+    if x in korildi:
+        continue
+    korildi.add(x)
+    navbat.extend(chiq.get(x, []))
+qolgan = [el.get('id') for el in tugunlar if el.get('id') not in korildi]
+if qolgan:
+    print("Yetib borilmaydi:", ", ".join(qolgan))
+else:
+    print("Barcha elementlarga yetib boriladi")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"BPMS dvijoki .bpmn faylning qaysi qismini bajaradi?","o":["process (semantika)","BPMNDiagram (chizma)","Ikkalasini ham","Faqat definitions atributlarini"],"a":0,"e":"Chizma faqat ko‘rsatish uchun; bajarish semantikasi process ichida."},
+   {"q":"Ketma-ketlik oqimi elementlarni XML’da qanday bog‘laydi?","o":["sourceRef va targetRef atributlaridagi id orqali","Koordinatalar orqali","Element nomlari orqali","Teglar tartibi orqali"],"a":0,"e":"sequenceFlow sourceRef/targetRef — id havolalari."},
+   {"q":"Qaysi vosita standart BPMN 2.0 XML faylini saqlamaydi?","o":["draw.io (.drawio formati)","bpmn.io","Camunda Modeler","Bizagi Modeler (BPMN eksport bilan)"],"a":0,"e":"draw.io BPMN shakllarini chizadi, lekin o‘z formatida saqlaydi."},
+   {"q":"Python’da <code>el.tag</code> qiymati <code>{http://www.omg.org/spec/BPMN/20100524/MODEL}userTask</code>. Qisqa teg nomini qanday olasiz?","o":["el.tag.split('}')[-1]","el.tag[5:]","el.name","el.get('tag')"],"a":0,"e":"Nomlar fazosi } bilan tugaydi; undan keyingi qism — teg nomi."},
+   {"q":"bpmn.io’da Lasso asbobini qaysi tugma yoqadi?","o":["L","H","S","C"],"a":0,"e":"L — lasso, H — qo‘l, S — bo‘shliq, C — global ulash."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Qanday BPMN modellashtirish vositalarini bilasiz va ular qanday farqlanadi?</summary><p>bpmn.io (onlayn, ochiq kod), Camunda Modeler (desktop, bajariladigan modellar), draw.io (universal chizish, standart BPMN XML emas), Bizagi Modeler (korporativ hujjatlashtirish).</p></details>
+    <details class="qa"><summary>Modeler oynasining asosiy qismlarini sanang.</summary><p>Palitra, kanvas, kontekst menyu, xususiyatlar paneli, fayl amallari (yuklash, saqlash, eksport).</p></details>
+    <details class="qa"><summary>.bpmn fayl qanday ikki qismdan iborat?</summary><p>Semantika (<code>process</code>: elementlar va oqimlar) va chizma (<code>BPMNDiagram</code>: BPMNShape koordinatalari, BPMNEdge nuqtalari).</p></details>
+    <details class="qa"><summary><code>isExecutable</code> atributi nimani bildiradi?</summary><p>Jarayon BPMS dvijokida bajarilishga mo‘ljallanganmi yoki yo‘qmi. Hujjatlashtirish modellari uchun odatda false.</p></details>
+    <details class="qa"><summary>Ketma-ketlik oqimi XML’da qanday yoziladi?</summary><p><code>&lt;sequenceFlow id="F1" sourceRef="S1" targetRef="T1" name="Ha"/&gt;</code> — manba va manzil id’lari, ixtiyoriy nom (shart yorlig‘i).</p></details>
+    <details class="qa"><summary>Diagrammani qanday formatlarda saqlash kerak va nega?</summary><p>.bpmn — tahrirlash va bajarish uchun; .svg/.png — hisobot va taqdimot uchun. Faqat rasm saqlansa, model yo‘qoladi.</p></details>
+    <details class="qa"><summary>Python’da .bpmn faylni qanday o‘qiysiz?</summary><p><code>xml.etree.ElementTree</code>: <code>ET.parse(fayl).getroot()</code> yoki <code>ET.fromstring(matn)</code>; <code>iter()</code> bilan aylanib, teg nomini nomlar fazosidan ajratib olasiz.</p></details>
+    <details class="qa"><summary>Validator qanday xatolarni topishi kerak?</summary><p>Boshlang‘ich/yakuniy hodisa soni, osilib qolgan elementlar, shlyuz kirish/chiqish soni, yetib bo‘lmaydigan elementlar, nomlash qoidalari.</p></details>
+    <details class="qa"><summary>.bpmn fayllarni qayta ishlashda qanday xavfsizlik xavflari bor?</summary><p>XML hujumlari (XXE, entity expansion), juda katta fayllar; ishonchsiz fayllar uchun defusedxml va hajm cheklovi ishlatiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxonaning biznes jarayonlarini tahlil qilish va BPMN asosida modellashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya bo‘yicha loyihangizning <b>muhit va fayl</b> qismini bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayonni Camunda Modeler yoki demo.bpmn.io’da hovuz va kamida 2 ta yo‘lak bilan chizing (10–15 element).</li>
+    <li>.bpmn va .svg fayllarni saqlang; .bpmn faylni matn muharririda ochib, har bir vazifa id’sini ma’noli nomga almashtiring (masalan, <code>Task_CheckDocs</code>) va qayta oching.</li>
+    <li>Darsdagi Python topshiriqlarini birlashtirib, o‘z faylingizga validator ishga tushiring va natijani hisobotga qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["ARM: elektron kitobga kirish huquqini berish jarayoni","HEMIS: talabaning qayta topshirish (otrabotka) arizasi jarayoni","Payme: hamyonni identifikatsiya qilish (pasport bilan) jarayoni","my.gov.uz: yashash joyidan ma’lumotnoma olish jarayoni","Korzinka: mijoz mahsulotni qaytarish jarayoni","Mehmonxona: erta joylashish (early check-in) so‘rovi jarayoni","Yandex Go: haydovchini ro‘yxatdan o‘tkazish jarayoni","Bank: plastik kartani bloklash va qayta chiqarish jarayoni","Poliklinika: tahlil natijasini elektron yuborish jarayoni","Uzum Market: sotuvchini platformaga qabul qilish jarayoni","IT kompaniya: xodimga VPN kirish huquqini berish jarayoni","Avtomaktab: haydovchilik imtihoniga yozilish jarayoni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Diagramma to‘g‘ri chizilgan, hovuz va yo‘laklar ishlatilgan</td><td>2</td></tr>
+    <tr><td>.bpmn va .svg fayllari bor, id’lar ma’noli</td><td>1</td></tr>
+    <tr><td>Python validator natijasi va topilgan muammolar tahlili</td><td>1</td></tr>
+    <tr><td>Hisobot shakli to‘liq, XML parchasi izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Vosita tanlash</b>bpmn.io — tez va toza XML; Camunda Modeler — bajariladigan modellar; draw.io — faqat rasm.</div>
+    <div><b>Interfeys</b>Palitra, kanvas, kontekst menyu, xususiyatlar paneli; H, L, S, C, E tugmalari.</div>
+    <div><b>Saqlash</b>Doim .bpmn + .svg/.png; faylni ma’noli nomlang.</div>
+    <div><b>XML tuzilishi</b>definitions → process (semantika) + BPMNDiagram (chizma).</div>
+    <div><b>Id havolalari</b>sequenceFlow sourceRef/targetRef orqali bog‘laydi — uzilgan id = buzuq model.</div>
+    <div><b>Python tahlil</b>ElementTree + tag.split('}')[-1] — sanash, nomlash auditi, yo‘l topish.</div>
+    <div><b>Validatsiya</b>Boshlanish/yakun, osilib qolganlar, shlyuz darajalari, yetib borish.</div>
+  </div>
+</section>

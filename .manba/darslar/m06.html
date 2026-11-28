@@ -1,0 +1,574 @@
+<!--meta
+{
+  "lead": "Uzum Market’da «Buyurtma berish» tugmasini bosganingizda bir-ikki soniya ichida kamida beshta axborot tizimi bir-biri bilan «gaplashib» oladi: katalog, ombor, to‘lov, CRM, logistika, SMS. Biznes jarayoni — <b>nima qilinadi</b>, axborot tizimi — <b>qayerda va qanday qayd qilinadi</b>. Bu darsda jarayon va tizimni bitta xaritada ko‘rishni, ma’lumot oqimlarini (DFD) chizishni va qaysi qadamni tizim zimmasiga yuklash mumkinligini o‘rganasiz.",
+  "goals": [
+    "axborot tizimi tarkibini va uning biznes jarayoni bilan bog‘liqligini misollar bilan tushuntira olasiz",
+    "ERP, CRM, WMS, EDMS, BPMS kabi tizim turlarini jarayon qadamlariga moslay olasiz",
+    "BPMN modelida tizim yo‘laklari, ma’lumot obyektlari va xizmat vazifalaridan foydalanib, «jarayon × tizim» (CRUD) matritsasini tuza olasiz",
+    "ma’lumot oqimlari diagrammasini (DFD) o‘qiy va tuza olasiz, uning xavfsizlik chegaralarini belgilay olasiz",
+    "nuqtadan-nuqtaga va shina (ESB/broker) integratsiyasini taqqoslab, sinxron va asinxron almashinuvni farqlay olasiz",
+    "axborot tizimida avtomatlashtirish darajalarini (qo‘lda → STP) va audit jurnali ahamiyatini asoslay olasiz"
+  ],
+  "z": "Jarayon + tizim = xarita",
+  "pyto": "Jarayon xaritasini chizayotganda har bir qadam yoniga bitta savol yozing: <b>«Bu qadam qaysi tizimda, qaysi ma’lumotni yaratadi, o‘qiydi, o‘zgartiradi yoki o‘chiradi?»</b> Javob bo‘lmagan qadam — yo qog‘ozda qolgan, yo xavfsizlik nazoratidan chetda qolgan qadam."
+}
+-->
+<div class="hook"><b class="q">Buyurtma tugmasi ortida nechta tizim ishlaydi?</b><p>Siz Uzum ilovasida 189 000 so‘mlik quloqchinni savatga solib, Payme orqali to‘ladingiz. Ekranda — «Buyurtma qabul qilindi». Ortida esa: buyurtmalar xizmati yozuv yaratdi, ombor tizimi tovarni <b>rezerv</b>ga oldi, to‘lov tizimi pulni yechdi, CRM sizning xarid tarixingizni yangiladi, logistika kuryer tayinladi, SMS-shlyuz xabar jo‘natdi. Agar bu tizimlardan biri «jim» qolsa-chi? Pul yechildi-yu, tovar rezervga olinmadi? Bugungi dars aynan shu haqda: <b>biznes jarayoni axborot tizimlari ichida qanday yashaydi</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani avval o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Axborot tizimi (information system, AT)","d":"Ma’lumotlarni yig‘ish, saqlash, qayta ishlash va tarqatish uchun birlashgan <b>odamlar, jarayonlar, ma’lumotlar, dasturiy va texnik vositalar</b> majmuasi."},
+   {"t":"ERP (Enterprise Resource Planning)","d":"Korxona resurslarini rejalashtirish tizimi: moliya, xarid, ombor, ishlab chiqarish, kadrlar — yagona bazada. Misollar: SAP, 1C:Enterprise."},
+   {"t":"CRM (Customer Relationship Management)","d":"Mijozlar bilan munosabatlarni boshqarish tizimi: murojaatlar, savdo voronkasi, xaridlar tarixi, aloqa kanallari."},
+   {"t":"WMS (Warehouse Management System)","d":"Ombor boshqaruv tizimi: qabul, joylashtirish, rezerv, yig‘ish (picking), jo‘natish va inventarizatsiya."},
+   {"t":"Master-ma’lumot (master data)","d":"Ko‘p jarayonlar umumiy foydalanadigan asosiy ma’lumotlar: mijoz, mahsulot, xodim, kontragent. Har bir tizimda alohida «nusxa» bo‘lsa — ziddiyat boshlanadi."},
+   {"t":"DFD (Data Flow Diagram)","d":"Ma’lumot oqimlari diagrammasi: tashqi mohiyatlar, jarayonlar, ma’lumot omborlari va ular orasidagi oqimlarni ko‘rsatadi. Boshqaruv mantiqini (if, sikl) ko‘rsatmaydi."},
+   {"t":"Integratsiya (integration)","d":"Turli axborot tizimlarini ma’lumot almashadigan qilib bog‘lash: fayl almashinuvi, umumiy baza, API chaqiruvi yoki xabarlar shinasi orqali."},
+   {"t":"ESB / xabar brokeri","d":"Enterprise Service Bus — tizimlar o‘zaro bevosita emas, markaziy «shina» orqali xabar almashadi. Broker misollari: Apache Kafka, RabbitMQ."},
+   {"t":"STP (Straight-Through Processing)","d":"«To‘g‘ridan-to‘g‘ri qayta ishlash»: ariza yoki to‘lov inson aralashuvisiz, boshidan oxirigacha tizim tomonidan bajariladi."},
+   {"t":"Audit jurnali (audit log)","d":"Kim, qachon, qaysi tizimda, qaysi yozuv ustida qanday amal bajarganini o‘zgartirib bo‘lmaydigan tarzda qayd etuvchi jurnal. Tekshiruv va tergov uchun asos."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="AT va jarayon bog‘liqligi" data-sub="6.1-mavzu">
+  <h2>Axborot tizimlari va biznes jarayonlari o‘rtasidagi bog‘liqlik</h2>
+  <p class="lead-p">Oldingi darslarda jarayonni BPMN’da chizishni o‘rgandingiz: hodisa, vazifa, shlyuz, oqim. Lekin real tashkilotda deyarli har bir vazifa biror <b>axborot tizimida</b> bajariladi yoki qayd qilinadi. Jarayon — «retsept», axborot tizimi — «oshxona jihozlari». Biri ikkinchisisiz ishlamaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Axborot tizimi</strong> — tashkilot maqsadlariga erishish uchun ma’lumotlarni yig‘ish, saqlash, qayta ishlash va kerakli shaxsga kerakli vaqtda yetkazishni ta’minlovchi o‘zaro bog‘langan komponentlar majmuasi. Klassik tarkibi: <b>texnik vositalar</b> (server, tarmoq, terminal), <b>dasturiy ta’minot</b>, <b>ma’lumotlar</b>, <b>jarayonlar (protseduralar)</b> va <b>odamlar</b>.</p></div>
+
+  <p>E’tibor bering: ta’rifning o‘zida «jarayonlar» bor. Axborot tizimi o‘z-o‘zidan qiymat yaratmaydi — u biznes jarayonini <b>tezlashtiradi, nazorat qiladi va xotirada saqlaydi</b>. Bog‘liqlik ikki tomonlama:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Jarayon → tizimga talab</h4><p style="margin:0">Jarayon qanday qadamlar, qanday ma’lumot va qanday qarorlar kerakligini belgilaydi. Masalan, «kredit arizasini ko‘rib chiqish» jarayoni bank tizimidan skoring, kredit tarixini so‘rash va tasdiqlash bosqichlarini talab qiladi. Bu — tizimga <b>funksional talablar</b> manbai.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Tizim → jarayonni o‘zgartiradi</h4><p style="margin:0">Yangi tizim jarayonni qayta shakllantiradi. HEMIS joriy etilgach, baho qog‘oz qaydnomadan elektron jurnalga ko‘chdi: dekanatga qog‘oz tashish qadami yo‘qoldi, lekin «o‘qituvchi bahoni muddatida kiritdimi?» degan yangi nazorat paydo bo‘ldi.</p></div>
+  </div>
+
+  <h3>Boshqaruv darajalari bo‘yicha tizimlar</h3>
+  <p>Axborot tizimlari kimga xizmat qilishiga ko‘ra uch darajaga bo‘linadi. Bitta jarayon ko‘pincha uchala darajaga ham ma’lumot beradi: kassadagi har bir chek (operatsion) kunlik savdo hisobotiga (boshqaruv), u esa yangi filial ochish qaroriga (strategik) aylanadi.</p>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Axborot tizimlarining turlari va jarayondagi o‘rni</div>
+  <table><thead><tr><th>Tur</th><th>Nima qiladi</th><th>Qaysi jarayonga xizmat qiladi</th><th>O‘zbekistondan misol</th></tr></thead><tbody>
+    <tr><td><b>TPS</b> — tranzaksiyalarni qayta ishlash</td><td>Har bir operatsiyani tez va aniq qayd etadi</td><td>Sotuv, to‘lov, kirim-chiqim</td><td>Do‘kon kassasi (POS), Payme/Click to‘lov tranzaksiyasi</td></tr>
+    <tr><td><b>ERP</b></td><td>Moliya, xarid, ombor, kadrlarni yagona bazada birlashtiradi</td><td>Xarid → ombor → sotuv → buxgalteriya</td><td>1C:Enterprise asosidagi korxona hisoblari, SAP (yirik sanoat korxonalari)</td></tr>
+    <tr><td><b>CRM</b></td><td>Mijoz bilan barcha aloqalarni saqlaydi</td><td>Savdo voronkasi, murojaatlarni hal qilish</td><td>Bank va telekom operatorlarining aloqa markazlari, onlayn do‘konlar</td></tr>
+    <tr><td><b>WMS / SCM</b></td><td>Ombor va ta’minot zanjirini boshqaradi</td><td>Qabul, rezerv, yig‘ish, jo‘natish</td><td>Yirik savdo tarmoqlari va marketpleyslarning tarqatish markazlari</td></tr>
+    <tr><td><b>EDMS / ECM</b> — elektron hujjat aylanishi</td><td>Hujjat yaratish, kelishish, imzolash, arxivlash</td><td>Shartnoma, buyruq, hisob-faktura</td><td>E-imzo (ERI) bilan imzolanadigan elektron hisob-fakturalar, EDO operatorlari</td></tr>
+    <tr><td><b>Soha tizimlari</b></td><td>Bir sohaning maxsus jarayonlari</td><td>O‘quv jarayoni, davlat xizmati</td><td>HEMIS (OTM), my.gov.uz (davlat xizmatlari portali)</td></tr>
+    <tr><td><b>MIS / BI</b></td><td>Hisobot va ko‘rsatkichlar paneli</td><td>Nazorat, tahlil</td><td>Rahbariyat uchun KPI dashbordlari</td></tr>
+    <tr><td><b>BPMS</b></td><td>Jarayon modelini bevosita «ishga tushiradi»</td><td>Har qanday tuzilgan jarayon</td><td>Camunda, Bizagi, ELMA kabi platformalar (9-ma’ruzada batafsil)</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Bitta tashkilotda o‘nlab, yirik banklarda esa yuzlab tizim bo‘ladi. Shuning uchun jarayon tahlilchisining eng muhim savollaridan biri: <b>«Bu ma’lumotning asl manbai (source of truth) qaysi tizim?»</b> Mijozning telefon raqami ham CRM’da, ham billingda, ham SMS-shlyuzda bo‘lsa, qaysi biri to‘g‘ri? Javob yo‘q bo‘lsa — mijozga SMS eski raqamga boradi.</p></div>
+
+  <h3>Xavfsizlik nuqtai nazaridan</h3>
+  <p>Axborot xavfsizligi mutaxassisi uchun jarayon va tizim bog‘liqligi — <b>himoya obyektini aniqlash</b> degani. Jarayonning har bir qadami axborotning uch xususiyatidan biriga ta’sir qiladi:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">C</div><h4>Maxfiylik</h4><p>Kredit arizasi qadamida mijozning daromadi va pasport ma’lumotlari ko‘rinadi — kim ko‘ra oladi?</p></div>
+    <div class="feature"><div class="ic">I</div><h4>Yaxlitlik</h4><p>To‘lov summasini kim va qaysi tizimda o‘zgartira oladi? O‘zgartirish izi qoladimi?</p></div>
+    <div class="feature"><div class="ic">A</div><h4>Mavjudlik</h4><p>To‘lov tizimi ishlamay qolsa, buyurtma jarayoni to‘xtaydimi yoki navbatga turadimi?</p></div>
+  </div>
+
+  <div class="w-match" data-title="Jarayon qadami → tizim"><script type="application/json">
+  [["Do‘kon kassasida chek urish","POS / TPS"],["Ta’minotchidan kelgan tovarni joylashtirish","WMS"],["Mijoz shikoyatini ro‘yxatga olish va javob berish","CRM"],["Buyruqni elektron imzo bilan kelishish","EDMS"],["Talabaning oraliq nazorat bahosini kiritish","HEMIS"],["Oylik ish haqini hisoblash va buxgalteriyaga o‘tkazish","ERP"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 6.1-mavzu"><script type="application/json">
+  [{"s":"Axborot tizimi tarkibiga odamlar va protseduralar ham kiradi.","a":true,"e":"Klassik ta’rifda: texnik vositalar, dasturiy ta’minot, ma’lumotlar, protseduralar va odamlar."},
+   {"s":"Yangi axborot tizimi joriy etilganda biznes jarayoni o‘zgarmaydi.","a":false,"e":"Tizim jarayonni qayta shakllantiradi: ba’zi qadamlar yo‘qoladi, yangi nazoratlar paydo bo‘ladi."},
+   {"s":"ERP odatda moliya, ombor va kadrlarni yagona bazada birlashtiradi.","a":true,"e":"ERP’ning asosiy g‘oyasi — korxona resurslari bo‘yicha yagona ma’lumotlar bazasi."},
+   {"s":"Bir xil mijoz ma’lumoti uch xil tizimda mustaqil tahrir qilinsa, bu yaxlitlik uchun xavfsiz.","a":false,"e":"Asl manba (source of truth) aniqlanmasa, nusxalar bir-biriga zid bo‘lib qoladi — bu yaxlitlik muammosi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="AT asosida modellashtirish" data-sub="6.2-mavzu">
+  <h2>Biznes jarayonlarini axborot tizimlari asosida modellashtirish</h2>
+  <p class="lead-p">Oddiy BPMN modeli «kim nima qiladi»ni ko‘rsatadi. AT asosidagi model esa yana ikki savolga javob beradi: <b>qaysi qadamni tizim o‘zi bajaradi</b> va <b>qadamlar qaysi ma’lumotlarni ishlatadi</b>.</p>
+
+  <h3>BPMN’da tizimni ko‘rsatish vositalari</h3>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Axborot tizimini BPMN modelida ifodalash</div>
+  <table><thead><tr><th>Element</th><th>Ma’nosi</th><th>Qachon ishlatiladi</th></tr></thead><tbody>
+    <tr><td><b>Yo‘lak (lane)</b> tizim nomi bilan</td><td>Qadamni tizim bajaradi</td><td>«Ombor WMS», «Payme» yo‘laklari — tizim ham «ishtirokchi»</td></tr>
+    <tr><td><b>Alohida hovuz (pool)</b> + xabar oqimi</td><td>Tashqi tashkilot tizimi</td><td>Bank, soliq tizimi, to‘lov provayderi — siz ularning ichki jarayonini bilmaysiz</td></tr>
+    <tr><td><b>Xizmat vazifasi (service task)</b> — tishli g‘ildirak belgisi</td><td>Dastur/servis avtomatik bajaradi</td><td>«Skoringni hisoblash», «Rezervga olish»</td></tr>
+    <tr><td><b>Foydalanuvchi vazifasi (user task)</b> — odamcha belgisi</td><td>Odam tizim ekranida bajaradi</td><td>«Menejer arizani tasdiqlaydi»</td></tr>
+    <tr><td><b>Qo‘lda bajariladigan vazifa (manual task)</b></td><td>Tizimsiz, jismoniy ish</td><td>«Kuryer posilkani topshiradi»</td></tr>
+    <tr><td><b>Ma’lumot obyekti (data object)</b></td><td>Jarayon davomida yaratiladigan hujjat/yozuv</td><td>«Buyurtma», «Chek», «Ariza»</td></tr>
+    <tr><td><b>Ma’lumotlar ombori (data store)</b></td><td>Jarayondan keyin ham saqlanadigan baza</td><td>«Buyurtmalar BD», «Mijozlar bazasi»</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig" id="m06-f1">
+    <style>
+      #m06-f1 .ln{fill:var(--surface-2);stroke:var(--line-2)}
+      #m06-f1 .lt{fill:var(--text-2);font:600 12px var(--f-body)}
+      #m06-f1 .tk{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+      #m06-f1 .tu{fill:var(--surface);stroke:var(--accent-2);stroke-width:1.6}
+      #m06-f1 .tx{fill:var(--text);font:12px var(--f-body)}
+      #m06-f1 .ar{stroke:var(--text-2);stroke-width:1.5;fill:none}
+      #m06-f1 .ds{fill:var(--surface);stroke:var(--info);stroke-width:1.5}
+      #m06-f1 .dl{stroke:var(--info);stroke-dasharray:4 3;fill:none}
+      #m06-f1 .ev{fill:var(--surface);stroke:var(--ok);stroke-width:2}
+      #m06-f1 .ee{fill:var(--surface);stroke:var(--bad);stroke-width:3.5}
+      #m06-f1 .gw{fill:var(--surface);stroke:var(--warn);stroke-width:1.8}
+      #m06-f1 .sm{fill:var(--muted);font:10px var(--f-mono)}
+    </style>
+    <svg viewBox="0 0 760 330" role="img" aria-label="Uzum buyurtmasi jarayoni tizim yo‘laklari bilan">
+      <defs><marker id="m06-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f98"/></marker></defs>
+      <rect class="ln" x="10" y="10" width="740" height="70"/><text class="lt" x="20" y="30">Mijoz</text>
+      <rect class="ln" x="10" y="80" width="740" height="80"/><text class="lt" x="20" y="100">Buyurtma xizmati</text>
+      <rect class="ln" x="10" y="160" width="740" height="80"/><text class="lt" x="20" y="180">Payme (tashqi)</text>
+      <rect class="ln" x="10" y="240" width="740" height="80"/><text class="lt" x="20" y="260">Ombor WMS</text>
+      <circle class="ev" cx="110" cy="48" r="13"/><text class="sm" x="85" y="74">savat tayyor</text>
+      <rect class="tu" x="140" y="28" width="110" height="40" rx="8"/><text class="tx" x="150" y="45">Buyurtmani</text><text class="tx" x="150" y="60">rasmiylashtirish</text>
+      <rect class="tk" x="160" y="100" width="110" height="44" rx="8"/><text class="tx" x="170" y="118">Buyurtma</text><text class="tx" x="170" y="134">yaratish (servis)</text>
+      <path class="ds" d="M300 100h44v6c0 4-44 4-44 0zM300 106v32c0 4 44 4 44 0v-32"/><text class="sm" x="292" y="154">Buyurtmalar BD</text>
+      <rect class="tk" x="190" y="180" width="110" height="44" rx="8"/><text class="tx" x="200" y="198">To‘lovni</text><text class="tx" x="200" y="214">yechish</text>
+      <polygon class="gw" points="370,202 390,182 410,202 390,222"/><text class="tx" x="384" y="207">×</text><text class="sm" x="372" y="236">o‘tdimi?</text>
+      <rect class="tk" x="440" y="260" width="110" height="44" rx="8"/><text class="tx" x="450" y="278">Rezerv va</text><text class="tx" x="450" y="294">yig‘ish</text>
+      <rect class="tk" x="440" y="100" width="110" height="44" rx="8"/><text class="tx" x="450" y="118">Bekor qilish,</text><text class="tx" x="450" y="134">xabar yuborish</text>
+      <rect class="tk" x="600" y="260" width="100" height="44" rx="8"/><text class="tx" x="610" y="278">Kuryerga</text><text class="tx" x="610" y="294">topshirish</text>
+      <circle class="ee" cx="725" cy="48" r="12"/><text class="sm" x="690" y="74">yetkazildi</text>
+      <circle class="ee" cx="600" cy="122" r="12"/>
+      <path class="ar" d="M123 48H138" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M195 68V98" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M245 144V178" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M300 202H368" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M390 222V282H438" marker-end="url(#m06-ah)"/><text class="sm" x="396" y="276">ha</text>
+      <path class="ar" d="M390 182V122H438" marker-end="url(#m06-ah)"/><text class="sm" x="396" y="140">yo‘q</text>
+      <path class="ar" d="M550 122H586" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M550 282H598" marker-end="url(#m06-ah)"/>
+      <path class="ar" d="M650 260V48H711" marker-end="url(#m06-ah)"/>
+      <path class="dl" d="M270 122H298"/>
+    </svg>
+    <figcaption><b>6.1-rasm.</b> Uzum buyurtmasi: tizimlar ham «ishtirokchi» sifatida yo‘lakka joylashtirilgan. To‘q sariq chegarali — foydalanuvchi vazifasi, yashil-moviy — xizmat (avtomatik) vazifasi, ko‘k silindr — ma’lumotlar ombori.</figcaption>
+  </figure>
+
+  <h3>«Jarayon × tizim» matritsasi (CRUD)</h3>
+  <p>Diagramma chiroyli, lekin to‘liq emas: u qaysi qadam <b>qaysi ma’lumotga</b> qanday ta’sir qilishini ko‘rsatmaydi. Buning uchun tahlilchilar <b>CRUD matritsasi</b>ni tuzadi: satrlarda jarayon qadamlari, ustunlarda ma’lumot obyektlari, kataklarda harflar — <b>C</b>reate (yaratadi), <b>R</b>ead (o‘qiydi), <b>U</b>pdate (o‘zgartiradi), <b>D</b>elete (o‘chiradi).</p>
+  <div class="table-wrap"><div class="cap">6.3-jadval. Uzum buyurtmasi uchun CRUD matritsasi</div>
+  <table><thead><tr><th>Qadam (tizim)</th><th>Mijoz</th><th>Mahsulot / qoldiq</th><th>Buyurtma</th><th>To‘lov</th></tr></thead><tbody>
+    <tr><td>Rasmiylashtirish (ilova)</td><td>R</td><td>R</td><td>—</td><td>—</td></tr>
+    <tr><td>Buyurtma yaratish (buyurtma xizmati)</td><td>R</td><td>R</td><td><b>C</b></td><td>—</td></tr>
+    <tr><td>To‘lovni yechish (Payme)</td><td>R</td><td>—</td><td>R</td><td><b>C</b></td></tr>
+    <tr><td>Rezerv va yig‘ish (WMS)</td><td>—</td><td><b>U</b></td><td>U</td><td>—</td></tr>
+    <tr><td>Bekor qilish (buyurtma xizmati)</td><td>—</td><td>U</td><td>U</td><td>U</td></tr>
+    <tr><td>Kuryerga topshirish (logistika)</td><td>R</td><td>—</td><td>U</td><td>—</td></tr>
+  </tbody></table></div>
+  <p>Matritsadan uchta foydali xulosa chiqadi:</p>
+  <ol class="num-list">
+    <li><b>Har bir ma’lumot obyektida kamida bitta C bo‘lishi kerak.</b> Agar «To‘lov» ustunida C yo‘q bo‘lsa — to‘lov yozuvi qayerdan paydo bo‘lyapti? Modelda qadam tushib qolgan.</li>
+    <li><b>C yoki U bor kataklar — xavfsizlik nazorati nuqtalari.</b> Aynan shu qadamlarda kirish huquqi, kiritishni tekshirish (validatsiya) va audit jurnali kerak.</li>
+    <li><b>Bitta obyektni ko‘p tizim U qilsa — integratsiya xavfi.</b> «Buyurtma» holatini uch qadam o‘zgartiradi: ular bir-birining yozuvini «ezib» yubormasligi uchun holatlar ketma-ketligi (holat mashinasi, 8-ma’ruza) aniq bo‘lishi kerak.</li>
+  </ol>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>CRUD matritsasi rollar matritsasiga osongina aylanadi: «Kim bu qadamni bajaradi?» ustunini qo‘shing — va siz kirish huquqlari jadvalining (RBAC) birinchi qoralamasiga ega bo‘lasiz. Bu 13-ma’ruza va 18-laboratoriyada kerak bo‘ladi.</p></div>
+
+  <div class="w-quiz" data-title="CRUD matritsasini o‘qing"><script type="application/json">
+  [{"q":"Matritsada «Chegirma kuponi» ustunida faqat R va U bor, C yo‘q. Bu nimani bildiradi?","o":["Kupon yaratiladigan qadam modelda ko‘rsatilmagan","Kupon kerak emas","Kupon faqat o‘chiriladi","Hammasi to‘g‘ri, C shart emas"],"a":0,"e":"Har bir ma’lumot obyekti qayerdadir yaratilishi kerak. C yo‘qligi — modeldagi bo‘shliq belgisi."},
+   {"q":"Qaysi kataklar birinchi navbatda audit jurnalini talab qiladi?","o":["C, U va D bor kataklar","Faqat R bor kataklar","Bo‘sh kataklar","Faqat «Mijoz» ustuni"],"a":0,"e":"Ma’lumotni o‘zgartiruvchi amallar yaxlitlikka ta’sir qiladi — ularning izini qoldirish shart. Maxfiy ma’lumotni o‘qish (R) ham ba’zan jurnallanadi."},
+   {"q":"BPMN’da bank skoring tizimining ichki jarayonini bilmasangiz, uni qanday ko‘rsatasiz?","o":["Alohida yopiq hovuz (pool) va xabar oqimi bilan","O‘z hovuzingizdagi yo‘lak sifatida, barcha ichki qadamlari bilan","Ma’lumot obyekti sifatida","Ko‘rsatmaslik kerak"],"a":0,"e":"Tashqi tashkilot — alohida hovuz; ichki tafsilotlar noma’lum bo‘lsa, hovuz «qora quti» (yopiq) chiziladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ma’lumot oqimlari" data-sub="6.3-mavzu">
+  <h2>Ma’lumotlar va axborot oqimlarini tashkil etish</h2>
+  <p class="lead-p">BPMN «ish qaysi tartibda bajariladi»ni ko‘rsatadi. Ammo «ma’lumot qayerdan kelib, qayerga ketadi?» degan savolga boshqa vosita aniqroq javob beradi — <b>ma’lumot oqimlari diagrammasi (DFD)</b>.</p>
+
+  <h3>DFD’ning to‘rtta elementi</h3>
+  <div class="table-wrap"><div class="cap">6.4-jadval. DFD elementlari (Gane–Sarson va Yourdon–DeMarco notatsiyalari)</div>
+  <table><thead><tr><th>Element</th><th>Belgisi</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Tashqi mohiyat (external entity)</td><td>To‘rtburchak</td><td>Tizim chegarasidan tashqaridagi manba yoki qabul qiluvchi</td><td>Mijoz, Payme, Soliq qo‘mitasi</td></tr>
+    <tr><td>Jarayon (process)</td><td>Yumaloq burchakli to‘rtburchak (G–S) yoki doira (Y–DM)</td><td>Kiruvchi ma’lumotni chiquvchiga aylantiradi</td><td>1.0 Buyurtmani qabul qilish</td></tr>
+    <tr><td>Ma’lumotlar ombori (data store)</td><td>Ochiq to‘rtburchak / ikki parallel chiziq</td><td>Saqlanadigan ma’lumot</td><td>D1 Buyurtmalar, D2 Mahsulotlar</td></tr>
+    <tr><td>Ma’lumot oqimi (data flow)</td><td>Nomli strelka</td><td>Harakatdagi ma’lumot paketi</td><td>«buyurtma tafsilotlari», «to‘lov tasdig‘i»</td></tr>
+  </tbody></table></div>
+  <p>DFD darajalarga bo‘linadi: <b>kontekst diagrammasi</b> (0-daraja emas, eng yuqori — butun tizim bitta jarayon sifatida, atrofida tashqi mohiyatlar), <b>0-daraja</b> (asosiy jarayonlar 1.0, 2.0, 3.0…) va undan pastdagi <b>batafsil darajalar</b> (1.1, 1.2…). Qoidalardan biri — <b>muvozanat (balancing)</b>: yuqori darajadagi jarayonga kirgan va chiqqan oqimlar uning batafsil diagrammasida ham bo‘lishi kerak.</p>
+
+  <figure class="fig" id="m06-f2">
+    <style>
+      #m06-f2 .ent{fill:var(--surface);stroke:var(--accent-2);stroke-width:1.8}
+      #m06-f2 .prc{fill:var(--surface);stroke:var(--accent);stroke-width:1.8}
+      #m06-f2 .st{fill:var(--surface);stroke:var(--info);stroke-width:1.6}
+      #m06-f2 .tx{fill:var(--text);font:12px var(--f-body)}
+      #m06-f2 .sm{fill:var(--text-2);font:10.5px var(--f-mono)}
+      #m06-f2 .fl{stroke:var(--text-2);stroke-width:1.4;fill:none}
+      #m06-f2 .tb{stroke:var(--bad);stroke-width:2;stroke-dasharray:7 5;fill:none}
+      #m06-f2 .tbt{fill:var(--bad);font:600 11px var(--f-body)}
+    </style>
+    <svg viewBox="0 0 760 300" role="img" aria-label="Onlayn do‘kon uchun 0-daraja DFD">
+      <defs><marker id="m06-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8f98"/></marker></defs>
+      <path class="tb" d="M170 20H600V285H170Z"/><text class="tbt" x="440" y="36">ishonch chegarasi (trust boundary)</text>
+      <rect class="ent" x="20" y="110" width="100" height="46"/><text class="tx" x="48" y="138">Mijoz</text>
+      <rect class="ent" x="640" y="40" width="100" height="46"/><text class="tx" x="666" y="68">Payme</text>
+      <rect class="ent" x="640" y="200" width="100" height="46"/><text class="tx" x="652" y="228">Kuryer xizmati</text>
+      <rect class="prc" x="210" y="100" width="120" height="66" rx="14"/><text class="sm" x="222" y="118">1.0</text><text class="tx" x="222" y="140">Buyurtmani</text><text class="tx" x="222" y="155">qabul qilish</text>
+      <rect class="prc" x="440" y="50" width="120" height="66" rx="14"/><text class="sm" x="452" y="68">2.0</text><text class="tx" x="452" y="90">To‘lovni</text><text class="tx" x="452" y="105">tasdiqlash</text>
+      <rect class="prc" x="440" y="180" width="120" height="66" rx="14"/><text class="sm" x="452" y="198">3.0</text><text class="tx" x="452" y="220">Yetkazishni</text><text class="tx" x="452" y="235">tashkil etish</text>
+      <path class="st" d="M220 230H340M220 262H340M220 230V262"/><text class="sm" x="228" y="251">D1 Buyurtmalar</text>
+      <path class="fl" d="M120 128H208" marker-end="url(#m06-ah2)"/><text class="sm" x="126" y="122">buyurtma</text>
+      <path class="fl" d="M270 166V228" marker-end="url(#m06-ah2)"/><text class="sm" x="276" y="200">yangi yozuv</text>
+      <path class="fl" d="M330 115L438 85" marker-end="url(#m06-ah2)"/><text class="sm" x="352" y="90">summa</text>
+      <path class="fl" d="M560 70H638" marker-end="url(#m06-ah2)"/><text class="sm" x="566" y="62">to‘lov so‘rovi</text>
+      <path class="fl" d="M640 80H562" marker-end="url(#m06-ah2)"/><text class="sm" x="580" y="96">tasdiq</text>
+      <path class="fl" d="M500 116V178" marker-end="url(#m06-ah2)"/><text class="sm" x="506" y="150">to‘langan</text>
+      <path class="fl" d="M340 246H438" marker-end="url(#m06-ah2)"/><text class="sm" x="360" y="240">manzil</text>
+      <path class="fl" d="M560 223H638" marker-end="url(#m06-ah2)"/><text class="sm" x="570" y="216">jo‘natma</text>
+    </svg>
+    <figcaption><b>6.2-rasm.</b> Onlayn do‘kon uchun 0-daraja DFD (Gane–Sarson uslubida). Qizil uzuq chiziq — <b>ishonch chegarasi</b>: undan o‘tadigan har bir oqim (mijozdan, Payme’dan) tekshirilishi va shifrlanishi kerak.</figcaption>
+  </figure>
+
+  <div class="callout note"><span class="ct">Axborot xavfsizligi uchun</span><p>DFD — tahdidlarni modellashtirishning (threat modeling) asosiy vositasi. Microsoft’ning <b>STRIDE</b> metodikasi aynan DFD elementlari bo‘yicha savol beradi: tashqi mohiyatni soxtalashtirish mumkinmi (Spoofing)? Oqimni o‘zgartirish (Tampering)? Omborni o‘qib olish (Information disclosure)? Jarayonni to‘xtatib qo‘yish (Denial of service)? Shuning uchun DFD’ni to‘g‘ri chizish — himoyani to‘g‘ri loyihalashning birinchi qadami.</p></div>
+
+  <h3>DFD’dagi tipik xatolar</h3>
+  <p>DFD’da uchta klassik xato bor va ularni dastur yordamida ham topish mumkin. Pastdagi kod oqimlar ro‘yxatini tahlil qiladi:</p>
+  <ul>
+    <li><b>«Qora tuynuk» (black hole)</b> — jarayonga ma’lumot kiradi, lekin hech narsa chiqmaydi.</li>
+    <li><b>«Mo‘jiza» (miracle)</b> — jarayondan ma’lumot chiqadi, lekin hech narsa kirmaydi.</li>
+    <li><b>Ombor–ombor yoki mohiyat–ombor oqimi</b> — ma’lumot jarayonsiz harakatlanmaydi; tashqi mohiyat bazaga bevosita yozmaydi (aks holda bu — nazoratsiz kirish!).</li>
+  </ul>
+  <div class="w-py" data-title="DFD tekshiruvchi" data-desc="Oqimlar ro‘yxatini o‘zgartirib, xatolarni ataylab qo‘shib ko‘ring: masalan, («Mijoz», «D1 Buyurtmalar», «to‘g‘ridan-to‘g‘ri yozuv») oqimini qo‘shing.">
+  <script type="text/plain" class="kod">
+turi = {"Mijoz": "mohiyat", "Payme": "mohiyat",
+        "1.0 Qabul": "jarayon", "2.0 To‘lov": "jarayon", "3.0 Hisobot": "jarayon",
+        "D1 Buyurtmalar": "ombor"}
+oqimlar = [
+    ("Mijoz", "1.0 Qabul", "buyurtma"),
+    ("1.0 Qabul", "D1 Buyurtmalar", "yangi yozuv"),
+    ("1.0 Qabul", "2.0 To‘lov", "summa"),
+    ("2.0 To‘lov", "Payme", "to‘lov so‘rovi"),
+    ("D1 Buyurtmalar", "3.0 Hisobot", "kunlik savdo"),
+]
+for nom, t in turi.items():
+    if t != "jarayon":
+        continue
+    kirish = [o for o in oqimlar if o[1] == nom]
+    chiqish = [o for o in oqimlar if o[0] == nom]
+    if kirish and not chiqish:
+        print("Qora tuynuk:", nom)
+    if chiqish and not kirish:
+        print("Mo‘jiza:", nom)
+for a, b, m in oqimlar:
+    if turi[a] != "jarayon" and turi[b] != "jarayon":
+        print("Jarayonsiz oqim:", a, "->", b, f"({m})")
+print("Tekshiruv tugadi")
+  </script></div>
+
+  <h3>Tizimlar orasida ma’lumot qanday «yuradi»?</h3>
+  <p>DFD «nima oqadi»ni ko‘rsatadi. Endi «qanday texnika bilan» degan savol: integratsiya uslublari.</p>
+  <div class="table-wrap"><div class="cap">6.5-jadval. Integratsiya uslublari</div>
+  <table><thead><tr><th>Uslub</th><th>Qanday ishlaydi</th><th>Afzalligi</th><th>Xavfi</th></tr></thead><tbody>
+    <tr><td>Fayl almashinuvi</td><td>Tizim kechasi CSV/XML eksport qiladi, ikkinchisi import qiladi</td><td>Sodda, eski tizimlar ham qila oladi</td><td>Kechikish (bir sutka!), fayl ochiq papkada qolishi mumkin</td></tr>
+    <tr><td>Umumiy ma’lumotlar bazasi</td><td>Ikki ilova bitta bazaga yozadi</td><td>Ma’lumot darhol mos</td><td>Kuchli bog‘liqlik, huquqlarni ajratish qiyin</td></tr>
+    <tr><td>API chaqiruvi (sinxron)</td><td>HTTP so‘rov → javob kutiladi</td><td>Tezkor, aniq javob</td><td>Qabul qiluvchi ishlamasa, chaqiruvchi ham «qotadi»</td></tr>
+    <tr><td>Xabarlar shinasi (asinxron)</td><td>Hodisa brokerga yoziladi, obunachilar o‘qiydi</td><td>Tizimlar mustaqil, yuklamaga chidamli</td><td>Murakkabroq; xabar takrorlanishi yoki tartib buzilishini hisobga olish kerak</td></tr>
+  </tbody></table></div>
+
+  <p>Quyidagi simulyatorda bitta Uzum buyurtmasining tizimlar bo‘ylab yo‘lini kuzating. Avval <b>«To‘lov muvaffaqiyatli»</b> ssenariysini, keyin <b>«To‘lov rad etildi»</b>ni ishga tushiring: tizim allaqachon bajarilgan rezervni qanday <b>bekor qilishini</b> (kompensatsiya) ko‘rasiz. O‘ngdagi jurnal — har bir tizim qoldirgan audit izi.</p>
+
+  <div class="card" id="m06-sim">
+    <style>
+      #m06-sim .m06-g{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+      @media (max-width:760px){#m06-sim .m06-g{grid-template-columns:1fr}}
+      #m06-sim svg.m06-map{width:100%;height:auto;background:var(--surface-2);border-radius:14px}
+      #m06-sim .nd rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5;transition:stroke .2s,fill .2s}
+      #m06-sim .nd.on rect{stroke:var(--accent);stroke-width:3}
+      #m06-sim .nd.bad rect{stroke:var(--bad);stroke-width:3}
+      #m06-sim .nd text{fill:var(--text);font:600 12px var(--f-body);text-anchor:middle}
+      #m06-sim .nd .s{fill:var(--muted);font:10px var(--f-mono)}
+      #m06-sim .ed{stroke:var(--line-2);stroke-width:1.5}
+      #m06-sim .tok{fill:var(--accent-2)}
+      #m06-sim .lbl{fill:var(--accent-2);font:600 11px var(--f-mono);text-anchor:middle}
+      #m06-sim .m06-log{height:300px;overflow:auto;background:var(--code-bg);color:#d6e2ea;border-radius:14px;padding:10px 12px;font:12px/1.55 var(--f-mono)}
+      #m06-sim .m06-log div{border-bottom:1px dashed rgba(255,255,255,.08);padding:2px 0}
+      #m06-sim .m06-log .t{color:#7dd3c0}
+      #m06-sim .m06-log .x{color:#fca5a5}
+      #m06-sim .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Bitta buyurtma — yettita tizim</h4>
+    <div class="m06-g">
+      <svg class="m06-map" viewBox="0 0 640 330" aria-label="Tizimlar xaritasi">
+        <g class="m06-edges"></g><g class="m06-nodes"></g>
+        <circle class="tok" r="9" cx="-20" cy="-20"/><text class="lbl" x="-100" y="-100"></text>
+      </svg>
+      <div class="m06-log" aria-live="polite"><div>Jurnal bo‘sh. Ssenariyni tanlang.</div></div>
+    </div>
+    <div class="row">
+      <button class="btn sm primary m06-ok" type="button">:ik-ijro: To‘lov muvaffaqiyatli</button>
+      <button class="btn sm m06-fail" type="button">:ik-xato: To‘lov rad etildi</button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m06-slow"> sekin rejim</label>
+      <span class="m06-st" style="font-family:var(--f-mono);font-size:.85rem;color:var(--text-2)"></span>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-sim'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg';
+    var N={app:[80,165,'Uzum ilovasi','mijoz'],ord:[250,165,'Buyurtma xizmati','API'],wms:[250,50,'Ombor WMS','rezerv'],pay:[250,285,'Payme','to‘lov'],bus:[420,165,'Xabar shinasi','broker'],crm:[570,55,'CRM','mijoz tarixi'],log:[570,165,'Logistika','kuryer'],sms:[570,280,'SMS-shlyuz','xabar']};
+    var E=[['app','ord'],['ord','wms'],['ord','pay'],['ord','bus'],['bus','crm'],['bus','log'],['bus','sms']];
+    var ge=w.querySelector('.m06-edges'), gn=w.querySelector('.m06-nodes'), tok=w.querySelector('.tok'), lbl=w.querySelector('.lbl');
+    var logEl=w.querySelector('.m06-log'), st=w.querySelector('.m06-st'), busy=false;
+    E.forEach(function(e){var a=N[e[0]],b=N[e[1]],l=document.createElementNS(NS,'line');l.setAttribute('class','ed');l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]);ge.appendChild(l);});
+    var nodeEl={};
+    Object.keys(N).forEach(function(k){var n=N[k],g=document.createElementNS(NS,'g');g.setAttribute('class','nd');
+      g.innerHTML='<rect x="'+(n[0]-62)+'" y="'+(n[1]-24)+'" width="124" height="48" rx="10"></rect><text x="'+n[0]+'" y="'+(n[1]-2)+'">'+n[2]+'</text><text class="s" x="'+n[0]+'" y="'+(n[1]+14)+'">'+n[3]+'</text>';
+      gn.appendChild(g); nodeEl[k]=g;});
+    var OK=[['app','ord','POST /orders','Buyurtma B-2031 yaratildi (holat: YANGI)'],['ord','wms','rezerv 1 dona','Quloqchin SKU-77 rezervga olindi, qoldiq 14 → 13'],['ord','pay','189 000 so‘m','To‘lov so‘rovi yuborildi (sinxron, 2 s kutish)'],['pay','ord','tasdiq','To‘lov tasdiqlandi, tranzaksiya T-88412'],['ord','bus','OrderPaid','Hodisa shinaga yozildi (asinxron)'],['bus','crm','OrderPaid','CRM: mijoz xaridlar tarixi yangilandi'],['bus','log','OrderPaid','Logistika: kuryer navbatiga qo‘yildi'],['bus','sms','OrderPaid','SMS: «Buyurtmangiz qabul qilindi»']];
+    var FAIL=[['app','ord','POST /orders','Buyurtma B-2032 yaratildi (holat: YANGI)'],['ord','wms','rezerv 1 dona','SKU-77 rezervga olindi, qoldiq 13 → 12'],['ord','pay','189 000 so‘m','To‘lov so‘rovi yuborildi'],['pay','ord','rad: mablag‘ yetarli emas','!To‘lov rad etildi (kod 51)'],['ord','wms','rezervni bekor qilish','!Kompensatsiya: rezerv qaytarildi, qoldiq 12 → 13'],['ord','bus','OrderCancelled','Hodisa: OrderCancelled'],['bus','sms','OrderCancelled','SMS: «To‘lov o‘tmadi, kartani tekshiring»']];
+    function clear(){Object.keys(nodeEl).forEach(function(k){nodeEl[k].setAttribute('class','nd');});}
+    var t0=0;
+    function addLog(txt,bad){var d=document.createElement('div');var s=((Date.now()-t0)/1000).toFixed(1);d.innerHTML='<span class="t">+'+s+'s</span> '+(bad?'<span class="x">':'')+txt+(bad?'</span>':'');logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;}
+    function move(a,b,lab,dur,cb){var A=N[a],B=N[b],t=null;lbl.textContent=lab;
+      function f(ts){if(t===null)t=ts;var p=Math.min(1,(ts-t)/dur),x=A[0]+(B[0]-A[0])*p,y=A[1]+(B[1]-A[1])*p;tok.setAttribute('cx',x);tok.setAttribute('cy',y);lbl.setAttribute('x',x);lbl.setAttribute('y',y-14);if(p<1)requestAnimationFrame(f);else cb();}
+      requestAnimationFrame(f);}
+    function run(sc,name){if(busy)return;busy=true;clear();logEl.innerHTML='';t0=Date.now();st.textContent='Ssenariy: '+name;
+      var dur=w.querySelector('.m06-slow').checked?1500:650,i=0;
+      function next(){if(i>=sc.length){busy=false;tok.setAttribute('cx',-20);lbl.textContent='';st.textContent=name+' — tugadi. Jurnalda '+sc.length+' ta yozuv.';return;}
+        var s=sc[i++],bad=s[3].charAt(0)==='!';nodeEl[s[0]].setAttribute('class','nd on');
+        move(s[0],s[1],s[2],dur,function(){nodeEl[s[1]].setAttribute('class',bad?'nd bad':'nd on');addLog('['+N[s[1]][2]+'] '+(bad?s[3].slice(1):s[3]),bad);setTimeout(next,200);});}
+      next();}
+    w.querySelector('.m06-ok').addEventListener('click',function(){run(OK,'To‘lov muvaffaqiyatli');});
+    w.querySelector('.m06-fail').addEventListener('click',function(){run(FAIL,'To‘lov rad etildi');});
+  })();
+  </script>
+
+  <p>Simulyatordan ikkita muhim kuzatuv:</p>
+  <ul>
+    <li><b>Sinxron qism</b> (ilova → buyurtma xizmati → Payme) — mijoz javobni kutib turadi, shuning uchun u qisqa va ishonchli bo‘lishi kerak.</li>
+    <li><b>Asinxron qism</b> (shina → CRM, logistika, SMS) — mijozni kuttirmaydi. SMS-shlyuz 5 daqiqa ishlamay qolsa, xabar shinada kutib turadi va keyin yetkaziladi. Bu — mavjudlikni (availability) oshiradi.</li>
+  </ul>
+
+  <h3>Nega shina kerak? Ulanishlar sonini hisoblaymiz</h3>
+  <p>Har bir tizim har biri bilan bevosita bog‘lansa (nuqtadan-nuqtaga, point-to-point), <code>n</code> ta tizim uchun <code>n(n−1)/2</code> ta ulanish kerak. Shina bilan esa — atigi <code>n</code> ta. Slayderni suring:</p>
+  <div class="card" id="m06-p2p">
+    <style>
+      #m06-p2p .m06-pg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:640px){#m06-p2p .m06-pg{grid-template-columns:1fr}}
+      #m06-p2p .m06-pg svg{width:100%;height:auto;background:var(--surface-2);border-radius:14px}
+      #m06-p2p line{stroke:var(--accent);stroke-opacity:.55;stroke-width:1.2}
+      #m06-p2p .h line{stroke:var(--accent-2);stroke-opacity:.8}
+      #m06-p2p circle{fill:var(--surface);stroke:var(--text-2);stroke-width:1.5}
+      #m06-p2p .hub{fill:var(--accent-2);stroke:none}
+      #m06-p2p .cnt{font:700 1.4rem var(--f-mono);color:var(--accent)}
+      #m06-p2p input[type=range]{width:100%;accent-color:var(--accent)}
+    </style>
+    <div class="row"><span>Tizimlar soni n = <b class="m06-n">6</b></span></div>
+    <input type="range" min="3" max="14" value="6" aria-label="tizimlar soni">
+    <div class="m06-pg" style="margin-top:10px">
+      <div><b>Nuqtadan-nuqtaga</b> — <span class="cnt m06-a"></span> ulanish<svg viewBox="0 0 220 220" class="m06-s1"></svg></div>
+      <div><b>Shina (ESB / broker)</b> — <span class="cnt m06-b"></span> ulanish<svg viewBox="0 0 220 220" class="m06-s2 h"></svg></div>
+    </div>
+    <p class="m06-c" style="margin:10px 0 0;color:var(--text-2)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-p2p'); if(!w) return;
+    var sl=w.querySelector('input'),s1=w.querySelector('.m06-s1'),s2=w.querySelector('.m06-s2');
+    function pts(n){var a=[];for(var i=0;i<n;i++){var t=2*Math.PI*i/n-Math.PI/2;a.push([110+88*Math.cos(t),110+88*Math.sin(t)]);}return a;}
+    function draw(){var n=+sl.value,p=pts(n),h1='',h2='';
+      for(var i=0;i<n;i++)for(var j=i+1;j<n;j++)h1+='<line x1="'+p[i][0]+'" y1="'+p[i][1]+'" x2="'+p[j][0]+'" y2="'+p[j][1]+'"/>';
+      for(i=0;i<n;i++)h2+='<line x1="110" y1="110" x2="'+p[i][0]+'" y2="'+p[i][1]+'"/>';
+      p.forEach(function(q){var c='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8"/>';h1+=c;h2+=c;});
+      h2+='<circle class="hub" cx="110" cy="110" r="13"/>';
+      s1.innerHTML=h1;s2.innerHTML=h2;
+      var a=n*(n-1)/2;w.querySelector('.m06-n').textContent=n;w.querySelector('.m06-a').textContent=a;w.querySelector('.m06-b').textContent=n;
+      w.querySelector('.m06-c').textContent=n+' ta tizim: nuqtadan-nuqtaga '+a+' ta ulanish — har biri alohida kod, alohida kalit va alohida monitoring. Shina bilan '+n+' ta. Farq: '+(a/n).toFixed(1)+' marta.';}
+    sl.addEventListener('input',draw);draw();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Shina — kumush o‘q emas. U <b>yagona ishdan chiqish nuqtasi</b>ga (single point of failure) aylanishi mumkin, shuning uchun klaster ko‘rinishida quriladi. Xavfsizlik tomondan esa shinaga kim yoza oladi va kim qaysi mavzuni (topic) o‘qiy oladi — alohida huquqlar bilan cheklanishi shart: aks holda bitta buzilgan tizim barcha hodisalarni o‘qib oladi.</p></div>
+
+  <div class="w-py" data-title="Ulanishlar kalkulyatori" data-desc="n (tizimlar soni) kiritiladi. «P2P: X, Shina: Y» ko‘rinishida chiqaring. Masalan, n = 10 uchun «P2P: 45, Shina: 10»." data-stdin="10">
+  <script type="text/plain" class="kod">
+n = int(input())
+# shu yerda hisoblang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 ta tizim — teng"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="AT’da avtomatlashtirish" data-sub="6.4-mavzu">
+  <h2>Axborot tizimlarida biznes jarayonlarini avtomatlashtirish</h2>
+  <p class="lead-p">Jarayon tizimga «ko‘chirilgach», keyingi qadam — qaysi qarorlarni <b>tizimning o‘zi</b> qabul qilishini belgilash. Bu yerda maqsad hamma narsani robotga topshirish emas, balki <b>takroriy va qoidaga asoslangan</b> qismini tizimga, <b>murakkab va istisno</b> holatlarni odamga qoldirish.</p>
+
+  <h3>Avtomatlashtirish darajalari</h3>
+  <div class="table-wrap"><div class="cap">6.6-jadval. Bank kredit arizasi misolida avtomatlashtirish darajalari</div>
+  <table><thead><tr><th>Daraja</th><th>Qanday ko‘rinadi</th><th>Ariza vaqti (taxminiy)</th></tr></thead><tbody>
+    <tr><td>0. Qo‘lda</td><td>Qog‘oz ariza, xodim kredit tarixini telefon orqali so‘raydi</td><td>bir necha kun</td></tr>
+    <tr><td>1. Qayd etish</td><td>Ariza tizimga kiritiladi, lekin barcha tekshiruv qo‘lda</td><td>1–2 kun</td></tr>
+    <tr><td>2. Qisman avtomatlashtirish</td><td>Tizim kredit tarixini avtomatik so‘raydi va skoringni hisoblaydi; qarorni menejer qabul qiladi</td><td>bir necha soat</td></tr>
+    <tr><td>3. Qoidaga asoslangan qaror</td><td>Aniq «yaxshi» va aniq «yomon» arizalarni tizim o‘zi hal qiladi, o‘rtadagilari menejerga</td><td>daqiqalar (ko‘p arizalar uchun)</td></tr>
+    <tr><td>4. To‘liq STP</td><td>Kichik summali mikroqarzlar ilovada inson aralashuvisiz beriladi</td><td>bir necha daqiqa</td></tr>
+  </tbody></table></div>
+
+  <p>Tizimda avtomatlashtirishning asosiy «g‘ishtlari»:</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Ish oqimi (workflow)</h4><p>Hujjat yoki ariza kimdan kimga o‘tishini tizim o‘zi boshqaradi: navbat, muddat, eslatma, eskalatsiya.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Biznes qoidalari</h4><p>«Summa ≤ 50 mln va ball ≥ 700 bo‘lsa — tasdiqlash». Qoidalar koddan ajratilsa, ularni tahlilchi o‘zgartira oladi (DMN, 9-laboratoriya).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Hodisalar va integratsiya</h4><p>«To‘lov keldi» hodisasi avtomatik ravishda ombor, CRM va SMS jarayonlarini ishga tushiradi.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Bildirishnoma va nazorat</h4><p>SLA buzilsa (masalan, ariza 24 soatdan ortiq kutsa) — rahbarga avtomatik xabar.</p></div>
+  </div>
+
+  <h3>Avtomatlashtirish va xavfsizlik: uchta qoida</h3>
+  <ol class="steps">
+    <li><div class="st-title">Vazifalarni ajratish (Segregation of Duties)</div><p>Arizani yaratgan xodim uni o‘zi tasdiqlay olmasligi kerak. Qo‘lda jarayonda bu — «insof» masalasi, tizimda esa <b>kod darajasidagi qoida</b>: <code>if yaratuvchi == tasdiqlovchi: rad</code>. Avtomatlashtirish nazoratni kuchaytiradi — agar uni loyihalashni unutmasangiz.</p></li>
+    <li><div class="st-title">Har bir avtomatik qaror izlanadigan bo‘lsin</div><p>Tizim arizani rad etgan bo‘lsa, audit jurnalida qaysi qoida, qaysi kiruvchi qiymatlar bilan ishlagani yozilishi kerak. Mijoz shikoyat qilsa yoki nazoratchi so‘rasa — javob tayyor.</p></li>
+    <li><div class="st-title">Servis hisoblari — minimal huquq bilan</div><p>Avtomatik vazifani bajaruvchi servis hisobi (bot, integratsiya foydalanuvchisi) faqat o‘ziga kerakli jadval va amallarga kira olsin. «Hammasiga admin» huquqli integratsiya hisobi — hujumchining orzusi.</p></li>
+  </ol>
+
+  <h3>Hodisalar jurnalidan jarayonni ko‘rish</h3>
+  <p>Avtomatlashtirilgan tizimning katta bonusi — har bir qadam <b>vaqt tamg‘asi</b> bilan qayd etiladi. Bu jurnaldan jarayon qancha vaqt olayotganini hisoblash mumkin (14-ma’ruzadagi monitoringning asosi). Vizualizatorda kuzating:</p>
+  <div class="w-trace" data-title="Jurnaldan to‘lovgacha vaqtni hisoblash">
+  <script type="text/plain" class="kod">
+jurnal = [("B-101", "yaratildi", 0), ("B-102", "yaratildi", 3),
+          ("B-101", "to‘landi", 4), ("B-102", "to‘landi", 21)]
+boshi = {}
+for buyurtma, hodisa, daqiqa in jurnal:
+    if hodisa == "yaratildi":
+        boshi[buyurtma] = daqiqa
+    elif hodisa == "to‘landi":
+        farq = daqiqa - boshi[buyurtma]
+        print(buyurtma, "to‘lovgacha", farq, "daqiqa")
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: kredit arizasi marshrutizatori</h3>
+    <p>Bankning qoidasi: skoring balli <b>500 dan past</b> bo‘lsa — <code>Rad etildi (avtomatik)</code>. Summa <b>50 000 000 so‘mdan oshmasa va ball kamida 700</b> bo‘lsa — <code>Tasdiqlandi (avtomatik)</code>. Qolgan barcha holatlar — <code>Kredit qo‘mitasiga</code>. Avval summa, keyin ball kiritiladi. Chegaraviy qiymatlarga e’tibor bering! <span class="xp">+40 XP</span></p>
+    <div class="w-py" data-title="Ariza marshruti" data-stdin="20000000\n720">
+    <script type="text/plain" class="kod">
+summa = int(input())
+ball = int(input())
+# qoidalarni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"ikkala chegara"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"summa 1 so‘m oshdi"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"ball 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"ball 499, summa katta"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"ball 500"}]</script>
+    <script type="text/plain" class="yechim">
+summa = int(input())
+ball = int(input())
+if ball < 500:
+    print("Rad etildi (avtomatik)")
+elif summa <= 50000000 and ball >= 700:
+    print("Tasdiqlandi (avtomatik)")
+else:
+    print("Kredit qo‘mitasiga")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jarayonni tizimlarsiz modellashtirish</td><td>Model chiroyli, lekin tizim talablariga aylanmaydi</td><td>Tizim yo‘laklari, xizmat vazifalari va ma’lumot omborlarini qo‘shing</td></tr>
+    <tr><td>DFD’ga shart va sikllarni chizish</td><td>DFD blok-sxemaga aylanib, o‘qib bo‘lmaydi</td><td>DFD — faqat ma’lumot harakati; mantiq BPMN yoki blok-sxemada</td></tr>
+    <tr><td>Tashqi mohiyat bazaga bevosita yozadi</td><td>Nazoratsiz kirish, validatsiyasiz ma’lumot</td><td>Mohiyat → jarayon (tekshiruv) → ombor</td></tr>
+    <tr><td>Master-ma’lumot manbai aniqlanmagan</td><td>Turli tizimlarda turli manzil va telefon</td><td>Har bir obyekt uchun yagona asl manbani belgilang</td></tr>
+    <tr><td>Hamma integratsiya sinxron</td><td>Bitta tizim to‘xtasa, butun zanjir to‘xtaydi</td><td>Mijoz kutmaydigan qadamlar — asinxron (navbat, shina)</td></tr>
+    <tr><td>Integratsiya hisobiga to‘liq admin huquqi</td><td>Bitta kalit sizib chiqsa — butun tizim xavf ostida</td><td>Minimal huquq, alohida hisob, kalitlarni almashtirish</td></tr>
+    <tr><td>Avtomatik qaror jurnalsiz</td><td>Nega rad etilgani noma’lum, nizo hal bo‘lmaydi</td><td>Qoida, kiruvchi qiymatlar va natija audit jurnaliga</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Axborot tizimi = texnika + dastur + ma’lumot + protseduralar + odamlar; u jarayonni tezlashtiradi, nazorat qiladi va eslab qoladi.</li>
+    <li>BPMN’da tizim — yo‘lak yoki alohida hovuz; avtomatik qadam — xizmat vazifasi; baza — ma’lumotlar ombori.</li>
+    <li>CRUD matritsasi: har bir obyektda C bo‘lsin; C/U/D kataklari — nazorat va audit nuqtalari.</li>
+    <li>DFD: mohiyat, jarayon, ombor, oqim. Qora tuynuk va mo‘jiza — xato. Ishonch chegarasi — STRIDE uchun asos.</li>
+    <li>Integratsiya: fayl, umumiy BD, sinxron API, asinxron shina. P2P = n(n−1)/2, shina = n.</li>
+    <li>Avtomatlashtirish: qoidaga asoslangan qismi tizimga, istisnolar odamga; SoD, audit, minimal huquq.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Marketpleys</b>Buyurtma, ombor, to‘lov, logistika — alohida tizimlar; ular hodisalar orqali bog‘lanadi.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>HEMIS’dagi baho → stipendiya hisobi → buxgalteriya: bitta ma’lumot uch jarayonga xizmat qiladi.</div>
+    <div><span class="e">:ik-bino:</span><b>Davlat xizmati</b>my.gov.uz’dagi ariza idoralararo integratsiya orqali boshqa vazirlik tizimlaridan ma’lumot so‘raydi — fuqaro qog‘oz tashimaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"DFD jarayonlarning bajarilish tartibini va shartlarini ko‘rsatadi.","a":false,"e":"DFD faqat ma’lumot harakatini ko‘rsatadi; tartib va shartlar — BPMN yoki blok-sxemada."},
+   {"s":"Xizmat vazifasi (service task) avtomatik bajariladigan qadamni bildiradi.","a":true,"e":"Uni dastur yoki servis bajaradi; foydalanuvchi vazifasini esa odam tizim ekranida bajaradi."},
+   {"s":"8 ta tizimni nuqtadan-nuqtaga bog‘lash uchun 28 ta ulanish kerak.","a":true,"e":"8·7/2 = 28."},
+   {"s":"Asinxron integratsiyada qabul qiluvchi tizim vaqtincha ishlamasa, xabar yo‘qoladi.","a":false,"e":"Xabar navbatda yoki shinada saqlanib turadi va tizim tiklangach yetkaziladi."},
+   {"s":"Vazifalarni ajratish qoidasini tizimda kod darajasida majburlash mumkin.","a":true,"e":"Masalan, tasdiqlovchi va yaratuvchi bir xil foydalanuvchi bo‘lsa, tizim amalni rad etadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Axborot tizimining klassik tarkibiy qismlariga nima kirmaydi?","o":["Raqobatchilar","Odamlar","Protseduralar","Ma’lumotlar"],"a":0,"e":"AT tarkibi: texnik vositalar, dasturiy ta’minot, ma’lumotlar, protseduralar va odamlar."},
+   {"q":"Moliya, xarid, ombor va kadrlarni yagona bazada birlashtiruvchi tizim qaysi?","o":["ERP","CRM","WMS","SMS-shlyuz"],"a":0,"e":"ERP — korxona resurslarini rejalashtirish."},
+   {"q":"BPMN’da «Skoringni hisoblash» qadami tizim tomonidan avtomatik bajariladi. Qaysi vazifa turi mos?","o":["Xizmat vazifasi (service task)","Qo‘lda bajariladigan vazifa (manual task)","Foydalanuvchi vazifasi (user task)","Kichik jarayon"],"a":0,"e":"Avtomatik dasturiy qadam — service task."},
+   {"q":"CRUD matritsasida «U» harfi nimani anglatadi?","o":["Qadam ma’lumotni o‘zgartiradi","Qadam ma’lumotni yaratadi","Qadam ma’lumotni faqat o‘qiydi","Foydalanuvchi"],"a":0,"e":"Update — o‘zgartirish."},
+   {"q":"DFD’da jarayonga ma’lumot kiradi, lekin chiqmaydi. Bu xato qanday ataladi?","o":["Qora tuynuk","Mo‘jiza","Muvozanat","Ishonch chegarasi"],"a":0,"e":"Black hole — kirish bor, chiqish yo‘q."},
+   {"q":"DFD bilan ishlaydigan tahdidlarni modellashtirish metodikasi qaysi?","o":["STRIDE","SWOT","PDCA","Kanban"],"a":0,"e":"STRIDE tahdidlarni DFD elementlari bo‘yicha tasniflaydi."},
+   {"q":"12 ta tizimni nuqtadan-nuqtaga bog‘lash uchun nechta ulanish kerak?","o":["66","12","132","24"],"a":0,"e":"12·11/2 = 66."},
+   {"q":"Mijoz javobini kutmaydigan qadamlar (SMS, CRM yangilash) uchun qaysi integratsiya ma’qulroq?","o":["Asinxron xabarlar shinasi","Sinxron API chaqiruvi zanjiri","Kechki fayl almashinuvi","Umumiy jadvalga to‘g‘ridan-to‘g‘ri yozish"],"a":0,"e":"Asinxron shina tizimlarni mustaqil qiladi va mavjudlikni oshiradi."},
+   {"q":"STP (Straight-Through Processing) nimani bildiradi?","o":["Ariza inson aralashuvisiz boshidan oxirigacha qayta ishlanadi","Ariza qog‘ozda to‘g‘ridan-to‘g‘ri rahbarga beriladi","Faqat sinxron integratsiya","Ma’lumotlarni shifrlash"],"a":0,"e":"To‘g‘ridan-to‘g‘ri, avtomatik qayta ishlash."},
+   {"q":"To‘lov rad etilganda ombordagi rezervni qaytarish amali qanday ataladi?","o":["Kompensatsiya","Eskalatsiya","Replikatsiya","Normallashtirish"],"a":0,"e":"Allaqachon bajarilgan qadamning ta’sirini bekor qiluvchi teskari amal — kompensatsiya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Axborot tizimi nima va u qanday tarkibiy qismlardan iborat?</summary><p>Ma’lumotlarni yig‘ish, saqlash, qayta ishlash va tarqatish uchun birlashgan majmua: texnik vositalar, dasturiy ta’minot, ma’lumotlar, protseduralar va odamlar.</p></details>
+    <details class="qa"><summary>Biznes jarayoni va axborot tizimi o‘rtasidagi ikki tomonlama bog‘liqlikni misol bilan tushuntiring.</summary><p>Jarayon tizimga talablar beradi (kredit jarayoni skoring funksiyasini talab qiladi); tizim jarayonni o‘zgartiradi (HEMIS qog‘oz qaydnomani yo‘q qilib, elektron nazoratni qo‘shdi).</p></details>
+    <details class="qa"><summary>ERP, CRM va WMS tizimlarining vazifalarini farqlang.</summary><p>ERP — korxona resurslari (moliya, xarid, ombor, kadrlar) yagona bazada; CRM — mijoz bilan munosabatlar; WMS — ombor operatsiyalari (qabul, rezerv, yig‘ish, jo‘natish).</p></details>
+    <details class="qa"><summary>BPMN modelida axborot tizimini qanday elementlar bilan ko‘rsatish mumkin?</summary><p>Tizim nomli yo‘lak, tashqi tizim uchun alohida hovuz va xabar oqimlari, xizmat vazifasi, ma’lumot obyekti va ma’lumotlar ombori.</p></details>
+    <details class="qa"><summary>CRUD matritsasi nima va undan qanday xulosalar chiqariladi?</summary><p>Qadamlar × ma’lumot obyektlari jadvali (C, R, U, D). Har bir obyektda C borligini, nazorat va audit nuqtalarini (C/U/D) hamda bir obyektni ko‘p qadam o‘zgartiradigan xavfli joylarni ko‘rsatadi.</p></details>
+    <details class="qa"><summary>DFD elementlarini sanab bering. DFD BPMN’dan nimasi bilan farq qiladi?</summary><p>Tashqi mohiyat, jarayon, ma’lumotlar ombori, ma’lumot oqimi. DFD ma’lumot harakatini ko‘rsatadi, bajarilish tartibi va shartlarini emas.</p></details>
+    <details class="qa"><summary>DFD’dagi «qora tuynuk» va «mo‘jiza» xatolari nima?</summary><p>Qora tuynuk — jarayonga ma’lumot kiradi, chiqmaydi; mo‘jiza — chiqadi, lekin kirmaydi. Ikkalasi ham modelda oqim tushib qolganini bildiradi.</p></details>
+    <details class="qa"><summary>Ishonch chegarasi nima va u nima uchun DFD’da chiziladi?</summary><p>Turli ishonch darajasidagi zonalarni ajratuvchi chegara. Undan o‘tuvchi oqimlar autentifikatsiya, validatsiya va shifrlashni talab qiladi; STRIDE tahlili shu chegaralardan boshlanadi.</p></details>
+    <details class="qa"><summary>Sinxron va asinxron integratsiyaning farqi, afzallik va kamchiliklari.</summary><p>Sinxron — javob kutiladi, tez va aniq, lekin qabul qiluvchi to‘xtasa zanjir to‘xtaydi. Asinxron — xabar navbatga yoziladi, tizimlar mustaqil, lekin takrorlanish va tartibni hisobga olish kerak.</p></details>
+    <details class="qa"><summary>Axborot tizimida avtomatlashtirishda qaysi xavfsizlik qoidalari majburiy?</summary><p>Vazifalarni ajratish (SoD), har bir avtomatik qarorni audit jurnaliga yozish, servis hisoblariga minimal huquq berish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Biznes jarayonlarini ma’lumotlar bazasi va REST API bilan integratsiyalash loyihalash»</b> (12 soat). Ushbu darsda uning birinchi bosqichini — <b>jarayon, tizim va ma’lumot oqimlari xaritasini</b> — tayyorlaysiz; baza va API qismlari 10–12-ma’ruzalarda davom ettiriladi.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun AS-IS BPMN modelini tizim yo‘laklari bilan chizing (bpmn.io yoki draw.io).</li>
+    <li>Jarayonda ishtirok etuvchi barcha axborot tizimlari ro‘yxatini va har birining asosiy ma’lumot obyektlarini yozing.</li>
+    <li>CRUD matritsasini tuzing (kamida 6 qadam × 4 obyekt) va C yo‘q obyektlar, C/U/D nazorat nuqtalarini belgilang.</li>
+    <li>Kontekst diagrammasi va 0-daraja DFD chizing; ishonch chegaralarini qizil uzuq chiziq bilan belgilang.</li>
+    <li>Har bir tizimlararo oqim uchun integratsiya uslubini (fayl / BD / sinxron API / asinxron shina) tanlang va asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: buyurtma, to‘lov va qaytarish (vozvrat) jarayoni — ilova, buyurtma xizmati, WMS, Payme, CRM.",
+   "Korzinka supermarketi: ta’minotchidan tovar qabul qilish — xarid tizimi, WMS, buxgalteriya (ERP), elektron hisob-faktura.",
+   "Bank: iste’mol krediti arizasi — mobil ilova, skoring, kredit byurosi, CRM, kredit qo‘mitasi.",
+   "Universitet: talabani o‘qishga qabul qilish va HEMIS’ga kiritish — qabul tizimi, HEMIS, buxgalteriya (kontrakt).",
+   "my.gov.uz: tug‘ilganlik haqida guvohnoma olish — portal, FHDYo tizimi, idoralararo integratsiya, SMS.",
+   "Mehmonxona: onlayn bron va joylashtirish — bron moduli, PMS (mehmonxona boshqaruv tizimi), to‘lov, CRM.",
+   "Yetkazib berish xizmati: posilkani qabul qilish va yetkazish — operator ilovasi, saralash markazi tizimi, kuryer ilovasi, SMS.",
+   "Poliklinika: shifokor qabuliga onlayn yozilish — portal, navbat tizimi, elektron tibbiy karta, SMS.",
+   "Telekom operator: yangi SIM-karta rasmiylashtirish — sotuv nuqtasi ilovasi, billing, abonentlar bazasi, identifikatsiya tizimi.",
+   "Avtosalon: avtomobil sotish va kreditga rasmiylashtirish — CRM, ombor, bank integratsiyasi, davlat ro‘yxatidan o‘tkazish.",
+   "Taksi agregatori: buyurtma qabul qilish va to‘lov — mijoz ilovasi, dispetcherlik, haydovchi ilovasi, to‘lov tizimi.",
+   "Kutubxona: elektron kitob berish va qaytarish — katalog, o‘quvchilar bazasi, HEMIS bilan integratsiya, bildirishnoma."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modeli tizim yo‘laklari, xizmat/foydalanuvchi vazifalari va ma’lumot omborlari bilan to‘g‘ri chizilgan</td><td>1</td></tr>
+    <tr><td>CRUD matritsasi to‘liq, nazorat nuqtalari belgilangan</td><td>1</td></tr>
+    <tr><td>Kontekst va 0-daraja DFD to‘g‘ri, muvozanat saqlangan, ishonch chegaralari bor</td><td>1</td></tr>
+    <tr><td>Integratsiya uslublari asoslangan (sinxron/asinxron, xavflar)</td><td>1</td></tr>
+    <tr><td>Xavfsizlik talablari (SoD, audit, minimal huquq) jarayon qadamlariga bog‘langan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>AT = 5 komponent</b>Texnika, dastur, ma’lumot, protseduralar, odamlar — jarayon ularsiz «qog‘ozda» qoladi.</div>
+    <div><b>Ikki tomonlama bog‘liqlik</b>Jarayon tizimga talab beradi, tizim jarayonni qayta shakllantiradi.</div>
+    <div><b>Tizim turlari</b>TPS, ERP, CRM, WMS, EDMS, soha tizimlari (HEMIS, my.gov.uz), BI, BPMS.</div>
+    <div><b>BPMN + tizim</b>Yo‘lak, hovuz, xizmat vazifasi, ma’lumot obyekti va ombori.</div>
+    <div><b>CRUD matritsasi</b>Har obyektda C; C/U/D — nazorat va audit nuqtalari.</div>
+    <div><b>DFD</b>Mohiyat, jarayon, ombor, oqim; qora tuynuk va mo‘jiza — xato; ishonch chegarasi — STRIDE uchun.</div>
+    <div><b>Integratsiya</b>Sinxron — mijoz kutadi; asinxron shina — mustaqillik; P2P = n(n−1)/2.</div>
+    <div><b>Avtomatlashtirish</b>Qoidalar tizimga, istisnolar odamga; SoD, audit va minimal huquq bilan.</div>
+  </div>
+</section>

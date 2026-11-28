@@ -1,0 +1,454 @@
+<!--meta
+{
+  "lead": "Birinchi laboratoriya — «xarita chizish» kuni. Supermarketlar tarmog‘i misolida tashkilotning barcha jarayonlarini topasiz, ularni asosiy, yordamchi va boshqaruv turlariga ajratasiz, draw.io’da <b>jarayonlar xaritasini</b> (L0) chizasiz va qaysi jarayonni birinchi bo‘lib yaxshilash kerakligini <b>ustuvorlik matritsasi</b> bilan aniqlaysiz. Python va SQL’da jarayonlar reyestri bilan ishlaysiz.",
+  "goals": [
+    "tashkilot faoliyati tavsifidan biznes jarayonlarini aniqlab, ularni «obyekt + harakat» shaklida nomlay olasiz",
+    "jarayonlarni asosiy, yordamchi va boshqaruv turlariga ajratib, jarayonlar xaritasini (L0) tuza olasiz",
+    "asosiy jarayon uchun SIPOC jadvalini va jarayon chegaralarini aniqlay olasiz",
+    "jarayonlarni muhimlik, nosozlik va amalga oshirish imkoniyati bo‘yicha ustuvorlashtira olasiz",
+    "jarayonlar reyestrini Python va SQL yordamida qayta ishlay olasiz"
+  ],
+  "z": "Avval xarita, keyin yo‘l",
+  "pyto": "Laboratoriya qoidasi: jarayonni <b>bo‘lim nomi</b> bilan emas, <b>natija</b> bilan nomlang. «Ombor» — bo‘lim. «Tovarni omborga qabul qilish» — jarayon."
+}
+-->
+<style>
+  .a01-svg text{fill:var(--text);font-family:var(--f-body)}
+  .a01-svg .lb{font-size:11px}
+  .a01-svg .sm{font-size:10px;fill:var(--text-2)}
+  .a01-svg .band{fill:rgba(var(--accent-rgb),.05);stroke:var(--line-2)}
+  .a01-svg .chev{fill:rgba(var(--accent-rgb),.16);stroke:var(--accent);stroke-width:1.6}
+  .a01-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.4}
+</style>
+
+<div class="hook"><b class="q">Supermarketda nechta jarayon bor: 5 tami, 50 tami?</b><p>Korzinka kabi supermarketlar tarmog‘iga kirganingizda faqat kassani va javonlarni ko‘rasiz. Lekin ortda tovarni yetkazib beruvchilardan xarid qilish, markaziy omborda qabul qilish, do‘konlarga taqsimlash, narx yorliqlarini yangilash, muddati o‘tgan tovarni hisobdan chiqarish, kassirlarni smenaga qo‘yish, sodiqlik kartalari bonuslarini hisoblash, kassa tizimining xavfsizligini ta’minlash… kabi o‘nlab jarayonlar ishlaydi. Ularning hammasini bir sahifada ko‘rmasangiz, qaysi biri muhim, qaysi biri «og‘riyapti» — bilib bo‘lmaydi. Bugun o‘sha bir sahifani chizamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Jarayonlar xaritasi (process map, L0)","d":"Tashkilotning barcha yuqori darajali jarayonlari va ular orasidagi bog‘lanishlar bir sahifada: boshqaruv, asosiy, yordamchi."},
+   {"t":"Qiymat zanjiri (value chain)","d":"Asosiy jarayonlarning mijoz talabidan mijoz qoniqishigacha ketma-ket zanjiri. Xaritada chapdan o‘ngga «strelka-o‘q»lar bilan chiziladi."},
+   {"t":"Jarayonlar reyestri","d":"Barcha jarayonlar jadvali: nomi, turi, egasi, darajasi, ishlanadigan ma’lumotlar, avtomatlashtirish darajasi."},
+   {"t":"Jarayon chegarasi","d":"Jarayon qayerdan boshlanadi (boshlovchi hodisa) va qayerda tugaydi (natija). Noto‘g‘ri chegara — noto‘g‘ri tahlil."},
+   {"t":"Dekompozitsiya","d":"Jarayonni darajalarga bo‘lish: L0 xarita → L1 guruh → L2 jarayon → L3 vazifalar."},
+   {"t":"Ustuvorlik matritsasi","d":"Jarayonlarni strategik muhimlik, nosozlik (dysfunction) va amalga oshirish imkoniyati bo‘yicha baholab, birinchi navbatda qaysini yaxshilashni tanlash vositasi."},
+   {"t":"SIPOC","d":"Yetkazuvchi – kirish – jarayon – chiqish – mijoz jadvali: jarayon chegaralarini aniqlashning tezkor usuli."},
+   {"t":"draw.io (diagrams.net)","d":"Bepul onlayn va kompyuter diagramma muharriri. BPMN, UML, oqim sxemalari va jarayon xaritalari uchun tayyor shakllar kutubxonasi bor."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Tashkilot biznes jarayonlarini aniqlash, tasniflash, ularning jarayonlar xaritasini (L0) tuzish va takomillashtirish uchun ustuvor jarayonni asosli tanlash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer; <b>draw.io</b> (app.diagrams.net — onlayn yoki desktop); ixtiyoriy: bpmn.io; shu sahifadagi Python (Pyodide) va SQLite vidjetlari; kompyuterda — Python 3.10+ va DB Browser for SQLite.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing, «Jarayonlar xaritasi konstruktori» bilan ishlang (15 daqiqa).</li>
+    <li>Namunaviy topshiriqlarni qadamma-qadam bajaring: jarayonlar ro‘yxati, draw.io’da xarita, SIPOC va ustuvorlik matritsasi.</li>
+    <li>Sinov ishlarida natijani oldindan ayting, keyin tekshiring.</li>
+    <li>Mustaqil topshiriqlarni (7 ta) bajaring — kod topshiriqlarini <b>Tekshirish</b> tugmasi bilan testdan o‘tkazing.</li>
+    <li>Boss level — qiymat zanjirini avtomatik yig‘uvchi dasturni yozing.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi, sana, tanlangan tashkilot</li>
+    <li data-pts="1">Jarayonlar reyestri: kamida 12 ta jarayon (nomi, turi, egasi, shaxsiy ma’lumot bor-yo‘qligi)</li>
+    <li data-pts="1">draw.io’da chizilgan jarayonlar xaritasi (PNG + .drawio fayl)</li>
+    <li data-pts="1">Bitta asosiy jarayon uchun SIPOC jadvali</li>
+    <li data-pts="1">Ustuvorlik matritsasi va tanlangan jarayon asoslanishi; kod topshiriqlari natijalari (ekran rasmi)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>1-ma’ruzadan eslang: BPM hayot sikli <b>jarayonni aniqlash</b> (process identification) bilan boshlanadi. Dumas va hammualliflar bu bosqichni ikki qismga bo‘ladi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">1. Belgilash (designation)</h4><p style="margin:0">Jarayonlarni sanab chiqish va ular orasidagi bog‘lanishlarni ko‘rsatish. Natija — jarayonlar arxitekturasi (xarita va reyestr).</p></div>
+    <div class="card"><h4 style="margin-top:0">2. Baholash (evaluation)</h4><p style="margin:0">Jarayonlarni ustuvorlashtirish. Uch mezon: <b>strategik muhimlik</b>, <b>nosozlik darajasi</b> (qanchalik «og‘riyapti»), <b>amalga oshirish imkoniyati</b> (yaxshilash qanchalik real).</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Jarayonlarni topish uchun savollar</div>
+  <table><thead><tr><th>Savol</th><th>Topiladigan jarayon turi</th></tr></thead><tbody>
+    <tr><td>Mijoz bizdan nimani oladi va buning uchun nima qilamiz?</td><td>Asosiy (qiymat zanjiri)</td></tr>
+    <tr><td>Asosiy jarayonlar ishlashi uchun qanday resurslar kerak (odam, pul, IT, bino)?</td><td>Yordamchi</td></tr>
+    <tr><td>Kim rejalashtiradi, nazorat qiladi, riskni boshqaradi?</td><td>Boshqaruv</td></tr>
+    <tr><td>Qaysi hodisa bilan ish boshlanadi va qaysi natija bilan tugaydi?</td><td>Jarayon chegaralari</td></tr>
+    <tr><td>Qaysi qadamda shaxsiy, moliyaviy yoki tijorat siri ma’lumoti ishlanadi?</td><td>Xavfsizlik uchun kritik jarayonlar</td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg class="a01-svg" viewBox="0 0 740 250" role="img" aria-label="Jarayonlar xaritasi shabloni">
+      <rect class="band" x="5" y="5" width="730" height="62" rx="10"/><text class="lb" x="16" y="22" style="font-weight:700">BOSHQARUV JARAYONLARI</text>
+      <rect class="bx" x="20" y="30" width="160" height="28" rx="6"/><text class="sm" x="100" y="48" text-anchor="middle">Strategiya</text>
+      <rect class="bx" x="200" y="30" width="160" height="28" rx="6"/><text class="sm" x="280" y="48" text-anchor="middle">Moliyaviy rejalashtirish</text>
+      <rect class="bx" x="380" y="30" width="160" height="28" rx="6"/><text class="sm" x="460" y="48" text-anchor="middle">Risk va ichki audit</text>
+      <rect class="band" x="5" y="75" width="730" height="95" rx="10"/><text class="lb" x="16" y="92" style="font-weight:700">ASOSIY JARAYONLAR (qiymat zanjiri)</text>
+      <text class="sm" x="16" y="140">Mijoz</text><text class="sm" x="16" y="152">talabi</text>
+      <polygon class="chev" points="60,105 175,105 195,132 175,159 60,159 80,132"/><text class="lb" x="132" y="136" text-anchor="middle">Xarid</text>
+      <polygon class="chev" points="185,105 300,105 320,132 300,159 185,159 205,132"/><text class="lb" x="257" y="136" text-anchor="middle">Omborga qabul</text>
+      <polygon class="chev" points="310,105 425,105 445,132 425,159 310,159 330,132"/><text class="lb" x="382" y="136" text-anchor="middle">Taqsimlash</text>
+      <polygon class="chev" points="435,105 550,105 570,132 550,159 435,159 455,132"/><text class="lb" x="507" y="136" text-anchor="middle">Sotish</text>
+      <polygon class="chev" points="560,105 675,105 695,132 675,159 560,159 580,132"/><text class="lb" x="627" y="136" text-anchor="middle">Servis</text>
+      <text class="sm" x="700" y="140">Mijoz</text><text class="sm" x="700" y="152">qoniqishi</text>
+      <rect class="band" x="5" y="178" width="730" height="66" rx="10"/><text class="lb" x="16" y="195" style="font-weight:700">YORDAMCHI JARAYONLAR</text>
+      <rect class="bx" x="20" y="205" width="160" height="28" rx="6"/><text class="sm" x="100" y="223" text-anchor="middle">HR</text>
+      <rect class="bx" x="200" y="205" width="160" height="28" rx="6"/><text class="sm" x="280" y="223" text-anchor="middle">IT xizmati</text>
+      <rect class="bx" x="380" y="205" width="160" height="28" rx="6"/><text class="sm" x="460" y="223" text-anchor="middle">Axborot xavfsizligi</text>
+      <rect class="bx" x="560" y="205" width="160" height="28" rx="6"/><text class="sm" x="640" y="223" text-anchor="middle">Buxgalteriya</text>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Jarayonlar xaritasining klassik shabloni: uch qatlam, o‘rtada — qiymat zanjiri</figcaption>
+  </figure>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Jarayonlar xaritasida asosiy jarayonlar odatda chapdan o‘ngga, mijoz talabidan mijoz qoniqishigacha chiziladi.","a":true,"e":"Qiymat zanjiri g‘oyasi: mijozdan mijozgacha."},
+   {"s":"«Ombor» — jarayon nomi sifatida to‘g‘ri.","a":false,"e":"Bu bo‘lim. Jarayon: «Tovarni omborga qabul qilish»."},
+   {"s":"Ustuvorlikni tanlashda faqat jarayonning muhimligi hisobga olinadi.","a":false,"e":"Nosozlik darajasi va amalga oshirish imkoniyati ham muhim."},
+   {"s":"Axborot xavfsizligini ta’minlash odatda yordamchi jarayon sifatida xaritaga kiritiladi.","a":true,"e":"U asosiy jarayonlarni qo‘llab-quvvatlaydi va himoyalaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayonlar xaritasi" data-sub="1-laboratoriya">
+  <h2>Biznes jarayonlarini aniqlash va asosiy jarayonlar xaritasini tuzish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriqni bajaramiz: jarayonlarni topish, xaritani chizish va ustuvor jarayonni tanlash. Tashkilot — supermarketlar tarmog‘i (o‘quv misoli; real kompaniyaning ichki jarayonlari emas).</p>
+
+  <h3>Namunaviy topshiriq 1. Jarayonlarni aniqlash va reyestrga yozish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Mijozdan boshlang</div><p>Mijoz supermarketdan nima oladi? Kerakli tovarni, qulay narxda, javonda mavjud holda, tez kassada, onlayn ham. Har bir «nima» ortida jarayon bor: xarid, ombor, taqsimlash, sotish, servis.</p></li>
+    <li><div class="st-title">Resurslarni so‘rang</div><p>Bu jarayonlarga nima kerak? Xodimlar (HR), kassa va ombor tizimlari (IT), pul hisobi (buxgalteriya), ma’lumotlar himoyasi (axborot xavfsizligi).</p></li>
+    <li><div class="st-title">Boshqaruvni toping</div><p>Kim assortimentni belgilaydi, byudjetni tasdiqlaydi, inventarizatsiya va auditni o‘tkazadi?</p></li>
+    <li><div class="st-title">To‘g‘ri nomlang</div><p>Har bir jarayon — «obyekt + harakat» (harakat nomi): «Tovarni do‘konlarga taqsimlash», «Kassa operatsiyalarini nazorat qilish».</p></li>
+    <li><div class="st-title">Reyestr ustunlari</div><p>№, nomi, turi, egasi (lavozim), shaxsiy ma’lumot ishlanadimi (ha/yo‘q), avtomatlashtirish darajasi (qo‘lda / qisman / to‘liq).</p></li>
+  </ol>
+
+  <h3>Jarayonlar xaritasi konstruktori</h3>
+  <p>12 ta jarayon kartasini to‘g‘ri qatlamga joylang: kartani bosing, keyin qatlamni bosing. Asosiy jarayonlar qatlamida kartalar qiymat zanjiri bo‘yicha <b>to‘g‘ri tartibda</b> turishi kerak — ◀ ▶ tugmalari bilan suring.</p>
+
+  <div class="card" id="a01-map">
+    <style>
+      #a01-map .a01-pool{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:8px;border:1px dashed var(--line-2);border-radius:10px;margin-bottom:10px}
+      #a01-map .a01-band{border:1px solid var(--line-2);border-radius:12px;padding:8px;margin:8px 0;cursor:pointer;background:rgba(var(--accent-rgb),.04)}
+      #a01-map .a01-band h5{margin:0 0 6px;font:700 .8rem var(--f-display);letter-spacing:.05em;color:var(--text-2)}
+      #a01-map .a01-in{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}
+      #a01-map .a01-band[data-z="1"] .a01-in{flex-wrap:nowrap;overflow-x:auto}
+      #a01-map .a01-c{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.82rem;cursor:pointer;user-select:none;display:flex;gap:4px;align-items:center}
+      #a01-map .a01-band[data-z="1"] .a01-c{clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,8% 50%);padding:8px 22px 8px 18px;border:0;background:rgba(var(--accent-rgb),.2);min-width:130px}
+      #a01-map .a01-c.sel{outline:2px solid var(--accent)}
+      #a01-map .a01-c.ok{box-shadow:inset 0 -3px 0 var(--ok)} #a01-map .a01-c.no{box-shadow:inset 0 -3px 0 var(--bad)}
+      #a01-map .a01-c button{border:0;background:transparent;color:var(--text-2);cursor:pointer;font-size:.8rem;padding:0 2px}
+      #a01-map .a01-res{margin-top:8px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Jarayonlar xaritasi konstruktori</h4>
+    <div class="a01-pool" data-z="0"></div>
+    <div class="a01-band" data-z="3"><h5>BOSHQARUV</h5><div class="a01-in"></div></div>
+    <div class="a01-band" data-z="1"><h5>ASOSIY — qiymat zanjiri (mijoz talabi → mijoz qoniqishi)</h5><div class="a01-in"></div></div>
+    <div class="a01-band" data-z="2"><h5>YORDAMCHI</h5><div class="a01-in"></div></div>
+    <div class="row"><button class="btn sm primary a01-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm a01-rs" type="button">:ik-takror: Qayta</button></div>
+    <div class="a01-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-map'); if(!w) return;
+    var P=[['Tovarni yetkazib beruvchilardan xarid qilish',1,0],['Tovarni markaziy omborga qabul qilish',1,1],['Tovarni do‘konlarga taqsimlash',1,2],['Savdo zalida va onlayn sotish',1,3],['Mijozga servis: qaytarish va sodiqlik bonuslari',1,4],
+      ['Assortiment strategiyasini belgilash',3],['Byudjetni rejalashtirish va nazorat qilish',3],['Inventarizatsiya va ichki audit',3],
+      ['Xodimlarni yollash va o‘qitish',2],['Kassa va ombor tizimlarini qo‘llab-quvvatlash',2],['Kirish huquqlarini boshqarish va axborot xavfsizligi',2],['Buxgalteriya va soliq hisobi',2]];
+    var pool=w.querySelector('.a01-pool'), sel=null, res=w.querySelector('.a01-res');
+    function card(i){
+      var c=document.createElement('div'); c.className='a01-c'; c.dataset.i=i;
+      c.innerHTML='<button type="button" class="l" aria-label="chapga">◀</button><span>'+P[i][0]+'</span><button type="button" class="r" aria-label="o‘ngga">▶</button>';
+      c.addEventListener('click',function(e){ e.stopPropagation(); if(e.target.tagName==='BUTTON'){ var p=c.parentNode; if(e.target.classList.contains('l')&&c.previousElementSibling) p.insertBefore(c,c.previousElementSibling); if(e.target.classList.contains('r')&&c.nextElementSibling) p.insertBefore(c.nextElementSibling,c); clr(); return; } if(sel) sel.classList.remove('sel'); sel=(sel===c?null:c); if(sel) sel.classList.add('sel'); });
+      return c;
+    }
+    function clr(){ w.querySelectorAll('.a01-c').forEach(function(x){x.classList.remove('ok','no');}); res.textContent=''; }
+    function build(){ w.querySelectorAll('.a01-c').forEach(function(c){c.remove();}); sel=null; clr(); P.map(function(_,i){return i;}).sort(function(){return Math.random()-.5;}).forEach(function(i){ pool.appendChild(card(i)); }); }
+    function put(t){ if(!sel) return; sel.classList.remove('sel'); t.appendChild(sel); sel=null; clr(); }
+    pool.addEventListener('click',function(){ put(pool); });
+    w.querySelectorAll('.a01-band').forEach(function(b){ b.addEventListener('click',function(){ put(b.querySelector('.a01-in')); }); });
+    w.querySelector('.a01-chk').addEventListener('click',function(){
+      var ok=0, left=pool.children.length, ordOk=true, core=[];
+      w.querySelectorAll('.a01-band').forEach(function(b){ var z=+b.dataset.z; b.querySelectorAll('.a01-c').forEach(function(c){ var p=P[+c.dataset.i], g=(p[1]===z); c.classList.toggle('ok',g); c.classList.toggle('no',!g); if(g) ok++; if(z===1&&g) core.push(p[2]); }); });
+      for(var i=1;i<core.length;i++) if(core[i]<core[i-1]) ordOk=false;
+      var full=(ok===12&&left===0);
+      res.innerHTML='Qatlamlar bo‘yicha to‘g‘ri: <b>'+ok+' / 12</b>'+(left?' · saralanmagan: '+left:'')+'<br>Qiymat zanjiri tartibi: '+(core.length<5?'asosiy qatlamda hali 5 ta to‘g‘ri karta yo‘q':(ordOk?':ik-ok: to‘g‘ri (xarid → qabul → taqsimlash → sotish → servis)':':ik-xato: tartib noto‘g‘ri — tovar qaysi yo‘ldan mijozga boradi?'))+(full&&ordOk&&core.length===5?'<br>:ik-kubok: Xarita tayyor! Endi uni draw.io’da chizing.':'');
+    });
+    w.querySelector('.a01-rs').addEventListener('click',build);
+    build();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Xaritani draw.io’da chizish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Diagramma yarating</div><p>Brauzerda <code>app.diagrams.net</code> ni oching → «Create New Diagram» → «Blank Diagram». Saqlash joyi sifatida «Device» (kompyuter) ni tanlang — fayl <code>.drawio</code> kengaytmasida saqlanadi.</p></li>
+    <li><div class="st-title">Uch qatlamni chizing</div><p>Chapdagi «General» kutubxonasidan uchta katta to‘rtburchak (yoki «Container» shakli) qo‘ying va ularni «Boshqaruv», «Asosiy», «Yordamchi» deb nomlang. Har bir qatlamga och rang bering (Format panel → Fill).</p></li>
+    <li><div class="st-title">Qiymat zanjirini strelka-o‘qlar bilan</div><p>Qidiruvga <code>chevron</code> deb yozing yoki «Arrows» kutubxonasidan «Step» (strelka-o‘q) shaklini oling. 5 ta asosiy jarayonni chapdan o‘ngga joylang. Chap chetga «Mijoz talabi», o‘ng chetga «Mijoz qoniqishi» matnlarini yozing.</p></li>
+    <li><div class="st-title">Yordamchi va boshqaruv bloklari</div><p>Yumaloq to‘rtburchaklar bilan qolgan jarayonlarni joylang. Xavfsizlik uchun kritik (shaxsiy ma’lumot ishlanadigan) jarayonlarga qizil chegara bering — bu hisobotda alohida ko‘rinadi.</p></li>
+    <li><div class="st-title">Eksport</div><p>File → Export as → PNG (masshtab 200%) va .drawio faylini hisobotga ilova qiling.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 3. Ustuvorlik matritsasi</h3>
+  <p>Har bir nomzod jarayonga uchta mezon bo‘yicha 1–5 ball bering. Ball = <b>muhimlik × nosozlik × amalga oshirish</b>. Diagrammada x — muhimlik, y — nosozlik, doira kattaligi — amalga oshirish imkoniyati. O‘ng yuqori burchakdagi katta doira — birinchi nomzod.</p>
+
+  <div class="card" id="a01-pr">
+    <style>
+      #a01-pr .a01-g{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+      @media (max-width:760px){#a01-pr .a01-g{grid-template-columns:1fr}}
+      #a01-pr table{width:100%;font-size:.84rem;border-collapse:collapse}
+      #a01-pr td,#a01-pr th{padding:4px;border-bottom:1px solid var(--line);text-align:center}
+      #a01-pr td:first-child,#a01-pr th:first-child{text-align:left}
+      #a01-pr select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:2px}
+      #a01-pr svg{width:100%;height:auto}
+      #a01-pr svg text{fill:var(--text-2);font:10px var(--f-body)}
+      #a01-pr .ax{stroke:var(--line-2)}
+      #a01-pr .q{fill:rgba(239,68,68,.07)}
+      #a01-pr .a01-out{margin-top:8px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Ustuvorlik matritsasi</h4>
+    <div class="a01-g">
+      <div><table><thead><tr><th>Jarayon</th><th>Muhim.</th><th>Nosoz.</th><th>Amalga osh.</th><th>Ball</th></tr></thead><tbody class="a01-tb"></tbody></table></div>
+      <svg viewBox="0 0 300 260" role="img" aria-label="Ustuvorlik diagrammasi"><rect class="q" x="160" y="10" width="130" height="120"/><line class="ax" x1="30" y1="230" x2="290" y2="230"/><line class="ax" x1="30" y1="10" x2="30" y2="230"/><text x="160" y="252" text-anchor="middle">muhimlik →</text><text x="12" y="120" transform="rotate(-90 12 120)" text-anchor="middle">nosozlik →</text><text x="225" y="24" text-anchor="middle">birinchi navbat</text><g class="a01-pts"></g></svg>
+    </div>
+    <div class="a01-out"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-pr'); if(!w) return;
+    var R=[['Omborga qabul qilish',4,4,4],['Onlayn buyurtmani yetkazish',5,4,3],['Kassada sotish',5,2,3],['Xodimlarni yollash',2,3,4],['Kirish huquqlarini boshqarish',4,5,3]];
+    var C=['#22c55e','#3b82f6','#f59e0b','#a855f7','#ef4444'], tb=w.querySelector('.a01-tb'), g=w.querySelector('.a01-pts');
+    R.forEach(function(r,i){ var tr=document.createElement('tr'); var h='<td><span style="color:'+C[i]+'">●</span> '+r[0]+'</td>'; for(var j=1;j<=3;j++){ h+='<td><select data-i="'+i+'" data-j="'+j+'">'+[1,2,3,4,5].map(function(v){return '<option'+(v===r[j]?' selected':'')+'>'+v+'</option>';}).join('')+'</select></td>'; } h+='<td><b class="sc"></b></td>'; tr.innerHTML=h; tb.appendChild(tr); });
+    function upd(){
+      g.innerHTML=''; var S=[];
+      R.forEach(function(r,i){ var s=r[1]*r[2]*r[3]; S.push([s,i]); tb.querySelectorAll('.sc')[i].textContent=s;
+        var x=30+(r[1]-0.5)*52, y=230-(r[2]-0.5)*44, rad=4+r[3]*3.2;
+        g.innerHTML+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" style="fill:'+C[i]+';fill-opacity:.55;stroke:'+C[i]+'"/>'; });
+      S.sort(function(a,b){return b[0]-a[0];});
+      var top=R[S[0][1]][0];
+      w.querySelector('.a01-out').innerHTML='Reyting: '+S.map(function(s,k){return (k+1)+'. '+R[s[1]][0]+' ('+s[0]+')';}).join(' · ')+'<br>Birinchi nomzod: <b>'+top+'</b>.'+(top==='Kirish huquqlarini boshqarish'?' E’tibor bering: xavfsizlik jarayoni ham ustuvor bo‘lishi mumkin — nosozligi yuqori bo‘lsa, risk ham yuqori.':'');
+    }
+    tb.addEventListener('change',function(e){ var s=e.target; R[+s.dataset.i][+s.dataset.j]=+s.value; upd(); });
+    upd();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Bo‘lim yoki jarayon?","task":"<p>Reyestrga quyidagi qator yozildi: <b>«IT bo‘limi»</b>.</p>","predict":{"q":"Bu reyestr uchun to‘g‘ri yozuvmi?","o":["Ha, to‘g‘ri","Yo‘q — bu bo‘lim, jarayon emas","Ha, lekin faqat asosiy turda","Ha, agar egasi yozilsa"],"a":1},"result":"Noto‘g‘ri yozuv","why":"Jarayon natija bilan nomlanadi: «Foydalanuvchilar so‘rovlarini bajarish», «Kassa tizimini qo‘llab-quvvatlash». Bitta bo‘lim bir nechta jarayonda qatnashadi.","more":"Bo‘lim nomlari jarayonlar xaritasida emas, tashkiliy tuzilmada bo‘ladi."},
+   {"t":"Universitetda asosiy jarayon","task":"<p>Universitet uchun: «Talabalarni o‘qitish», «Kontrakt to‘lovlarini hisobga olish», «Sifat monitoringi».</p>","predict":{"q":"Qaysi biri asosiy jarayon?","o":["Kontrakt to‘lovlarini hisobga olish","Talabalarni o‘qitish","Sifat monitoringi","Uchalasi ham"],"a":1},"result":"«Talabalarni o‘qitish»","why":"Universitetning qiymat taklifi — ta’lim. To‘lovlarni hisobga olish — yordamchi, sifat monitoringi — boshqaruv jarayoni."},
+   {"t":"Ustuvorlik balli","task":"<p>Jarayon A: muhimlik 5, nosozlik 1, amalga oshirish 5. Jarayon B: 3, 4, 3.</p>","predict":{"q":"Qaysi biri birinchi navbatda yaxshilanadi?","o":["A (25 ball)","B (36 ball)","Teng","Aniqlab bo‘lmaydi"],"a":1},"result":"B: 3×4×3 = 36 &gt; A: 5×1×5 = 25","why":"A juda muhim, lekin deyarli muammosiz ishlaydi — uni yaxshilashdan foyda kam. B ning «og‘rig‘i» katta."},
+   {"t":"Jarayon chegarasi","task":"<p>«Onlayn buyurtmani bajarish» jarayoni qayerda tugaydi?</p>","predict":{"q":"To‘g‘ri tugash hodisasi:","o":["Tovar qadoqlandi","Kuryer yo‘lga chiqdi","Mijoz tovarni qabul qildi (yoki buyurtma bekor qilindi)","To‘lov o‘tdi"],"a":2},"result":"«Mijoz tovarni qabul qildi» / «Buyurtma bekor qilindi»","why":"Jarayon mijozga natija berilganda tugaydi; oraliq hodisalar — jarayon ichidagi bosqichlar. Salbiy natija ham tugash hodisasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Kod topshiriqlarida <code>input()</code> ni taklif matnisiz yozing va <b>Tekshirish</b> tugmasini bosing.</p>
+
+  <div class="w-match" data-title="1. Universitet jarayonlari (HEMIS)" data-desc="Har bir jarayonni turiga moslang. Ba’zi turlar bir necha marta uchraydi."><script type="application/json">
+  [["Talabalarni o‘qitish va baholash","Asosiy"],["Abituriyentlarni qabul qilish","Asosiy"],["O‘qituvchilarni ishga qabul qilish","Yordamchi"],["HEMIS tizimini qo‘llab-quvvatlash va zaxira nusxalash","Yordamchi"],["Ta’lim sifatini ichki monitoring qilish","Boshqaruv"],["Universitet rivojlanish strategiyasini tasdiqlash","Boshqaruv"]]
+  </script></div>
+
+  <div class="w-order" data-title="2. Internet-do‘kon qiymat zanjiri" data-desc="Uzum kabi marketpleysning asosiy jarayonlarini mijoz talabidan mijoz qoniqishigacha tartiblang."><script type="application/json">
+  ["Sotuvchini platformaga ulash va tovar kartochkasini joylash","Mijoz buyurtmasini qabul qilish va to‘lovni o‘tkazish","Tovarni fulfilment omborida yig‘ish va qadoqlash","Buyurtmani topshirish punktiga yoki eshikkacha yetkazish","Qaytarish va mijoz murojaatlarini ko‘rib chiqish"]
+  </script></div>
+
+  <div class="w-py" data-title="3. Jarayonlar reyestri: turlar bo‘yicha hisob" data-desc="Birinchi qatorda n, keyingi n qatorda «nom;tur» (tur: asosiy, yordamchi yoki boshqaruv). Har bir tur sonini rasmdagidek chiqaring. Oxirgi qatorda asosiy jarayonlar ulushini butun foizda: «Asosiy ulushi: 40%»." data-stdin="5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    nom, tur = input().split(";")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"yaxlitlash"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+s = {"asosiy": 0, "yordamchi": 0, "boshqaruv": 0}
+for _ in range(n):
+    nom, tur = input().split(";")
+    s[tur.strip()] += 1
+print("Asosiy:", s["asosiy"])
+print("Yordamchi:", s["yordamchi"])
+print("Boshqaruv:", s["boshqaruv"])
+print(f"Asosiy ulushi: {round(s['asosiy'] * 100 / n)}%")
+  </script></div>
+
+  <div class="w-py" data-title="4. Ustuvorlik reytingi (TOP-3)" data-desc="Birinchi qatorda n (n ≥ 3), keyingi qatorlarda «nom;muhimlik;nosozlik;amalga_oshirish». Ball = ko‘paytma. Eng yuqori balli 3 ta jarayonni «1. nom (ball)» ko‘rinishida chiqaring. Ballar teng bo‘lsa — kiritilgan tartib saqlanadi." data-stdin="5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3">
+  <script type="text/plain" class="kod">
+n = int(input())
+royxat = []
+for _ in range(n):
+    q = input().split(";")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"teng ballar tartibi"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+royxat = []
+for _ in range(n):
+    q = input().split(";")
+    ball = int(q[1]) * int(q[2]) * int(q[3])
+    royxat.append((q[0], ball))
+royxat.sort(key=lambda x: -x[1])
+for i in range(3):
+    print(f"{i + 1}. {royxat[i][0]} ({royxat[i][1]})")
+  </script></div>
+
+  <div class="w-py" data-title="5. Jarayonlar ierarxiyasi (L1–L3)" data-desc="Birinchi qatorda n, keyin «daraja nom» qatorlari (daraja: L1, L2 yoki L3). Har bir jarayonni darajasiga qarab chekinish bilan chiqaring: L1 — 0, L2 — 2, L3 — 4 bo‘sh joy. Oxirida «L3 vazifalar soni: k»." data-stdin="5\nL1 Savdo\nL2 Onlayn savdo\nL3 Buyurtmani qabul qilish\nL3 Buyurtmani yig‘ish\nL2 Do‘kondagi savdo">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    daraja, nom = input().split(" ", 1)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nL1 Savdo\nL2 Onlayn savdo\nL3 Buyurtmani qabul qilish\nL3 Buyurtmani yig‘ish\nL2 Do‘kondagi savdo","out":"Savdo\n  Onlayn savdo\n    Buyurtmani qabul qilish\n    Buyurtmani yig‘ish\n  Do‘kondagi savdo\nL3 vazifalar soni: 2"},{"in":"3\nL1 Ta’minot\nL2 Xarid\nL3 Shartnoma tuzish","out":"Ta’minot\n  Xarid\n    Shartnoma tuzish\nL3 vazifalar soni: 1"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = 0
+for _ in range(n):
+    daraja, nom = input().split(" ", 1)
+    d = int(daraja[1])
+    print(" " * (2 * (d - 1)) + nom)
+    if d == 3:
+        k += 1
+print("L3 vazifalar soni:", k)
+  </script></div>
+
+  <p>Quyidagi topshiriqda jarayonlar reyestri SQLite jadvalida saqlangan. Xavfsizlik bo‘limi so‘ramoqda: <b>shaxsiy ma’lumot ishlanadigan asosiy jarayonlar</b> ro‘yxatini nomi bo‘yicha alifbo tartibida bering (ustunlar: <code>nom</code>, <code>egasi</code>).</p>
+  <div class="w-sql" data-title="6. Reyestrdan xavfsizlik uchun kritik jarayonlar">
+  <script type="text/plain" class="baza">
+CREATE TABLE jarayon (id INTEGER PRIMARY KEY, nom TEXT, tur TEXT, egasi TEXT, shaxsiy INTEGER, avtomat TEXT);
+INSERT INTO jarayon VALUES
+(1,'Tovarni xarid qilish','asosiy','Xarid bo‘limi boshlig‘i',0,'qisman'),
+(2,'Onlayn buyurtmani bajarish','asosiy','E-commerce rahbari',1,'qisman'),
+(3,'Sodiqlik kartasini rasmiylashtirish','asosiy','Marketing direktori',1,'to‘liq'),
+(4,'Xodimlarni yollash','yordamchi','HR direktori',1,'qo‘lda'),
+(5,'Kassa tizimini qo‘llab-quvvatlash','yordamchi','IT direktori',0,'qisman'),
+(6,'Inventarizatsiya','boshqaruv','Ichki audit rahbari',0,'qo‘lda'),
+(7,'Kassada sotish','asosiy','Do‘konlar direktori',0,'to‘liq'),
+(8,'Qaytarishni rasmiylashtirish','asosiy','Mijozlar xizmati rahbari',1,'qo‘lda');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT nom, egasi
+FROM jarayon
+-- shartni yozing
+;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT nom, egasi
+FROM jarayon
+WHERE tur = 'asosiy' AND shaxsiy = 1
+ORDER BY nom;
+  </script></div>
+
+  <div class="w-quiz" data-title="7. Jarayon chegaralari" data-desc="Har bir jarayon uchun to‘g‘ri boshlovchi hodisa yoki natijani tanlang."><script type="application/json">
+  [{"q":"«Mehmonxonada xonani bron qilish» jarayonining boshlovchi hodisasi:","o":["Mijoz bron so‘rovini yubordi","Xona tozalandi","Mehmon xonaga joylashdi","Hisob-faktura to‘landi"],"a":0,"e":"Jarayon mijoz so‘rovi bilan boshlanadi."},
+   {"q":"«Kredit arizasini ko‘rib chiqish» jarayonining natijalari:","o":["Kredit berildi yoki ariza rad etildi","Ariza skoringga yuborildi","Kredit tarixi tekshirildi","Mijoz bankka keldi"],"a":0,"e":"Ikkala natija — ijobiy va salbiy — tugash hodisalari."},
+   {"q":"«my.gov.uz orqali ma’lumotnoma olish» jarayonining mijozi kim?","o":["Ariza bergan fuqaro","Davlat xizmati xodimi","Server administratori","Elektron hukumat loyihasi"],"a":0,"e":"Natija — ma’lumotnoma — fuqaroga beriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Xaritani tashkiliy tuzilma (bo‘limlar) sifatida chizish</td><td>Bo‘limlararo jarayonlar ko‘rinmaydi</td><td>Natija bo‘yicha nomlangan jarayonlar va qiymat zanjiri</td></tr>
+    <tr><td>Asosiy qatlamda 15–20 ta jarayon</td><td>Xarita o‘qilmaydi, L0 va L2 aralashib ketadi</td><td>L0 da 4–8 ta asosiy jarayon; qolganlari keyingi darajada</td></tr>
+    <tr><td>Qiymat zanjiri tartibsiz</td><td>Tovar/xizmat mijozga qanday borishi tushunarsiz</td><td>Chapdan o‘ngga: mijoz talabi → mijoz qoniqishi</td></tr>
+    <tr><td>Xavfsizlik jarayonlarini xaritaga kiritmaslik</td><td>Kirish huquqlari, zaxira nusxalash «hech kimniki» bo‘lib qoladi</td><td>Yordamchi qatlamda alohida jarayon va egasi bilan</td></tr>
+    <tr><td>Ustuvorlikni «kim baland gapirsa» shunga qarab tanlash</td><td>Resurs kam foydali jarayonga ketadi</td><td>Mezonli ball (muhimlik × nosozlik × imkoniyat)</td></tr>
+    <tr><td>Jarayon egasini ko‘rsatmaslik</td><td>Takomillashtirish uchun javobgar yo‘q</td><td>Har bir jarayon uchun aniq lavozim</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: qiymat zanjirini avtomatik yig‘ish</h3>
+    <p>Reyestrdagi har bir jarayonning kirishi va chiqishi bor. Asosiy jarayonlar zanjiri <b>«mijoz ehtiyoji»</b> kirishidan boshlanadi; keyingi jarayon — kirishi oldingisining chiqishiga teng bo‘lgan jarayon. Kiritish: birinchi qatorda <code>n</code>, keyin <code>nom|kirish|chiqish</code> qatorlari (tartibsiz). Chiqarish:</p>
+    <ol class="num-list">
+      <li>zanjir: jarayon nomlari <code> -&gt; </code> bilan;</li>
+      <li><code>Bo‘g‘inlar: k</code>;</li>
+      <li><code>Zanjirdan tashqari: …</code> — zanjirga kirmagan jarayonlar kiritilgan tartibda, vergul va bo‘sh joy bilan; bunday jarayon bo‘lmasa — <code>Zanjirdan tashqari: yo‘q</code>.</li>
+    </ol>
+    <p>Har bir kirish faqat bitta jarayonga tegishli deb hisoblang. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Qiymat zanjiri yig‘uvchisi" data-stdin="6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+jarayonlar = []
+for _ in range(n):
+    nom, kirish, chiqish = input().split("|")
+    jarayonlar.append((nom, kirish, chiqish))
+# zanjirni «mijoz ehtiyoji» dan boshlab yig‘ing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum misoli"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"hammasi zanjirda"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"uzilgan zanjir"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+jarayonlar = []
+for _ in range(n):
+    nom, kirish, chiqish = input().split("|")
+    jarayonlar.append((nom, kirish, chiqish))
+kirish_boyicha = {k: (nom, ch) for nom, k, ch in jarayonlar}
+zanjir = []
+joriy = "mijoz ehtiyoji"
+while joriy in kirish_boyicha:
+    nom, ch = kirish_boyicha[joriy]
+    if nom in zanjir:
+        break
+    zanjir.append(nom)
+    joriy = ch
+print(" -> ".join(zanjir))
+print("Bo‘g‘inlar:", len(zanjir))
+tashqari = [nom for nom, k, ch in jarayonlar if nom not in zanjir]
+print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Jarayonlar xaritasining o‘rta qatlamida nima joylashadi?","o":["Asosiy jarayonlar — qiymat zanjiri","Yordamchi jarayonlar","Boshqaruv jarayonlari","Tashkiliy tuzilma"],"a":0,"e":"Yuqorida — boshqaruv, o‘rtada — asosiy, pastda — yordamchi."},
+   {"q":"Jarayonni aniqlash bosqichining ikki qismi:","o":["Belgilash va baholash","Modellashtirish va simulyatsiya","Joriy etish va monitoring","Intervyu va kuzatish"],"a":0,"e":"Designation (sanash) va evaluation (ustuvorlashtirish)."},
+   {"q":"Muhimlik 4, nosozlik 5, amalga oshirish 2. Ustuvorlik balli?","o":["40","11","20","100"],"a":0,"e":"4 × 5 × 2 = 40."},
+   {"q":"Qaysi nom jarayon uchun to‘g‘ri?","o":["Yetkazib beruvchiga to‘lovni amalga oshirish","Buxgalteriya","Moliya bo‘limi ishi","To‘lovlar"],"a":0,"e":"Obyekt + harakat, natija bo‘yicha."},
+   {"q":"L0 jarayonlar xaritasida asosiy jarayonlar soni odatda qancha bo‘ladi?","o":["4–8 ta","1 ta","30–50 ta","100 dan ortiq"],"a":0,"e":"Yuqori daraja — kam va yirik jarayonlar; detallar keyingi darajalarda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Jarayonlar xaritasi (L0) nima va u qanday tuziladi?</summary><p>Tashkilotning yuqori darajali jarayonlari va ular orasidagi bog‘lanishlar sxemasi: yuqorida boshqaruv, o‘rtada asosiy jarayonlar (qiymat zanjiri), pastda yordamchi jarayonlar.</p></details>
+    <details class="qa"><summary>Jarayonlarni aniqlash uchun qanday savollar beriladi?</summary><p>Mijoz nima oladi va buning uchun nima qilinadi; asosiy jarayonlarga qanday resurslar kerak; kim rejalashtiradi va nazorat qiladi; jarayon qaysi hodisa bilan boshlanib, qaysi natija bilan tugaydi.</p></details>
+    <details class="qa"><summary>Jarayon va bo‘lim o‘rtasidagi farq nimada?</summary><p>Bo‘lim — tashkiliy birlik; jarayon — natijaga olib keluvchi faoliyatlar zanjiri, u bir nechta bo‘lim orqali o‘tishi mumkin.</p></details>
+    <details class="qa"><summary>Jarayonlar reyestrida qanday ustunlar bo‘lishi kerak?</summary><p>Nomi, turi, darajasi, egasi, kirish/chiqish, ishlanadigan ma’lumotlar (shaxsiy ma’lumot belgisi), avtomatlashtirish darajasi.</p></details>
+    <details class="qa"><summary>Ustuvorlik qanday mezonlar bo‘yicha belgilanadi?</summary><p>Strategik muhimlik, nosozlik darajasi va amalga oshirish imkoniyati; ko‘pincha ular ko‘paytmasi yoki vaznli yig‘indisi olinadi.</p></details>
+    <details class="qa"><summary>Nega axborot xavfsizligi jarayonlari ham xaritaga kiritiladi?</summary><p>Ularning egasi, resursi va KPI aniq bo‘lishi uchun; aks holda kirish huquqlari, zaxira nusxalash kabi ishlar hech kimning javobgarligida bo‘lmaydi.</p></details>
+    <details class="qa"><summary>draw.io’da jarayonlar xaritasini chizish qadamlarini ayting.</summary><p>Yangi diagramma → uch qatlam konteyner → «Step» strelka-o‘qlar bilan qiymat zanjiri → yordamchi va boshqaruv bloklari → xavfsizlik uchun kritik jarayonlarni belgilash → PNG va .drawio eksport.</p></details>
+    <details class="qa"><summary>Jarayon chegaralarini noto‘g‘ri belgilash qanday oqibatlarga olib keladi?</summary><p>Tahlil jarayonning faqat bir qismini qamraydi, haqiqiy muammo chegaradan tashqarida qoladi, KPI noto‘g‘ri o‘lchanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxonaning biznes jarayonlarini tahlil qilish va BPMN asosida modellashtirish loyihalash»</b> (12 soat). Ushbu laboratoriya natijasini loyihangizning birinchi bobi sifatida rasmiylashtiring: variantingizdagi korxona uchun jarayonlar reyestri (kamida 12 ta), draw.io’dagi L0 xarita, ustuvorlik matritsasi va tanlangan jarayonning SIPOC jadvali.</p>
+  <div class="w-variant" data-title="Individual topshiriq: korxona"><script type="application/json">
+  ["Farmatsevtika distribyutori (dorixonalarga yetkazish)","Avtosalon va servis markazi","Xususiy maktab (o‘quvchilarni qabul qilish va o‘qitish)","Mobil operator (abonentlarga xizmat)","To‘qimachilik fabrikasi (paxtadan mato)","Sug‘urta kompaniyasi (OSAGO polisi va to‘lovlar)","Fitnes klublar tarmog‘i","IT autsorsing kompaniyasi (dasturiy loyiha bajarish)","Restoranlar tarmog‘i va ovqat yetkazish","Turistik agentlik (tur sotish va mehmonxona bron)","Qurilish kompaniyasi (turar joy qurish va sotish)","Elektron to‘lov tizimi (hamyon va P2P o‘tkazmalar)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Reyestr to‘liq: 12+ jarayon, to‘g‘ri nomlangan, egasi va turi ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>L0 xaritasi: uch qatlam, qiymat zanjiri to‘g‘ri tartibda</td><td>1</td></tr>
+    <tr><td>Ustuvorlik matritsasi va asoslangan tanlov</td><td>1</td></tr>
+    <tr><td>SIPOC jadvali va jarayon chegaralari</td><td>1</td></tr>
+    <tr><td>Xavfsizlik uchun kritik jarayonlar belgilangan va izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Mijozdan boshlang</b>Asosiy jarayonlar — mijoz oladigan qiymat ortidagi faoliyat.</div>
+    <div><b>Uch qatlam</b>Boshqaruv, asosiy (qiymat zanjiri), yordamchi.</div>
+    <div><b>Nomlash</b>Bo‘lim emas, natija: «obyekt + harakat».</div>
+    <div><b>Reyestr</b>Nomi, turi, egasi, ma’lumotlar, avtomatlashtirish darajasi.</div>
+    <div><b>Chegara</b>Boshlovchi hodisa va natijalar (ijobiy hamda salbiy).</div>
+    <div><b>Ustuvorlik</b>Muhimlik × nosozlik × amalga oshirish imkoniyati.</div>
+    <div><b>Xavfsizlik</b>Kritik jarayonlar xaritada belgilanadi, xavfsizlik — o‘z egasi bor jarayon.</div>
+  </div>
+</section>

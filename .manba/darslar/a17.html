@@ -1,0 +1,675 @@
+<!--meta
+{
+  "lead": "Bugun bitta katta ilova o‘rniga beshta kichik xizmatdan iborat do‘kon quramiz: buyurtma, to‘lov, ombor, yetkazish va bildirishnoma. Ular bir-biriga to‘g‘ridan-to‘g‘ri emas, xabar brokeri (RabbitMQ) orqali hodisalar bilan «gaplashadi». Docker Compose bilan hammasini bitta buyruqda ko‘tarasiz, broker simulyatorida xizmatlarni «o‘chirib», takroriy va «zaharli» xabarlar yuborib, saga kompensatsiyalarini kuzatasiz, so‘ng marshrutlash, idempotent iste’molchi, circuit breaker va saga mantiqini Python’da dasturlaysiz.",
+  "goals": [
+    "biznes jarayonini chegaralangan kontekstlar bo‘yicha mikroxizmatlarga ajrata olasiz va har birining ma’lumotlar egaligini belgilay olasiz",
+    "Dockerfile va docker-compose.yml yozib, xizmatlar, broker va API gateway’ni bitta muhitda ishga tushira olasiz",
+    "topic exchange, navbat, bog‘lash (binding), ack/nack va DLQ tushunchalarini amalda qo‘llay olasiz",
+    "xoreografiya asosidagi saga va kompensatsiya amallarini loyihalab, dasturlay olasiz",
+    "idempotent iste’molchi, circuit breaker va health-check mexanizmlarini amalga oshira olasiz",
+    "mikroxizmatlar tizimining nosozliklarga chidamliligini sinab, natijani tahlil qila olasiz"
+  ],
+  "z": "Kichik xizmatlar, katta jarayon",
+  "pyto": "Mikroxizmatlarda eng muhim savol «qanday bo‘lish kerak?» emas, <b>«xizmat yiqilsa nima bo‘ladi?»</b>. Har bir xizmat uchun shu savolga javob yozmaguningizcha, arxitektura tayyor emas."
+}
+-->
+<div class="hook"><b class="q">To‘lov xizmati 3 daqiqaga o‘chib qoldi. Shu vaqtda berilgan 800 ta buyurtma qayerda?</b><p>Monolitda ular yo‘qoladi yoki mijozlar xato sahifasini ko‘radi. To‘g‘ri qurilgan mikroxizmatlar tizimida esa buyurtmalar qabul qilinadi, «BuyurtmaYaratildi» hodisalari brokerning navbatida xavfsiz kutib turadi va to‘lov xizmati qayta ishga tushishi bilan ularni birma-bir qayta ishlaydi. Mijoz faqat «to‘lov tasdiqlanmoqda» degan yozuvni biroz uzoqroq ko‘radi. Bugun aynan shunday tizimni yig‘amiz va sinaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Konteyner (Docker)","d":"Dastur va uning bog‘liqliklarini izolyatsiyalangan, har joyda bir xil ishlaydigan paketga joylash. Har bir mikroxizmat — alohida konteyner."},
+   {"t":"Docker Compose","d":"Bir nechta konteynerdan iborat tizimni bitta <code>docker-compose.yml</code> faylida tavsiflab, <code>docker compose up</code> bilan ishga tushirish vositasi."},
+   {"t":"Topic exchange","d":"RabbitMQ’da xabarni marshrut kaliti (<code>order.created</code>) va shablonlar (<code>order.*</code>, <code>#.failed</code>) bo‘yicha navbatlarga tarqatuvchi tugun."},
+   {"t":"Navbat va bog‘lash (queue, binding)","d":"Navbat — iste’molchi uchun xabarlar «qutisi». Bog‘lash — «qaysi kalitli xabarlar shu navbatga tushsin» qoidasi."},
+   {"t":"Ack / nack","d":"Iste’molchining brokerga «xabar muvaffaqiyatli qayta ishlandi» (ack) yoki «qayta ishlay olmadim» (nack) degan tasdig‘i. Ack bo‘lmasa, xabar yo‘qolmaydi."},
+   {"t":"Dead Letter Queue (DLQ)","d":"Bir necha urinishdan keyin ham qayta ishlanmagan («zaharli») xabarlar yig‘iladigan navbat. Ularni inson yoki alohida jarayon tahlil qiladi."},
+   {"t":"Idempotent iste’molchi","d":"Bir xil xabarni (bir xil message_id) ikki marta olganda ham natija bir marta qo‘llanadigan iste’molchi. «Kamida bir marta» yetkazishda majburiy."},
+   {"t":"Circuit breaker","d":"Ketma-ket xato berayotgan xizmatga chaqiruvlarni vaqtincha to‘xtatuvchi «avtomat»: CLOSED → OPEN → HALF_OPEN → CLOSED."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Internet-do‘kon buyurtma jarayonini mikroxizmatlar asosida tashkil etish: jarayonni xizmatlarga ajratish, ularni Docker Compose bilan joylashtirish, xabar brokeri orqali hodisaga asoslangan aloqani va saga kompensatsiyalarini amalga oshirish, idempotentlik, circuit breaker va health-check yordamida tizimning nosozliklarga chidamliligini ta’minlash va sinash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (kamida 8 GB RAM); Docker Desktop (Docker Engine + Compose v2); VS Code; Python 3.10+ (<code>flask</code>, <code>pika</code>, <code>gunicorn</code>); RabbitMQ (<code>rabbitmq:3-management</code> obrazi); Postman yoki <code>curl</code>; brauzer (RabbitMQ boshqaruv paneli uchun); ushbu sahifadagi simulyator va muharrirlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi xizmatlar xaritasini o‘rganing; o‘z variantingiz uchun shunday jadval tuzing.</li>
+    <li>Namunaviy topshiriq bo‘yicha loyiha papkasini, Dockerfile, <code>docker-compose.yml</code> va gateway konfiguratsiyasini tayyorlang; <code>docker compose up -d --build</code> bilan ishga tushiring.</li>
+    <li>Broker simulyatorida 5 ta tajribani bajaring: muvaffaqiyatli buyurtma, uch xil xato (kompensatsiya), xizmatni o‘chirish, takroriy yetkazish, zaharli xabar.</li>
+    <li>Haqiqiy tizimda: <code>docker compose stop payment</code> → buyurtmalar berish → <code>start</code> → navbat bo‘shashini RabbitMQ panelida kuzating.</li>
+    <li>9 ta mustaqil topshiriq va Boss level’ni bajaring.</li>
+    <li>Hisobot tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, xizmatlar xaritasi (xizmat, mas’uliyat, ma’lumotlar, API, hodisalar) va arxitektura sxemasi</li>
+    <li data-pts="1">Dockerfile, <code>docker-compose.yml</code>, gateway konfiguratsiyasi; <code>docker compose ps</code> natijasining ekran rasmi</li>
+    <li data-pts="1">Simulyator tajribalari jadvali: 5 ssenariy, hodisalar ketma-ketligi va yakuniy holatlar</li>
+    <li data-pts="1">Nosozlik sinovi: xizmat to‘xtatilgandagi navbat holati (RabbitMQ paneli ekran rasmi) va tiklanish</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss level kodi; xulosa: monolitga nisbatan nima yutildi va nima evaziga</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Xizmatlar chegarasi texnik qatlamlar bo‘yicha emas, <b>biznes imkoniyatlari</b> bo‘yicha o‘tkaziladi. Har bir xizmat o‘z ma’lumotlariga ega va boshqalar unga faqat API yoki hodisalar orqali murojaat qiladi.</p>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Internet-do‘kon xizmatlari xaritasi</div>
+  <table><thead><tr><th>Xizmat</th><th>Mas’uliyati</th><th>O‘z ma’lumotlari</th><th>Chiqaradi (publish)</th><th>Tinglaydi (consume)</th></tr></thead><tbody>
+    <tr><td><b>Buyurtma</b> (order)</td><td>Buyurtma yaratish, umumiy holat</td><td>orders, order_items</td><td><code>order.created</code>, <code>order.confirmed</code>, <code>order.cancelled</code></td><td><code>payment.failed</code>, <code>payment.refunded</code>, <code>delivery.scheduled</code></td></tr>
+    <tr><td><b>To‘lov</b> (payment)</td><td>Pul yechish va qaytarish (to‘lov tizimi API’si orqali)</td><td>payments, refunds</td><td><code>payment.succeeded</code>, <code>payment.failed</code>, <code>payment.refunded</code></td><td><code>order.created</code>, <code>stock.failed</code>, <code>delivery.failed</code></td></tr>
+    <tr><td><b>Ombor</b> (inventory)</td><td>Qoldiq, band qilish, bo‘shatish</td><td>stock, reservations</td><td><code>stock.reserved</code>, <code>stock.failed</code>, <code>stock.released</code></td><td><code>payment.succeeded</code>, <code>delivery.failed</code></td></tr>
+    <tr><td><b>Yetkazish</b> (delivery)</td><td>Kuryer tayinlash, marshrut</td><td>shipments, couriers</td><td><code>delivery.scheduled</code>, <code>delivery.failed</code></td><td><code>stock.reserved</code></td></tr>
+    <tr><td><b>Bildirishnoma</b> (notification)</td><td>SMS, e-mail, push</td><td>templates, sent_log</td><td>—</td><td><code>order.*</code></td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 700 210" role="img" aria-label="Saga xoreografiyasi: hodisalar zanjiri va kompensatsiya" style="width:100%;height:auto">
+      <style>
+        .a17s text{font-family:var(--f-body);fill:var(--text);font-size:12px}
+        .a17s .bx{fill:rgba(var(--accent-rgb),.12);stroke:var(--accent);stroke-width:2}
+        .a17s .ln{stroke:var(--ok);stroke-width:1.8;fill:none}
+        .a17s .cp{stroke:var(--bad);stroke-width:1.8;fill:none;stroke-dasharray:6 4}
+        .a17s .mu{fill:var(--muted);font-size:11px}
+      </style>
+      <defs><marker id="a17-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-2)"/></marker></defs>
+      <g class="a17s">
+        <rect class="bx" x="10" y="70" width="110" height="50" rx="10"/><text x="65" y="100" text-anchor="middle">Buyurtma</text>
+        <rect class="bx" x="190" y="70" width="110" height="50" rx="10"/><text x="245" y="100" text-anchor="middle">To‘lov</text>
+        <rect class="bx" x="370" y="70" width="110" height="50" rx="10"/><text x="425" y="100" text-anchor="middle">Ombor</text>
+        <rect class="bx" x="550" y="70" width="110" height="50" rx="10"/><text x="605" y="100" text-anchor="middle">Yetkazish</text>
+        <path class="ln" d="M120,85H190" marker-end="url(#a17-ar)"/><text x="155" y="62" text-anchor="middle" class="mu">order.created</text>
+        <path class="ln" d="M300,85H370" marker-end="url(#a17-ar)"/><text x="335" y="62" text-anchor="middle" class="mu">payment.succeeded</text>
+        <path class="ln" d="M480,85H550" marker-end="url(#a17-ar)"/><text x="515" y="62" text-anchor="middle" class="mu">stock.reserved</text>
+        <path class="ln" d="M605,70 C605,10 65,10 65,70" marker-end="url(#a17-ar)"/><text x="335" y="24" text-anchor="middle" class="mu">delivery.scheduled → order.confirmed</text>
+        <path class="cp" d="M425,120 C425,170 245,170 245,120" marker-end="url(#a17-ar)"/><text x="335" y="178" text-anchor="middle" style="fill:var(--bad)">stock.failed → pulni qaytarish (refund)</text>
+        <path class="cp" d="M245,120 C245,200 65,200 65,120" marker-end="url(#a17-ar)"/><text x="155" y="203" text-anchor="middle" style="fill:var(--bad)">payment.refunded → order.cancelled</text>
+      </g>
+    </svg>
+    <figcaption><b>17.1-rasm.</b> Xoreografiya: markaziy boshqaruvchi yo‘q, har bir xizmat hodisaga reaksiya qilib, yangi hodisa e’lon qiladi. Yashil — oldinga yo‘l, qizil punktir — kompensatsiya zanjiri.</figcaption>
+  </figure>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"To‘lov xizmati ombor qoldig‘ini bilish uchun ombor bazasiga SQL so‘rov yuborishi mumkin.","a":false,"e":"Har bir xizmatning bazasi — faqat o‘ziniki. Kerakli ma’lumot API yoki hodisa orqali olinadi."},
+   {"s":"Broker «kamida bir marta» yetkazganda bir xabar iste’molchiga ikki marta kelishi mumkin.","a":true,"e":"Masalan, iste’molchi ack yuborishga ulgurmay yiqilsa. Shuning uchun iste’molchi idempotent bo‘lishi kerak."},
+   {"s":"Xoreografiyada saga jarayonini markaziy orkestrator boshqaradi.","a":false,"e":"Bu orkestratsiya. Xoreografiyada xizmatlar faqat hodisalarga mustaqil reaksiya qiladi."},
+   {"s":"<code>order.*</code> shabloni <code>order.created</code> ga mos, lekin <code>order.created.v2</code> ga mos emas.","a":true,"e":"<code>*</code> aynan bitta so‘zni, <code>#</code> esa nol yoki ko‘p so‘zni almashtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mikroxizmatlar asosida jarayon" data-sub="17.1-mavzu">
+  <h2>Mikroxizmatlar asosida biznes jarayonlarini tashkil etish</h2>
+  <p class="lead-p">Namunaviy loyiha — «Bozor24» internet-do‘koni. Beshta xizmat, RabbitMQ va Nginx gateway bitta Compose faylida. Avval infratuzilma, keyin hodisalar, oxirida nosozlik sinovlari.</p>
+
+  <h3>Namunaviy topshiriq. «Bozor24» mikroxizmatlari</h3>
+  <ol class="steps">
+    <li><div class="st-title">Loyiha tuzilmasi</div><p>Har bir xizmat — alohida papka, alohida <code>Dockerfile</code> va alohida ma’lumotlar hajmi (volume). Maxfiy qiymatlar <code>.env</code> faylida (u <code>.gitignore</code> ga qo‘shiladi).</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>loyiha daraxti</span></div><pre>bozor24/
+├── docker-compose.yml
+├── .env                  <span class="tc"># MQ_USER=..., MQ_PASS=...  (git’ga yuklanmaydi!)</span>
+├── gateway/nginx.conf
+├── order/        app.py  Dockerfile  requirements.txt
+├── payment/      app.py  worker.py  Dockerfile  requirements.txt
+├── inventory/    app.py  worker.py  Dockerfile  requirements.txt
+├── delivery/     worker.py  Dockerfile  requirements.txt
+└── notification/ worker.py  Dockerfile  requirements.txt</pre></div></li>
+    <li><div class="st-title">Xizmat obrazi (Dockerfile)</div><p>Barcha Python xizmatlari uchun bir xil shablon. Konteyner <b>root bo‘lmagan</b> foydalanuvchi nomidan ishlaydi — konteynerdan «qochish» xavfini kamaytiradi.</p>
+    <pre class="code"><span class="code-cap">order/Dockerfile</span><span class="tk">FROM</span> python:3.12-slim
+<span class="tk">WORKDIR</span> /app
+<span class="tk">COPY</span> requirements.txt .
+<span class="tk">RUN</span> pip install --no-cache-dir -r requirements.txt     <span class="tc"># flask, gunicorn, pika</span>
+<span class="tk">COPY</span> . .
+<span class="tk">RUN</span> useradd --create-home app &amp;&amp; mkdir /data &amp;&amp; chown app /data
+<span class="tk">USER</span> app
+<span class="tk">EXPOSE</span> 5000
+<span class="tk">CMD</span> [<span class="ts">"gunicorn"</span>, <span class="ts">"-b"</span>, <span class="ts">"0.0.0.0:5000"</span>, <span class="ts">"app:app"</span>]</pre></li>
+    <li><div class="st-title">Compose: xizmatlar, broker, gateway</div><p>Faqat gateway (8080) tashqariga ochiladi; xizmatlar bir-birini ichki tarmoqda nomi bo‘yicha topadi (<code>http://order:5000</code>, <code>rabbitmq:5672</code>). Xizmatlar broker «sog‘lom» bo‘lgachgina ishga tushadi.</p>
+    <pre class="code"><span class="code-cap">docker-compose.yml (qisqartirilgan)</span><span class="tk">services:</span>
+  <span class="tb">gateway:</span>
+    image: nginx:1.27-alpine
+    ports: [<span class="ts">"8080:80"</span>]
+    volumes: [<span class="ts">"./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro"</span>]
+    depends_on: [order, payment, inventory]
+  <span class="tb">rabbitmq:</span>
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${MQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASS}
+    ports: [<span class="ts">"127.0.0.1:15672:15672"</span>]      <span class="tc"># boshqaruv paneli — faqat lokal</span>
+    healthcheck:
+      test: [<span class="ts">"CMD"</span>, <span class="ts">"rabbitmq-diagnostics"</span>, <span class="ts">"-q"</span>, <span class="ts">"ping"</span>]
+      interval: 10s
+      retries: 5
+  <span class="tb">order:</span>
+    build: ./order
+    environment:
+      MQ_URL: amqp://${MQ_USER}:${MQ_PASS}@rabbitmq:5672/
+      DB_PATH: /data/order.db
+    volumes: [<span class="ts">"order-data:/data"</span>]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+  <span class="tb">payment:</span>
+    build: ./payment
+    environment:
+      MQ_URL: amqp://${MQ_USER}:${MQ_PASS}@rabbitmq:5672/
+      DB_PATH: /data/payment.db
+    volumes: [<span class="ts">"payment-data:/data"</span>]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+  <span class="tc"># inventory, delivery, notification — xuddi shunday</span>
+<span class="tk">volumes:</span>
+  order-data:
+  payment-data:</pre>
+    <pre class="code"><span class="code-cap">gateway/nginx.conf</span>limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;   <span class="tc"># IP bo‘yicha chastota cheklovi</span>
+server {
+    listen 80;
+    location /api/orders/   { limit_req zone=api burst=20 nodelay; proxy_pass http://order:5000; }
+    location /api/payments/ { limit_req zone=api burst=20 nodelay; proxy_pass http://payment:5000; }
+    location /api/stock/    { limit_req zone=api burst=20 nodelay; proxy_pass http://inventory:5000; }
+}</pre></li>
+    <li><div class="st-title">Hodisani e’lon qilish (publisher)</div><p>Buyurtma xizmati buyurtmani bazaga yozgach, <code>order.created</code> hodisasini topic exchange’ga yuboradi. <code>delivery_mode=2</code> — xabar diskka yoziladi (broker qayta ishga tushsa ham yo‘qolmaydi), <code>message_id</code> — idempotentlik uchun.</p>
+    <pre class="code"><span class="code-cap">order/hodisa.py</span><span class="tk">import</span> json, os, uuid, pika
+
+<span class="tk">def</span> <span class="tb">hodisa_yubor</span>(kalit, malumot):
+    ulanish = pika.BlockingConnection(pika.URLParameters(os.environ[<span class="ts">"MQ_URL"</span>]))
+    kanal = ulanish.channel()
+    kanal.exchange_declare(exchange=<span class="ts">"dokon"</span>, exchange_type=<span class="ts">"topic"</span>, durable=<span class="tk">True</span>)
+    kanal.basic_publish(
+        exchange=<span class="ts">"dokon"</span>, routing_key=kalit, body=json.dumps(malumot),
+        properties=pika.BasicProperties(content_type=<span class="ts">"application/json"</span>,
+                                        delivery_mode=<span class="tn">2</span>, message_id=<span class="tb">str</span>(uuid.uuid4())))
+    ulanish.close()
+
+<span class="tc"># app.py ichida: buyurtma saqlangandan keyin</span>
+<span class="tc"># hodisa_yubor("order.created", {"order_id": oid, "summa": jami})</span></pre>
+    <div class="callout info"><span class="ct">Outbox naqshi</span><p>Agar buyurtma bazaga yozilib, hodisa yuborilishidan oldin xizmat yiqilsa — hodisa yo‘qoladi. Ishlab chiqarish tizimlarida hodisa avval o‘sha tranzaksiyada <code>outbox</code> jadvaliga yoziladi, alohida jarayon esa uni brokerga yuboradi. Laboratoriyada soddalik uchun to‘g‘ridan-to‘g‘ri yuboramiz.</p></div></li>
+    <li><div class="st-title">Hodisani qabul qilish (consumer)</div><p>To‘lov xizmatining ishchisi (worker) o‘z navbatini <code>order.created</code> kalitiga bog‘laydi. Muvaffaqiyatda — <b>ack</b>, qayta ishlab bo‘lmaganda — <b>nack</b> (<code>requeue=False</code>) va xabar dead-letter exchange orqali DLQ ga tushadi. Takroriy xabar <code>message_id</code> bo‘yicha aniqlanadi.</p>
+    <pre class="code"><span class="code-cap">payment/worker.py</span><span class="tk">def</span> <span class="tb">ishlov</span>(kanal, method, props, body):
+    <span class="tk">if</span> korilganmi(props.message_id):                 <span class="tc"># idempotent iste’molchi</span>
+        kanal.basic_ack(delivery_tag=method.delivery_tag)
+        <span class="tk">return</span>
+    <span class="tk">try</span>:
+        d = json.loads(body)
+        ok = tolov_yech(d[<span class="ts">"order_id"</span>], d[<span class="ts">"summa"</span>])    <span class="tc"># to‘lov tizimi API’si (timeout bilan)</span>
+        belgilab_qoy(props.message_id)
+        hodisa_yubor(<span class="ts">"payment.succeeded"</span> <span class="tk">if</span> ok <span class="tk">else</span> <span class="ts">"payment.failed"</span>, d)
+        kanal.basic_ack(delivery_tag=method.delivery_tag)
+    <span class="tk">except</span> Exception:
+        kanal.basic_nack(delivery_tag=method.delivery_tag, requeue=<span class="tk">False</span>)   <span class="tc"># → DLQ</span>
+
+kanal.queue_declare(queue=<span class="ts">"tolov.buyurtmalar"</span>, durable=<span class="tk">True</span>,
+                    arguments={<span class="ts">"x-dead-letter-exchange"</span>: <span class="ts">"dokon.dlx"</span>})
+kanal.queue_bind(queue=<span class="ts">"tolov.buyurtmalar"</span>, exchange=<span class="ts">"dokon"</span>, routing_key=<span class="ts">"order.created"</span>)
+kanal.basic_qos(prefetch_count=<span class="tn">10</span>)
+kanal.basic_consume(queue=<span class="ts">"tolov.buyurtmalar"</span>, on_message_callback=ishlov)
+kanal.start_consuming()</pre></li>
+    <li><div class="st-title">Ishga tushirish va nosozlik sinovi</div>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>terminal — Docker Compose</span></div><pre>C:\bozor24&gt; docker compose up -d --build
+C:\bozor24&gt; docker compose ps                  <span class="tc"># barcha xizmatlar «running», rabbitmq «healthy»</span>
+C:\bozor24&gt; docker compose logs -f payment     <span class="tc"># to‘lov ishchisi jurnali</span>
+C:\bozor24&gt; docker compose stop payment        <span class="tc"># to‘lov xizmatini «yiqitamiz»</span>
+C:\bozor24&gt; curl -X POST http://localhost:8080/api/orders/ -H "Content-Type: application/json" -d "{\"mijoz\":\"Aziza\",\"taomlar\":[{\"id\":1,\"soni\":2}]}"
+<span class="tc"># → 201: buyurtma qabul qilindi; RabbitMQ panelida (http://localhost:15672) tolov.buyurtmalar navbatida xabarlar ko‘payadi</span>
+C:\bozor24&gt; docker compose start payment       <span class="tc"># navbat bo‘shaydi, buyurtmalar davom etadi</span>
+C:\bozor24&gt; docker compose down                <span class="tc"># to‘xtatish (hajmlar saqlanadi; -v bilan o‘chadi)</span></pre></div></li>
+  </ol>
+
+  <h3>Simulyator: xabar brokeri va saga xoreografiyasi</h3>
+  <p>Beshta xizmat, har birining o‘z navbati. Buyurtma yarating va hodisalar navbatlar bo‘ylab qanday «oqishini» kuzating. Tajribalar: <b>(1)</b> xatosiz buyurtma; <b>(2)</b> to‘lov, ombor yoki yetkazishda xato — kompensatsiya zanjiri; <b>(3)</b> «ishlayapti» belgisini olib, xizmatni o‘chiring — xabarlar navbatda to‘planadi, yoqing — qayta ishlanadi; <b>(4)</b> «Takroriy yetkazish» rejimi — idempotent iste’molchi dublikatlarni tashlab yuboradi; <b>(5)</b> «Zaharli xabar» — 3 urinishdan keyin DLQ ga tushadi.</p>
+  <div class="card" id="a17-mq">
+    <style>
+      #a17-mq .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:.86rem}
+      #a17-mq select{font:600 .84rem var(--f-body);background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:7px;padding:4px 6px}
+      #a17-mq .sv{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px;overflow-x:auto}
+      #a17-mq .col{border:2px solid var(--accent);border-radius:12px;padding:7px;background:var(--surface-2);min-height:150px;transition:border-color .2s,opacity .2s}
+      #a17-mq .col.off{border-color:var(--bad);opacity:.75}
+      #a17-mq .col h5{margin:0;font:700 .86rem var(--f-display)}
+      #a17-mq .col label{font-size:.72rem;color:var(--text-2);display:block;margin:2px 0 6px}
+      #a17-mq .chip{display:block;font:.68rem var(--f-mono);background:var(--surface);border:1px solid var(--line-2);border-left:3px solid var(--accent-2);border-radius:6px;padding:2px 5px;margin:3px 0;word-break:break-all}
+      #a17-mq .chip.dup{border-left-color:var(--info)} #a17-mq .chip.psn{border-left-color:var(--bad)}
+      #a17-mq .cnt{font:.7rem var(--f-mono);color:var(--muted);margin-top:4px}
+      #a17-mq table{width:100%;border-collapse:collapse;font:.78rem var(--f-mono);margin-top:10px}
+      #a17-mq th,#a17-mq td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left}
+      #a17-mq th{color:var(--text-2)}
+      #a17-mq td.ok{color:var(--ok)} #a17-mq td.no{color:var(--bad)} #a17-mq td.wt{color:var(--warn)}
+      #a17-mq .dlq{margin-top:8px;font-size:.84rem;color:var(--bad)}
+      #a17-mq .lg{margin-top:8px;max-height:210px;overflow:auto;background:var(--code-bg);color:#D6E2F0;border-radius:10px;padding:8px 10px;font:.74rem/1.5 var(--f-mono)}
+      #a17-mq .lg .pb{color:#93C5FD} #a17-mq .lg .ok{color:#34D399} #a17-mq .lg .er{color:#FB7185} #a17-mq .lg .dp{color:#FBBF24} #a17-mq .lg .nt{color:#C4B5FD}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: RabbitMQ simulyatori — exchange «dokon» (topic)</h4>
+    <div class="ctl">
+      <label>Bu buyurtmada xato: <select class="fl"><option value="none">yo‘q</option><option value="pay">to‘lov rad etiladi</option><option value="inv">omborda qolmagan</option><option value="del">kuryer topilmadi</option></select></label>
+      <button class="btn sm primary nw" type="button">+ Yangi buyurtma</button>
+      <button class="btn sm ps" type="button">Zaharli xabar</button>
+      <label><input type="checkbox" class="dup"> Takroriy yetkazish (at-least-once)</label>
+      <button class="btn sm rs" type="button">Qaytadan</button>
+    </div>
+    <div class="sv"></div>
+    <table><thead><tr><th>Buyurtma</th><th>Holat</th><th>To‘lov</th><th>Ombor</th><th>Yetkazish</th></tr></thead><tbody class="ob"></tbody></table>
+    <div class="dlq"></div>
+    <div class="lg" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-mq'); if(!w) return;
+    var Q=function(s){return w.querySelector(s);};
+    var SV=[["order","Buyurtma"],["pay","To‘lov"],["inv","Ombor"],["del","Yetkazish"],["ntf","Bildirishnoma"]], NOM={};
+    SV.forEach(function(s){NOM[s[0]]=s[1];});
+    var BIND=[["pay","order.created"],["pay","stock.failed"],["pay","delivery.failed"],["inv","payment.succeeded"],["inv","delivery.failed"],["del","stock.reserved"],["order","payment.failed"],["order","payment.refunded"],["order","delivery.scheduled"],["ntf","order.*"]];
+    var st, tm;
+    function mos(p,k){ var s=p.split('.'), t=k.split('.'); function f(i,j){ if(i===s.length) return j===t.length; if(s[i]==='#'){ for(var x=j;x<=t.length;x++){ if(f(i+1,x)) return true; } return false; } if(j===t.length) return false; return (s[i]==='*'||s[i]===t[j]) && f(i+1,j+1); } return f(0,0); }
+    function log(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; var l=Q('.lg'); l.appendChild(d); while(l.children.length>120) l.removeChild(l.firstChild); l.scrollTop=l.scrollHeight; }
+    function publish(key,oid,psn){ var m={id:'m'+(++st.mid),key:key,oid:oid,tries:0,psn:!!psn}, dup=Q('.dup').checked, got=[];
+      BIND.forEach(function(b){ if(mos(b[1],key)){ got.push(NOM[b[0]]); st.q[b[0]].push(JSON.parse(JSON.stringify(m))); if(dup){ var c=JSON.parse(JSON.stringify(m)); c.dup=true; st.q[b[0]].push(c); } } });
+      log('PUBLISH '+key+' #'+oid+' ['+m.id+'] → '+(got.length?got.join(', '):'obunachi yo‘q'),'pb'); }
+    function handle(s,m){
+      if(st.seen[s][m.id]){ log(NOM[s]+': '+m.id+' takroriy — e’tiborsiz qoldirildi (idempotent), ack','dp'); return; }
+      if(m.psn && s==='pay') throw new Error('tanani JSON sifatida o‘qib bo‘lmadi');
+      var o=st.o[m.oid]; st.seen[s][m.id]=true; st.n[s]++;
+      if(s==='pay'){ if(m.key==='order.created'){ if(o.f==='pay'){ o.p='rad etildi'; publish('payment.failed',m.oid);} else { o.p='yechildi'; publish('payment.succeeded',m.oid);} } else { o.p='qaytarildi (refund)'; publish('payment.refunded',m.oid);} }
+      else if(s==='inv'){ if(m.key==='payment.succeeded'){ if(o.f==='inv'){ o.i='qoldiq yo‘q'; publish('stock.failed',m.oid);} else { o.i='band qilindi'; publish('stock.reserved',m.oid);} } else { o.i='bo‘shatildi'; publish('stock.released',m.oid);} }
+      else if(s==='del'){ if(o.f==='del'){ o.d='kuryer yo‘q'; publish('delivery.failed',m.oid);} else { o.d='rejalashtirildi'; publish('delivery.scheduled',m.oid);} }
+      else if(s==='order'){ if(m.key==='delivery.scheduled'){ o.s='CONFIRMED'; publish('order.confirmed',m.oid);} else { o.s='CANCELLED'; publish('order.cancelled',m.oid);} }
+      else if(s==='ntf'){ log('Bildirishnoma: SMS → mijoz ('+m.key+' #'+m.oid+')','nt'); }
+      if(s!=='ntf') log(NOM[s]+': '+m.key+' #'+m.oid+' qayta ishlandi, ack','ok');
+    }
+    function tick(){ var any=false; SV.forEach(function(sv){ var s=sv[0]; if(!st.on[s]||!st.q[s].length) return; any=true; var m=st.q[s].shift();
+        try{ handle(s,m); } catch(e){ m.tries++; if(m.tries<3){ st.q[s].push(m); log(NOM[s]+': '+m.id+' xato ('+e.message+') → nack, qayta urinish '+m.tries+'/3','er'); } else { st.dlq.push(m); log(NOM[s]+': '+m.id+' 3 urinishdan keyin DLQ ga o‘tkazildi','er'); } } });
+      draw(); }
+    function draw(){
+      var box=Q('.sv'); box.innerHTML='';
+      SV.forEach(function(sv){ var s=sv[0], c=document.createElement('div'); c.className='col'+(st.on[s]?'':' off');
+        var h=document.createElement('h5'); h.textContent=sv[1]; c.appendChild(h);
+        var lb=document.createElement('label'); var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=st.on[s]; cb.dataset.s=s; lb.appendChild(cb); lb.appendChild(document.createTextNode(st.on[s]?' ishlayapti':' to‘xtatilgan')); c.appendChild(lb);
+        st.q[s].slice(0,7).forEach(function(m){ var ch=document.createElement('span'); ch.className='chip'+(m.dup?' dup':'')+(m.psn?' psn':''); ch.textContent=m.key+' #'+m.oid+(m.tries?' ('+m.tries+')':''); c.appendChild(ch); });
+        if(st.q[s].length>7){ var mr=document.createElement('div'); mr.className='cnt'; mr.textContent='… yana '+(st.q[s].length-7); c.appendChild(mr); }
+        var cn=document.createElement('div'); cn.className='cnt'; cn.textContent='navbatda: '+st.q[s].length+' · bajarildi: '+st.n[s]; c.appendChild(cn); box.appendChild(c); });
+      var tb=Q('.ob'); tb.innerHTML='';
+      Object.keys(st.o).forEach(function(k){ var o=st.o[k], tr=document.createElement('tr');
+        [['#'+o.id+(o.f!=='none'?' (xato: '+o.f+')':''),''],[o.s,o.s==='CONFIRMED'?'ok':o.s==='CANCELLED'?'no':'wt'],[o.p,''],[o.i,''],[o.d,'']].forEach(function(x){ var td=document.createElement('td'); td.textContent=x[0]; if(x[1]) td.className=x[1]; tr.appendChild(td); }); tb.appendChild(tr); });
+      Q('.dlq').textContent=st.dlq.length?('DLQ (dead letter queue): '+st.dlq.map(function(m){return m.key+' #'+m.oid+' ['+m.id+']';}).join('; ')+' — operator tahlil qiladi'):'';
+    }
+    function init(){ st={q:{},on:{},seen:{},n:{},o:{},nid:1001,mid:0,dlq:[]}; SV.forEach(function(s){ st.q[s[0]]=[]; st.on[s[0]]=true; st.seen[s[0]]={}; st.n[s[0]]=0; }); Q('.lg').innerHTML=''; log('Exchange «dokon» (topic) va 5 ta navbat e’lon qilindi. Bog‘lashlar: '+BIND.map(function(b){return NOM[b[0]]+' ← '+b[1];}).join('; ')); draw(); }
+    Q('.nw').addEventListener('click',function(){ var id=st.nid++; st.o[id]={id:id,s:'PENDING',f:Q('.fl').value,p:'—',i:'—',d:'—'}; log('POST /api/orders/ → 201 Created #'+id+' (bazaga yozildi)','ok'); publish('order.created',id); draw(); });
+    Q('.ps').addEventListener('click',function(){ var id=st.nid++; st.o[id]={id:id,s:'PENDING',f:'none',p:'—',i:'—',d:'—'}; log('Buzilgan tanali xabar yuborildi #'+id,'er'); publish('order.created',id,true); draw(); });
+    Q('.sv').addEventListener('change',function(e){ var cb=e.target; if(!cb.dataset.s) return; st.on[cb.dataset.s]=cb.checked; log('docker compose '+(cb.checked?'start ':'stop ')+cb.dataset.s+' — '+NOM[cb.dataset.s]+(cb.checked?' qayta ishga tushdi, navbat qayta ishlanadi':' to‘xtatildi, xabarlar navbatda kutadi'),cb.checked?'ok':'er'); draw(); });
+    Q('.rs').addEventListener('click',init);
+    init(); tm=setInterval(tick,900);
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">17.2-jadval. Simulyatorda kuzatilishi kerak bo‘lgan natijalar (hisobotga)</div>
+  <table><thead><tr><th>Tajriba</th><th>Kutilgan hodisalar zanjiri</th><th>Yakuniy holat</th></tr></thead><tbody>
+    <tr><td>Xatosiz</td><td>order.created → payment.succeeded → stock.reserved → delivery.scheduled → order.confirmed</td><td>CONFIRMED</td></tr>
+    <tr><td>To‘lov rad etildi</td><td>order.created → payment.failed → order.cancelled</td><td>CANCELLED, kompensatsiya shart emas</td></tr>
+    <tr><td>Omborda yo‘q</td><td>… payment.succeeded → stock.failed → payment.refunded → order.cancelled</td><td>CANCELLED, pul qaytarildi</td></tr>
+    <tr><td>Kuryer yo‘q</td><td>… stock.reserved → delivery.failed → payment.refunded + stock.released → order.cancelled</td><td>CANCELLED, pul qaytarildi, zaxira bo‘shatildi</td></tr>
+    <tr><td>To‘lov xizmati to‘xtatildi</td><td>order.created to‘lov navbatida kutadi; yoqilgach davom etadi</td><td>Buyurtma yo‘qolmaydi</td></tr>
+    <tr><td>Takroriy yetkazish</td><td>Har xabar 2 marta keladi, ikkinchisi «takroriy — e’tiborsiz»</td><td>Pul bir marta yechiladi</td></tr>
+    <tr><td>Zaharli xabar</td><td>3 marta nack → DLQ</td><td>PENDING, operator aralashuvi kerak</td></tr>
+  </tbody></table></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ack’siz iste’molchi","task":"<p>Iste’molchi xabarni qayta ishlaydi, lekin <code>basic_ack</code> chaqirishni unutgan (avtomatik ack ham o‘chiq). So‘ng iste’molchi qayta ishga tushirildi.</p>","predict":{"q":"Xabar bilan nima bo‘ladi?","o":["Yo‘qoladi","Broker uni qayta yetkazadi (navbatga qaytadi)","DLQ ga tushadi","Broker xato beradi va to‘xtaydi"],"a":1},"result":"Qayta yetkaziladi","why":"Ack olinmagan xabar «yetkazilgan, lekin tasdiqlanmagan» hisoblanadi; ulanish uzilganda u navbatga qaytadi.","more":"Natijada xabar ikki marta qayta ishlanadi — idempotentlik shu uchun ham kerak."},
+   {"t":"localhost konteyner ichida","task":"<pre class=\"code\"># order konteyneri ichidagi kod:\nrequests.get(\"http://localhost:5000/api/stock/7\")</pre><p>Ombor xizmati alohida <code>inventory</code> konteynerida 5000-portda ishlaydi.</p>","predict":{"q":"Natija?","o":["Ombor javob beradi","Ulanish rad etiladi: localhost — order konteynerining o‘zi","Docker avtomatik yo‘naltiradi","404"],"a":1},"result":"Connection refused","why":"Har bir konteynerning o‘z tarmoq nomlar fazosi bor. Compose tarmog‘ida xizmatga nomi bo‘yicha murojaat qilinadi: <code>http://inventory:5000</code>.","more":"Bu mikroxizmatlarga o‘tishda eng ko‘p uchraydigan xatolardan biri."},
+   {"t":"#.failed shabloni","task":"<p>Navbat <code>#.failed</code> bilan bog‘langan. Kelgan kalitlar: <code>payment.failed</code>, <code>stock.reserve.failed</code>, <code>failed</code>, <code>payment.failed.v2</code>.</p>","predict":{"q":"Nechtasi navbatga tushadi?","o":["1","2","3","4"],"a":2},"result":"3 ta (oxirgisidan tashqari)","why":"<code>#</code> nol yoki ko‘p so‘zga mos keladi, lekin oxirgi so‘z aynan <code>failed</code> bo‘lishi kerak. <code>payment.failed.v2</code> «v2» bilan tugaydi.","more":"<code>*.failed</code> esa faqat ikki so‘zli kalitlarga mos: faqat <code>payment.failed</code>."},
+   {"t":"Volume’siz baza","task":"<p>To‘lov xizmati SQLite bazasini konteyner ichidagi <code>/app/payment.db</code> ga yozadi, volume ulanmagan. <code>docker compose down</code>, keyin <code>up</code> qilindi.</p>","predict":{"q":"To‘lovlar tarixi bilan nima bo‘ladi?","o":["Saqlanib qoladi","Yo‘qoladi — yangi konteyner toza obrazdan yaratiladi","Boshqa xizmatga o‘tadi","Docker avtomatik zaxira qiladi"],"a":1},"result":"Yo‘qoladi","why":"<code>down</code> konteynerni o‘chiradi; konteyner ichidagi yozuvlar u bilan birga ketadi. Doimiy ma’lumot — nomlangan hajmda (<code>volumes</code>).","more":"<code>docker compose down -v</code> esa hajmlarni ham o‘chiradi — ehtiyot bo‘ling."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">9 ta topshiriq: dekompozitsiya va joylashtirish tartibi (moslash, tartiblash), so‘ng Python’da broker va xizmat mantiqi. Python kodlari haqiqiy tarmoqsiz — mantiqni simulyatsiya qiladi; xuddi shu funksiyalarni o‘z xizmatlaringizga ko‘chirasiz.</p>
+
+  <div class="w-match" data-title="1. Ma’lumot kimga tegishli?" data-desc="Har bir ma’lumot yoki amalni uning egasi bo‘lgan xizmat bilan moslang."><script type="application/json">
+  [["Mahsulot qoldig‘i va band qilishlar","Ombor xizmati"],["Kartadan yechilgan summa va qaytarishlar","To‘lov xizmati"],["Buyurtmaning umumiy holati (PENDING, CONFIRMED…)","Buyurtma xizmati"],["Kuryer va yetkazish marshruti","Yetkazish xizmati"],["SMS shablonlari va yuborilganlar jurnali","Bildirishnoma xizmati"],["Tashqi so‘rovlarni marshrutlash va chastota cheklovi","API gateway"]]
+  </script></div>
+
+  <div class="w-order" data-title="2. Yangi xizmatni tizimga qo‘shish tartibi" data-desc="«Sodiqlik ballari» (loyalty) xizmatini qo‘shish qadamlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Xizmat chegarasi va ma’lumotlarini aniqlash (qaysi hodisalarni tinglaydi, nimani chiqaradi)","Xizmat kodi va /health endpoint’ini yozish","Dockerfile yaratish (root bo‘lmagan foydalanuvchi bilan)","docker-compose.yml ga xizmat, hajm va muhit o‘zgaruvchilarini qo‘shish","Navbatni payment.succeeded kalitiga bog‘lash","docker compose up -d --build loyalty","docker compose ps va /health orqali tekshirish","Gateway’ga /api/loyalty/ marshrutini qo‘shish"]
+  </script></div>
+
+  <div class="w-py" data-title="3. Topic exchange marshrutlashi" data-desc="Birinchi qatorda bog‘lashlar soni n, keyin n qatorda «navbat shablon». Oxirgi qatorda bo‘sh joy bilan marshrut kalitlari. Har bir kalit uchun «kalit -> navbatlar» (alifbo tartibida, vergul bilan) yoki «kalit -> (hech kim)». Qoidalar: so‘zlar nuqta bilan ajratiladi; * — aynan bitta so‘z, # — nol yoki ko‘p so‘z." data-stdin="4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login">
+  <script type="text/plain" class="kod">
+n = int(input())
+boglash = []
+for _ in range(n):
+    navbat, kalit = input().split()
+    boglash.append((navbat, kalit))
+xabarlar = input().split()
+
+def mos(shablon, kalit):
+    # rekursiya: * — bitta so‘z, # — nol yoki ko‘p so‘z
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login","out":"order.created -> audit, bildirish, tolov\npayment.succeeded -> audit, ombor\norder.created.v2 -> audit\nuser.login -> audit","nom":"aniq, * va #"},{"in":"2\nxatolar #.failed\nxatolar2 *.failed\npayment.failed stock.reserve.failed failed","out":"payment.failed -> xatolar, xatolar2\nstock.reserve.failed -> xatolar\nfailed -> xatolar","nom":"# nol so‘zga ham mos"},{"in":"1\nombor stock.*\norder.created","out":"order.created -> (hech kim)","nom":"obunachi yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+boglash = []
+for _ in range(n):
+    navbat, kalit = input().split()
+    boglash.append((navbat, kalit))
+xabarlar = input().split()
+
+def mos(shablon, kalit):
+    s = shablon.split(".")
+    k = kalit.split(".")
+    def f(i, j):
+        if i == len(s):
+            return j == len(k)
+        if s[i] == "#":
+            return any(f(i + 1, t) for t in range(j, len(k) + 1))
+        if j == len(k):
+            return False
+        if s[i] == "*" or s[i] == k[j]:
+            return f(i + 1, j + 1)
+        return False
+    return f(0, 0)
+
+for x in xabarlar:
+    oluvchi = sorted({nv for nv, sh in boglash if mos(sh, x)})
+    print(x, "->", ", ".join(oluvchi) if oluvchi else "(hech kim)")
+  </script></div>
+
+  <div class="w-py" data-title="4. Idempotent iste’molchi" data-desc="Birinchi qatorda xabarlar soni n, keyin n qatorda «message_id tur summa» (tur: kirim yoki chiqim). Yangi xabar uchun: «id: tur summa -> balans B». Takroriy id: «id: takroriy — e’tiborsiz». Oxirida «Bajarildi: K, balans: B»." data-stdin="5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000">
+  <script type="text/plain" class="kod">
+n = int(input())
+korilgan = set()
+balans = 0
+bajarildi = 0
+for _ in range(n):
+    mid, tur, summa = input().split()
+    summa = int(summa)
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000","out":"m1: kirim 100000 -> balans 100000\nm2: chiqim 30000 -> balans 70000\nm1: takroriy — e’tiborsiz\nm3: kirim 5000 -> balans 75000\nm2: takroriy — e’tiborsiz\nBajarildi: 3, balans: 75000","nom":"ikkita dublikat"},{"in":"2\na kirim 10\nb kirim 20","out":"a: kirim 10 -> balans 10\nb: kirim 20 -> balans 30\nBajarildi: 2, balans: 30","nom":"dublikatsiz"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+korilgan = set()
+balans = 0
+bajarildi = 0
+for _ in range(n):
+    mid, tur, summa = input().split()
+    summa = int(summa)
+    if mid in korilgan:
+        print(f"{mid}: takroriy — e’tiborsiz")
+        continue
+    korilgan.add(mid)
+    if tur == "kirim":
+        balans += summa
+    else:
+        balans -= summa
+    bajarildi += 1
+    print(f"{mid}: {tur} {summa} -> balans {balans}")
+print(f"Bajarildi: {bajarildi}, balans: {balans}")
+  </script></div>
+
+  <div class="w-py" data-title="5. Saga orkestratori: kompensatsiya tartibi" data-desc="Birinchi qatorda qadamlar vergul bilan, ikkinchisida xato beradigan qadam raqami (1 dan; 0 — xatosiz). Muvaffaqiyatli qadam: «✓ qadam», xatoli: «✗ qadam», so‘ng bajarilganlar TESKARI tartibda «← qadam: bekor qilindi» va «Saga: CANCELLED». Xatosiz bo‘lsa — «Saga: COMPLETED». Qadam nomlaridagi chetki bo‘sh joylarni olib tashlang." data-stdin="Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3">
+  <script type="text/plain" class="kod">
+qadamlar = input().split(",")
+xato = int(input())
+bajarilgan = []
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✗ Omborda band qilish\n← To‘lov: bekor qilindi\n← Buyurtma yaratish: bekor qilindi\nSaga: CANCELLED","nom":"3-qadamda xato"},{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n0","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✓ Omborda band qilish\n✓ Kuryer tayinlash\nSaga: COMPLETED","nom":"xatosiz"},{"in":"Ariza, Tekshiruv\n1","out":"✗ Ariza\nSaga: CANCELLED","nom":"birinchi qadamda xato"}]</script>
+  <script type="text/plain" class="yechim">
+qadamlar = input().split(",")
+xato = int(input())
+bajarilgan = []
+for i, q in enumerate(qadamlar, start=1):
+    q = q.strip()
+    if i == xato:
+        print(f"✗ {q}")
+        for b in reversed(bajarilgan):
+            print(f"← {b}: bekor qilindi")
+        print("Saga: CANCELLED")
+        break
+    print(f"✓ {q}")
+    bajarilgan.append(q)
+else:
+    print("Saga: COMPLETED")
+  </script></div>
+
+  <div class="w-py" data-title="6. Circuit breaker" data-desc="Bir qatorda tashqi xizmat chaqiruvlari natijalari (ok yoki fail), har biri 0, 1, 2… vaqt birligida. CLOSED: ketma-ket 3-xatoda OPEN. OPEN: ochilgandan keyin 3 vaqt birligi o‘tmaguncha chaqiruvlar rad etiladi; 3 birlik o‘tgach HALF_OPEN — bitta sinov: ok → CLOSED, fail → yana OPEN. ok har doim xatolar hisobini nollaydi. Formatni testlardan ko‘ring." data-stdin="ok fail fail fail ok ok ok ok ok">
+  <script type="text/plain" class="kod">
+natijalar = input().split()
+holat = "CLOSED"
+xato = 0
+ochilgan = 0
+for vaqt, r in enumerate(natijalar):
+    pass  # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ok fail fail fail ok ok ok ok ok","out":"0: CLOSED — ok\n1: CLOSED — xato (1)\n2: CLOSED — xato (2)\n3: CLOSED — xato -> OPEN\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: OPEN — chaqiruv rad etildi (zaxira javob)\n6: HALF_OPEN — ok\n7: CLOSED — ok\n8: CLOSED — ok","nom":"ochilish va tiklanish"},{"in":"fail fail fail ok ok fail ok ok ok ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — xato -> OPEN\n3: OPEN — chaqiruv rad etildi (zaxira javob)\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: HALF_OPEN — xato -> OPEN\n6: OPEN — chaqiruv rad etildi (zaxira javob)\n7: OPEN — chaqiruv rad etildi (zaxira javob)\n8: HALF_OPEN — ok\n9: CLOSED — ok","nom":"HALF_OPEN sinovi muvaffaqiyatsiz"},{"in":"fail fail ok fail fail ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — ok\n3: CLOSED — xato (1)\n4: CLOSED — xato (2)\n5: CLOSED — ok","nom":"ok hisobni nollaydi"}]</script>
+  <script type="text/plain" class="yechim">
+natijalar = input().split()
+holat = "CLOSED"
+xato = 0
+ochilgan = 0
+for vaqt, r in enumerate(natijalar):
+    if holat == "OPEN":
+        if vaqt - ochilgan >= 3:
+            holat = "HALF_OPEN"
+        else:
+            print(f"{vaqt}: OPEN — chaqiruv rad etildi (zaxira javob)")
+            continue
+    if r == "ok":
+        print(f"{vaqt}: {holat} — ok")
+        holat = "CLOSED"
+        xato = 0
+    else:
+        xato += 1
+        if holat == "HALF_OPEN" or xato >= 3:
+            print(f"{vaqt}: {holat} — xato -> OPEN")
+            holat = "OPEN"
+            ochilgan = vaqt
+            xato = 0
+        else:
+            print(f"{vaqt}: {holat} — xato ({xato})")
+  </script></div>
+
+  <div class="w-py" data-title="7. Health-check agregatori" data-desc="Bir qatorda xizmatlar holati JSON’i: {&quot;order&quot;:&quot;UP&quot;, …}. Muhim xizmatlar: order va payment. Ulardan biri UP bo‘lmasa — «Umumiy holat: DOWN»; boshqa xizmat ishlamasa — «DEGRADED»; hammasi UP — «UP». So‘ng UP bo‘lmagan xizmatlar alifbo tartibida «- nom: HOLAT»." data-stdin='{"order":"UP","payment":"UP","inventory":"UP","notification":"DOWN"}'>
+  <script type="text/plain" class="kod">
+import json
+holat = json.loads(input())
+MUHIM = {"order", "payment"}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"{\"order\":\"UP\",\"payment\":\"UP\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DEGRADED\n- notification: DOWN","nom":"bildirishnoma yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"DOWN\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DOWN\n- notification: DOWN\n- payment: DOWN","nom":"to‘lov yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"UP\"}","out":"Umumiy holat: UP","nom":"hammasi ishlayapti"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+holat = json.loads(input())
+MUHIM = {"order", "payment"}
+yiqilgan = sorted(k for k, v in holat.items() if v != "UP")
+if any(k in MUHIM for k in yiqilgan):
+    umumiy = "DOWN"
+elif yiqilgan:
+    umumiy = "DEGRADED"
+else:
+    umumiy = "UP"
+print("Umumiy holat:", umumiy)
+for k in yiqilgan:
+    print(f"- {k}: {holat[k]}")
+  </script></div>
+
+  <div class="w-py" data-title="8. Hodisalardan holat proyeksiyasi" data-desc="Bir qatorda hodisalar JSON massivi (tartibsiz kelishi mumkin): {&quot;seq&quot;, &quot;order&quot;, &quot;tur&quot;}. seq bo‘yicha tartiblab, har buyurtmaning so‘nggi holatini quring: order.created → PENDING, payment.succeeded → PAID, stock.reserved → RESERVED, delivery.scheduled → CONFIRMED, order.cancelled → CANCELLED. Boshqa turlar e’tiborsiz; CANCELLED dan keyin holat o‘zgarmaydi. «#id: HOLAT» id bo‘yicha o‘sish tartibida." data-stdin='[{"seq":3,"order":7,"tur":"stock.reserved"},{"seq":1,"order":7,"tur":"order.created"},{"seq":2,"order":7,"tur":"payment.succeeded"},{"seq":4,"order":8,"tur":"order.created"},{"seq":5,"order":8,"tur":"order.cancelled"},{"seq":6,"order":8,"tur":"payment.succeeded"},{"seq":7,"order":7,"tur":"notification.sent"}]'>
+  <script type="text/plain" class="kod">
+import json
+hodisalar = json.loads(input())
+OXIRGI = {"order.created": "PENDING", "payment.succeeded": "PAID", "stock.reserved": "RESERVED",
+          "delivery.scheduled": "CONFIRMED", "order.cancelled": "CANCELLED"}
+proyeksiya = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"[{\"seq\":3,\"order\":7,\"tur\":\"stock.reserved\"},{\"seq\":1,\"order\":7,\"tur\":\"order.created\"},{\"seq\":2,\"order\":7,\"tur\":\"payment.succeeded\"},{\"seq\":4,\"order\":8,\"tur\":\"order.created\"},{\"seq\":5,\"order\":8,\"tur\":\"order.cancelled\"},{\"seq\":6,\"order\":8,\"tur\":\"payment.succeeded\"},{\"seq\":7,\"order\":7,\"tur\":\"notification.sent\"}]","out":"#7: RESERVED\n#8: CANCELLED","nom":"tartibsiz hodisalar"},{"in":"[{\"seq\":2,\"order\":12,\"tur\":\"delivery.scheduled\"},{\"seq\":1,\"order\":3,\"tur\":\"order.created\"}]","out":"#3: PENDING\n#12: CONFIRMED","nom":"son tartibida saralash"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+hodisalar = json.loads(input())
+OXIRGI = {"order.created": "PENDING", "payment.succeeded": "PAID", "stock.reserved": "RESERVED",
+          "delivery.scheduled": "CONFIRMED", "order.cancelled": "CANCELLED"}
+proyeksiya = {}
+for h in sorted(hodisalar, key=lambda x: x["seq"]):
+    if h["tur"] in OXIRGI and proyeksiya.get(h["order"]) != "CANCELLED":
+        proyeksiya[h["order"]] = OXIRGI[h["tur"]]
+for o in sorted(proyeksiya):
+    print(f"#{o}: {proyeksiya[o]}")
+  </script></div>
+
+  <div class="w-quiz" data-title="9. Arxitektura qarorlari"><script type="application/json">
+  [{"q":"Bildirishnoma xizmati 10 daqiqa ishlamadi. To‘g‘ri qurilgan tizimda nima bo‘ladi?","o":["Buyurtmalar davom etadi, SMS’lar navbatda kutadi va keyin yuboriladi","Barcha buyurtmalar bekor qilinadi","To‘lov xizmati ham to‘xtaydi","Xabarlar yo‘qoladi"],"a":0,"e":"Asinxron aloqa va bardoshli navbatlar xizmatlarni vaqt bo‘yicha ajratadi."},
+   {"q":"Konteyner ichidan boshqa xizmatga qanday murojaat qilinadi?","o":["Compose’dagi xizmat nomi bo‘yicha: http://inventory:5000","http://localhost:5000","Kompyuterning tashqi IP manzili orqali","Faqat gateway orqali"],"a":0,"e":"Compose tarmog‘ida DNS xizmat nomlarini konteyner manzillariga aylantiradi."},
+   {"q":"Nima uchun RabbitMQ boshqaruv paneli portini <code>127.0.0.1:15672</code> ga bog‘lash kerak?","o":["Panel internetdan ochiq bo‘lmasligi uchun","Tezroq ishlashi uchun","Docker shuni talab qiladi","HTTPS yoqilishi uchun"],"a":0,"e":"Boshqaruv interfeyslari faqat ishonchli tarmoqdan ochiq bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bitta umumiy bazani barcha xizmatlar ishlatadi</td><td>«Taqsimlangan monolit»: sxema o‘zgarishi hamma xizmatni buzadi</td><td>Har xizmatga o‘z bazasi/hajmi; aloqa — API va hodisalar</td></tr>
+    <tr><td>Konteynerdan <code>localhost</code> orqali boshqa xizmatga murojaat</td><td>Connection refused</td><td>Xizmat nomi: <code>http://order:5000</code>, <code>rabbitmq:5672</code></td></tr>
+    <tr><td>Navbat va xabarlar <code>durable</code> emas</td><td>Broker qayta ishga tushsa, xabarlar yo‘qoladi</td><td><code>durable=True</code> navbat + <code>delivery_mode=2</code></td></tr>
+    <tr><td>Avtomatik ack (<code>auto_ack=True</code>) va keyin ishlov</td><td>Iste’molchi yiqilsa, xabar abadiy yo‘qoladi</td><td>Qo‘lda ack — faqat muvaffaqiyatli ishlovdan keyin</td></tr>
+    <tr><td>Xatoli xabarni cheksiz <code>requeue</code> qilish</td><td>Zaharli xabar navbatni «tiqib» qo‘yadi, CPU 100%</td><td>Urinishlar limiti + DLQ (dead-letter exchange)</td></tr>
+    <tr><td>Parol va kalitlar <code>docker-compose.yml</code> ichida, git’da</td><td>Maxfiy ma’lumot oshkor bo‘ladi</td><td><code>.env</code> (git’dan tashqari) yoki secrets</td></tr>
+    <tr><td>Xizmat ishga tushganda broker hali tayyor emas</td><td>Xizmat ulanmay yiqiladi</td><td><code>healthcheck</code> + <code>depends_on: condition: service_healthy</code> va ulanishni qayta urinish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: xoreografiya sagasining to‘liq simulyatsiyasi</h3>
+    <p>Broker — bitta umumiy FIFO navbat. Kirish: n, keyin n qatorda «buyurtma_id xato» (xato: <code>none</code>, <code>pay</code>, <code>inv</code>, <code>del</code>). Boshida barcha <code>order.created</code> hodisalari kiritish tartibida navbatga qo‘yiladi. Har bir hodisa navbatdan olinganda «kalit #id» chiqariladi va xizmatlar (shu tartibda: to‘lov, ombor, yetkazish, buyurtma) reaksiya qilib, yangi hodisalarni navbat oxiriga qo‘shadi:</p>
+    <ul>
+      <li><b>To‘lov:</b> <code>order.created</code> → <code>payment.failed</code> (xato=pay) yoki <code>payment.succeeded</code>; <code>stock.failed</code> yoki <code>delivery.failed</code> → <code>payment.refunded</code>.</li>
+      <li><b>Ombor:</b> <code>payment.succeeded</code> → <code>stock.failed</code> (xato=inv) yoki <code>stock.reserved</code>; <code>delivery.failed</code> → <code>stock.released</code>.</li>
+      <li><b>Yetkazish:</b> <code>stock.reserved</code> → <code>delivery.failed</code> (xato=del) yoki <code>delivery.scheduled</code>.</li>
+      <li><b>Buyurtma:</b> <code>payment.failed</code>, <code>payment.refunded</code> → holat CANCELLED va <code>order.cancelled</code>; <code>delivery.scheduled</code> → CONFIRMED va <code>order.confirmed</code>.</li>
+    </ul>
+    <p>Navbat bo‘shagach: «Natija:» va har buyurtma uchun «#id HOLAT» (id bo‘yicha o‘sish). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Saga xoreografiyasi" data-rows="20" data-stdin="2\n1 none\n2 inv">
+    <script type="text/plain" class="kod">
+from collections import deque
+n = int(input())
+xato = {}
+navbat = deque()
+for _ in range(n):
+    oid, f = input().split()
+    xato[oid] = f
+    navbat.append(("order.created", oid))
+holat = {oid: "PENDING" for oid in xato}
+
+def chiqar(kalit, oid):
+    navbat.append((kalit, oid))
+
+while navbat:
+    k, oid = navbat.popleft()
+    print(f"{k} #{oid}")
+    # xizmatlar reaksiyasini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"2\n1 none\n2 inv","out":"order.created #1\norder.created #2\npayment.succeeded #1\npayment.succeeded #2\nstock.reserved #1\nstock.failed #2\ndelivery.scheduled #1\npayment.refunded #2\norder.confirmed #1\norder.cancelled #2\nNatija:\n#1 CONFIRMED\n#2 CANCELLED","nom":"muvaffaqiyat va ombor xatosi"},{"in":"2\n5 pay\n6 del","out":"order.created #5\norder.created #6\npayment.failed #5\npayment.succeeded #6\norder.cancelled #5\nstock.reserved #6\ndelivery.failed #6\npayment.refunded #6\nstock.released #6\norder.cancelled #6\nNatija:\n#5 CANCELLED\n#6 CANCELLED","nom":"to‘lov va yetkazish xatolari"},{"in":"1\n9 none","out":"order.created #9\npayment.succeeded #9\nstock.reserved #9\ndelivery.scheduled #9\norder.confirmed #9\nNatija:\n#9 CONFIRMED","nom":"bitta buyurtma"}]</script>
+    <script type="text/plain" class="yechim">
+from collections import deque
+n = int(input())
+xato = {}
+navbat = deque()
+for _ in range(n):
+    oid, f = input().split()
+    xato[oid] = f
+    navbat.append(("order.created", oid))
+holat = {oid: "PENDING" for oid in xato}
+
+def chiqar(kalit, oid):
+    navbat.append((kalit, oid))
+
+while navbat:
+    k, oid = navbat.popleft()
+    print(f"{k} #{oid}")
+    f = xato[oid]
+    # to‘lov xizmati
+    if k == "order.created":
+        chiqar("payment.failed" if f == "pay" else "payment.succeeded", oid)
+    elif k in ("stock.failed", "delivery.failed"):
+        chiqar("payment.refunded", oid)
+    # ombor xizmati
+    if k == "payment.succeeded":
+        chiqar("stock.failed" if f == "inv" else "stock.reserved", oid)
+    elif k == "delivery.failed":
+        chiqar("stock.released", oid)
+    # yetkazish xizmati
+    if k == "stock.reserved":
+        chiqar("delivery.failed" if f == "del" else "delivery.scheduled", oid)
+    # buyurtma xizmati
+    if k in ("payment.failed", "payment.refunded"):
+        holat[oid] = "CANCELLED"
+        chiqar("order.cancelled", oid)
+    elif k == "delivery.scheduled":
+        holat[oid] = "CONFIRMED"
+        chiqar("order.confirmed", oid)
+print("Natija:")
+for oid in sorted(holat, key=int):
+    print(f"#{oid} {holat[oid]}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Mikroxizmatlarga ajratishda chegara nimaga qarab o‘tkaziladi?","o":["Biznes imkoniyatlari (chegaralangan kontekstlar) bo‘yicha","Dasturlash tillari bo‘yicha","Jadval nomlari bo‘yicha","Serverlar soni bo‘yicha"],"a":0,"e":"Har bir xizmat bitta biznes imkoniyatiga to‘liq javob beradi va o‘z ma’lumotlariga ega."},
+   {"q":"Ombor «qoldiq yo‘q» dedi, to‘lov esa allaqachon yechilgan. Xoreografiya sagasida nima bo‘ladi?","o":["stock.failed hodisasiga to‘lov xizmati pulni qaytarib, payment.refunded e’lon qiladi","Hech narsa — mijoz o‘zi murojaat qiladi","Umumiy ROLLBACK","Buyurtma CONFIRMED bo‘ladi"],"a":0,"e":"Kompensatsiya — yangi biznes amali (refund), uni hodisa ishga tushiradi."},
+   {"q":"Iste’molchi bir xil message_id li xabarni ikkinchi marta oldi. To‘g‘ri xatti-harakat?","o":["Qayta ishlamasdan ack yuborish","Yana qayta ishlash","nack bilan qaytarish","Brokerni qayta ishga tushirish"],"a":0,"e":"Idempotent iste’molchi dublikatni tanib, natijani ikkinchi marta qo‘llamaydi, lekin xabarni tasdiqlaydi."},
+   {"q":"Circuit breaker OPEN holatida nima qiladi?","o":["Chaqiruvlarni darhol rad etib, zaxira javob qaytaradi","Barcha chaqiruvlarni o‘tkazadi","Xizmatni qayta ishga tushiradi","Xabarlarni DLQ ga yuboradi"],"a":0,"e":"Yiqilgan xizmatga yuklama bermaslik va foydalanuvchini kutdirmaslik uchun."},
+   {"q":"<code>depends_on: rabbitmq: condition: service_healthy</code> nima uchun kerak?","o":["Xizmat broker tayyor bo‘lgachgina ishga tushishi uchun","Brokerni o‘chirish uchun","Portni ochish uchun","Konteynerni root qilish uchun"],"a":0,"e":"Aks holda xizmat hali ishlamayotgan brokerga ulanishga urinib yiqiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Internet-do‘kon jarayonini qanday xizmatlarga ajratdingiz va nima uchun?</summary><p>Buyurtma, to‘lov, ombor, yetkazish, bildirishnoma — har biri alohida biznes imkoniyati, o‘z ma’lumotlari, o‘z yuklama profili va o‘z o‘zgarish tezligiga ega.</p></details>
+    <details class="qa"><summary>Docker Compose faylining asosiy bo‘limlari nimalar?</summary><p><code>services</code> (obraz yoki build, portlar, muhit o‘zgaruvchilari, hajmlar, depends_on, healthcheck), <code>volumes</code> (doimiy ma’lumotlar), kerak bo‘lsa <code>networks</code> va <code>secrets</code>.</p></details>
+    <details class="qa"><summary>Topic exchange’da * va # farqi nimada?</summary><p><code>*</code> — aynan bitta so‘z, <code>#</code> — nol yoki ko‘p so‘z. <code>order.*</code> — <code>order.created</code> ga mos, <code>order.created.v2</code> ga emas; <code>order.#</code> — ikkalasiga ham.</p></details>
+    <details class="qa"><summary>Ack, nack va DLQ qanday ishlaydi?</summary><p>Ack — muvaffaqiyatli ishlov tasdig‘i, xabar navbatdan o‘chadi. Nack — ishlov muvaffaqiyatsiz; <code>requeue=True</code> bo‘lsa navbatga qaytadi, <code>False</code> bo‘lsa dead-letter exchange orqali DLQ ga tushadi.</p></details>
+    <details class="qa"><summary>Nega iste’molchi idempotent bo‘lishi kerak?</summary><p>Brokerlar odatda «kamida bir marta» yetkazishni kafolatlaydi: ack yo‘qolsa yoki iste’molchi yiqilsa, xabar qayta keladi. Idempotentlik pul ikki marta yechilishi kabi xatolarning oldini oladi.</p></details>
+    <details class="qa"><summary>Xoreografiya sagasida kompensatsiya qanday ishga tushadi?</summary><p>Xato haqidagi hodisa (masalan, <code>stock.failed</code>) e’lon qilinadi; avvalgi qadamlarni bajargan xizmatlar unga obuna bo‘lib, o‘z kompensatsiya amalini bajaradi (refund, bandni bekor qilish) va natijani hodisa sifatida e’lon qiladi.</p></details>
+    <details class="qa"><summary>Circuit breaker holatlarini tushuntiring.</summary><p>CLOSED — chaqiruvlar o‘tadi, xatolar sanaladi; chegaradan oshsa OPEN — chaqiruvlar darhol rad etiladi; ma’lum vaqtdan keyin HALF_OPEN — sinov chaqiruvi: muvaffaqiyatli bo‘lsa CLOSED, aks holda yana OPEN.</p></details>
+    <details class="qa"><summary>Mikroxizmatlar tizimida qanday xavfsizlik choralari ko‘riladi?</summary><p>Faqat gateway tashqariga ochiq; rate limit; maxfiy qiymatlar .env/secrets’da; root bo‘lmagan konteyner foydalanuvchisi; boshqaruv panellari faqat lokal; xizmatlararo autentifikatsiya (tokenlar, mTLS); kalitlar va parollar git’da emas.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet-do‘kon uchun buyurtma, to‘lov va yetkazib berish jarayonlarini avtomatlashtirish loyihalash»</b> (12 soat). Laboratoriya natijasini variantingizdagi do‘kon uchun mikroxizmatlar loyihasiga aylantiring.</p>
+  <ol class="num-list">
+    <li>Xizmatlar xaritasi (17.1-jadval shaklida) va arxitektura sxemasi: gateway, xizmatlar, broker, bazalar.</li>
+    <li>Hodisalar katalogi: har bir hodisa nomi, uni kim chiqaradi, kim tinglaydi, tana sxemasi (JSON namunasi).</li>
+    <li>Saga: oldinga yo‘l va kamida 3 ta xato ssenariysi uchun kompensatsiya zanjirlari (17.1-rasm kabi diagramma).</li>
+    <li><code>docker-compose.yml</code> va kamida 2 ta ishlaydigan xizmat (publisher + consumer) RabbitMQ bilan; idempotent iste’molchi va DLQ.</li>
+    <li>Nosozlik sinovi hisobotini yozing: xizmatni to‘xtatish, takroriy xabar, zaharli xabar — natijalar va ekran rasmlari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (do‘kon va qo‘shimcha xizmat)"><script type="application/json">
+  ["Elektronika do‘koni + «Kafolat» xizmati: yetkazilgach kafolat taloni yaratiladi.","Kiyim do‘koni + «Qaytarish» xizmati: 14 kun ichida qaytarish — pul va qoldiqni tiklash sagasi.","Oziq-ovqat yetkazish + «Muzlatgich zanjiri» xizmati: harorat buzilsa buyurtma bekor va refund.","Kitob do‘koni + «Elektron kitob» xizmati: to‘lovdan keyin yuklab olish havolasi yaratish.","Gul do‘koni + «Florist» xizmati: guldasta tayyorlash bosqichi, florist band bo‘lsa — kechiktirish.","Dorixona + «Retsept» xizmati: retsept tasdig‘i rad etilsa — to‘lov qaytariladi.","Mebel do‘koni + «Yig‘ish ustasi» xizmati: yetkazishdan keyin usta tashrifi rejalashtiriladi.","Sport anjomlari + «Sodiqlik ballari» xizmati: to‘lovdan keyin ball qo‘shiladi, bekor qilinsa yechiladi.","Avtoehtiyot qismlar + «Moslik tekshiruvi» xizmati: VIN bo‘yicha mos kelmasa — saga bekor.","Maishiy texnika + «Muddatli to‘lov» xizmati: bank tasdig‘i (tashqi API) saga qadami sifatida.","Kanselyariya (ulgurji) + «Hisob-faktura» xizmati: yuridik shaxsga elektron hisob-faktura.","Bolalar o‘yinchoqlari + «Sovg‘a qadoqlash» xizmati: qo‘shimcha to‘lov va alohida ombor qoldig‘i."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Xizmatlar xaritasi va arxitektura sxemasi: chegaralar va ma’lumotlar egaligi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Hodisalar katalogi to‘liq va izchil</td><td>1</td></tr>
+    <tr><td>Saga va kompensatsiya zanjirlari barcha xato ssenariylarini qamraydi</td><td>1</td></tr>
+    <tr><td>Compose + ishlaydigan publisher/consumer, idempotentlik va DLQ</td><td>1</td></tr>
+    <tr><td>Nosozlik sinovlari hisoboti va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Chegaralar</b>Xizmat = biznes imkoniyati + o‘z ma’lumotlari; boshqalar faqat API/hodisa orqali.</div>
+    <div><b>Docker Compose</b>Bitta faylda xizmatlar, broker, gateway, hajmlar va healthcheck; ichkarida nom bo‘yicha murojaat.</div>
+    <div><b>Broker</b>Topic exchange + navbatlar + bog‘lashlar; durable navbat, persistent xabar, qo‘lda ack.</div>
+    <div><b>Saga</b>Xoreografiya: hodisalar zanjiri; xatoda kompensatsiyalar (refund, bandni bo‘shatish).</div>
+    <div><b>Kamida bir marta</b>Dublikatlar bo‘ladi — iste’molchi idempotent (message_id).</div>
+    <div><b>Zaharli xabar</b>Urinishlar limiti va DLQ; operator tahlili.</div>
+    <div><b>Chidamlilik</b>Navbat xizmatlarni vaqt bo‘yicha ajratadi; circuit breaker va health-check.</div>
+    <div><b>Xavfsizlik</b>Faqat gateway ochiq, rate limit, .env/secrets, root’siz konteyner, panellar lokal.</div>
+  </div>
+</section>

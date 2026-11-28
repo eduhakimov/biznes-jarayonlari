@@ -1,0 +1,720 @@
+<!--meta
+{
+  "lead": "Dekanatga ariza — ma’lumotnoma, TTJ, akademik ta’til. Qog‘ozda bu bir varaq, axborot tizimida esa o‘nlab bog‘langan yozuvlar: talaba, fakultet, ariza turi va muddati, jarayon nusxasi, vazifalar, rollar, audit. Bugun «Talaba arizalari» jarayoni uchun bazani noldan loyihalaysiz: Excel-jadvaldagi anomaliyalarni topasiz, 3NF ga keltirasiz, CREATE TABLE’larni cheklovlar bilan yozasiz va bazani jarayon dvigateliga trigger, VIEW va Python servis funksiyalari orqali ulaysiz.",
+  "goals": [
+    "BPMN modeli va biznes qoidalaridan mohiyatlar, atributlar va bog‘lanishlarni ajratib, ER-diagramma tuza olasiz",
+    "yassi jadvaldagi yangilash, qo‘shish va o‘chirish anomaliyalarini aniqlab, uni 1NF–3NF ga keltira olasiz",
+    "CREATE TABLE’da PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE va CHECK cheklovlarini biznes qoidalariga mos yoza olasiz",
+    "jarayon jadvallarini (process_instances, tasks, user_roles, audit_log) biznes jadvallariga to‘g‘ri bog‘lay olasiz",
+    "trigger, VIEW va tranzaksiyalar yordamida bazani jarayon bilan integratsiya qila olasiz",
+    "Python sqlite3 orqali rol tekshiruvli, auditli va tranzaksiyali servis funksiyasini yoza olasiz"
+  ],
+  "z": "Avval model, keyin jadval",
+  "pyto": "Loyihalashda eng ko‘p qilinadigan xato — jadvalni «ekrandagi forma» bo‘yicha yasash. Formada hammasi bitta varaqda, bazada esa <b>har bir fakt bir joyda</b> saqlanadi. Har bir ustunga savol bering: «bu qiymat aynan nimaga bog‘liq?»"
+}
+-->
+<div class="hook"><b class="q">Dekan almashdi — 1 200 ta yozuvni qo‘lda tuzatish kerakmi?</b><p>Fakultet dekanatida arizalar Excel’da yuritiladi: har bir qatorda ariza, talaba, guruh, fakultet, <b>dekan ismi</b>, ariza turi, muddat. Yangi dekan tayinlandi — endi 1 200 qatordagi ismni almashtirish kerak. Bitta qator unutilsa, hisobotda bir fakultetning ikki dekani paydo bo‘ladi. Bu — <b>yangilash anomaliyasi</b>, va u yomon loyihalangan bazaning eng mashhur alomati. Bugun bunday muammolar umuman yuzaga kelmaydigan bazani loyihalaymiz va uni jarayonga ulaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Mohiyat (entity)","d":"Ma’lumot saqlanadigan «narsa»: talaba, ariza, ariza turi, vazifa. Bazada — jadval."},
+   {"t":"Kardinallik (cardinality)","d":"Bog‘lanish turi: 1:1 (ariza — jarayon nusxasi), 1:N (talaba — arizalar), M:N (foydalanuvchi — rollar)."},
+   {"t":"Funksional bog‘liqlik","d":"A → B: A qiymati B ni yagona aniqlaydi. Masalan, fakultet → dekan."},
+   {"t":"Tranzitiv bog‘liqlik","d":"A → B → C zanjiri: ariza → talaba → fakultet → dekan. 3NF uni alohida jadvalga chiqarishni talab qiladi."},
+   {"t":"Havola yaxlitligi (referential integrity)","d":"Tashqi kalit mavjud yozuvga ishora qilishi kafolati. SQLite’da <code>PRAGMA foreign_keys = ON</code> bilan yoqiladi."},
+   {"t":"CHECK cheklovi","d":"Ustun qiymati shartga mos bo‘lishini baza darajasida majburlash: <code>CHECK(status IN (...))</code>."},
+   {"t":"Ko‘rinish (VIEW)","d":"Saqlangan SELECT so‘rovi. Rolga kerakli ustunlarni beradi, maxfiylarini (pasport) yashiradi."},
+   {"t":"Trigger","d":"Jadvaldagi hodisada (INSERT/UPDATE/DELETE) avtomatik bajariladigan SQL. Audit uchun ideal."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayoni uchun ma’lumotlar bazasini ER-modellashtirish va normalizatsiya asosida loyihalash, cheklovlar bilan relyatsion sxemani yaratish hamda bazani jarayon dvigateli bilan (jarayon jadvallari, trigger, VIEW, tranzaksiyali servis funksiyalari) integratsiya qilish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer (shu sahifadagi SQLite va Python). Ixtiyoriy: <b>DB Browser for SQLite</b> (bepul), SQLite CLI, Python 3 (<code>sqlite3</code> moduli), ER-diagramma uchun draw.io yoki dbdiagram.io.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Normalizatsiya laboratoriyasi» simulyatorida 5 ta bosqichni ko‘rib chiqing (15 daqiqa).</li>
+    <li>Namunaviy topshiriqlar: ER-diagramma, sxema (DDL) va integratsiya funksiyasini tahlil qiling.</li>
+    <li>8 ta mustaqil topshiriqni bajaring — har biri :ik-tekshir: Tekshirish orqali avtomatik tekshiriladi.</li>
+    <li>Boss level: mini jarayon dvigatelini sqlite3’da yozing.</li>
+    <li>Ixtiyoriy: butun sxemani DB Browser for SQLite’da <code>arizalar.db</code> fayli sifatida yarating.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Yassi jadvaldagi 3 ta anomaliya misoli va funksional bog‘liqliklar ro‘yxati</li>
+    <li data-pts="1">ER-diagramma (PK, FK, kardinalliklar) va to‘liq <code>schema.sql</code></li>
+    <li data-pts="1">Mustaqil topshiriqlar natijalari (ekran rasmlari), trigger va VIEW matni</li>
+    <li data-pts="1">Boss level kodi va xulosa: baza jarayon qoidalarini qanday himoya qiladi (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>10-ma’ruzada jarayon bazasini loyihalash tamoyillarini ko‘rdik. Laboratoriyada ularni 7 qadamli usulga aylantiramiz:</p>
+  <ol class="num-list">
+    <li><b>Otlarni yig‘ing.</b> BPMN va biznes qoidalaridagi otlar — nomzod mohiyatlar: talaba, fakultet, ariza, ariza turi, xodim, rol, vazifa.</li>
+    <li><b>Atributlarni yozing</b> va har biri uchun so‘rang: «nimaga bog‘liq?» (funksional bog‘liqlik).</li>
+    <li><b>Bog‘lanish va kardinallikni</b> aniqlang: talaba 1:N ariza, ariza 1:1 jarayon nusxasi, nusxa 1:N vazifa, foydalanuvchi M:N rol.</li>
+    <li><b>Normallashtiring</b> (3NF): takrorlanuvchi guruhlar va tranzitiv bog‘liqliklarni alohida jadvalga chiqaring.</li>
+    <li><b>Biznes qoidalarini cheklovlarga aylantiring:</b> «muddat musbat» → CHECK, «pasport takrorlanmaydi» → UNIQUE, «ariza turi bo‘lishi shart» → NOT NULL + FK.</li>
+    <li><b>Jarayon jadvallarini qo‘shing:</b> process_instances, tasks, user_roles, audit_log.</li>
+    <li><b>Kirish qatlamini loyihalang:</b> rollar uchun VIEW’lar, audit uchun trigger, servis funksiyalari uchun tranzaksiyalar.</li>
+  </ol>
+  <div class="table-wrap"><div class="cap">13.1-jadval. BPMN elementi → baza artefakti</div>
+  <table><thead><tr><th>BPMN / jarayon tushunchasi</th><th>Baza artefakti</th></tr></thead><tbody>
+    <tr><td>Boshlanish hodisasi (ariza topshirildi)</td><td><code>INSERT INTO applications</code> + <code>process_instances</code> (bitta tranzaksiyada)</td></tr>
+    <tr><td>Foydalanuvchi vazifasi, nomzod guruh</td><td><code>tasks</code> qatori: <code>candidate_role</code>, <code>assignee</code>, <code>state</code></td></tr>
+    <tr><td>Rol (lane / pool ichidagi yo‘lak)</td><td><code>user_roles(login, role)</code> — M:N</td></tr>
+    <tr><td>Shlyuz sharti</td><td>biznes ma’lumotlaridagi ustun qiymati (<code>type_id</code>, <code>status</code>)</td></tr>
+    <tr><td>Data object «Ariza»</td><td><code>applications</code> qatori</td></tr>
+    <tr><td>Taymer / SLA</td><td><code>app_types.sla_days</code> + <code>created_at</code> → muddati o‘tganlar so‘rovi</td></tr>
+    <tr><td>Tarix, audit</td><td><code>audit_log</code> (append-only) + trigger</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Foydalanuvchi va rol o‘rtasidagi M:N bog‘lanish uchun oraliq jadval (user_roles) kerak.","a":true,"e":"Bir xodimda bir nechta rol, bir rolda bir nechta xodim — M:N."},
+   {"s":"SQLite’da tashqi kalitlar har doim, sozlamasiz tekshiriladi.","a":false,"e":"Orqaga moslik uchun sukut bo‘yicha o‘chiq: har bir ulanishda <code>PRAGMA foreign_keys = ON</code> kerak."},
+   {"s":"«Fakultet → dekan» bog‘liqligi talabalar jadvalida saqlansa, 3NF buziladi.","a":true,"e":"talaba → fakultet → dekan — tranzitiv bog‘liqlik. Dekan faculties jadvalida bo‘lishi kerak."},
+   {"s":"Ariza va jarayon nusxasi o‘rtasida 1:1 bog‘lanishni UNIQUE tashqi kalit bilan ta’minlash mumkin.","a":true,"e":"<code>application_id INTEGER NOT NULL UNIQUE REFERENCES applications(id)</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Loyihalash va integratsiya" data-sub="13-laboratoriya">
+  <h2>Ma’lumotlar bazasini loyihalash va biznes jarayoni bilan integratsiya qilish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: normalizatsiya (simulyatorda), ER-model va DDL, so‘ng bazani jarayonga ulovchi servis funksiyasi.</p>
+
+  <h3>Namunaviy topshiriq 1. Normalizatsiya laboratoriyasi</h3>
+  <p>Dekanatning Excel jadvalidan boshlaymiz. Tugmalarni ketma-ket bosing: avval uchta anomaliyani «jonli» ko‘ring, keyin jadvalni 1NF va 3NF ga keltiring. Har bosqichda nima o‘zgarganini o‘qing.</p>
+  <div class="card" id="a13-norm">
+    <style>
+      #a13-norm .a13-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a13-norm .a13-bar .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a13-norm .a13-ts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+      #a13-norm table{width:100%;border-collapse:collapse;font:.74rem var(--f-mono)}
+      #a13-norm th,#a13-norm td{border:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top}
+      #a13-norm th{background:var(--surface-2)}
+      #a13-norm th.pk{color:var(--accent-2)}
+      #a13-norm th.fk{color:var(--info)}
+      #a13-norm caption{caption-side:top;text-align:left;font:700 .8rem var(--f-mono);color:var(--accent);padding:3px 0}
+      #a13-norm td.bad{background:rgba(251,113,133,.35);font-weight:700}
+      #a13-norm td.chg{background:rgba(251,146,60,.3)}
+      #a13-norm td.gone{text-decoration:line-through;color:var(--muted)}
+      #a13-norm .a13-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;line-height:1.5}
+      #a13-norm .a13-wide{overflow-x:auto}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Normalizatsiya laboratoriyasi: «Dekanat arizalari.xlsx»</h4>
+    <div class="a13-bar">
+      <button class="btn sm on" data-s="0" type="button">0. Yassi jadval</button>
+      <button class="btn sm" data-s="1" type="button">Yangilash anomaliyasi</button>
+      <button class="btn sm" data-s="2" type="button">Qo‘shish anomaliyasi</button>
+      <button class="btn sm" data-s="3" type="button">O‘chirish anomaliyasi</button>
+      <button class="btn sm" data-s="4" type="button">1NF</button>
+      <button class="btn sm" data-s="5" type="button">3NF</button>
+    </div>
+    <div class="a13-view"></div>
+    <div class="a13-note"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a13-norm'); if(!w) return;
+    var C=['ariza','talaba','guruh','fakultet','dekan','ariza_turi','muddat','holat','telefonlar'];
+    var R=[[1,'Aziz Valiyev','AX-21','Axborot texnologiyalari','A. Karimov','Ma’lumotnoma','1 kun','done','90 111 22 33, 93 444 55 66'],
+           [2,'Malika Karimova','AX-22','Axborot texnologiyalari','A. Karimov','TTJ','3 kun','review','93 555 44 33'],
+           [3,'Sardor Aliyev','IQ-11','Iqtisodiyot','B. Saidova','Ma’lumotnoma','1 kun','new','97 777 11 22'],
+           [4,'Aziz Valiyev','AX-21','Axborot texnologiyalari','A. Karimov','TTJ','3 kun','new','90 111 22 33, 93 444 55 66']];
+    function T(cap,cols,rows,mark,keys){ keys=keys||{};
+      var h='<table><caption>'+cap+'</caption><tr>'+cols.map(function(c){return '<th class="'+(keys[c]||'')+'">'+(keys[c]==='pk'?'PK ':keys[c]==='fk'?'FK ':'')+c+'</th>';}).join('')+'</tr>';
+      rows.forEach(function(r,i){ h+='<tr>'+r.map(function(v,j){ var m=mark&&mark(i,j,v); return '<td class="'+(m||'')+'">'+(v===null?'<i>NULL</i>':v)+'</td>'; }).join('')+'</tr>'; });
+      return h+'</table>'; }
+    var V=[
+      function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','Bitta jadvalda <b>4 xil fakt</b> aralashgan: ariza, talaba, fakultet va ariza turi. Aziz Valiyev, AT fakulteti va A. Karimov ismlari bir necha marta takrorlangan; «telefonlar» katagida ikkita qiymat bor. Keyingi tugmalar bu dizayn nimaga olib kelishini ko‘rsatadi.']; },
+      function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
+        return ['<div class="a13-wide">'+T('UPDATE: faqat 1-qatordagi dekan o‘zgartirildi',C,r,function(i,j){ if(j===4&&r[i][3]==='Axborot texnologiyalari') return i===0?'chg':'bad'; })+'</div>','<b>Yangilash anomaliyasi.</b> AT fakultetiga yangi dekan tayinlandi, operator faqat bitta qatorni tuzatdi. Endi bazada bir fakultetning <b>ikki xil dekani</b> bor (qizil kataklar). Sabab: <code>fakultet → dekan</code> bog‘liqligi har bir ariza qatorida takrorlangan.']; },
+      function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'Akademik ta’til','10 kun',null,null]);
+        return ['<div class="a13-wide">'+T('INSERT: yangi ariza turi qo‘shishga urinish',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>Qo‘shish anomaliyasi.</b> «Akademik ta’til, 10 kun» turini tizimga kiritmoqchimiz, lekin hali hech kim bunday ariza bermagan. Ariza raqami, talaba va holat yo‘q — qatorni yaratib bo‘lmaydi (yoki NULL’lar bilan «axlat» qator paydo bo‘ladi).']; },
+      function(){ return ['<div class="a13-wide">'+T('DELETE: 3-ariza o‘chirildi',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>O‘chirish anomaliyasi.</b> Sardor Aliyevning yagona arizasi o‘chirildi — u bilan birga <b>talabaning o‘zi</b>, Iqtisodiyot fakulteti va uning dekani B. Saidova haqidagi yagona ma’lumot ham yo‘qoldi.']; },
+      function(){ var r=R.map(function(x){return x.slice(0,8);}), ph=[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']];
+        return ['<div class="a13-wide">'+T('applications_1nf (telefonlarsiz)',C.slice(0,8),r)+'</div><div class="a13-ts" style="margin-top:8px">'+T('student_phones',['student_id','phone'],ph,null,{student_id:'fk'})+'</div>','<b>1NF:</b> har bir katakda bitta atomar qiymat. «telefonlar» ro‘yxati alohida <code>student_phones</code> jadvaliga chiqarildi (talaba id — tashqi kalit). Endi «93 444 55 66 kimniki?» degan so‘rovni oddiy WHERE bilan yozish mumkin. Lekin takrorlanishlar (dekan, muddat) hali bor.']; },
+      function(){
+        var h='<div class="a13-ts">'+
+          T('faculties',['id','name','dean'],[[1,'Axborot texnologiyalari','A. Karimov'],[2,'Iqtisodiyot','B. Saidova']],null,{id:'pk'})+
+          T('students',['id','full_name','group_name','faculty_id'],[[1,'Aziz Valiyev','AX-21',1],[2,'Malika Karimova','AX-22',1],[3,'Sardor Aliyev','IQ-11',2]],null,{id:'pk',faculty_id:'fk'})+
+          T('app_types',['id','name','sla_days'],[[1,'Ma’lumotnoma',1],[2,'TTJ',3],[3,'Akademik ta’til',10]],function(i){ if(i===2) return 'chg'; },{id:'pk'})+
+          T('applications',['id','student_id','type_id','status'],[[1,1,1,'done'],[2,2,2,'review'],[3,3,1,'new'],[4,1,2,'new']],null,{id:'pk',student_id:'fk',type_id:'fk'})+
+          T('student_phones',['student_id','phone'],[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']],null,{student_id:'fk'})+'</div>';
+        return [h,'<b>3NF:</b> har bir fakt bitta joyda. Funksional bog‘liqliklar: <code>ariza → talaba, tur, holat</code>; <code>talaba → ism, guruh, fakultet</code>; <code>fakultet → dekan</code>; <code>tur → muddat</code>. Endi: dekan almashsa — <b>1 ta</b> katak; yangi ariza turi (to‘q sariq) — ariza kutmasdan qo‘shildi; Sardorning arizasi o‘chsa ham u va fakultet saqlanadi. Bu sxema keyingi topshiriqlarning asosi.']; }
+    ];
+    var seen={};
+    function show(k){ var r=V[k](); w.querySelector('.a13-view').innerHTML=r[0]; w.querySelector('.a13-note').innerHTML=r[1]; seen[k]=1;
+      w.querySelectorAll('.a13-bar button').forEach(function(b){ b.classList.toggle('on',+b.dataset.s===k); });
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a13-norm',Object.keys(seen).length,6,'Normalizatsiya laboratoriyasi'); }
+    w.querySelectorAll('.a13-bar button').forEach(function(b){ b.addEventListener('click',function(){ show(+b.dataset.s); }); });
+    show(0);
+  })();
+  </script>
+
+  <div class="w-match" data-title="Bog‘liqlik va u qayerda saqlanishi kerak"><script type="application/json">
+  [["fakultet → dekan","faculties jadvali"],["ariza turi → muddat (kun)","app_types jadvali"],["talaba → guruh, fakultet","students jadvali"],["ariza → talaba, tur, holat","applications jadvali"],["talaba → bir nechta telefon","student_phones jadvali"]]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. ER-model va sxema</h3>
+  <p>Normalizatsiya natijasiga jarayon jadvallarini qo‘shamiz. Diagrammadagi har bir chiziq — tashqi kalit, har bir «1» va «N» — kardinallik.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 380" role="img" aria-label="Talaba arizalari ER-diagrammasi">
+      <style>
+        .a13e-h{fill:var(--accent)}
+        .a13e-ht{fill:#fff;font:700 12px JetBrains Mono,monospace}
+        .a13e-b{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+        .a13e-f{fill:var(--text);font:10.5px JetBrains Mono,monospace}
+        .a13e-k{fill:var(--accent-2);font:700 10.5px JetBrains Mono,monospace}
+        .a13e-l{stroke:var(--text-2);stroke-width:1.5;fill:none}
+        .a13e-c{fill:var(--muted);font:700 11px Inter,sans-serif}
+        .a13e-p{fill:rgba(96,165,250,.12);stroke:var(--info);stroke-width:1.2;stroke-dasharray:6 4}
+        .a13e-pt{fill:var(--info);font:700 11px Inter,sans-serif}
+      </style>
+      <rect class="a13e-p" x="250" y="190" width="460" height="180" rx="14"/><text class="a13e-pt" x="262" y="208">Jarayon qatlami</text>
+      <g><rect class="a13e-b" x="10" y="10" width="160" height="76" rx="8"/><rect class="a13e-h" x="10" y="10" width="160" height="20" rx="8"/><text class="a13e-ht" x="18" y="25">faculties</text><text class="a13e-k" x="18" y="46">PK id</text><text class="a13e-f" x="18" y="61">name UNIQUE</text><text class="a13e-f" x="18" y="76">dean</text></g>
+      <g><rect class="a13e-b" x="10" y="120" width="170" height="92" rx="8"/><rect class="a13e-h" x="10" y="120" width="170" height="20" rx="8"/><text class="a13e-ht" x="18" y="135">students</text><text class="a13e-k" x="18" y="156">PK id</text><text class="a13e-f" x="18" y="171">full_name, group_name</text><text class="a13e-k" x="18" y="186">FK faculty_id</text><text class="a13e-f" x="18" y="201">passport UNIQUE (PII)</text></g>
+      <g><rect class="a13e-b" x="270" y="10" width="190" height="108" rx="8"/><rect class="a13e-h" x="270" y="10" width="190" height="20" rx="8"/><text class="a13e-ht" x="278" y="25">applications</text><text class="a13e-k" x="278" y="46">PK id</text><text class="a13e-k" x="278" y="61">FK student_id</text><text class="a13e-k" x="278" y="76">FK type_id</text><text class="a13e-f" x="278" y="91">status CHECK(...)</text><text class="a13e-f" x="278" y="106">created_at</text></g>
+      <g><rect class="a13e-b" x="530" y="10" width="170" height="76" rx="8"/><rect class="a13e-h" x="530" y="10" width="170" height="20" rx="8"/><text class="a13e-ht" x="538" y="25">app_types</text><text class="a13e-k" x="538" y="46">PK id</text><text class="a13e-f" x="538" y="61">name UNIQUE</text><text class="a13e-f" x="538" y="76">sla_days CHECK(&gt;0)</text></g>
+      <g><rect class="a13e-b" x="270" y="220" width="200" height="92" rx="8"/><rect class="a13e-h" x="270" y="220" width="200" height="20" rx="8"/><text class="a13e-ht" x="278" y="235">process_instances</text><text class="a13e-k" x="278" y="256">PK id</text><text class="a13e-k" x="278" y="271">FK application_id UNIQUE</text><text class="a13e-f" x="278" y="286">definition_key, version</text><text class="a13e-f" x="278" y="301">state, started_at, ended_at</text></g>
+      <g><rect class="a13e-b" x="500" y="220" width="200" height="92" rx="8"/><rect class="a13e-h" x="500" y="220" width="200" height="20" rx="8"/><text class="a13e-ht" x="508" y="235">tasks</text><text class="a13e-k" x="508" y="256">PK id</text><text class="a13e-k" x="508" y="271">FK instance_id</text><text class="a13e-f" x="508" y="286">name, candidate_role</text><text class="a13e-f" x="508" y="301">assignee, state, ...</text></g>
+      <g><rect class="a13e-b" x="500" y="322" width="200" height="40" rx="8"/><text class="a13e-ht" x="508" y="337" style="fill:var(--accent)">user_roles</text><text class="a13e-k" x="508" y="353">PK (login, role)</text></g>
+      <g><rect class="a13e-b" x="270" y="322" width="200" height="40" rx="8"/><text class="a13e-ht" x="278" y="337" style="fill:var(--accent)">audit_log</text><text class="a13e-f" x="278" y="353">entity, entity_id, actor, action, at</text></g>
+      <path class="a13e-l" d="M90,86 L90,120"/><text class="a13e-c" x="96" y="100">1</text><text class="a13e-c" x="96" y="116">N</text>
+      <path class="a13e-l" d="M180,166 L225,166 L225,60 L270,60"/><text class="a13e-c" x="186" y="160">1</text><text class="a13e-c" x="256" y="54">N</text>
+      <path class="a13e-l" d="M530,76 L460,76"/><text class="a13e-c" x="516" y="70">1</text><text class="a13e-c" x="466" y="70">N</text>
+      <path class="a13e-l" d="M365,118 L365,220"/><text class="a13e-c" x="371" y="134">1</text><text class="a13e-c" x="371" y="214">1</text>
+      <path class="a13e-l" d="M470,266 L500,266"/><text class="a13e-c" x="474" y="260">1</text><text class="a13e-c" x="490" y="260">N</text>
+      <path class="a13e-l" d="M600,312 L600,322" style="stroke-dasharray:3 3"/><text class="a13e-c" x="606" y="320">rol</text>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> «Talaba arizalari» ER-diagrammasi: yuqorida biznes qatlami, ko‘k hoshiyada jarayon qatlami (tasks.candidate_role ↔ user_roles.role)</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">schema.sql (asosiy qism)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- SQLite’da har bir ulanishda!</span>
+<span class="tk">CREATE TABLE</span> applications (
+  id         <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
+  student_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> students(id),
+  type_id    <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> app_types(id),
+  status     <span class="tb">TEXT</span> <span class="tk">NOT NULL DEFAULT</span> <span class="ts">'new'</span>
+             <span class="tk">CHECK</span>(status <span class="tk">IN</span> (<span class="ts">'new'</span>,<span class="ts">'review'</span>,<span class="ts">'approved'</span>,<span class="ts">'rejected'</span>,<span class="ts">'done'</span>)),
+  created_at <span class="tb">TEXT</span> <span class="tk">NOT NULL</span>
+);
+<span class="tk">CREATE TABLE</span> process_instances (
+  id             <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
+  application_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL UNIQUE REFERENCES</span> applications(id),   <span class="tc">-- 1:1</span>
+  definition_key <span class="tb">TEXT</span> <span class="tk">NOT NULL</span>, version <span class="tb">INTEGER</span> <span class="tk">NOT NULL</span>,
+  state <span class="tb">TEXT</span> <span class="tk">NOT NULL CHECK</span>(state <span class="tk">IN</span> (<span class="ts">'active'</span>,<span class="ts">'completed'</span>,<span class="ts">'incident'</span>)),
+  started_at <span class="tb">TEXT</span> <span class="tk">NOT NULL</span>, ended_at <span class="tb">TEXT</span>
+);</pre>
+
+  <p>Quyidagi demo — barcha keyingi topshiriqlarda ishlatiladigan to‘liq baza. Uni ishga tushiring va «Jadvallar» tugmasi bilan tuzilmani ko‘ring. Keyin oxiriga <code>INSERT INTO applications VALUES (9, 99, 1, 'new', '2026-11-07');</code> qo‘shib ko‘ring — 99-talaba yo‘q, tashqi kalit buni rad etadi.</p>
+  <div class="w-sql" data-title="Demo: to‘liq sxema va havola yaxlitligi" data-rows="6">
+  <script type="text/plain" class="baza">
+PRAGMA foreign_keys = ON;
+CREATE TABLE faculties(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, dean TEXT NOT NULL);
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, group_name TEXT NOT NULL, faculty_id INTEGER NOT NULL REFERENCES faculties(id), passport TEXT UNIQUE);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL CHECK(sla_days > 0));
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id), type_id INTEGER NOT NULL REFERENCES app_types(id), status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','approved','rejected','done')), created_at TEXT NOT NULL);
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL UNIQUE REFERENCES applications(id), definition_key TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL CHECK(state IN ('active','completed','incident')), started_at TEXT NOT NULL, ended_at TEXT);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT NOT NULL, candidate_role TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL CHECK(state IN ('open','claimed','completed')), created_at TEXT NOT NULL, completed_at TEXT);
+CREATE TABLE user_roles(login TEXT NOT NULL, role TEXT NOT NULL, PRIMARY KEY(login, role));
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO faculties VALUES (1,'Axborot texnologiyalari','A. Karimov'),(2,'Iqtisodiyot','B. Saidova');
+INSERT INTO students VALUES (1,'Aziz Valiyev','AX-21',1,'AB1234567'),(2,'Malika Karimova','AX-22',1,'AC7654321'),(3,'Sardor Aliyev','IQ-11',2,'AD1112223');
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3),(3,'Akademik ta’til',10);
+INSERT INTO applications VALUES (1,1,1,'done','2026-11-02'),(2,2,2,'review','2026-11-03'),(3,3,1,'new','2026-11-05'),(4,1,2,'new','2026-11-06');
+INSERT INTO process_instances VALUES (1,1,'student-application',1,'completed','2026-11-02 09:00','2026-11-02 15:00'),(2,2,'student-application',1,'active','2026-11-03 10:00',NULL),(3,3,'student-application',2,'active','2026-11-05 11:00',NULL),(4,4,'student-application',2,'active','2026-11-06 08:30',NULL);
+INSERT INTO tasks VALUES (1,1,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-02 09:00','2026-11-02 12:00'),(2,2,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-03 10:00','2026-11-03 16:00'),(3,2,'TTJ mudiri qarori','ttj','rtursunov','claimed','2026-11-03 16:00',NULL),(4,3,'Dekanat tekshiruvi','dekanat',NULL,'open','2026-11-05 11:00',NULL),(5,4,'Dekanat tekshiruvi','dekanat','sbakirov','claimed','2026-11-06 08:30',NULL);
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('sbakirov','ttj'),('rtursunov','ttj'),('admin','admin');
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('application',1,'aziz','created','2026-11-02 09:00'),('task',1,'dkarimova','completed','2026-11-02 12:00'),('application',2,'malika','created','2026-11-03 10:00');
+  </script>
+  <script type="text/plain" class="kod">
+-- Har bir ariza: talaba, tur, holat va jarayon nusxasi holati
+SELECT a.id, s.full_name, t.name AS tur, a.status, p.state AS jarayon
+FROM applications a
+JOIN students s ON s.id = a.student_id
+JOIN app_types t ON t.id = a.type_id
+JOIN process_instances p ON p.application_id = a.id
+ORDER BY a.id;
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Integratsiya: «Ariza topshirildi» servis funksiyasi</h3>
+  <p>BPMS’dagi boshlanish hodisasidan keyingi servis vazifasi (yoki portal backend’i) bitta tranzaksiyada to‘rt ish qiladi: ariza yaratadi, jarayon nusxasini qayd etadi, birinchi vazifani dekanatga qo‘yadi va audit yozadi. Kiritish: talaba id va ariza turi id.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ulanish va FK</div><p><code>PRAGMA foreign_keys = ON</code> — aks holda mavjud bo‘lmagan talaba uchun ham ariza yaratiladi.</p></li>
+    <li><div class="st-title">Tranzaksiya</div><p><code>with con:</code> bloki — xato bo‘lsa barcha INSERT’lar bekor qilinadi. Yarim yaratilgan ariza (nusxasiz) qolmaydi.</p></li>
+    <li><div class="st-title">Parametrlar</div><p>Faqat <code>?</code> belgilari. <code>lastrowid</code> — yangi yozuv id’sini keyingi INSERT’ga uzatish uchun.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna: ariza_topshir()" data-stdin="2\n3" data-desc="2 va 3 (to‘g‘ri), 99 va 1 (talaba yo‘q), 1 va 7 (tur yo‘q) bilan sinang.">
+  <script type="text/plain" class="kod">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("PRAGMA foreign_keys = ON")
+con.executescript("""
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id),
+  type_id INTEGER NOT NULL REFERENCES app_types(id), status TEXT NOT NULL DEFAULT 'new');
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL UNIQUE REFERENCES applications(id), state TEXT NOT NULL);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT, candidate_role TEXT, state TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, entity TEXT, entity_id INTEGER, actor TEXT, action TEXT);
+INSERT INTO students VALUES (1,'Aziz Valiyev'),(2,'Malika Karimova');
+INSERT INTO app_types VALUES (1,'Ma''lumotnoma'),(2,'TTJ'),(3,'Akademik ta''til');
+""")
+
+def ariza_topshir(student_id, type_id):
+    try:
+        with con:
+            aid = con.execute("INSERT INTO applications(student_id, type_id) VALUES (?, ?)", (student_id, type_id)).lastrowid
+            pid = con.execute("INSERT INTO process_instances(application_id, state) VALUES (?, 'active')", (aid,)).lastrowid
+            tid = con.execute("INSERT INTO tasks(instance_id, name, candidate_role, state) VALUES (?, 'Dekanat tekshiruvi', 'dekanat', 'open')", (pid,)).lastrowid
+            con.execute("INSERT INTO audit_log(entity, entity_id, actor, action) VALUES ('application', ?, ?, 'created')", (aid, "student#" + str(student_id)))
+        return f"OK: ariza {aid}, nusxa {pid}, vazifa {tid} -> dekanat"
+    except sqlite3.IntegrityError as e:
+        return "RAD: " + str(e)
+
+print(ariza_topshir(int(input()), int(input())))
+for jadval in ("applications", "process_instances", "tasks", "audit_log"):
+    print(jadval, con.execute("SELECT COUNT(*) FROM " + jadval).fetchone()[0])
+  </script></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p>Oxirgi qatordagi <code>"SELECT COUNT(*) FROM " + jadval</code> — satr ulash, lekin bu xavfsiz: <code>jadval</code> foydalanuvchidan emas, dasturdagi qat’iy ro‘yxatdan keladi. Jadval nomlarini parametr (<code>?</code>) bilan berib bo‘lmaydi — shuning uchun ularni faqat «oq ro‘yxat»dan oling.</p></div>
+
+  <h3>Sinov ishlari: cheklovlar qanday ishlaydi?</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"PRAGMA’siz tashqi kalit","task":"<pre class=\"code\">-- PRAGMA foreign_keys yozilmagan\nINSERT INTO applications\nVALUES (9, 99, 1, 'new', '2026-11-07');</pre><p>99-talaba mavjud emas.</p>","predict":{"q":"SQLite’da nima bo‘ladi?","o":["FOREIGN KEY xatosi","Yozuv qo‘shiladi — yetim ariza paydo bo‘ladi","NULL qo‘yiladi","Talaba avtomatik yaratiladi"],"a":1},"result":"Yozuv qo‘shiladi","why":"SQLite’da tashqi kalit tekshiruvi sukut bo‘yicha o‘chiq (orqaga moslik).","more":"Har bir ulanish boshida <code>PRAGMA foreign_keys = ON;</code> — majburiy odat."},
+   {"t":"CHECK va holat","task":"<pre class=\"code\">UPDATE applications SET status = 'tasdiqlandi'\nWHERE id = 3;</pre>","predict":{"q":"Natija?","o":["Holat o‘zgaradi","CHECK constraint failed","0 qator o‘zgaradi","Holat 'approved' bo‘ladi"],"a":1},"result":"<b>Xato</b>: CHECK constraint failed","why":"Ruxsat etilgan ro‘yxatda 'tasdiqlandi' yo‘q.","more":"Shunday qilib, BPMS’dan kelgan noto‘g‘ri qiymat bazani buzmaydi."},
+   {"t":"1:1 bog‘lanish","task":"<pre class=\"code\">INSERT INTO process_instances\nVALUES (9, 2, 'student-application', 2,\n        'active', '2026-11-07 09:00', NULL);</pre><p>2-ariza uchun nusxa allaqachon bor.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ikkinchi nusxa yaratiladi","UNIQUE constraint failed","Eski nusxa almashtiriladi","Ogohlantirish bilan yoziladi"],"a":1},"result":"<b>Xato</b>: UNIQUE constraint failed: process_instances.application_id","why":"application_id UNIQUE — bitta arizaga bitta jarayon nusxasi.","more":"Bu takroriy «start» xabarlaridan (masalan, portal tugmasi ikki marta bosilganda) himoya qiladi — idempotentlik."},
+   {"t":"Bog‘langan yozuvni o‘chirish","task":"<pre class=\"code\">PRAGMA foreign_keys = ON;\nDELETE FROM students WHERE id = 1;</pre><p>Aziz’ning arizalari bor.</p>","predict":{"q":"Nima bo‘ladi?","o":["Talaba va uning arizalari o‘chadi","FOREIGN KEY constraint failed","Faqat talaba o‘chadi, arizalar qoladi","Hech narsa bo‘lmaydi"],"a":1},"result":"<b>Xato</b>: FOREIGN KEY constraint failed","why":"Sukut bo‘yicha (NO ACTION) bog‘langan yozuvi bor ota-yozuvni o‘chirib bo‘lmaydi.","more":"<code>ON DELETE CASCADE</code> ham bor, lekin audit talab qilinadigan tizimlarda arizalarni kaskad o‘chirish xavfli — yaxshisi «arxivlangan» holati."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: 1–2 — sxema (DDL), 3–5 — integratsiya obyektlari (tranzaksiya, trigger, VIEW), 6–7 — jarayon so‘rovlari, 8 — Python servis funksiyasi. Turlarni katta harflarda yozing (<code>INTEGER</code>, <code>TEXT</code>) — tekshiruv tuzilmani ham solishtiradi.</p>
+
+  <div class="w-sql" data-title="1. app_types jadvali (DDL)" data-desc="app_types jadvalini yarating: id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL va CHECK(sla_days &gt; 0). So‘ng 3 ta qator qo‘shing: (1,'Ma’lumotnoma',1), (2,'TTJ',3), (3,'Akademik ta’til',10). Tekshiruv ustunlar tuzilmasi va qatorlar sonini solishtiradi." data-rows="7" data-tekshir="SELECT name, type, [notnull], pk, (SELECT COUNT(*) FROM app_types) FROM pragma_table_info('app_types') ORDER BY cid">
+  <script type="text/plain" class="baza">
+CREATE TABLE faculties(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, dean TEXT NOT NULL);
+  </script>
+  <script type="text/plain" class="kod">
+CREATE TABLE app_types (
+  id INTEGER PRIMARY KEY,
+
+);
+  </script>
+  <script type="text/plain" class="yechim">
+CREATE TABLE app_types (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  sla_days INTEGER NOT NULL CHECK(sla_days > 0)
+);
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3),(3,'Akademik ta’til',10);
+  </script></div>
+
+  <div class="w-sql" data-title="2. applications jadvali (FK + CHECK)" data-desc="applications jadvalini yarating: id INTEGER PRIMARY KEY; student_id INTEGER NOT NULL REFERENCES students(id); type_id INTEGER NOT NULL REFERENCES app_types(id); status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','approved','rejected','done')); created_at TEXT NOT NULL. Tekshiruv tashqi kalitlar ro‘yxatini solishtiradi." data-rows="8" data-tekshir="SELECT [from], [table], [to] FROM pragma_foreign_key_list('applications') ORDER BY [from]">
+  <script type="text/plain" class="baza">
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, group_name TEXT NOT NULL, faculty_id INTEGER NOT NULL, passport TEXT UNIQUE);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL CHECK(sla_days > 0));
+INSERT INTO students VALUES (1,'Aziz Valiyev','AX-21',1,'AB1234567'),(2,'Malika Karimova','AX-22',1,'AC7654321');
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3);
+  </script>
+  <script type="text/plain" class="kod">
+CREATE TABLE applications (
+  id INTEGER PRIMARY KEY,
+
+);
+  </script>
+  <script type="text/plain" class="yechim">
+CREATE TABLE applications (
+  id INTEGER PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES students(id),
+  type_id INTEGER NOT NULL REFERENCES app_types(id),
+  status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','approved','rejected','done')),
+  created_at TEXT NOT NULL
+);
+  </script></div>
+
+  <div class="w-sql" data-title="3. Jarayonni boshlash tranzaksiyasi" data-desc="Malika (student 2) «Akademik ta’til» (type 3) arizasini topshirdi. BEGIN…COMMIT ichida: applications (5, 2, 3, 'new', '2026-11-07'); process_instances (5, 5, 'student-application', 2, 'active', '2026-11-07 09:00', NULL); tasks (6, 5, 'Dekanat tekshiruvi', 'dekanat', NULL, 'open', '2026-11-07 09:00', NULL); audit_log’ga entity 'application', entity_id 5, actor 'malika', action 'created', at '2026-11-07 09:00'." data-rows="8" data-tekshir="SELECT a.id, a.status, p.definition_key, p.state, t.name, t.candidate_role, t.state, (SELECT COUNT(*) FROM audit_log WHERE entity='application' AND entity_id=5 AND action='created') FROM applications a JOIN process_instances p ON p.application_id = a.id JOIN tasks t ON t.instance_id = p.id WHERE a.id = 5">
+  <script type="text/plain" class="baza">
+PRAGMA foreign_keys = ON;
+CREATE TABLE faculties(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, dean TEXT NOT NULL);
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, group_name TEXT NOT NULL, faculty_id INTEGER NOT NULL REFERENCES faculties(id), passport TEXT UNIQUE);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL CHECK(sla_days > 0));
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id), type_id INTEGER NOT NULL REFERENCES app_types(id), status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','approved','rejected','done')), created_at TEXT NOT NULL);
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL UNIQUE REFERENCES applications(id), definition_key TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL CHECK(state IN ('active','completed','incident')), started_at TEXT NOT NULL, ended_at TEXT);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL REFERENCES process_instances(id), name TEXT NOT NULL, candidate_role TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL CHECK(state IN ('open','claimed','completed')), created_at TEXT NOT NULL, completed_at TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO faculties VALUES (1,'Axborot texnologiyalari','A. Karimov'),(2,'Iqtisodiyot','B. Saidova');
+INSERT INTO students VALUES (1,'Aziz Valiyev','AX-21',1,'AB1234567'),(2,'Malika Karimova','AX-22',1,'AC7654321'),(3,'Sardor Aliyev','IQ-11',2,'AD1112223');
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3),(3,'Akademik ta’til',10);
+INSERT INTO applications VALUES (1,1,1,'done','2026-11-02'),(2,2,2,'review','2026-11-03'),(3,3,1,'new','2026-11-05'),(4,1,2,'new','2026-11-06');
+INSERT INTO process_instances VALUES (1,1,'student-application',1,'completed','2026-11-02 09:00','2026-11-02 15:00'),(2,2,'student-application',1,'active','2026-11-03 10:00',NULL),(3,3,'student-application',2,'active','2026-11-05 11:00',NULL),(4,4,'student-application',2,'active','2026-11-06 08:30',NULL);
+INSERT INTO tasks VALUES (1,1,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-02 09:00','2026-11-02 12:00'),(2,2,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-03 10:00','2026-11-03 16:00'),(3,2,'TTJ mudiri qarori','ttj','rtursunov','claimed','2026-11-03 16:00',NULL),(4,3,'Dekanat tekshiruvi','dekanat',NULL,'open','2026-11-05 11:00',NULL),(5,4,'Dekanat tekshiruvi','dekanat','sbakirov','claimed','2026-11-06 08:30',NULL);
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('application',1,'aziz','created','2026-11-02 09:00'),('task',1,'dkarimova','completed','2026-11-02 12:00'),('application',2,'malika','created','2026-11-03 10:00');
+  </script>
+  <script type="text/plain" class="kod">
+BEGIN;
+INSERT INTO applications VALUES (5, 2, 3, 'new', '2026-11-07');
+
+COMMIT;
+  </script>
+  <script type="text/plain" class="yechim">
+BEGIN;
+INSERT INTO applications VALUES (5, 2, 3, 'new', '2026-11-07');
+INSERT INTO process_instances VALUES (5, 5, 'student-application', 2, 'active', '2026-11-07 09:00', NULL);
+INSERT INTO tasks VALUES (6, 5, 'Dekanat tekshiruvi', 'dekanat', NULL, 'open', '2026-11-07 09:00', NULL);
+INSERT INTO audit_log(entity, entity_id, actor, action, at) VALUES ('application', 5, 'malika', 'created', '2026-11-07 09:00');
+COMMIT;
+  </script></div>
+
+  <div class="w-sql" data-title="4. Audit triggeri" data-desc="trg_app_status triggerini yozing: applications.status o‘zgarganda (va eski qiymat yangisidan farq qilsa) audit_log’ga entity 'application', entity_id NEW.id, actor 'trigger', action «eski -&gt; yangi» (masalan, 'new -&gt; review'), at datetime('now') yozilsin. So‘ng 3-arizani 'review', 4-arizani 'rejected' holatiga o‘tkazing va 3-arizaga yana 'review' yozing (bu safar audit yozilmasligi kerak)." data-rows="12" data-tekshir="SELECT entity, entity_id, actor, action FROM audit_log ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, type_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','review','approved','rejected','done')), created_at TEXT NOT NULL);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
+INSERT INTO applications VALUES (1,1,1,'done','2026-11-02'),(2,2,2,'review','2026-11-03'),(3,3,1,'new','2026-11-05'),(4,1,2,'new','2026-11-06');
+INSERT INTO audit_log(entity,entity_id,actor,action,at) VALUES ('application',1,'aziz','created','2026-11-02 09:00'),('application',2,'malika','created','2026-11-03 10:00');
+  </script>
+  <script type="text/plain" class="kod">
+CREATE TRIGGER trg_app_status AFTER UPDATE OF status ON applications
+WHEN OLD.status <> NEW.status
+BEGIN
+
+END;
+  </script>
+  <script type="text/plain" class="yechim">
+CREATE TRIGGER trg_app_status AFTER UPDATE OF status ON applications
+WHEN OLD.status <> NEW.status
+BEGIN
+  INSERT INTO audit_log(entity, entity_id, actor, action, at)
+  VALUES ('application', NEW.id, 'trigger', OLD.status || ' -> ' || NEW.status, datetime('now'));
+END;
+UPDATE applications SET status = 'review' WHERE id = 3;
+UPDATE applications SET status = 'rejected' WHERE id = 4;
+UPDATE applications SET status = 'review' WHERE id = 3;
+  </script></div>
+
+  <div class="w-sql" data-title="5. Dekanat uchun VIEW (PII’siz)" data-desc="v_dekanat_tasks ko‘rinishini yarating: dekanat roliga tegishli va yakunlanmagan vazifalar. Ustunlar: task_id (tasks.id), talaba (full_name), ariza_turi (app_types.name), holat (tasks.state), yaratilgan (tasks.created_at). Pasport ustuni ko‘rinishga kirmasin. Tekshiruv: SELECT * FROM v_dekanat_tasks ORDER BY task_id." data-rows="10" data-tekshir="SELECT * FROM v_dekanat_tasks ORDER BY task_id">
+  <script type="text/plain" class="baza">
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, group_name TEXT NOT NULL, faculty_id INTEGER NOT NULL, passport TEXT UNIQUE);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL);
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, type_id INTEGER NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL UNIQUE, definition_key TEXT NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL, name TEXT NOT NULL, candidate_role TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL, completed_at TEXT);
+INSERT INTO students VALUES (1,'Aziz Valiyev','AX-21',1,'AB1234567'),(2,'Malika Karimova','AX-22',1,'AC7654321'),(3,'Sardor Aliyev','IQ-11',2,'AD1112223');
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3),(3,'Akademik ta’til',10);
+INSERT INTO applications VALUES (1,1,1,'done','2026-11-02'),(2,2,2,'review','2026-11-03'),(3,3,1,'new','2026-11-05'),(4,1,2,'new','2026-11-06');
+INSERT INTO process_instances VALUES (1,1,'student-application',1,'completed','2026-11-02 09:00','2026-11-02 15:00'),(2,2,'student-application',1,'active','2026-11-03 10:00',NULL),(3,3,'student-application',2,'active','2026-11-05 11:00',NULL),(4,4,'student-application',2,'active','2026-11-06 08:30',NULL);
+INSERT INTO tasks VALUES (1,1,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-02 09:00','2026-11-02 12:00'),(2,2,'Dekanat tekshiruvi','dekanat','dkarimova','completed','2026-11-03 10:00','2026-11-03 16:00'),(3,2,'TTJ mudiri qarori','ttj','rtursunov','claimed','2026-11-03 16:00',NULL),(4,3,'Dekanat tekshiruvi','dekanat',NULL,'open','2026-11-05 11:00',NULL),(5,4,'Dekanat tekshiruvi','dekanat','sbakirov','claimed','2026-11-06 08:30',NULL);
+  </script>
+  <script type="text/plain" class="kod">
+CREATE VIEW v_dekanat_tasks AS
+SELECT t.id AS task_id,
+FROM tasks t
+  </script>
+  <script type="text/plain" class="yechim">
+CREATE VIEW v_dekanat_tasks AS
+SELECT t.id AS task_id, s.full_name AS talaba, ty.name AS ariza_turi, t.state AS holat, t.created_at AS yaratilgan
+FROM tasks t
+JOIN process_instances p ON p.id = t.instance_id
+JOIN applications a ON a.id = p.application_id
+JOIN students s ON s.id = a.student_id
+JOIN app_types ty ON ty.id = a.type_id
+WHERE t.candidate_role = 'dekanat' AND t.state <> 'completed';
+  </script></div>
+
+  <div class="w-sql" data-title="6. «Mening vazifalarim» (rol bo‘yicha)" data-desc="sbakirov foydalanuvchisining Tasklist’i: vazifa uning rollaridan biriga tegishli (user_roles), yakunlanmagan va yo hech kimga biriktirilmagan, yo unga biriktirilgan. Ustunlar: vazifa id, vazifa nomi, talaba ismi. id bo‘yicha saralang." data-rows="8">
+  <script type="text/plain" class="baza">
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL);
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, type_id INTEGER NOT NULL, status TEXT NOT NULL);
+CREATE TABLE process_instances(id INTEGER PRIMARY KEY, application_id INTEGER NOT NULL UNIQUE, state TEXT NOT NULL);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, instance_id INTEGER NOT NULL, name TEXT NOT NULL, candidate_role TEXT NOT NULL, assignee TEXT, state TEXT NOT NULL);
+CREATE TABLE user_roles(login TEXT NOT NULL, role TEXT NOT NULL, PRIMARY KEY(login, role));
+INSERT INTO students VALUES (1,'Aziz Valiyev'),(2,'Malika Karimova'),(3,'Sardor Aliyev');
+INSERT INTO applications VALUES (1,1,1,'done'),(2,2,2,'review'),(3,3,1,'new'),(4,1,2,'new');
+INSERT INTO process_instances VALUES (1,1,'completed'),(2,2,'active'),(3,3,'active'),(4,4,'active');
+INSERT INTO tasks VALUES (1,1,'Dekanat tekshiruvi','dekanat','dkarimova','completed'),(2,2,'Dekanat tekshiruvi','dekanat','dkarimova','completed'),(3,2,'TTJ mudiri qarori','ttj','rtursunov','claimed'),(4,3,'Dekanat tekshiruvi','dekanat',NULL,'open'),(5,4,'Dekanat tekshiruvi','dekanat','sbakirov','claimed');
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('sbakirov','ttj'),('rtursunov','ttj'),('admin','admin');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT t.id, t.name, s.full_name
+FROM tasks t
+JOIN process_instances p ON p.id = t.instance_id
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT t.id, t.name, s.full_name
+FROM tasks t
+JOIN process_instances p ON p.id = t.instance_id
+JOIN applications a ON a.id = p.application_id
+JOIN students s ON s.id = a.student_id
+WHERE t.state <> 'completed'
+  AND (t.assignee IS NULL OR t.assignee = 'sbakirov')
+  AND t.candidate_role IN (SELECT role FROM user_roles WHERE login = 'sbakirov')
+ORDER BY t.id;
+  </script></div>
+
+  <div class="w-sql" data-title="7. SLA: muddati o‘tgan arizalar" data-desc="Bugun — 2026-11-07. Holati 'done' yoki 'rejected' bo‘lmagan va topshirilganidan beri o‘tgan kunlar ariza turining sla_days qiymatidan KO‘P bo‘lgan arizalar: ariza id, talaba ismi, tur nomi, o‘tgan kunlar (butun son, nomi kun). Kunlar bo‘yicha kamayish tartibida. Maslahat: julianday('2026-11-07') - julianday(a.created_at), CAST(... AS INTEGER)." data-rows="8">
+  <script type="text/plain" class="baza">
+CREATE TABLE students(id INTEGER PRIMARY KEY, full_name TEXT NOT NULL);
+CREATE TABLE app_types(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sla_days INTEGER NOT NULL);
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, type_id INTEGER NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
+INSERT INTO students VALUES (1,'Aziz Valiyev'),(2,'Malika Karimova'),(3,'Sardor Aliyev');
+INSERT INTO app_types VALUES (1,'Ma’lumotnoma',1),(2,'TTJ',3),(3,'Akademik ta’til',10);
+INSERT INTO applications VALUES (1,1,1,'done','2026-11-02'),(2,2,2,'review','2026-11-03'),(3,3,1,'new','2026-11-05'),(4,1,2,'new','2026-11-06'),(5,2,3,'new','2026-10-20'),(6,3,2,'rejected','2026-10-01');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT a.id, s.full_name, t.name,
+       CAST(julianday('2026-11-07') - julianday(a.created_at) AS INTEGER) AS kun
+FROM applications a
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT a.id, s.full_name, t.name,
+       CAST(julianday('2026-11-07') - julianday(a.created_at) AS INTEGER) AS kun
+FROM applications a
+JOIN students s ON s.id = a.student_id
+JOIN app_types t ON t.id = a.type_id
+WHERE a.status NOT IN ('done', 'rejected')
+  AND julianday('2026-11-07') - julianday(a.created_at) > t.sla_days
+ORDER BY kun DESC;
+  </script></div>
+
+  <div class="w-py" data-title="8. Servis funksiyasi: vazifani yakunlash" data-desc="yakunla(tid, login, qaror) funksiyasini yozing. Tartib: vazifa yo‘q — «RAD: vazifa topilmadi»; state 'completed' — «RAD: vazifa allaqachon yakunlangan»; foydalanuvchida vazifa roli yo‘q — «RAD: rol yo'q»; vazifa boshqa xodimga biriktirilgan — «RAD: vazifa LOGIN da». Aks holda bitta tranzaksiyada: vazifa 'completed' (assignee = login), ariza holati 'approved' (qaror tasdiq) yoki 'rejected', audit yozuvi; natija «OK: ariza ID -&gt; HOLAT». Oxirida «audit: N» chiqadi (bu qator tayyor)." data-stdin="4\ndkarimova\ntasdiq" data-rows="26">
+  <script type="text/plain" class="kod">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE user_roles(login TEXT, role TEXT);
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('rtursunov','ttj');
+CREATE TABLE applications(id INTEGER PRIMARY KEY, status TEXT);
+INSERT INTO applications VALUES (3,'new'),(4,'new');
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, app_id INTEGER, role TEXT, assignee TEXT, state TEXT);
+INSERT INTO tasks VALUES (4,3,'dekanat',NULL,'open'),(5,4,'dekanat','sbakirov','claimed'),(6,3,'ttj',NULL,'completed');
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, action TEXT);
+""")
+tid = int(input())
+login = input()
+qaror = input()
+
+def yakunla(tid, login, qaror):
+    row = con.execute("SELECT app_id, role, assignee, state FROM tasks WHERE id = ?", (tid,)).fetchone()
+    # davom ettiring
+    return "?"
+
+print(yakunla(tid, login, qaror))
+print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\ndkarimova\ntasdiq","out":"OK: ariza 3 -> approved\naudit: 1","nom":"ochiq vazifa"},{"in":"5\nsbakirov\nrad","out":"OK: ariza 4 -> rejected\naudit: 1","nom":"o‘ziga biriktirilgan"},{"in":"5\ndkarimova\ntasdiq","out":"RAD: vazifa sbakirov da\naudit: 0","nom":"boshqa xodimniki"},{"in":"4\nrtursunov\ntasdiq","out":"RAD: rol yo'q\naudit: 0"},{"in":"6\nrtursunov\ntasdiq","out":"RAD: vazifa allaqachon yakunlangan\naudit: 0"},{"in":"9\nadmin\ntasdiq","out":"RAD: vazifa topilmadi\naudit: 0"}]</script>
+  <script type="text/plain" class="yechim">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE user_roles(login TEXT, role TEXT);
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('rtursunov','ttj');
+CREATE TABLE applications(id INTEGER PRIMARY KEY, status TEXT);
+INSERT INTO applications VALUES (3,'new'),(4,'new');
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, app_id INTEGER, role TEXT, assignee TEXT, state TEXT);
+INSERT INTO tasks VALUES (4,3,'dekanat',NULL,'open'),(5,4,'dekanat','sbakirov','claimed'),(6,3,'ttj',NULL,'completed');
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, action TEXT);
+""")
+tid = int(input())
+login = input()
+qaror = input()
+
+def yakunla(tid, login, qaror):
+    row = con.execute("SELECT app_id, role, assignee, state FROM tasks WHERE id = ?", (tid,)).fetchone()
+    if row is None:
+        return "RAD: vazifa topilmadi"
+    app_id, role, assignee, state = row
+    if state == "completed":
+        return "RAD: vazifa allaqachon yakunlangan"
+    if con.execute("SELECT 1 FROM user_roles WHERE login = ? AND role = ?", (login, role)).fetchone() is None:
+        return "RAD: rol yo'q"
+    if assignee is not None and assignee != login:
+        return "RAD: vazifa " + assignee + " da"
+    yangi = "approved" if qaror == "tasdiq" else "rejected"
+    with con:
+        con.execute("UPDATE tasks SET state = 'completed', assignee = ? WHERE id = ?", (login, tid))
+        con.execute("UPDATE applications SET status = ? WHERE id = ?", (yangi, app_id))
+        con.execute("INSERT INTO audit_log(app_id, actor, action) VALUES (?, ?, ?)", (app_id, login, "task " + str(tid) + ": " + qaror))
+    return "OK: ariza " + str(app_id) + " -> " + yangi
+
+print(yakunla(tid, login, qaror))
+print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jadvalni ekran formasi bo‘yicha loyihalash</td><td>Takrorlanish va uch xil anomaliya</td><td>Funksional bog‘liqliklarni yozib, 3NF ga keltirish</td></tr>
+    <tr><td><code>PRAGMA foreign_keys = ON</code> unutilgan</td><td>Yetim arizalar, buzilgan bog‘lanishlar</td><td>Har bir ulanish boshida yoqish</td></tr>
+    <tr><td>Holat — erkin matn</td><td>'Approved', 'tasdiqlandi', 'ok' aralashadi, hisobotlar noto‘g‘ri</td><td>CHECK yoki alohida ma’lumotnoma jadvali</td></tr>
+    <tr><td>Rollarni vergul bilan bitta ustunda saqlash (<code>roles = 'dekanat,ttj'</code>)</td><td>1NF buziladi, <code>LIKE '%ttj%'</code> kabi xatoga moyil so‘rovlar</td><td>user_roles (login, role) jadvali</td></tr>
+    <tr><td>Pasportni hamma ko‘radigan jadvalda qoldirish</td><td>Shaxsiy ma’lumot sizib chiqishi</td><td>Rol uchun VIEW, ustun darajasida huquq, maskalash</td></tr>
+    <tr><td>Jarayon nusxasi va arizani alohida tranzaksiyalarda yaratish</td><td>Nusxasiz ariza yoki arizasiz nusxa</td><td>Bitta tranzaksiya + UNIQUE application_id</td></tr>
+    <tr><td><code>ON DELETE CASCADE</code> ni o‘ylamasdan qo‘yish</td><td>Talaba o‘chsa — barcha arizalari va izlari yo‘qoladi</td><td>Arxivlash (soft delete), audit jadvalini kaskaddan chetda qoldirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: sqlite3’da mini jarayon dvigateli</h3>
+    <p>Baza va komandalar oqimi bilan «Talaba arizasi» jarayonini to‘liq yurgizing. Komandalar qator-qator, <code>end</code> bilan tugaydi: <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><code>start S T</code> — talaba S, tur T: ariza (holat <code>new</code>) + «Dekanat tekshiruvi» vazifasi (rol <code>dekanat</code>, holat <code>open</code>) + audit. Chiqish: <code>ariza A: new, vazifa V (dekanat)</code>.</li>
+      <li><code>complete V LOGIN QAROR</code> — tekshiruvlar tartibi: vazifa yo‘q yoki ochiq emas → <code>RAD: vazifa V topilmadi yoki yopilgan</code>; rol yo‘q → <code>RAD: LOGIN da ROL roli yo'q</code>; shu arizada LOGIN avval qaror bergan → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code>.</li>
+      <li>Qaror <code>tasdiq</code> emas → ariza <code>rejected</code>. Dekanat tasdiqlasa va tur = 2 (TTJ) → ariza <code>review</code> va yangi vazifa «TTJ mudiri qarori» (rol <code>ttj</code>): chiqish <code>ariza A: review, vazifa V2 (ttj)</code>. Boshqa tasdiqlar → <code>approved</code>. Har bir yakunlash — audit.</li>
+      <li>Oxirida har bir ariza: <code>A: holat</code> (id bo‘yicha) va <code>Audit: N</code>.</li>
+    </ul>
+    <p>Rollar: dkarimova — dekanat; sbakirov — dekanat va ttj (o‘rinbosar); rtursunov — ttj. sbakirov ikkala rolga ega — aynan shuning uchun SoD tekshiruvi kerak.</p>
+    <div class="w-py" data-title="Mini jarayon dvigateli" data-stdin="start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend" data-rows="24">
+    <script type="text/plain" class="kod">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE user_roles(login TEXT, role TEXT);
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('sbakirov','ttj'),('rtursunov','ttj');
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER, type_id INTEGER, status TEXT);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, app_id INTEGER, name TEXT, role TEXT, state TEXT, done_by TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, action TEXT);
+""")
+# start(), complete() funksiyalari va komandalar siklini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 2: new, vazifa 2 (dekanat)\nariza 1: review, vazifa 3 (ttj)\nRAD: SoD - sbakirov bu arizada qaror bergan\nRAD: dkarimova da ttj roli yo'q\nariza 1: approved\nRAD: rtursunov da dekanat roli yo'q\nariza 2: rejected\n1: approved\n2: rejected\nAudit: 5","nom":"to‘liq ssenariy"},{"in":"start 3 2\ncomplete 1 dkarimova rad\ncomplete 1 sbakirov tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: rejected\nRAD: vazifa 1 topilmadi yoki yopilgan\n1: rejected\nAudit: 2","nom":"yopilgan vazifa"},{"in":"complete 7 dkarimova tasdiq\nend","out":"RAD: vazifa 7 topilmadi yoki yopilgan\nAudit: 0"},{"in":"start 1 3\ncomplete 1 dkarimova tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: approved\n1: approved\nAudit: 2","nom":"TTJ emas — bir bosqich"}]</script>
+    <script type="text/plain" class="yechim">
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.executescript("""
+CREATE TABLE user_roles(login TEXT, role TEXT);
+INSERT INTO user_roles VALUES ('dkarimova','dekanat'),('sbakirov','dekanat'),('sbakirov','ttj'),('rtursunov','ttj');
+CREATE TABLE applications(id INTEGER PRIMARY KEY, student_id INTEGER, type_id INTEGER, status TEXT);
+CREATE TABLE tasks(id INTEGER PRIMARY KEY, app_id INTEGER, name TEXT, role TEXT, state TEXT, done_by TEXT);
+CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, action TEXT);
+""")
+
+def start(student_id, type_id):
+    with con:
+        aid = con.execute("INSERT INTO applications(student_id, type_id, status) VALUES (?, ?, 'new')", (student_id, type_id)).lastrowid
+        tid = con.execute("INSERT INTO tasks(app_id, name, role, state) VALUES (?, 'Dekanat tekshiruvi', 'dekanat', 'open')", (aid,)).lastrowid
+        con.execute("INSERT INTO audit_log(app_id, actor, action) VALUES (?, 'student', 'created')", (aid,))
+    print(f"ariza {aid}: new, vazifa {tid} (dekanat)")
+
+def complete(tid, login, qaror):
+    row = con.execute("SELECT app_id, role, state FROM tasks WHERE id = ?", (tid,)).fetchone()
+    if row is None or row[2] != "open":
+        print(f"RAD: vazifa {tid} topilmadi yoki yopilgan")
+        return
+    aid, role, _ = row
+    if con.execute("SELECT 1 FROM user_roles WHERE login = ? AND role = ?", (login, role)).fetchone() is None:
+        print(f"RAD: {login} da {role} roli yo'q")
+        return
+    if con.execute("SELECT 1 FROM tasks WHERE app_id = ? AND done_by = ?", (aid, login)).fetchone():
+        print(f"RAD: SoD - {login} bu arizada qaror bergan")
+        return
+    type_id = con.execute("SELECT type_id FROM applications WHERE id = ?", (aid,)).fetchone()[0]
+    with con:
+        con.execute("UPDATE tasks SET state = 'completed', done_by = ? WHERE id = ?", (login, tid))
+        qoshimcha = ""
+        if qaror != "tasdiq":
+            yangi = "rejected"
+        elif role == "dekanat" and type_id == 2:
+            yangi = "review"
+            t2 = con.execute("INSERT INTO tasks(app_id, name, role, state) VALUES (?, 'TTJ mudiri qarori', 'ttj', 'open')", (aid,)).lastrowid
+            qoshimcha = f", vazifa {t2} (ttj)"
+        else:
+            yangi = "approved"
+        con.execute("UPDATE applications SET status = ? WHERE id = ?", (yangi, aid))
+        con.execute("INSERT INTO audit_log(app_id, actor, action) VALUES (?, ?, ?)", (aid, login, role + ": " + qaror))
+    print(f"ariza {aid}: {yangi}{qoshimcha}")
+
+while True:
+    p = input().split()
+    if p[0] == "end":
+        break
+    if p[0] == "start":
+        start(int(p[1]), int(p[2]))
+    elif p[0] == "complete":
+        complete(int(p[1]), p[2], p[3])
+for aid, st in con.execute("SELECT id, status FROM applications ORDER BY id"):
+    print(f"{aid}: {st}")
+print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Dekan ismi har bir ariza qatorida saqlangan. Qaysi normal shakl buzilgan?","o":["3NF (tranzitiv bog‘liqlik)","1NF","Hech qaysi","BCNF emas, faqat 1NF"],"a":0,"e":"ariza → talaba → fakultet → dekan: tranzitiv bog‘liqlik."},
+   {"q":"Bitta arizaga bitta jarayon nusxasi bo‘lishini qanday ta’minlaysiz?","o":["process_instances.application_id ustuniga UNIQUE","applications’ga CHECK","Indeks qo‘ymasdan","Trigger bilan har kuni tekshirish"],"a":0,"e":"UNIQUE FK — 1:1 bog‘lanish."},
+   {"q":"SQLite’da tashqi kalit tekshiruvi ishlashi uchun nima kerak?","o":["PRAGMA foreign_keys = ON","CREATE INDEX","VACUUM","ANALYZE"],"a":0,"e":"Sukut bo‘yicha o‘chiq."},
+   {"q":"Dekanat xodimi talaba pasportini ko‘rmasligi uchun eng to‘g‘ri yechim?","o":["Faqat kerakli ustunlarni beruvchi VIEW va unga huquq","Pasportni ustun nomini o‘zgartirib yashirish","Xodimga «qaramang» deb aytish","Pasportni alohida Excel faylga ko‘chirish"],"a":0,"e":"Eng kam imtiyoz: rol faqat o‘z ko‘rinishini ko‘radi."},
+   {"q":"Holat o‘zgarishini audit qilish uchun qaysi obyekt dasturchi xatosiga eng chidamli?","o":["AFTER UPDATE trigger","Ilova kodidagi print()","Kunlik Excel hisobot","Indeks"],"a":0,"e":"Trigger qaysi dastur o‘zgartirganidan qat’i nazar ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Jarayon uchun bazani loyihalashning 7 qadamini ayting.</summary><p>Otlarni yig‘ish; atributlar va funksional bog‘liqliklar; bog‘lanish va kardinallik; 3NF; biznes qoidalarini cheklovlarga aylantirish; jarayon jadvallarini qo‘shish; kirish qatlami (VIEW, trigger, tranzaksiyalar).</p></details>
+    <details class="qa"><summary>Yangilash, qo‘shish va o‘chirish anomaliyalarini misol bilan tushuntiring.</summary><p>Dekan almashsa ko‘p qatorni tuzatish kerak; ariza bo‘lmasa yangi ariza turini kiritib bo‘lmaydi; yagona arizani o‘chirsa talaba haqidagi ma’lumot ham yo‘qoladi.</p></details>
+    <details class="qa"><summary>1NF, 2NF va 3NF talablarini qisqacha ayting.</summary><p>1NF — atomar qiymatlar, takrorlanuvchi guruhlar yo‘q; 2NF — kalitsiz atributlar butun kalitga bog‘liq; 3NF — tranzitiv bog‘liqliklar yo‘q.</p></details>
+    <details class="qa"><summary>Biznes qoidalari qanday cheklovlarga aylanadi?</summary><p>Majburiy maydon — NOT NULL; takrorlanmas — UNIQUE; ruxsat etilgan qiymatlar va diapazon — CHECK; bog‘liq obyekt mavjudligi — FOREIGN KEY; 1:1 — UNIQUE FK.</p></details>
+    <details class="qa"><summary>Jarayon qatlamida qaysi jadvallar bo‘ladi va ular biznes jadvallariga qanday bog‘lanadi?</summary><p>process_instances (application_id UNIQUE FK), tasks (instance_id FK, candidate_role), user_roles (login, role), audit_log (entity, entity_id).</p></details>
+    <details class="qa"><summary>Trigger va VIEW integratsiyada qanday rol o‘ynaydi?</summary><p>Trigger — holat o‘zgarishlarini avtomatik audit qiladi; VIEW — har bir rolga Tasklist va hisobotlar uchun kerakli, PII’siz ma’lumotni beradi.</p></details>
+    <details class="qa"><summary>Nima uchun jarayonni boshlash bitta tranzaksiyada bo‘lishi kerak?</summary><p>Ariza, nusxa, vazifa va audit bir butun: biri yozilmasa, qolganlari ham bekor bo‘lishi kerak — aks holda «yetim» yozuvlar va to‘xtab qolgan arizalar paydo bo‘ladi.</p></details>
+    <details class="qa"><summary>Servis funksiyasida qanday xavfsizlik tekshiruvlari bo‘lishi shart?</summary><p>Obyekt mavjudligi va holati, foydalanuvchi roli, biriktirilgan xodim, vakolatlarni ajratish (SoD), parametrli so‘rovlar va tranzaksiya, har bir amalning auditi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Ushbu laboratoriya doirasida loyihaning <b>ma’lumotlar bazasi va uning jarayonga integratsiyasini</b> tayyorlaysiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun yassi jadvaldan boshlab 3NF gacha normalizatsiya bosqichlarini ko‘rsating (anomaliyalar misoli bilan).</li>
+    <li>ER-diagramma va <code>schema.sql</code>: kamida 6 ta jadval (biznes + jarayon qatlami), barcha cheklovlar bilan.</li>
+    <li>Kamida 1 ta trigger (audit), 1 ta VIEW (rol uchun, PII’siz), 2 ta jarayon so‘rovi (Tasklist, SLA).</li>
+    <li>Python’da jarayonni boshlovchi va vazifani yakunlovchi 2 ta tranzaksiyali funksiya.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Abituriyentni qabul qilish: hujjat topshirish → tekshiruv → imtihon natijasi → buyruq.",
+   "Talabani bir yo‘nalishdan boshqasiga ko‘chirish: ariza → kafedralar xulosasi → farq fanlari → buyruq.",
+   "Talabaning qayta o‘qishi (qayta tiklash): ariza → hujjatlar → shartnoma → to‘lov → guruhga biriktirish.",
+   "Kontrakt to‘lovi: hisob-faktura → to‘lov (Payme/Click) → buxgalteriya tasdig‘i → qarzdorlik nazorati.",
+   "Akademik qarzdorlikni topshirish (otrabotka): ariza → kafedra jadvali → topshirish → baho kiritish.",
+   "Kurs ishi mavzusini tanlash: mavzular ro‘yxati → talaba tanlovi → rahbar tasdig‘i → kafedra protokoli.",
+   "Malakaviy amaliyot: korxona tanlash → shartnoma → amaliyot kundaligi → hisobot himoyasi.",
+   "Bitiruv malakaviy ishi: mavzu → rahbar → oldindan himoya → antiplagiat → himoya.",
+   "Stipendiya tayinlash: sessiya natijalari → dekanat ro‘yxati → stipendiya komissiyasi → buyruq.",
+   "Talabalar turar joyi: ariza → navbat → joy ajratish → shartnoma → to‘lov.",
+   "Akademik mobillik: ariza → hamkor OTM tasdig‘i → o‘qish rejasi → kreditlarni qayta hisoblash.",
+   "Diplom dublikati: ariza → arxiv tekshiruvi → to‘lov → tayyorlash → berish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Normalizatsiya bosqichlari va ER-diagramma to‘g‘ri (3NF, kardinalliklar)</td><td>2</td></tr>
+    <tr><td>schema.sql cheklovlari biznes qoidalariga mos, xatosiz ishlaydi</td><td>1</td></tr>
+    <tr><td>Trigger, VIEW va jarayon so‘rovlari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Python funksiyalari: tranzaksiya, rol tekshiruvi, audit, parametrli so‘rovlar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Model avval</b>Otlar → atributlar → bog‘liqliklar → kardinallik → 3NF.</div>
+    <div><b>Anomaliyalar</b>Yangilash, qo‘shish, o‘chirish — yassi jadvalning uch kasalligi.</div>
+    <div><b>Cheklovlar</b>NOT NULL, UNIQUE, CHECK, FK — biznes qoidalari baza darajasida.</div>
+    <div><b>SQLite eslatmasi</b>PRAGMA foreign_keys = ON — har bir ulanishda.</div>
+    <div><b>Jarayon qatlami</b>process_instances (1:1), tasks, user_roles (M:N), audit_log.</div>
+    <div><b>Integratsiya</b>Tranzaksiyali servis funksiyalari, audit triggeri, rol VIEW’lari.</div>
+    <div><b>Xavfsizlik</b>Rol tekshiruvi, SoD, PII’siz ko‘rinishlar, parametrli so‘rovlar.</div>
+  </div>
+</section>

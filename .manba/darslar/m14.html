@@ -1,0 +1,525 @@
+<!--meta
+{
+  "lead": "Jarayon chizildi, avtomatlashtirildi, himoyalandi. Endi eng qiziq savol: <b>u qanchalik yaxshi ishlayapti?</b> Bu ma’ruzada jarayonni «tirik» kuzatishni (monitoring), samaradorlik ko‘rsatkichlarini (KPI) hisoblashni, hodisalar jurnalidan tor joy va qayta ishlash halqalarini topishni (process mining) hamda Lean, Six Sigma va qayta loyihalash evristikalari bilan jarayonni optimallashtirishni o‘rganasiz.",
+  "goals": [
+    "jarayon monitoringi, BAM va hodisalar jurnali tushunchalarini izohlay olasiz",
+    "sikl vaqti, ishlov vaqti, kutish, o‘tkazuvchanlik, WIP, oqim samaradorligi, SLA kabi KPI’larni hisoblay olasiz",
+    "Little qonuni va resurs bandligi orqali jarayonning tor joyini aniqlay olasiz",
+    "Python’da hodisalar jurnalidan variantlar, sikl vaqti va kutish vaqtlarini chiqara olasiz",
+    "muammoning ildiz sababini 5 nima uchun va Ishikava diagrammasi bilan tahlil qila olasiz",
+    "Lean, Six Sigma (DMAIC), BPR va evristikalar asosida optimallashtirish takliflarini asoslay olasiz"
+  ],
+  "z": "O‘lchamagan narsangni boshqarolmaysan",
+  "pyto": "KPI tanlashda bitta qoida: ko‘rsatkich <b>qaror</b>ga olib kelishi kerak. Agar raqam o‘zgarganda siz hech narsa qilmasangiz — u KPI emas, shunchaki statistika."
+}
+-->
+<div class="hook"><b class="q">Buyurtma 4 kunda keldi. Lekin u bilan aslida necha daqiqa «ishlashdi»?</b><p>Internet-do‘kon buyurtmasini tasavvur qiling: to‘lov — 1 daqiqa, omborda yig‘ish — 15 daqiqa, qadoqlash — 5 daqiqa, kuryer — 40 daqiqa. Jami bir soat atrofida ish. Qolgan 95 soatdan ortiq vaqt — <b>kutish</b>: navbatda, javonda, mashinada. Jarayonlarni optimallashtirishning birinchi siri shu: odatda muammo odamlar sekin ishlashida emas, ish <b>bir joyda turib qolishida</b>. Bugun o‘sha «turib qolish»ni raqamlar bilan ushlaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Monitoring","d":"Jarayon nusxalarining holati va ko‘rsatkichlarini uzluksiz kuzatish, me’yordan chetlanishda ogohlantirish berish."},
+   {"t":"BAM","d":"Business Activity Monitoring — biznes faoliyatini real vaqtda kuzatish: dashbordlar, ogohlantirishlar, SLA nazorati."},
+   {"t":"Hodisalar jurnali (event log)","d":"Har bir qatori: <b>holat ID</b> (case id), <b>faoliyat</b> (activity), <b>vaqt</b> (timestamp), ixtiyoriy — resurs, narx. Process mining’ning xom ashyosi."},
+   {"t":"KPI","d":"Key Performance Indicator — maqsadga erishishni o‘lchovchi asosiy ko‘rsatkich: maqsad qiymati va o‘lchash usuli bilan."},
+   {"t":"Sikl vaqti (cycle time)","d":"Jarayon nusxasi boshlanishidan tugashigacha o‘tgan to‘liq vaqt = ishlov vaqti + kutish vaqti."},
+   {"t":"O‘tkazuvchanlik (throughput)","d":"Vaqt birligida tugallangan holatlar soni: «kuniga 1200 buyurtma»."},
+   {"t":"WIP","d":"Work in progress — ayni paytda jarayon ichida turgan (boshlangan, lekin tugamagan) holatlar soni."},
+   {"t":"Little qonuni","d":"Barqaror tizimda: <b>L = λ · W</b> (o‘rtacha WIP = kirish tezligi × o‘rtacha sikl vaqti)."},
+   {"t":"Tor joy (bottleneck)","d":"Imkoniyati eng kichik (bandligi eng yuqori) bosqich — butun jarayon tezligini u belgilaydi."},
+   {"t":"Process mining","d":"Hodisalar jurnalidan haqiqiy jarayon modelini tiklash (discovery), uni me’yoriy model bilan solishtirish (conformance) va yaxshilash (enhancement)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Monitoring tushunchasi" data-sub="14.1-mavzu">
+  <h2>Biznes jarayonlarini monitoring qilish tushunchasi</h2>
+  <p class="lead-p">BPM hayot siklini eslang: aniqlash → tahlil → qayta loyihalash → amalga oshirish → <b>monitoring va nazorat</b> → yana tahlil. Monitoring siklni yopadi: u bo‘lmasa, «yaxshiladik» degan gap shunchaki taxmin bo‘lib qoladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Jarayon monitoringi</strong> — ishlayotgan jarayon nusxalari (holatlar) haqidagi ma’lumotlarni yig‘ish, ko‘rsatkichlarni hisoblash, ularni maqsad qiymatlari bilan taqqoslash va chetlanishlarga o‘z vaqtida javob berishni ta’minlovchi faoliyat.</p></div>
+
+  <h3>Ikki ufq: operativ va taktik</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-tez: Operativ monitoring (real vaqt)</h4><p>Hozir nima bo‘lyapti? Qaysi buyurtma SLA’dan chiqib ketish arafasida? Call-center’da navbatda nechta qo‘ng‘iroq? Vosita — <b>BAM dashbordi</b> va ogohlantirishlar: «tasdiqlash 4 soatdan oshdi → menejerga xabar».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-grafik: Taktik/strategik tahlil (davriy)</h4><p>O‘tgan oyda jarayon qanday ishladi? Qaysi bosqich tor joy? Qaysi variantlar eng sekin? Vosita — <b>hisobotlar</b> va <b>process mining</b>. Natija — qayta loyihalash qarorlari.</p></div>
+  </div>
+
+  <h3>Ma’lumot qayerdan keladi?</h3>
+  <p>Zamonaviy axborot tizimlari har bir harakatni yozib boradi: BPMS har bir vazifaning boshlanishi va tugashini, CRM — mijoz bilan har bir aloqani, ERP — hujjat holati o‘zgarishini, call-center tizimi — har bir qo‘ng‘iroqning kirish, javob va tugash vaqtini. Bu yozuvlardan <b>hodisalar jurnali</b> yig‘iladi:</p>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Hodisalar jurnali namunasi (internet-do‘kon)</div>
+  <table><thead><tr><th>case_id</th><th>faoliyat</th><th>vaqt</th><th>resurs</th></tr></thead><tbody>
+    <tr><td>B-1001</td><td>Buyurtma qabul qilindi</td><td>02.11.2026 09:00</td><td>web</td></tr>
+    <tr><td>B-1001</td><td>To‘lov tasdiqlandi</td><td>02.11.2026 09:02</td><td>Payme</td></tr>
+    <tr><td>B-1001</td><td>Omborda yig‘ildi</td><td>02.11.2026 14:30</td><td>Dilshod</td></tr>
+    <tr><td>B-1001</td><td>Jo‘natildi</td><td>03.11.2026 08:10</td><td>kuryer-07</td></tr>
+    <tr><td>B-1001</td><td>Yetkazildi</td><td>03.11.2026 12:45</td><td>kuryer-07</td></tr>
+  </tbody></table></div>
+  <p>Uchta majburiy ustun — <b>case_id, faoliyat, vaqt</b> — process mining uchun yetarli. Jurnal sifati muhim: vaqtlar bitta soat mintaqasida bo‘lishi, case_id barcha tizimlarda bir xil bo‘lishi, takroriy yozuvlar tozalanishi kerak.</p>
+
+  <h3>Process mining: uch vazifa</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Discovery</h4><p>Jurnaldan haqiqiy jarayon xaritasini avtomatik tiklash: qaysi faoliyat qaysi biridan keyin, necha marta.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Conformance</h4><p>Haqiqat va me’yoriy (BPMN) modelni solishtirish: tasdiqsiz o‘tgan to‘lovlar, sakrab o‘tilgan qadamlar.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Enhancement</h4><p>Modelga vaqtlar, chastotalar, resurslarni «qoplash»: qayerda kutish ko‘p, qaysi yo‘l qimmat.</p></div>
+  </div>
+  <p>Bu yo‘nalish asosan Vil van der Aalst ishlari bilan rivojlangan (fan adabiyotlari ro‘yxatidagi 3-manba). Amalda Celonis, Disco, ProM, Python’dagi <code>pm4py</code> kutubxonasi kabi vositalar ishlatiladi. Biz esa mohiyatni tushunish uchun oddiy Python bilan ishlaymiz.</p>
+
+  <div class="callout info"><span class="ct">Xavfsizlik ko‘zi bilan</span><p>Oldingi ma’ruzadagi audit jurnali va bugungi hodisalar jurnali — qarindosh. Conformance tekshiruvi xavfsizlik nazorati sifatida ham ishlaydi: «tasdiqlash» faoliyati «yaratish» bilan bir xil resurs tomonidan bajarilgan holatlarni topish — SoD buzilishini aniqlashning eng ishonchli usullaridan biri.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 14.1-mavzu"><script type="application/json">
+  [{"s":"Process mining uchun hodisalar jurnalida kamida case_id, faoliyat va vaqt bo‘lishi kerak.","a":true,"e":"Shu uch ustun bo‘lsa, ketma-ketlik va vaqtlarni tiklash mumkin."},
+   {"s":"BAM — oyiga bir marta tayyorlanadigan hisobot.","a":false,"e":"BAM — real vaqtdagi monitoring: dashbordlar va darhol ogohlantirishlar."},
+   {"s":"Conformance checking haqiqiy jarayonni me’yoriy model bilan solishtiradi.","a":true,"e":"Chetlanishlar — tasdiqsiz qadamlar, noto‘g‘ri tartib, SoD buzilishlari."},
+   {"s":"Monitoring BPM hayot siklini yopadi va yangi tahlil uchun ma’lumot beradi.","a":true,"e":"Monitoring natijalari keyingi takomillashtirish siklining kirishi bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Samaradorlik ko‘rsatkichlari" data-sub="14.2-mavzu">
+  <h2>Jarayon samaradorligi ko‘rsatkichlari</h2>
+  <p class="lead-p">Jarayonni to‘rt o‘lchovda baholash qulay: <b>vaqt, xarajat, sifat va moslashuvchanlik</b>. Ularni «shaytoniy to‘rtburchak» (devil’s quadrangle) deyishadi: bittasini yaxshilasangiz, ko‘pincha boshqasi yomonlashadi. Masalan, tekshiruvni olib tashlash vaqtni qisqartiradi, lekin sifat (xatolar) yomonlashishi mumkin.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Shaytoniy to‘rtburchak">
+      <g font-size="14">
+        <polygon points="320,20 560,115 320,210 80,115" style="fill:rgba(var(--accent-rgb),.08);stroke:var(--accent);stroke-width:2"/>
+        <polygon points="320,60 470,115 320,175 140,115" style="fill:rgba(var(--accent-rgb),.18);stroke:var(--accent-2);stroke-width:2;stroke-dasharray:6 4"/>
+        <text x="320" y="14" text-anchor="middle" class="svg-text" font-weight="700">Vaqt</text>
+        <text x="575" y="120" class="svg-text" font-weight="700">Xarajat</text>
+        <text x="320" y="228" text-anchor="middle" class="svg-text" font-weight="700">Sifat</text>
+        <text x="8" y="120" class="svg-text" font-weight="700">Moslashuvchanlik</text>
+        <text x="320" y="120" text-anchor="middle" class="svg-muted" font-size="12">yangi dizayn: vaqt va xarajat yaxshilandi,</text>
+        <text x="320" y="137" text-anchor="middle" class="svg-muted" font-size="12">moslashuvchanlik pasaydi</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Shaytoniy to‘rtburchak: to‘rt o‘lchov o‘rtasidagi murosalar (Dumas va hammualliflar darsligida batafsil)</figcaption>
+  </figure>
+
+  <h3>Asosiy KPI’lar va formulalar</h3>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Jarayon ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Sikl vaqti (CT)</td><td>tugash vaqti − boshlanish vaqti</td><td>Kredit arizasi: 3 kun 4 soat</td></tr>
+    <tr><td>Ishlov vaqti (PT)</td><td>Σ faoliyatlarning sof bajarilish vaqti</td><td>Inspektor 40 daq + qo‘mita 20 daq</td></tr>
+    <tr><td>Kutish vaqti</td><td>CT − PT</td><td>Ariza navbatda yotgan vaqt</td></tr>
+    <tr><td><b>Oqim samaradorligi</b> (flow efficiency)</td><td>PT / CT × 100%</td><td>1 soat / 76 soat ≈ 1,3%</td></tr>
+    <tr><td>O‘tkazuvchanlik (TH)</td><td>tugallangan holatlar / davr</td><td>Kuniga 950 buyurtma</td></tr>
+    <tr><td>WIP</td><td>boshlangan, lekin tugamagan holatlar</td><td>Omborda 300 ta yig‘ilmagan buyurtma</td></tr>
+    <tr><td>SLA bajarilishi</td><td>muddatida tugaganlar / jami × 100%</td><td>48 soat ichida yetkazilganlar 92%</td></tr>
+    <tr><td>Birinchi urinishda to‘g‘ri (FPY)</td><td>qayta ishlashsiz o‘tganlar / jami</td><td>Hujjat qaytarilmagan arizalar 85%</td></tr>
+    <tr><td>Xato (rework) darajasi</td><td>qayta ishlangan holatlar / jami</td><td>Qayta yig‘ilgan buyurtmalar 4%</td></tr>
+    <tr><td>Bir holat narxi</td><td>jami xarajat / holatlar soni</td><td>1 arizaga 38 000 so‘m</td></tr>
+    <tr><td>Resurs bandligi (ρ)</td><td>talab / imkoniyat</td><td>Operatorlar 0,92 band — xavfli!</td></tr>
+    <tr><td>Mijoz qoniqishi (CSAT)</td><td>ijobiy baholar / jami so‘rovnomalar</td><td>4–5 yulduz bergan mijozlar 87%</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Yaxshi KPI — SMART</span><p><b>S</b>pecific (aniq), <b>M</b>easurable (o‘lchanadigan), <b>A</b>chievable (erishiladigan), <b>R</b>elevant (maqsadga bog‘liq), <b>T</b>ime-bound (muddatli). «Mijozlarga tezroq xizmat ko‘rsatish» — orzu. «2027-yil 1-martgacha qo‘ng‘iroqlarning 80% iga 20 soniya ichida javob berish» — KPI.</p></div>
+
+  <h3>Little qonuni: uchta raqam, bitta bog‘lanish</h3>
+  <p>Agar tizim barqaror bo‘lsa (o‘rtacha kirish = o‘rtacha chiqish), unda <b>L = λ · W</b>: o‘rtacha WIP (L) kirish tezligi (λ) va o‘rtacha sikl vaqti (W) ko‘paytmasiga teng. Bu qonun Jon Littl tomonidan 1961-yilda isbotlangan va taqsimotlarga bog‘liq emas. Amaliy foydasi: ikkitasini bilsangiz, uchinchisini hisoblaysiz.</p>
+  <div class="callout def"><span class="ct">Misol</span><p>Bank filialiga kuniga 40 ta kredit arizasi tushadi (λ = 40/kun), tizimda ayni paytda 120 ta ariza ko‘rib chiqilmoqda (L = 120). Demak o‘rtacha ariza W = L / λ = 120 / 40 = <b>3 kun</b> davom etadi. Uni 1 kunga tushirish uchun WIP’ni 40 taga kamaytirish kerak — bu «WIP limiti» g‘oyasining (Kanban) asosi.</p></div>
+
+  <h3>Simulyator: KPI dashbordi</h3>
+  <p>Jarayon ma’lumotlarini kiriting yoki tayyor ssenariyni tanlang. Dashbord KPI’larni hisoblab, maqsad qiymat bilan solishtiradi (yashil — maqsadga erishildi, sariq — yaqin, qizil — uzoq). Maqsadlarni ham o‘zgartirish mumkin.</p>
+
+  <div class="card" id="m14-kpi">
+    <style>
+      #m14-kpi .m14k-g{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:14px}
+      @media (max-width:760px){#m14-kpi .m14k-g{grid-template-columns:1fr}}
+      #m14-kpi .m14k-in label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;margin:5px 0}
+      #m14-kpi .m14k-in input{width:96px;padding:5px 7px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 .85rem var(--f-mono)}
+      #m14-kpi .m14k-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+      #m14-kpi .m14k-t{padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface)}
+      #m14-kpi .m14k-t b{display:block;font:800 1.35rem var(--f-display)}
+      #m14-kpi .m14k-t small{display:block;font-size:.74rem;color:var(--muted)}
+      #m14-kpi .m14k-t.g{border-color:var(--ok)}#m14-kpi .m14k-t.g b{color:var(--ok)}
+      #m14-kpi .m14k-t.y{border-color:var(--warn)}#m14-kpi .m14k-t.y b{color:var(--warn)}
+      #m14-kpi .m14k-t.r{border-color:var(--bad)}#m14-kpi .m14k-t.r b{color:var(--bad)}
+      #m14-kpi .m14k-t input{width:56px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);font:600 .75rem var(--f-mono)}
+      #m14-kpi .m14k-sum{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: KPI dashbordi</h4>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm" type="button" data-p="0">Bank call-markazi (1 kun)</button><button class="btn sm" type="button" data-p="1">Internet-do‘kon buyurtmalari (1 hafta)</button></div>
+    <div class="m14k-g"><div class="m14k-in"></div><div><div class="m14k-tiles"></div><div class="m14k-sum"></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-kpi'); if(!w) return;
+    var P=[
+      {n:'Bank call-markazi',inp:[['kel','Kelgan qo‘ng‘iroqlar',2400],['jav','Javob berilgan',2160],['j20','20 s ichida javob berilgan',1650],['hal','Birinchi aloqada hal qilingan',1600],['aht','O‘rtacha suhbat (s)',240],['op','Operatorlar soni',22],['smena','Smena (soat)',8],['csatp','Ijobiy baho (so‘rovnoma)',540],['csatn','Jami so‘rovnoma',640]],
+       k:[['Javob darajasi','%',function(v){return v.jav/v.kel*100;},95,1],['Xizmat darajasi (20 s)','%',function(v){return v.j20/v.kel*100;},80,1],['Tashlab ketish','%',function(v){return (v.kel-v.jav)/v.kel*100;},5,-1],['FCR (birinchi aloqa)','%',function(v){return v.hal/v.jav*100;},75,1],['Operator bandligi','%',function(v){return v.jav*v.aht/(v.op*v.smena*3600)*100;},85,-1],['CSAT','%',function(v){return v.csatp/v.csatn*100;},85,1]]},
+      {n:'Internet-do‘kon',inp:[['buy','Tushgan buyurtmalar',8400],['tug','Yetkazilgan',8050],['sla','48 soat ichida yetkazilgan',7100],['qay','Qayta yig‘ilgan (xato)',290],['ct','O‘rtacha sikl vaqti (soat)',41],['pt','O‘rtacha sof ishlov (daq)',62],['xar','Jami xarajat (mln so‘m)',520],['qayt','Qaytarilgan (mijoz rad etgan)',180]],
+       k:[['SLA bajarilishi','%',function(v){return v.sla/v.tug*100;},90,1],['O‘tkazuvchanlik','kuniga',function(v){return v.tug/7;},1100,1],['Xato darajasi','%',function(v){return v.qay/v.buy*100;},3,-1],['Oqim samaradorligi','%',function(v){return v.pt/(v.ct*60)*100;},5,1],['Bir buyurtma narxi','ming so‘m',function(v){return v.xar*1000/v.tug;},60,-1],['Qaytarish darajasi','%',function(v){return v.qayt/v.tug*100;},2,-1],['WIP (Little: L=λW)','dona',function(v){return v.buy/7/24*v.ct;},1800,-1]]}
+    ];
+    var cur=0, V={}, TG={};
+    function build(){
+      var p=P[cur]; V={}; TG={};
+      w.querySelector('.m14k-in').innerHTML='<b>'+p.n+': kirish ma’lumotlari</b>'+p.inp.map(function(x){V[x[0]]=x[2];return '<label>'+x[1]+'<input type="number" min="0" data-k="'+x[0]+'" value="'+x[2]+'"></label>';}).join('');
+      p.k.forEach(function(k,i){TG[i]=k[3];});
+      w.querySelectorAll('.m14k-in input').forEach(function(inp){inp.addEventListener('input',function(){V[inp.getAttribute('data-k')]=parseFloat(inp.value)||0;calc();});});
+      calc();
+    }
+    function calc(){
+      var p=P[cur], red=0, g=0, h='';
+      p.k.forEach(function(k,i){
+        var v=k[2](V); if(!isFinite(v)) v=0; var t=TG[i], dir=k[4];
+        var ok=dir>0? v>=t : v<=t, near=dir>0? v>=t*0.93 : v<=t*1.1, c=ok?'g':(near?'y':'r');
+        if(c==='r') red++; if(c==='g') g++;
+        h+='<div class="m14k-t '+c+'"><small>'+k[0]+'</small><b>'+(Math.round(v*10)/10).toLocaleString('uz')+' <span style="font-size:.7em">'+k[1]+'</span></b><small>maqsad '+(dir>0?'≥':'≤')+' <input type="number" data-t="'+i+'" value="'+t+'"></small></div>';
+      });
+      w.querySelector('.m14k-tiles').innerHTML=h;
+      w.querySelectorAll('.m14k-tiles input').forEach(function(inp){inp.addEventListener('change',function(){TG[+inp.getAttribute('data-t')]=parseFloat(inp.value)||0;calc();});});
+      var s=w.querySelector('.m14k-sum');
+      s.innerHTML='<b>Xulosa:</b> '+g+' ta KPI maqsadda, '+red+' ta qizil. '+(red?'Qizil ko‘rsatkichlarning ildiz sababini izlang (14.3-mavzu): ular ko‘pincha bir-biriga bog‘liq — masalan, yuqori bandlik → navbat → tashlab ketish → past CSAT.':'Ajoyib! Endi maqsadlarni qattiqroq qilib ko‘ring — qaysi KPI birinchi bo‘lib «qizaradi»?');
+    }
+    w.querySelectorAll('button[data-p]').forEach(function(b){b.addEventListener('click',function(){cur=+b.getAttribute('data-p');build();});});
+    build();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Goodhart qonuni</span><p>«Ko‘rsatkich maqsadga aylanganda, u yaxshi ko‘rsatkich bo‘lishdan to‘xtaydi». Agar operatorlar faqat «suhbat davomiyligi» bo‘yicha baholansa, ular murakkab qo‘ng‘iroqlarni tezda uzib yuborishni boshlaydi — FCR va CSAT pasayadi. Shuning uchun KPI’lar <b>muvozanatli to‘plam</b> sifatida tanlanadi: tezlik + sifat + xarajat.</p></div>
+
+  <div class="w-match" data-title="Ko‘rsatkich va formula"><script type="application/json">
+  [["Oqim samaradorligi","Ishlov vaqti / sikl vaqti"],["Little qonuni","WIP = kirish tezligi × sikl vaqti"],["SLA bajarilishi","Muddatida tugaganlar / jami"],["Resurs bandligi","Talab / imkoniyat"],["Kutish vaqti","Sikl vaqti − ishlov vaqti"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Muammolarni aniqlash" data-sub="14.3-mavzu">
+  <h2>Biznes jarayonlaridagi muammolarni aniqlash</h2>
+  <p class="lead-p">KPI «qizardi» — demak muammo bor. Lekin qayerda? Jarayon muammolari odatda bir necha tipik ko‘rinishda bo‘ladi: tor joylar, uzoq kutishlar, qayta ishlash halqalari, haddan ko‘p variantlar va me’yordan chetlanishlar.</p>
+
+  <div class="table-wrap"><div class="cap">14.3-jadval. Tipik muammolar va ularning jurnaldagi «izi»</div>
+  <table><thead><tr><th>Muammo</th><th>Jurnalda qanday ko‘rinadi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Tor joy</td><td>Faoliyat oldidagi kutish vaqti katta, resurs bandligi ~100%</td><td>Bitta yurist barcha shartnomalarni ko‘radi</td></tr>
+    <tr><td>Qayta ishlash (rework)</td><td>Bir faoliyat bitta holatda bir necha marta takrorlanadi</td><td>«Hujjat to‘liq emas → qaytarish → qayta topshirish»</td></tr>
+    <tr><td>Variantlar portlashi</td><td>Juda ko‘p turli ketma-ketliklar, «spagetti» model</td><td>Har filial jarayonni o‘zicha bajaradi</td></tr>
+    <tr><td>Me’yordan chetlanish</td><td>Majburiy qadam yo‘q yoki tartib buzilgan</td><td>Tasdiqsiz to‘lov, keyin tasdiqlash</td></tr>
+    <tr><td>Ping-pong</td><td>Holat ikki resurs/bo‘lim o‘rtasida qayta-qayta o‘tadi</td><td>Call-center ↔ texnik bo‘lim</td></tr>
+    <tr><td>Kechikish dumi</td><td>Ko‘pchilik tez, lekin bir qismi juda sekin (uzun «dum»)</td><td>Arizalarning 10% i 2 haftadan ortiq</td></tr>
+  </tbody></table></div>
+
+  <h3>Python’da mini process mining</h3>
+  <p>Quyidagi kod kichik hodisalar jurnalidan: (1) har bir holatning sikl vaqtini, (2) variantlarni (faoliyatlar ketma-ketligini) va ularning chastotasini, (3) har bir faoliyat <b>oldidagi</b> o‘rtacha kutish vaqtini — ya’ni tor joyni hisoblaydi. Ishga tushiring va natijani tahlil qiling.</p>
+  <div class="w-py" data-title="Hodisalar jurnalini tahlil qilish" data-desc="Jurnal — internet-do‘kon buyurtmalari. Natijada eng uzun kutish qaysi faoliyat oldida ekanini toping. Keyin jurnalga o‘z yozuvingizni qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+from datetime import datetime
+from collections import defaultdict, Counter
+
+LOG = """B1,Buyurtma,2026-11-02 09:00
+B1,Tolov,2026-11-02 09:05
+B1,Yigish,2026-11-02 15:00
+B1,Jonatish,2026-11-03 09:00
+B1,Yetkazish,2026-11-03 13:00
+B2,Buyurtma,2026-11-02 10:00
+B2,Tolov,2026-11-02 10:02
+B2,Yigish,2026-11-02 18:00
+B2,Jonatish,2026-11-03 09:30
+B2,Yetkazish,2026-11-03 16:00
+B3,Buyurtma,2026-11-02 11:00
+B3,Tolov,2026-11-02 11:30
+B3,Tolov,2026-11-02 12:10
+B3,Yigish,2026-11-03 10:00
+B3,Jonatish,2026-11-04 09:00
+B3,Yetkazish,2026-11-04 12:00
+B4,Buyurtma,2026-11-02 13:00
+B4,Tolov,2026-11-02 13:01
+B4,Yigish,2026-11-02 19:00
+B4,Yigish,2026-11-03 11:00
+B4,Jonatish,2026-11-03 14:00
+B4,Yetkazish,2026-11-03 18:00"""
+
+holatlar = defaultdict(list)
+for qator in LOG.splitlines():
+    cid, faol, vaqt = qator.split(",")
+    holatlar[cid].append((datetime.strptime(vaqt, "%Y-%m-%d %H:%M"), faol))
+
+kutish = defaultdict(list)
+variantlar = Counter()
+for cid, ev in holatlar.items():
+    ev.sort()
+    sikl = (ev[-1][0] - ev[0][0]).total_seconds() / 3600
+    print(f"{cid}: sikl vaqti {sikl:5.1f} soat, qadamlar: {len(ev)}")
+    variantlar[" -> ".join(f for _, f in ev)] += 1
+    for (t1, _), (t2, f2) in zip(ev, ev[1:]):
+        kutish[f2].append((t2 - t1).total_seconds() / 3600)
+
+print("\nVariantlar:")
+for v, n in variantlar.most_common():
+    print(f"  {n} ta | {v}")
+
+print("\nFaoliyat oldidagi o‘rtacha kutish (soat):")
+for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
+    print(f"  {f:10} {sum(l)/len(l):5.1f}  {'#' * round(sum(l)/len(l))}")
+  </script></div>
+  <p>Natijaga qarang: eng uzun kutish odatda «Jo‘natish» oldida — tunda kuryerlar ishlamaydi, buyurtmalar ertalabgacha yotadi. B3 va B4 holatlarida takroriy faoliyat bor (to‘lov qayta urinildi, buyurtma qayta yig‘ildi) — bu <b>rework</b> va ular alohida variant sifatida ajraldi.</p>
+
+  <h3>Simulyator: navbat va tor joy</h3>
+  <p>Endi muammoni «jonli» ko‘ramiz. Kredit arizasi uch bosqichdan o‘tadi: <b>qabul → tekshiruv → tasdiqlash</b>. Har bosqichda xodimlar soni va bitta arizaga ketadigan o‘rtacha vaqt bor. Kirish tezligini va xodimlarni o‘zgartiring, «Ishga tushirish»ni bosing va kanban doskada arizalar qayerda to‘planib qolishini kuzating. Ostida — har bosqich bandligi (ρ) va Little qonuni tekshiruvi.</p>
+
+  <div class="card" id="m14-navbat">
+    <style>
+      #m14-navbat .m14n-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;font-size:.84rem}
+      #m14-navbat .m14n-ctl label{display:flex;flex-direction:column;gap:2px}
+      #m14-navbat input[type=range]{width:100%;accent-color:var(--accent)}
+      #m14-navbat .m14n-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+      @media (max-width:640px){#m14-navbat .m14n-board{grid-template-columns:repeat(2,1fr)}}
+      #m14-navbat .m14n-col{border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface-2);padding:8px;min-height:150px}
+      #m14-navbat .m14n-col.hot{border-color:var(--bad);background:rgba(220,38,38,.07)}
+      #m14-navbat .m14n-col h5{margin:0 0 6px;font-size:.8rem;display:flex;justify-content:space-between}
+      #m14-navbat .m14n-cards{display:flex;flex-wrap:wrap;gap:3px}
+      #m14-navbat .m14n-c{width:12px;height:12px;border-radius:3px;background:var(--accent)}
+      #m14-navbat .m14n-c.q{background:var(--warn)}
+      #m14-navbat .m14n-c.d{background:var(--ok);opacity:.6}
+      #m14-navbat .m14n-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+      #m14-navbat .m14n-st div{padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.8rem}
+      #m14-navbat .m14n-st b{display:block;font:700 1.05rem var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-kutish: Kanban doska: kredit arizalari oqimi (8 soatlik ish kuni)</h4>
+    <div class="m14n-ctl">
+      <label>Kirish tezligi: <b class="m14n-v0"></b><input type="range" class="m14n-lam" min="4" max="30" value="12"></label>
+      <label>Qabul: xodim / daqiqa <b class="m14n-v1"></b><input type="range" class="m14n-c1" min="1" max="5" value="1"><input type="range" class="m14n-m1" min="2" max="20" value="4"></label>
+      <label>Tekshiruv: xodim / daqiqa <b class="m14n-v2"></b><input type="range" class="m14n-c2" min="1" max="6" value="2"><input type="range" class="m14n-m2" min="5" max="40" value="15"></label>
+      <label>Tasdiqlash: xodim / daqiqa <b class="m14n-v3"></b><input type="range" class="m14n-c3" min="1" max="4" value="1"><input type="range" class="m14n-m3" min="2" max="20" value="6"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m14n-go" type="button">:ik-ijro: Ishga tushirish</button><button class="btn sm m14n-fast" type="button">:ik-tez: Darhol natija</button><span class="m14n-clock" style="font-family:var(--f-mono)"></span></div>
+    <div class="m14n-board">
+      <div class="m14n-col" data-s="0"><h5><span>Qabul</span><span class="n"></span></h5><div class="m14n-cards"></div></div>
+      <div class="m14n-col" data-s="1"><h5><span>Tekshiruv</span><span class="n"></span></h5><div class="m14n-cards"></div></div>
+      <div class="m14n-col" data-s="2"><h5><span>Tasdiqlash</span><span class="n"></span></h5><div class="m14n-cards"></div></div>
+      <div class="m14n-col" data-s="3"><h5><span>Tayyor</span><span class="n"></span></h5><div class="m14n-cards"></div></div>
+    </div>
+    <div class="m14n-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-navbat'); if(!w) return;
+    function $(c){return w.querySelector(c);}
+    function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    var timer=null, sim=null;
+    function par(){return {lam:+$('.m14n-lam').value,c:[+$('.m14n-c1').value,+$('.m14n-c2').value,+$('.m14n-c3').value],m:[+$('.m14n-m1').value,+$('.m14n-m2').value,+$('.m14n-m3').value]};}
+    function labels(){var p=par();$('.m14n-v0').textContent=p.lam+' ariza/soat';for(var i=0;i<3;i++){$('.m14n-v'+(i+1)).textContent=p.c[i]+' kishi · '+p.m[i]+' daq';}util(p);}
+    function init(){
+      var p=par(), R=rng(2026), arr=[], t=0; while(true){t+=-Math.log(1-R())*60/p.lam; if(t>=480) break; arr.push(t);}
+      sim={p:p,R:R,arr:arr,ai:0,now:0,q:[[],[],[]],srv:[[],[],[]],done:[],ins:0,area:0,res:'',fin:false,started:{}};
+      for(var i=0;i<3;i++){for(var k=0;k<p.c[i];k++) sim.srv[i].push(null);}
+    }
+    function step(){
+      var s=sim,p=s.p; if(s.now>=480){return false;}
+      while(s.ai<s.arr.length&&s.arr[s.ai]<=s.now){s.q[0].push({id:s.ai,t0:s.arr[s.ai]});s.ai++;}
+      for(var i=2;i>=0;i--){ for(var k=0;k<s.srv[i].length;k++){ var job=s.srv[i][k]; if(job&&job.end<=s.now){ s.srv[i][k]=null; if(i<2) s.q[i+1].push(job.c); else {job.c.t1=s.now; s.done.push(job.c);} } } }
+      for(var i=0;i<3;i++){ for(var k=0;k<s.srv[i].length;k++){ if(!s.srv[i][k]&&s.q[i].length){ var c=s.q[i].shift(); s.srv[i][k]={c:c,end:s.now+Math.max(0.5,-Math.log(1-s.R())*p.m[i])}; } } }
+      var wip=0; for(var i=0;i<3;i++){wip+=s.q[i].length+s.srv[i].filter(Boolean).length;} s.area+=wip; s.now++; return true;
+    }
+    function draw(){
+      var s=sim; if(!s) return; var cols=w.querySelectorAll('.m14n-col'), mxq=0, hot=-1;
+      for(var i=0;i<3;i++){ var b=s.srv[i].filter(Boolean).length, q=s.q[i].length; if(q>mxq){mxq=q;hot=i;}
+        cols[i].querySelector('.n').textContent=b+' ishda · '+q+' navbatda';
+        cols[i].querySelector('.m14n-cards').innerHTML=new Array(b+1).join('<i class="m14n-c"></i>')+new Array(Math.min(q,160)+1).join('<i class="m14n-c q"></i>')+(q>160?' +'+(q-160):''); }
+      cols.forEach(function(c,i){c.classList.toggle('hot',i===hot&&mxq>=5);});
+      cols[3].querySelector('.n').textContent=s.done.length;
+      cols[3].querySelector('.m14n-cards').innerHTML=new Array(Math.min(s.done.length,160)+1).join('<i class="m14n-c d"></i>');
+      var hh=Math.floor(s.now/60)+9, mm=s.now%60; $('.m14n-clock').textContent='Soat '+hh+':'+(mm<10?'0':'')+mm;
+    }
+    function finish(){
+      var s=sim; var W=s.done.length? s.done.reduce(function(a,c){return a+(c.t1-c.t0);},0)/s.done.length:0;
+      var L=s.area/480, lamE=s.ai/480, rest=0; for(var i=0;i<3;i++){rest+=s.q[i].length+s.srv[i].filter(Boolean).length;}
+      s.res='<div>Tugallangan<b>'+s.done.length+' / '+s.ai+'</b>kun oxirida jarayonda: '+rest+'</div><div>O‘rtacha sikl vaqti W<b>'+W.toFixed(0)+' daq</b>(faqat tugallanganlar)</div><div>Little tekshiruvi<b>L = '+L.toFixed(1)+'</b>λ·W = '+(lamE*W).toFixed(1)+(rest>s.ai*0.15?' — tizim barqaror emas, tenglik buziladi':' — taxminan teng')+'</div>';
+      sim.doneFlag=true; util(s.p);
+    }
+    w.querySelectorAll('input[type=range]').forEach(function(r){r.addEventListener('input',function(){labels();});});
+    $('.m14n-go').addEventListener('click',function(){ if(timer) clearInterval(timer); init(); timer=setInterval(function(){ for(var k=0;k<3;k++){ if(!step()){clearInterval(timer);timer=null;finish();break;} } draw(); },40); });
+    $('.m14n-fast').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); while(step()){} draw(); finish(); });
+    function util(p){ var h='',mx=0,bi=0,nm=['Qabul','Tekshiruv','Tasdiqlash'];for(var i=0;i<3;i++){var cap=p.c[i]*60/p.m[i],r=p.lam/cap;if(r>mx){mx=r;bi=i;}h+='<div>'+nm[i]+': imkoniyat<b>'+cap.toFixed(1)+' /soat</b>bandlik ρ = '+(r*100).toFixed(0)+'%</div>';}
+      h+='<div>Tor joy<b>'+nm[bi]+'</b>'+(mx>=1?'ρ ≥ 100%: navbat cheksiz o‘sadi!':(mx>0.85?'ρ &gt; 85%: kutish keskin oshadi':'yuklama me’yorida'))+'</div>';
+      $('.m14n-st').innerHTML=h+(sim&&sim.doneFlag&&sim.p===p?sim.res:''); }
+    labels();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Tajribalar</span><p>(1) Standart sozlamada tor joy — <b>tekshiruv</b> (2 kishi × 15 daq = 8 ariza/soat, kirish 12/soat). Tasdiqlashga xodim qo‘shsangiz, hech narsa o‘zgarmaydi — chunki tor joy boshqa joyda! (2) Tekshiruvga 3-xodimni qo‘shing: ρ ≈ 100% — navbat baribir o‘sadi. 4-xodim bilan tekshiruvda ρ = 75%, lekin endi tor joy <b>tasdiqlashga ko‘chadi</b> (10 ariza/soat, ρ = 120%) — tor joy «ko‘chib yuradi», shuning uchun har o‘zgarishdan keyin qayta o‘lchanadi. (3) Bandlik 85–90% dan oshganda kutish keskin, chiziqli emas, o‘sadi — bu navbatlar nazariyasining asosiy saboqlaridan biri.</p></div>
+
+  <h3>Ildiz sababni topish</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">«5 nima uchun» (5 Whys)</h4><ol style="margin:0;padding-left:18px;font-size:.92rem"><li>Nega mijozlar call-markazni tashlab ketyapti? — Navbat uzun.</li><li>Nega navbat uzun? — Dushanba ertalab qo‘ng‘iroqlar 2 baravar ko‘p.</li><li>Nega dushanba ko‘p? — Dam olish kunlari kartalar bloklangan, mijozlar ochtirmoqchi.</li><li>Nega bloklangan? — Firibgarlik filtri shanba kuni «qattiq» rejimda ishlagan.</li><li>Nega mijoz kartani o‘zi ocha olmaydi? — Ilovada blokdan chiqarish funksiyasi yo‘q.</li></ol><p style="margin:6px 0 0;font-size:.9rem"><b>Ildiz sabab:</b> o‘z-o‘ziga xizmat imkoniyati yo‘q. Operator qo‘shish emas, ilovaga funksiya qo‘shish kerak.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Ishikava («baliq suyagi») diagrammasi</h4><p style="font-size:.92rem">Sabablar toifalarga bo‘linadi: <b>Odamlar</b> (malaka, yetishmovchilik), <b>Usullar</b> (yo‘riqnoma, jarayon dizayni), <b>Texnika/Tizim</b> (sekin dastur, uzilishlar), <b>Materiallar/Ma’lumotlar</b> (to‘liq bo‘lmagan arizalar), <b>O‘lchash</b> (noto‘g‘ri KPI), <b>Muhit</b> (mavsumiylik, qonunchilik). «Bosh» — muammo, «suyaklar» — sabab toifalari.</p></div>
+  </div>
+  <p><b>Pareto tahlili</b> ham foydali: muammolar chastotasi bo‘yicha saralanadi va ko‘pincha bir nechta sabab muammolarning katta qismini tashkil etishi ko‘rinadi (mashhur «80/20» qoidasi — aniq nisbat emas, balki notekislik haqidagi kuzatuv).</p>
+</section>
+
+<section class="sec" data-toc="Optimallashtirish usullari" data-sub="14.4-mavzu">
+  <h2>Jarayonlarni optimallashtirish usullari</h2>
+  <p class="lead-p">Muammo va sabab topildi. Endi — davolash. Optimallashtirish usullari ikki xil yondashuvga bo‘linadi: <b>bosqichma-bosqich takomillashtirish</b> (Lean, Six Sigma, Kaizen) va <b>tubdan qayta loyihalash</b> (BPR). Ular bir-birini inkor etmaydi.</p>
+
+  <h3>Lean: isroflarni yo‘q qilish</h3>
+  <p>Lean falsafasi Toyota ishlab chiqarish tizimidan kelib chiqqan. Har bir qadam uch toifaga bo‘linadi: <b>qiymat qo‘shuvchi</b> (mijoz bunga pul to‘lashga tayyor), <b>zarur, lekin qiymat qo‘shmaydigan</b> (qonun talab qiladi: masalan, KYC tekshiruvi) va <b>isrof</b> (yo‘q qilinadi). Klassik 7 isrof (+ 8-chisi):</p>
+  <div class="table-wrap"><div class="cap">14.4-jadval. Lean isroflari ofis va xizmat jarayonlarida</div>
+  <table><thead><tr><th>Isrof</th><th>Xizmat jarayonidagi misol</th></tr></thead><tbody>
+    <tr><td>Transport (tashish)</td><td>Hujjatni bo‘limdan bo‘limga qo‘lda olib yurish, faylni 5 marta qayta yuborish</td></tr>
+    <tr><td>Zaxira (inventory)</td><td>Ko‘rib chiqilmagan 300 ta ariza — «qog‘oz ombori»</td></tr>
+    <tr><td>Harakat (motion)</td><td>Operator mijoz ma’lumoti uchun 4 ta tizim o‘rtasida almashib yuradi</td></tr>
+    <tr><td>Kutish (waiting)</td><td>Imzo uchun rahbar qaytishini kutish</td></tr>
+    <tr><td>Ortiqcha ishlab chiqarish</td><td>Hech kim o‘qimaydigan kundalik hisobot tayyorlash</td></tr>
+    <tr><td>Ortiqcha ishlov (over-processing)</td><td>Bir ma’lumotni uch marta kiritish, keraksiz qo‘shimcha imzolar</td></tr>
+    <tr><td>Nuqsonlar (defects)</td><td>Xato kiritilgan ma’lumot → qaytarish → qayta ishlash</td></tr>
+    <tr><td>Ishlatilmagan iste’dod</td><td>Xodimlarning yaxshilash takliflarini hech kim so‘ramaydi</td></tr>
+  </tbody></table></div>
+  <p>Lean vositalari: <b>qiymat oqimi xaritasi</b> (VSM), <b>Kanban</b> va WIP limitlari, <b>5S</b>, standart ish, «pull» tizimi, <b>Kaizen</b> — kichik, doimiy yaxshilanishlar.</p>
+
+  <h3>Six Sigma va DMAIC</h3>
+  <p>Six Sigma (Motorola’da shakllangan) — <b>o‘zgaruvchanlik va nuqsonlarni</b> statistik usullar bilan kamaytirish. Uning loyiha sikli — DMAIC:</p>
+  <div class="w-order" data-title="DMAIC bosqichlarini tartiblang"><script type="application/json">
+  ["Define — muammo, mijoz talabi va loyiha chegarasini aniqlash","Measure — hozirgi holatni o‘lchash (bazaviy KPI)","Analyze — ma’lumotlardan ildiz sabablarni topish","Improve — yechimlarni sinash va joriy etish","Control — yangi holatni ushlab turish: monitoring, standartlar"]
+  </script></div>
+  <p>Lean (tezlik, isrof) va Six Sigma (sifat, barqarorlik) ko‘pincha birga — <b>Lean Six Sigma</b> sifatida qo‘llanadi.</p>
+
+  <h3>BPR va qayta loyihalash evristikalari</h3>
+  <p><b>BPR</b> (Business Process Reengineering, M. Hammer va J. Champy, 1990-yillar) — jarayonni «toza varaqdan» qayta o‘ylash: «Agar bugun noldan boshlasak, buni shunday qilarmidik?». Kundalik amaliyotda esa tayyor <b>qayta loyihalash evristikalari</b> qo‘llanadi (Reijers va Limam Mansar to‘plami keng tarqalgan):</p>
+  <div class="table-wrap"><div class="cap">14.5-jadval. Ba’zi evristikalar va ularning ta’siri</div>
+  <table><thead><tr><th>Evristika</th><th>Mohiyati</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Vazifani yo‘q qilish</td><td>Qiymat qo‘shmaydigan qadamni olib tashlash</td><td>Qog‘oz nusxadagi ikkinchi imzoni bekor qilish</td></tr>
+    <tr><td>Parallellashtirish</td><td>Bog‘liq bo‘lmagan vazifalarni bir vaqtda bajarish</td><td>Kredit tarixi va garov baholash parallel (AND-shlyuz)</td></tr>
+    <tr><td>Triaj (saralash)</td><td>Holatlarni oqimlarga ajratish</td><td>5 mln so‘mgacha — tezkor yo‘l, undan yuqori — to‘liq tekshiruv</td></tr>
+    <tr><td>Vazifalarni birlashtirish</td><td>Bir xodimga uzviy qadamlarni berish (ortiqcha uzatishsiz)</td><td>Ariza qabul qiluvchi hujjatlarni o‘zi skanerlaydi</td></tr>
+    <tr><td>Avtomatlashtirish</td><td>Qoida asosidagi qadamni tizimga berish</td><td>Pasport ma’lumotlarini davlat bazasidan avtomatik olish</td></tr>
+    <tr><td>Resurslarni moslashuvchan taqsimlash</td><td>Tor joyga vaqtincha xodim ko‘chirish</td><td>Dushanba ertalab back-office xodimlari call-markazga</td></tr>
+    <tr><td>Bir martalik kiritish</td><td>Ma’lumot manbada bir marta kiritiladi</td><td>Mijoz anketasi barcha bo‘limlarga API orqali</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Muhim</span><p>Har bir o‘zgarishdan oldin <b>«nimani yomonlashtiradi?»</b> deb so‘rang (shaytoniy to‘rtburchak). Masalan, vazifalarni birlashtirish SoD’ni buzishi mumkin; triajda «tezkor yo‘l» firibgarlar uchun teshik bo‘lishi mumkin. Xavfsizlik nazoratlari isrof emas — ular «zarur, lekin qiymat qo‘shmaydigan» toifada, ularni olib tashlamaymiz, balki avtomatlashtiramiz.</p></div>
+
+  <h3>Optimallashtirish — natijani isbotlash</h3>
+  <p>Yaxshilashdan keyin xuddi o‘sha KPI’lar xuddi o‘sha usulda qayta o‘lchanadi («oldin/keyin» taqqoslash), imkoni bo‘lsa — A/B sinov yoki simulyatsiya bilan. Natija standartga aylantiriladi (DMAIC’dagi Control) va monitoringga qo‘shiladi — sikl yopiladi.</p>
+
+  <div class="w-py" data-title="Mini-topshiriq: SLA hisoboti" data-stdin="4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170" data-desc="Birinchi qatorda holatlar soni n, ikkinchisida SLA chegarasi (daqiqa). Keyin n qatorda: id, boshlanish va tugash (daqiqa). Chiqaring: «O‘rtacha sikl: X daq» (1 xona kasr bilan), «SLA buzilgan: k ta» va buzilganlar id’lari kiritilish tartibida bitta qatorda bo‘sh joy bilan («Buzilganlar: A2 A3»). Buzilish yo‘q bo‘lsa uchinchi qator «Buzilganlar: yo‘q».">
+  <script type="text/plain" class="kod">
+n = int(input())
+sla = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170","out":"O‘rtacha sikl: 123.8 daq\nSLA buzilgan: 1 ta\nBuzilganlar: A2","nom":"bitta buzilish"},{"in":"3\n60\nK1 0 50\nK2 5 65\nK3 20 70","out":"O‘rtacha sikl: 53.3 daq\nSLA buzilgan: 0 ta\nBuzilganlar: yo‘q","nom":"buzilishsiz (chegara 60 — buzilish emas)"},{"in":"3\n30\nX 0 31\nY 0 40\nZ 10 20","out":"O‘rtacha sikl: 27.0 daq\nSLA buzilgan: 2 ta\nBuzilganlar: X Y"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sla = int(input())
+jami = 0
+buz = []
+for _ in range(n):
+    cid, b, t = input().split()
+    sikl = int(t) - int(b)
+    jami += sikl
+    if sikl > sla:
+        buz.append(cid)
+print(f"O‘rtacha sikl: {jami / n:.1f} daq")
+print(f"SLA buzilgan: {len(buz)} ta")
+print("Buzilganlar:", " ".join(buz) if buz else "yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat o‘rtacha qiymatga qarash</td><td>«Dum»dagi juda sekin holatlar ko‘rinmaydi</td><td>Mediana, 90-persentil, taqsimot grafigi</td></tr>
+    <tr><td>Tor joy bo‘lmagan bosqichni kuchaytirish</td><td>Xarajat oshadi, natija o‘zgarmaydi</td><td>Avval bandlik va kutishni o‘lchash, keyin resurs</td></tr>
+    <tr><td>Resurs bandligini 100% ga yaqinlashtirish</td><td>Navbat va kutish keskin o‘sadi</td><td>Tor joyda zaxira imkoniyat qoldirish</td></tr>
+    <tr><td>Yagona KPI bo‘yicha boshqarish</td><td>Goodhart effekti: boshqa ko‘rsatkichlar yomonlashadi</td><td>Muvozanatli KPI to‘plami (vaqt + sifat + xarajat)</td></tr>
+    <tr><td>Ifloslangan jurnal (turli vaqt zonalari, takrorlar)</td><td>Noto‘g‘ri sikl vaqti, soxta variantlar</td><td>Ma’lumotni tozalash, yagona case_id va vaqt manbai</td></tr>
+    <tr><td>Xavfsizlik nazoratini «isrof» deb olib tashlash</td><td>Firibgarlik va jarimalar</td><td>Nazoratni saqlab, avtomatlashtirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Monitoring: operativ (BAM, real vaqt) va taktik (hisobot, process mining).</li>
+    <li>Hodisalar jurnali: case_id + faoliyat + vaqt (+ resurs).</li>
+    <li>Sikl vaqti = ishlov + kutish; oqim samaradorligi = ishlov / sikl.</li>
+    <li>Little: L = λ · W. Tor joy — bandligi eng yuqori bosqich.</li>
+    <li>Muammo izlari: kutish, rework, variantlar, chetlanishlar; ildiz sabab — 5 nima uchun, Ishikava, Pareto.</li>
+    <li>Optimallashtirish: Lean (isrof), Six Sigma (DMAIC), BPR, evristikalar; natijani o‘lchab isbotlash.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Korzinka ombori</b>Yig‘ish bosqichi oldida buyurtmalar to‘planadi — WIP limiti va qo‘shimcha smena.</div>
+    <div><span class="e">:ik-telefon:</span><b>Call-markaz</b>Xizmat darajasi «80/20»: qo‘ng‘iroqlarning 80% iga 20 soniyada javob — klassik maqsad.</div>
+    <div><span class="e">:ik-uy:</span><b>Mehmonxona</b>Check-in navbati: oldindan onlayn ro‘yxatdan o‘tkazish — vazifani mijozga ko‘chirish evristikasi.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>Ma’lumotnoma olish 3 kun — 2 daqiqa ish, qolgani imzo kutish. Elektron imzo bilan kutish yo‘qoladi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Tor joy bo‘lmagan bosqichga xodim qo‘shish butun jarayon o‘tkazuvchanligini oshiradi.","a":false,"e":"O‘tkazuvchanlikni eng sekin bosqich belgilaydi."},
+   {"s":"Little qonuni bo‘yicha WIP kamaysa (kirish o‘zgarmasa), o‘rtacha sikl vaqti ham kamayadi.","a":true,"e":"W = L / λ."},
+   {"s":"Oqim samaradorligi 2% bo‘lishi — holat vaqtining 98% i kutishda o‘tishini bildiradi.","a":true,"e":"Ishlov / sikl = 2%."},
+   {"s":"DMAIC’ning oxirgi bosqichi — Improve.","a":false,"e":"Oxirgisi — Control: erishilgan natijani ushlab turish."},
+   {"s":"Lean bo‘yicha KYC tekshiruvi isrof, uni olib tashlash kerak.","a":false,"e":"Bu — zarur (qonuniy) qadam; olib tashlanmaydi, avtomatlashtiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Process mining uchun hodisalar jurnalining minimal ustunlari qaysilar?","o":["case_id, faoliyat, vaqt","Faqat vaqt","Mijoz ismi va telefon","Faoliyat va narx"],"a":0,"e":"Shu uchtasi ketma-ketlik va vaqtlarni tiklashga yetadi."},
+   {"q":"Sikl vaqti 50 soat, sof ishlov vaqti 2 soat. Oqim samaradorligi?","o":["4%","25%","96%","48%"],"a":0,"e":"2 / 50 = 0,04."},
+   {"q":"Kuniga 30 ariza tushadi, jarayonda 90 ta ariza bor. O‘rtacha sikl vaqti (Little)?","o":["3 kun","0,33 kun","120 kun","60 kun"],"a":0,"e":"W = L / λ = 90 / 30."},
+   {"q":"Bosqichda 2 xodim, bitta arizaga 15 daqiqa. Soatiga imkoniyat?","o":["8 ta","30 ta","4 ta","15 ta"],"a":0,"e":"2 × 60 / 15 = 8."},
+   {"q":"Kirish 12 ta/soat, imkoniyat 8 ta/soat. Nima bo‘ladi?","o":["Navbat cheksiz o‘sadi (ρ = 150%)","Navbat yo‘q","Bandlik 67%","Jarayon tezlashadi"],"a":0,"e":"Talab imkoniyatdan katta — tizim barqaror emas."},
+   {"q":"Jurnalda bitta holatda «Hujjat tekshiruvi» 3 marta uchrasa, bu nimaning belgisi?","o":["Qayta ishlash halqasi (rework)","Parallel ish","Tor joy emasligi","SLA bajarilgani"],"a":0,"e":"Takroriy faoliyat — rework izi."},
+   {"q":"Shaytoniy to‘rtburchakning to‘rt o‘lchovi?","o":["Vaqt, xarajat, sifat, moslashuvchanlik","Kirish, chiqish, resurs, nazorat","Maxfiylik, yaxlitlik, mavjudlik, audit","Rejalashtirish, bajarish, tekshirish, harakat"],"a":0,"e":"Biri yaxshilansa, boshqasi ko‘pincha yomonlashadi."},
+   {"q":"DMAIC’da ildiz sabablar qaysi bosqichda topiladi?","o":["Analyze","Define","Control","Improve"],"a":0,"e":"Measure — o‘lchash, Analyze — sabablarni aniqlash."},
+   {"q":"Kredit tarixi va garovni baholashni bir vaqtda bajarish qaysi evristika?","o":["Parallellashtirish","Triaj","Vazifani yo‘q qilish","Birlashtirish"],"a":0,"e":"Bog‘liq bo‘lmagan vazifalar AND-shlyuz bilan parallel."},
+   {"q":"Goodhart qonuni nimadan ogohlantiradi?","o":["Ko‘rsatkich maqsadga aylansa, u buziladi va xulq-atvorni noto‘g‘ri yo‘naltiradi","KPI ko‘p bo‘lsa yaxshi","O‘rtacha har doim mediana bilan teng","Monitoring kerak emas"],"a":0,"e":"Shuning uchun muvozanatli KPI to‘plami tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Jarayon monitoringi nima va u BPM hayot siklida qanday o‘rin tutadi?</summary><p>Ishlayotgan jarayon ko‘rsatkichlarini kuzatish va maqsad bilan solishtirish; siklni yopib, keyingi tahlil va qayta loyihalash uchun ma’lumot beradi.</p></details>
+    <details class="qa"><summary>Operativ monitoring (BAM) va taktik tahlil qanday farq qiladi?</summary><p>BAM — real vaqt, alohida holatlar, ogohlantirishlar; taktik — davriy, umumlashgan ko‘rsatkichlar, process mining, qayta loyihalash qarorlari.</p></details>
+    <details class="qa"><summary>Hodisalar jurnali qanday tuziladi? Process mining’ning uch vazifasini ayting.</summary><p>case_id, faoliyat, vaqt (+ resurs, atributlar). Discovery, conformance, enhancement.</p></details>
+    <details class="qa"><summary>Sikl vaqti, ishlov vaqti, kutish vaqti va oqim samaradorligi qanday bog‘langan?</summary><p>Sikl = ishlov + kutish; oqim samaradorligi = ishlov / sikl.</p></details>
+    <details class="qa"><summary>Little qonunini ifodalang va misol bilan qo‘llang.</summary><p>L = λW. 40 ariza/kun, 120 ta jarayonda → W = 3 kun.</p></details>
+    <details class="qa"><summary>Tor joy qanday aniqlanadi? Nega tor joy bo‘lmagan bosqichni kuchaytirish foyda bermaydi?</summary><p>Bandligi eng yuqori, oldida kutish eng uzun bosqich. O‘tkazuvchanlikni eng sekin bosqich cheklaydi.</p></details>
+    <details class="qa"><summary>Jarayon muammolarining jurnaldagi tipik izlarini sanab bering.</summary><p>Uzun kutish, takroriy faoliyatlar (rework), ko‘p variantlar, me’yordan chetlanish, ping-pong, uzun «dum».</p></details>
+    <details class="qa"><summary>«5 nima uchun» va Ishikava diagrammasi qanday qo‘llanadi?</summary><p>Ketma-ket «nega?» savollari bilan sababdan sababga chuqurlashish; Ishikavada sabablar toifalarga (odamlar, usullar, tizim, ma’lumot, o‘lchash, muhit) ajratiladi.</p></details>
+    <details class="qa"><summary>Lean isroflarini xizmat jarayoni misolida sanang.</summary><p>Tashish, zaxira, harakat, kutish, ortiqcha ishlab chiqarish, ortiqcha ishlov, nuqsonlar, ishlatilmagan iste’dod.</p></details>
+    <details class="qa"><summary>DMAIC bosqichlari va BPR’ning Lean/Six Sigma’dan farqi nimada?</summary><p>Define, Measure, Analyze, Improve, Control. BPR — tubdan qayta loyihalash, Lean/Six Sigma — bosqichma-bosqich takomillashtirish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxona biznes jarayonlarini monitoring qilish va samaradorlik ko‘rsatkichlarini tahlil qilish loyihalash»</b> (12 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun BPMN modelini chizing va kamida 30 ta holat, 150 ta hodisadan iborat hodisalar jurnalini (CSV) tuzing — real yoki realistik sun’iy ma’lumot (qayta ishlash va kutishlar bilan).</li>
+    <li>Kamida 6 ta KPI tanlang (vaqt, xarajat, sifat o‘lchovlaridan), har biri uchun formula, maqsad qiymat va ma’lumot manbasini yozing (SMART).</li>
+    <li>Python’da jurnalni tahlil qiling: sikl vaqti (o‘rtacha, mediana, 90-persentil), variantlar, faoliyat oldidagi kutish, rework ulushi, SLA bajarilishi.</li>
+    <li>Tor joy va ildiz sababni (5 nima uchun yoki Ishikava) aniqlang; kamida 2 ta evristika asosida yaxshilash taklif qiling va kutilayotgan ta’sirni Little qonuni yoki bandlik hisobi bilan baholang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (monitoring qilinadigan jarayon)"><script type="application/json">
+  ["Internet-do‘kon: buyurtma → to‘lov → yig‘ish → jo‘natish → yetkazish",
+   "Bank: iste’mol krediti arizasini ko‘rib chiqish",
+   "Bank call-markazi: kiruvchi qo‘ng‘iroqlar va murojaatlarni hal qilish",
+   "Mehmonxona: bron → check-in → xizmatlar → check-out",
+   "Universitet: talabalarning ma’lumotnoma olish arizalari",
+   "Supermarketlar tarmog‘i ombori: tovar qabul qilish va javonlarga joylash",
+   "Davlat xizmatlari markazi: tadbirkorlikni ro‘yxatdan o‘tkazish",
+   "Klinika: bemorni qabul qilish → tahlillar → shifokor xulosasi",
+   "Avtoservis: ta’mirlash buyurtmasi → diagnostika → ehtiyot qism → ta’mir",
+   "IT kompaniya: mijoz murojaati (ticket) → triaj → yechim → yopish",
+   "Logistika: yuk qabul qilish → saralash markazi → yetkazish",
+   "Sug‘urta: avtomobil sug‘urtasi bo‘yicha da’voni ko‘rib chiqish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modeli va hodisalar jurnali to‘g‘ri, yetarli hajmda</td><td>1</td></tr>
+    <tr><td>KPI tizimi SMART, muvozanatli (vaqt, xarajat, sifat)</td><td>1</td></tr>
+    <tr><td>Python tahlili to‘g‘ri: sikl, variantlar, kutish, SLA, rework</td><td>2</td></tr>
+    <tr><td>Tor joy, ildiz sabab va asoslangan yaxshilash takliflari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Monitoring siklni yopadi</b>O‘lchovsiz «yaxshiladik» degan gap — taxmin.</div>
+    <div><b>Jurnal — xom ashyo</b>case_id + faoliyat + vaqt: discovery, conformance, enhancement.</div>
+    <div><b>Vaqtning ko‘pi — kutish</b>Oqim samaradorligi ko‘pincha bir necha foiz.</div>
+    <div><b>L = λ · W</b>WIP’ni kamaytirsangiz, sikl vaqti qisqaradi.</div>
+    <div><b>Tor joy qoidasi</b>Faqat eng sekin bosqichni kuchaytirish natija beradi; bandlik 100% ga yaqin — xavf.</div>
+    <div><b>Ildiz sabab</b>5 nima uchun, Ishikava, Pareto — simptomni emas, sababni davolang.</div>
+    <div><b>Lean, Six Sigma, BPR</b>Isrof, o‘zgaruvchanlik va tubdan qayta loyihalash.</div>
+    <div><b>Murosa va xavfsizlik</b>Har o‘zgarishda «nimani yomonlashtiradi?» deb so‘rang; nazoratlarni avtomatlashtiring, olib tashlamang.</div>
+  </div>
+</section>

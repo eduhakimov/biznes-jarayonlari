@@ -1,0 +1,759 @@
+<!--meta
+{
+  "lead": "Do‘koningiz endi yolg‘iz emas: buyurtma berilganda ombor tizimidan qoldiqni band qilish, to‘lov tizimidan «to‘landi» xabarini qabul qilish, hamkorga sahifalangan buyurtmalar ro‘yxatini berish kerak. Bu laboratoriyada REST integratsiyaning «kasbiy» tomonini mashq qilasiz: URL va parametrlarni tahlil qilish, marshrutlash, sahifalash va kesh (ETag), optimistik blokirovka (If-Match), webhook imzosini HMAC bilan tekshirish, qayta urinish strategiyasi va Postman’da avtomatik testlar.",
+  "goals": [
+    "REST API shartnomasini (endpoint’lar, parametrlar, status kodlari) jadval va OpenAPI ko‘rinishida tuza olasiz",
+    "so‘rov qatorini, yo‘l va so‘rov parametrlarini tahlil qilib, marshrutlash mantiqini (404/405) dasturlay olasiz",
+    "filtrlash, saralash, sahifalash va ETag/304 keshlashni amalda qo‘llay olasiz",
+    "webhook imzosini HMAC-SHA256 bilan tekshirib, soxta xabarlarni rad eta olasiz",
+    "vaqtinchalik xatolarda eksponensial kutish bilan qayta urinish va If-Match orqali parallel tahrirlardan himoyani amalga oshira olasiz",
+    "Postman (yoki curl) bilan API’ni sinab, avtomatik testlar yoza olasiz"
+  ],
+  "z": "Shartnoma + imzo + test",
+  "pyto": "Integratsiyada ikki oltin qoida: <b>tashqaridan kelgan hech narsaga ishonmang</b> (imzo, sxema, huquqni tekshiring) va <b>tarmoq albatta uziladi</b> deb o‘ylang (timeout, qayta urinish, idempotentlik)."
+}
+-->
+<div class="hook"><b class="q">Serveringizga «buyurtma №1042 to‘landi» degan xabar keldi. Uni kim yubordi?</b><p>Agar to‘lov webhook’ining manzili ma’lum bo‘lsa, istalgan odam unga xuddi shunday JSON yuborishi mumkin — va imzoni tekshirmaydigan do‘kon tovarni bepul jo‘natib yuboradi. Integratsiya — bu shunchaki «fetch qilish» emas, balki ikki tizim o‘rtasida <b>ishonchli va xavfsiz shartnoma</b>. Bugun shu shartnomaning har bir bo‘g‘inini qo‘l bilan yasaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Endpoint","d":"Metod + yo‘l juftligi, API’dagi bitta amal: <code>GET /api/v1/orders/{id}</code>."},
+   {"t":"Yo‘l va so‘rov parametrlari","d":"Yo‘l parametri resursni aniqlaydi (<code>/orders/1042</code>), so‘rov parametri esa filtr va sozlamalarni (<code>?status=tolandi&amp;page=2</code>)."},
+   {"t":"Sahifalash (pagination)","d":"Katta ro‘yxatni qismlab berish: <code>limit</code> va <code>page</code> (yoki <code>cursor</code>); javobda jami soni va keyingi sahifa havolasi."},
+   {"t":"ETag / If-None-Match","d":"Javob versiyasi belgisi. Mijoz uni qayta yuborsa va ma’lumot o‘zgarmagan bo‘lsa — <code>304 Not Modified</code>, tana yuborilmaydi."},
+   {"t":"If-Match (optimistik blokirovka)","d":"«Faqat versiya hali shu bo‘lsa yoz». Kimdir oldinroq o‘zgartirgan bo‘lsa — <code>412 Precondition Failed</code>."},
+   {"t":"Webhook","d":"Tashqi tizim hodisa sodir bo‘lganda sizning URL’ingizga yuboradigan HTTP so‘rov (odatda POST)."},
+   {"t":"HMAC-SHA256 imzo","d":"Maxfiy kalit va xabar tanasidan hisoblanadigan kod. Xabar kalit egasidan kelgani va o‘zgartirilmaganini isbotlaydi."},
+   {"t":"Eksponensial kutish (backoff)","d":"Vaqtinchalik xatoda qayta urinishlar orasidagi pauzani oshirib borish: 1 s, 2 s, 4 s… Server <code>Retry-After</code> bersa — unga amal qilinadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Buyurtma jarayonini tashqi tizimlar (ombor xizmati, to‘lov tizimi, hamkor) bilan REST API orqali integratsiyalash ko‘nikmasini hosil qilish: API shartnomasini loyihalash, marshrutlash, sahifalash va keshlash, webhook imzosini tekshirish, qayta urinish va parallel tahrirlardan himoyani dasturlash, API’ni Postman testlari bilan tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter; brauzer; VS Code; Python 3.10+ (<code>flask</code>, <code>requests</code>); Postman (yoki <code>curl</code>); ixtiyoriy — Newman (Postman kolleksiyasini buyruq satridan ishga tushirish) va Docker; ushbu sahifadagi simulyatorlar va muharrirlar.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi shartnoma jadvalini o‘rganing va o‘z variantingiz uchun shunday jadval tuzing.</li>
+    <li>«So‘rov konstruktori»da filtr, saralash, sahifalash va ETag/304 tajribalarini bajaring, natijalarni yozib oling.</li>
+    <li>«Webhook imzosi» simulyatorida to‘g‘ri va soxta xabarni tekshiring.</li>
+    <li>Namunaviy topshiriqdagi Flask kodini kompyuteringizda ishga tushiring va Postman kolleksiyasini (kamida 6 ta so‘rov + testlar) tuzing.</li>
+    <li>8 ta mustaqil topshiriq va Boss level’ni bajaring (avtomatik tekshiriladi).</li>
+    <li>Hisobot tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi va API shartnomasi jadvali (kamida 8 endpoint, status kodlari bilan)</li>
+    <li data-pts="1">So‘rov konstruktori va webhook imzosi tajribalari natijalari (ekran rasmlari, izohlar)</li>
+    <li data-pts="1">Postman kolleksiyasi: so‘rovlar, muhit o‘zgaruvchilari, test skriptlari va ularning natijasi</li>
+    <li data-pts="1">Mustaqil topshiriqlar va Boss level kodi, testdan o‘tganini ko‘rsatuvchi ekran rasmlari</li>
+    <li data-pts="1">Xulosa: integratsiyadagi xavflar (soxta webhook, takroriy so‘rov, parallel tahrir) va qo‘llangan himoyalar</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Integratsiya ssenariysi: <b>do‘kon</b> buyurtmani qabul qiladi, <b>ombor xizmati</b>dan qoldiqni band qiladi (sinxron REST), <b>to‘lov tizimi</b> to‘lov natijasini webhook bilan xabar qiladi (asinxron), <b>hamkor</b> (masalan, buxgalteriya) buyurtmalar ro‘yxatini sahifalab oladi.</p>
+  <div class="table-wrap"><div class="cap">16.1-jadval. Do‘kon API shartnomasi (parcha)</div>
+  <table><thead><tr><th>Endpoint</th><th>Vazifasi</th><th>Muvaffaqiyat</th><th>Xatolar</th></tr></thead><tbody>
+    <tr><td><code>GET /api/v1/orders?status=&amp;sort=&amp;limit=&amp;page=</code></td><td>Filtrlangan, sahifalangan ro‘yxat</td><td>200 (+ ETag, Link), 304</td><td>400, 401, 404 (sahifa yo‘q)</td></tr>
+    <tr><td><code>POST /api/v1/orders</code></td><td>Buyurtma yaratish (Idempotency-Key bilan)</td><td>201 + Location</td><td>400, 401, 409 (qoldiq yo‘q), 422</td></tr>
+    <tr><td><code>GET /api/v1/orders/{id}</code></td><td>Bitta buyurtma</td><td>200 (+ ETag)</td><td>401, 403, 404</td></tr>
+    <tr><td><code>PUT /api/v1/orders/{id}</code></td><td>Manzil/izohni yangilash (If-Match majburiy)</td><td>200</td><td>412, 422, 428</td></tr>
+    <tr><td><code>PATCH /api/v1/orders/{id}</code></td><td>Holatni o‘zgartirish</td><td>200</td><td>409, 422</td></tr>
+    <tr><td><code>DELETE /api/v1/orders/{id}</code></td><td>Yangi buyurtmani o‘chirish</td><td>204</td><td>404, 409</td></tr>
+    <tr><td><code>POST /webhooks/payment</code></td><td>To‘lov tizimi xabari (HMAC imzo bilan)</td><td>204</td><td>400, 401 (imzo noto‘g‘ri)</td></tr>
+    <tr><td><code>GET /api/v1/orders/{id}/items</code></td><td>Buyurtma tarkibi (ichki resurs)</td><td>200</td><td>404</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>/orders/1042</code> dagi 1042 — yo‘l parametri, <code>?page=2</code> — so‘rov parametri.","a":true,"e":"Yo‘l parametri resursni aniqlaydi, so‘rov parametri — filtrlar va sozlamalar."},
+   {"s":"Webhook — bu siz tashqi tizimga yuboradigan so‘rov.","a":false,"e":"Aksincha: tashqi tizim sizning serveringizga yuboradi."},
+   {"s":"<code>304 Not Modified</code> javobida tana bo‘lmaydi.","a":true,"e":"Mijoz keshdagi nusxani ishlatadi."},
+   {"s":"Har qanday 4xx xatodan keyin so‘rovni qayta yuborish foydali.","a":false,"e":"400, 401, 403, 404, 422 — qayta urinish natijani o‘zgartirmaydi. Faqat 429, 502, 503, 504 va timeout kabi vaqtinchalik xatolar qayta uriniladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="REST integratsiyasi" data-sub="16.1-mavzu">
+  <h2>REST API yordamida biznes jarayonlarini integratsiyalash</h2>
+  <p class="lead-p">Namunaviy topshiriqda do‘kon backend’iga uchta integratsiya nuqtasini qo‘shamiz: ombor xizmatini chaqirish, to‘lov webhook’ini qabul qilish va hamkor uchun sahifalangan ro‘yxat. So‘ng hammasini Postman testlari bilan sinaymiz.</p>
+
+  <h3>Namunaviy topshiriq. Do‘kon ↔ ombor ↔ to‘lov tizimi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ombor xizmatini chaqirish (sinxron mijoz)</div><p>Buyurtma yaratishdan oldin ombordan qoldiq band qilinadi. Uch narsa majburiy: <b>timeout</b> (aks holda so‘rov abadiy osilishi mumkin), <b>xatolarni tekshirish</b>, <b>idempotentlik kaliti</b>. API kalit koddan emas, muhit o‘zgaruvchisidan olinadi.</p>
+    <pre class="code"><span class="code-cap">ombor_mijoz.py</span><span class="tk">import</span> os, uuid, requests
+
+OMBOR = os.environ.get(<span class="ts">"OMBOR_URL"</span>, <span class="ts">"http://127.0.0.1:5001/api/v1"</span>)
+KALIT = os.environ[<span class="ts">"OMBOR_API_KEY"</span>]          <span class="tc"># kodda yoki git’da saqlanmaydi!</span>
+
+<span class="tk">def</span> <span class="tb">band_qil</span>(mahsulot_id, soni, idem_kalit):
+    r = requests.post(
+        <span class="ts">f"{OMBOR}/reservations"</span>,
+        json={<span class="ts">"mahsulot_id"</span>: mahsulot_id, <span class="ts">"soni"</span>: soni},
+        headers={<span class="ts">"X-API-Key"</span>: KALIT, <span class="ts">"Idempotency-Key"</span>: idem_kalit},
+        timeout=(<span class="tn">3</span>, <span class="tn">10</span>),                      <span class="tc"># ulanish 3 s, javob 10 s</span>
+    )
+    <span class="tk">if</span> r.status_code == <span class="tn">409</span>:                 <span class="tc"># qoldiq yetarli emas — biznes holati</span>
+        <span class="tk">return None</span>
+    r.raise_for_status()                       <span class="tc"># boshqa 4xx/5xx — istisno</span>
+    <span class="tk">return</span> r.json()                           <span class="tc"># {"band_id": "...", "muddat": "..."}</span></pre></li>
+    <li><div class="st-title">To‘lov webhook’ini qabul qilish (imzo bilan)</div><p>To‘lov tizimi tanani maxfiy kalit bilan imzolab, imzoni sarlavhada yuboradi. Server imzoni <b>xom tana baytlari</b> bo‘yicha qayta hisoblaydi va <code>hmac.compare_digest</code> bilan solishtiradi (oddiy <code>==</code> vaqt bo‘yicha axborot sizdirishi mumkin). Xabar ikki marta kelishi mumkin — ishlov idempotent bo‘lishi kerak.</p>
+    <pre class="code"><span class="code-cap">app.py — webhook</span><span class="tk">import</span> hmac, hashlib, os
+<span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+
+app = Flask(__name__)
+SIR = os.environ[<span class="ts">"WEBHOOK_SECRET"</span>].encode()
+BUYURTMALAR = {<span class="tn">1042</span>: {<span class="ts">"id"</span>: <span class="tn">1042</span>, <span class="ts">"jami"</span>: <span class="tn">5798000</span>, <span class="ts">"status"</span>: <span class="ts">"yangi"</span>}}
+
+<span class="tb">@app.post</span>(<span class="ts">"/webhooks/payment"</span>)
+<span class="tk">def</span> <span class="tb">tolov_webhook</span>():
+    imzo = request.headers.get(<span class="ts">"X-Signature"</span>, <span class="ts">""</span>)
+    kutilgan = hmac.new(SIR, request.get_data(), hashlib.sha256).hexdigest()
+    <span class="tk">if not</span> hmac.compare_digest(kutilgan, imzo):
+        <span class="tk">return</span> jsonify(xato=<span class="ts">"imzo noto‘g‘ri"</span>), <span class="tn">401</span>
+    d = request.get_json()
+    b = BUYURTMALAR.get(d[<span class="ts">"order_id"</span>])
+    <span class="tk">if not</span> b <span class="tk">or</span> d[<span class="ts">"amount"</span>] != b[<span class="ts">"jami"</span>]:         <span class="tc"># summa ham tekshiriladi!</span>
+        <span class="tk">return</span> jsonify(xato=<span class="ts">"buyurtma yoki summa mos emas"</span>), <span class="tn">400</span>
+    <span class="tk">if</span> b[<span class="ts">"status"</span>] == <span class="ts">"yangi"</span>:                    <span class="tc"># takroriy xabar — holat o‘zgarmaydi</span>
+        b[<span class="ts">"status"</span>] = <span class="ts">"tolandi"</span>
+    <span class="tk">return</span> <span class="ts">""</span>, <span class="tn">204</span></pre></li>
+    <li><div class="st-title">Hamkor uchun ro‘yxat: filtr, saralash, sahifalash, ETag</div><p>Buxgalteriya tizimi har 10 daqiqada «to‘langan buyurtmalar»ni so‘raydi. Har safar butun bazani yuborish isrof — sahifalash va ETag bilan o‘zgarmagan sahifa uchun 304 qaytariladi. Pastdagi simulyatorda buni o‘zingiz sinaysiz.</p></li>
+    <li><div class="st-title">Postman: kolleksiya, muhit va testlar</div><p>Kolleksiyada har bir endpoint uchun so‘rov; muhitda (<i>environment</i>) <code>{{baseUrl}}</code>, <code>{{apiKey}}</code>, <code>{{orderId}}</code> o‘zgaruvchilari. Har bir so‘rovning <b>Tests</b> (yangi versiyalarda <b>Scripts → Post-response</b>) bo‘limiga tekshiruv yoziladi:</p>
+    <pre class="code"><span class="code-cap">Postman — POST /api/v1/orders testi</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
+  pm.response.to.have.<span class="tb">status</span>(<span class="tn">201</span>);
+});
+pm.<span class="tb">test</span>(<span class="ts">"Location sarlavhasi bor"</span>, <span class="tk">function</span> () {
+  pm.<span class="tb">expect</span>(pm.response.headers.<span class="tb">get</span>(<span class="ts">"Location"</span>)).to.<span class="tb">match</span>(<span class="ts">/\/api\/v1\/orders\/\d+$/</span>);
+});
+<span class="tk">const</span> j = pm.response.<span class="tb">json</span>();
+pm.environment.<span class="tb">set</span>(<span class="ts">"orderId"</span>, j.id);      <span class="tc">// keyingi so‘rovlar {{orderId}} ni ishlatadi</span></pre>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — kolleksiyani avtomatik ishga tushirish (ixtiyoriy)</span></div><pre>C:\lab16&gt; npm install -g newman
+C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_environment.json
+  → POST buyurtma yaratish   [201 Created, 48ms]   ✓ Status 201   ✓ Location sarlavhasi bor
+  → GET buyurtmani olish      [200 OK, 7ms]         ✓ Status 200
+  → PATCH taqiqlangan o‘tish  [409 Conflict, 6ms]   ✓ Status 409</pre></div></li>
+  </ol>
+
+  <h3>Simulyator 1: so‘rov konstruktori (filtr, saralash, sahifalash, ETag)</h3>
+  <p>Hamkor tizimi sifatida so‘rov tuzing. URL qanday shakllanishini, javob sarlavhalaridagi <code>X-Total-Count</code>, <code>Link</code> va <code>ETag</code> ni kuzating. «Kesh: If-None-Match yuborish» belgilangan bo‘lsa, bir xil so‘rovni ikkinchi marta yuborganda <b>304</b> keladi. «Ma’lumot o‘zgardi» tugmasini bosing — ETag o‘zgaradi va yana 200 keladi.</p>
+  <div class="card" id="a16-pg">
+    <style>
+      #a16-pg .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-size:.86rem}
+      #a16-pg select,#a16-pg input[type=number]{font:600 .84rem var(--f-body);background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:7px;padding:4px 6px}
+      #a16-pg input[type=number]{width:60px}
+      #a16-pg .url{font:700 .86rem var(--f-mono);background:var(--code-bg);color:#C7F9E9;padding:8px 10px;border-radius:9px;word-break:break-all}
+      #a16-pg .g{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-top:8px}
+      @media (max-width:700px){#a16-pg .g{grid-template-columns:1fr}}
+      #a16-pg pre.code{margin:0;font-size:.76rem;white-space:pre-wrap;word-break:break-all;min-height:150px}
+      #a16-pg table{width:100%;border-collapse:collapse;font:.78rem var(--f-mono)}
+      #a16-pg th,#a16-pg td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left}
+      #a16-pg th{color:var(--text-2)}
+      #a16-pg .pill{display:inline-block;padding:2px 10px;border-radius:99px;font:700 .82rem var(--f-mono);margin-left:6px}
+      #a16-pg .s2{background:rgba(52,211,153,.18);color:var(--ok)} #a16-pg .s3{background:rgba(96,165,250,.18);color:var(--info)} #a16-pg .s4{background:rgba(251,191,36,.22);color:var(--warn)}
+      #a16-pg .note{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+      #a16-pg .stat{font:.8rem var(--f-mono);color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: So‘rov konstruktori — <code>GET /api/v1/orders</code></h4>
+    <div class="ctl">
+      <label>status <select class="st"><option value="">(hammasi)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option>bekor</option></select></label>
+      <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
+      <label>sort <select class="so"><option>-sana</option><option>sana</option><option>-summa</option><option>summa</option></select></label>
+      <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
+      <label>page <input class="pg" type="number" value="1" min="1"></label>
+    </div>
+    <div class="ctl">
+      <label><input type="checkbox" class="ch" checked> Kesh: If-None-Match yuborish</label>
+      <button class="btn sm primary go" type="button">▶ Yuborish</button>
+      <button class="btn sm nx" type="button">Link: next →</button>
+      <button class="btn sm ch2" type="button">Ma’lumot o‘zgardi</button>
+    </div>
+    <div class="url"></div>
+    <div class="g">
+      <div><b>Javob sarlavhalari</b><span class="pill"></span><pre class="code hd"></pre></div>
+      <div><b>Javob tanasi (data)</b><div class="tb"></div></div>
+    </div>
+    <div class="note"></div>
+    <div class="stat"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-pg'); if(!w) return;
+    var Q=function(s){return w.querySelector(s);};
+    var ISM=["Aziza","Jasur","Madina","Sardor","Dilnoza","Bekzod","Nilufar","Otabek","Kamola","Rustam"], ST=["tolandi","yetkazildi","yangi","tolandi","bekor","yetkazildi","tolandi"];
+    var DB=[]; for(var i=0;i<37;i++){ var d=new Date(2026,10,1+Math.floor(i*27/37)); DB.push({id:1001+i,mijoz:ISM[(i*7)%10],summa:((i*7919)%45+1)*65000,status:ST[i%7],sana:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}); }
+    var cache={}, sent=0, n304=0, bytes=0, saved=0;
+    function h(s){ var x=5381; for(var i=0;i<s.length;i++){ x=((x<<5)+x+s.charCodeAt(i))>>>0; } return '"'+x.toString(16)+'"'; }
+    function url(){ var p=[]; var st=Q('.st').value, mn=Q('.mn').value; if(st) p.push('status='+st); if(mn) p.push('min_summa='+mn); p.push('sort='+encodeURIComponent(Q('.so').value)); p.push('limit='+Q('.li').value); p.push('page='+Math.max(1,parseInt(Q('.pg').value,10)||1)); return '/api/v1/orders?'+p.join('&'); }
+    function upd(){ Q('.url').textContent='GET '+url(); }
+    function send(){
+      var u=url(), st=Q('.st').value, mn=+Q('.mn').value||0, so=Q('.so').value, lim=+Q('.li').value, pg=Math.max(1,parseInt(Q('.pg').value,10)||1);
+      var l=DB.filter(function(o){ return (!st||o.status===st) && o.summa>=mn; });
+      var k=so.replace('-',''), dir=so[0]==='-'?-1:1; l.sort(function(a,b){ return (a[k]>b[k]?1:a[k]<b[k]?-1:a.id-b.id)*dir; });
+      var tot=l.length, pages=Math.ceil(tot/lim), hd='', note='', code, rows=[];
+      sent++;
+      if(tot>0 && pg>pages){ code=404; hd='HTTP/1.1 404 Not Found\nContent-Type: application/json\n\n{"xato":"page '+pg+' mavjud emas, jami sahifa: '+pages+'"}'; note='Sahifa chegaradan tashqarida. Javobdagi Link sarlavhasidan foydalaning — sahifa raqamini taxmin qilmang.'; }
+      else {
+        rows=l.slice((pg-1)*lim,pg*lim); var body=JSON.stringify({data:rows,meta:{jami:tot,sahifa:pg,sahifalar:pages,limit:lim}}), et=h(body);
+        var base=u.replace(/page=\d+/,'page='), links=[]; if(pg<pages) links.push('<'+base+(pg+1)+'>; rel="next"'); if(pg>1) links.push('<'+base+(pg-1)+'>; rel="prev"'); if(pages>0){ links.push('<'+base+'1>; rel="first"'); links.push('<'+base+pages+'>; rel="last"'); }
+        var inm=Q('.ch').checked?cache[u]:null;
+        if(inm && inm===et){ code=304; n304++; saved+=body.length; hd='HTTP/1.1 304 Not Modified\nETag: '+et+'\nCache-Control: private, max-age=0\n\n(tana yo‘q — keshdagi nusxadan foydalaning)'; note='So‘rovda If-None-Match: '+inm+' yuborildi. Ma’lumot o‘zgarmagan — server tanani yubormadi ('+body.length+' bayt tejaldi).'; rows=null; }
+        else { code=200; bytes+=body.length; cache[u]=et; hd='HTTP/1.1 200 OK\nContent-Type: application/json\nX-Total-Count: '+tot+'\nETag: '+et+'\nLink: '+links.join(',\n      ')+'\n\n('+body.length+' bayt)'; note=inm?'If-None-Match: '+inm+' yuborildi, lekin versiya o‘zgargan — yangi tana va yangi ETag keldi.':'Birinchi so‘rov: server ETag berdi. Xuddi shu so‘rovni yana yuboring.'; }
+      }
+      Q('.hd').textContent=hd; var pl=Q('.pill'); pl.className='pill s'+String(code)[0]; pl.textContent=code;
+      var tb=Q('.tb'); tb.innerHTML='';
+      if(rows&&rows.length){ var t=document.createElement('table'); t.innerHTML='<thead><tr><th>id</th><th>mijoz</th><th>summa</th><th>status</th><th>sana</th></tr></thead>'; var b=document.createElement('tbody');
+        rows.forEach(function(o){ var tr=document.createElement('tr'); [o.id,o.mijoz,o.summa.toLocaleString('ru-RU'),o.status,o.sana].forEach(function(v){ var td=document.createElement('td'); td.textContent=v; tr.appendChild(td); }); b.appendChild(tr); }); t.appendChild(b); tb.appendChild(t); }
+      else if(rows) tb.textContent='data: [] — mos buyurtma yo‘q';
+      else tb.textContent='(304: tana yo‘q)';
+      Q('.note').textContent=note; Q('.stat').textContent='So‘rovlar: '+sent+' · 304 javoblar: '+n304+' · yuborilgan tana: '+bytes+' bayt · tejalgan: '+saved+' bayt'; upd();
+    }
+    ['.st','.mn','.so','.li','.pg'].forEach(function(s){ Q(s).addEventListener('input',upd); Q(s).addEventListener('change',function(){ if(s!=='.pg') Q('.pg').value=1; upd(); }); });
+    Q('.go').addEventListener('click',send);
+    Q('.nx').addEventListener('click',function(){ Q('.pg').value=(parseInt(Q('.pg').value,10)||1)+1; send(); });
+    Q('.ch2').addEventListener('click',function(){ var o=DB[Math.floor(Math.random()*DB.length)]; o.summa+=65000; Q('.note').textContent='Buyurtma #'+o.id+' summasi o‘zgardi (tarkibga mahsulot qo‘shildi). Endi o‘sha so‘rovni yuborsangiz, ETag mos kelmaydi va 200 keladi (agar #'+o.id+' shu sahifada bo‘lsa).'; });
+    upd(); Q('.note').textContent='Parametrlarni tanlab, Yuborish tugmasini bosing.';
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Sahifa raqami yoki kursor?</span><p><code>page</code>/<code>limit</code> sodda, lekin ro‘yxatga yangi yozuvlar tez qo‘shilsa, sahifalar «siljiydi» (bitta yozuv ikki marta ko‘rinishi yoki tushib qolishi mumkin). Katta va tez o‘zgaruvchan ro‘yxatlarda <b>kursorli sahifalash</b> ishlatiladi: <code>?after=1042&amp;limit=20</code> — «1042 dan keyingi 20 ta».</p></div>
+
+  <h3>Simulyator 2: webhook imzosini tekshirish (HMAC-SHA256)</h3>
+  <p>Chapda to‘lov tizimi, o‘ngda sizning serveringiz. Avval to‘lov tizimi xabarni <b>imzolaydi</b>, keyin server <b>tekshiradi</b>. So‘ng «Hujumchi» tugmasini bosing: u tanadagi summani o‘zgartiradi, lekin maxfiy kalitni bilmagani uchun to‘g‘ri imzo yasay olmaydi.</p>
+  <div class="card" id="a16-hm">
+    <style>
+      #a16-hm .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#a16-hm .g{grid-template-columns:1fr}}
+      #a16-hm .pan{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2)}
+      #a16-hm .pan h5{margin:0 0 6px;font:700 .95rem var(--f-display)}
+      #a16-hm label{display:block;font-size:.8rem;color:var(--text-2);margin-top:6px}
+      #a16-hm input,#a16-hm textarea{width:100%;box-sizing:border-box;font:.8rem var(--f-mono);background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:7px;padding:5px 7px}
+      #a16-hm textarea{min-height:56px;resize:vertical}
+      #a16-hm .sig{font:.74rem var(--f-mono);word-break:break-all;color:var(--accent)}
+      #a16-hm .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a16-hm .res{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:.9rem;background:var(--surface-2)}
+      #a16-hm .res.ok{border:1px solid var(--ok)} #a16-hm .res.no{border:1px solid var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Webhook imzosi laboratoriyasi</h4>
+    <div class="g">
+      <div class="pan"><h5>To‘lov tizimi (yuboruvchi)</h5>
+        <label>Maxfiy kalit (faqat ikki tomon biladi)</label><input class="sk" value="sir_kalit_2026">
+        <label>Tana (xom JSON)</label><textarea class="bd">{"order_id":1042,"amount":5798000,"status":"paid"}</textarea>
+        <div class="btns"><button class="btn sm primary sg" type="button">1. Imzolash va yuborish</button><button class="btn sm at" type="button">Hujumchi: summani 100 qiladi</button></div>
+        <label>X-Signature sarlavhasi</label><div class="sig hs">—</div>
+      </div>
+      <div class="pan"><h5>Do‘kon serveri (qabul qiluvchi)</h5>
+        <label>Serverdagi maxfiy kalit</label><input class="sk2" value="sir_kalit_2026">
+        <div class="btns"><button class="btn sm primary vf" type="button">2. Imzoni tekshirish</button></div>
+        <label>Server hisoblagan imzo</label><div class="sig ks">—</div>
+        <div class="res">Avval xabarni imzolang.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-hm'); if(!w) return;
+    var Q=function(s){return w.querySelector(s);};
+    function hmac(key,msg){ if(!(window.crypto&&crypto.subtle)) return Promise.reject(new Error('Brauzer Web Crypto API’ni qo‘llamaydi (HTTPS yoki localhost kerak)'));
+      var e=new TextEncoder(); return crypto.subtle.importKey('raw',e.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']).then(function(k){ return crypto.subtle.sign('HMAC',k,e.encode(msg)); })
+        .then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }); }
+    function res(t,c){ var r=Q('.res'); r.textContent=t; r.className='res '+(c||''); }
+    Q('.sg').addEventListener('click',function(){ hmac(Q('.sk').value,Q('.bd').value).then(function(s){ Q('.hs').textContent=s; Q('.ks').textContent='—'; res('Xabar yuborildi: POST /webhooks/payment, X-Signature: '+s.slice(0,16)+'… Endi server tomonida tekshiring.'); }).catch(function(e){ res(e.message,'no'); }); });
+    Q('.at').addEventListener('click',function(){ var b=Q('.bd').value; Q('.bd').value=b.replace(/"amount":\s*\d+/,'"amount":100'); res('Hujumchi yo‘lda tanani o‘zgartirdi: amount = 100. Imzo esa eskicha qoldi (kalitni bilmaydi). Tekshirib ko‘ring.'); });
+    Q('.vf').addEventListener('click',function(){ var got=Q('.hs').textContent; if(got==='—'){ res('Avval xabarni imzolang.','no'); return; }
+      hmac(Q('.sk2').value,Q('.bd').value).then(function(s){ Q('.ks').textContent=s;
+        if(s===got) res('200/204 — imzo mos keldi. Xabar haqiqatan kalit egasidan va o‘zgarmagan. Endi buyurtma va summani bazadagi bilan solishtirib, idempotent tarzda «tolandi» qilamiz.','ok');
+        else res('401 — imzo mos kelmadi. Tana o‘zgartirilgan yoki kalit boshqa. Xabar rad etildi, hodisa xavfsizlik jurnaliga yozildi.','no'); }).catch(function(e){ res(e.message,'no'); }); });
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Imzo yetarli emasmi?</span><p>Imzo xabar <b>kimdan</b> kelganini va <b>o‘zgarmaganini</b> isbotlaydi. Lekin hujumchi eski, haqiqiy xabarni qayta yuborishi mumkin (replay). Shuning uchun ko‘p tizimlar imzoga vaqt belgisini (timestamp) ham qo‘shadi va server 5 daqiqadan eski xabarlarni rad etadi; ishlov esa idempotent bo‘ladi (to‘langan buyurtma qayta «to‘lanmaydi»).</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"DELETE ikki marta","task":"<pre class=\"code\">DELETE /api/v1/orders/1050   → 204\nDELETE /api/v1/orders/1050   → ?</pre>","predict":{"q":"Ikkinchi javob qanday bo‘ladi?","o":["204","404","500","409"],"a":1},"result":"<code>404 Not Found</code>","why":"Resurs allaqachon yo‘q. Javob kodi farq qilsa ham, server holati bir xil — DELETE idempotent.","more":"Mijoz 404 ni «allaqachon o‘chirilgan» deb talqin qilsa bo‘ladi."},
+   {"t":"requests va 500","task":"<pre class=\"code\">r = requests.get(url, timeout=5)   # server 500 qaytardi\ndata = r.json()\nprint(\"OK\", len(data))</pre>","predict":{"q":"Nima bo‘ladi?","o":["Avtomatik istisno — kod to‘xtaydi","Hech qanday istisno yo‘q: kod 500 javobni ham «muvaffaqiyatli» deb ishlaydi","requests so‘rovni o‘zi qayta yuboradi","Python 500 ni 200 ga aylantiradi"],"a":1},"result":"Istisno chiqmaydi (agar tana JSON bo‘lsa)","why":"requests ham, fetch ham HTTP xato kodlarida o‘zi istisno chiqarmaydi. <code>r.raise_for_status()</code> yoki <code>r.ok</code> tekshiruvi kerak.","more":"Tana JSON bo‘lmasa, r.json() o‘zi xato beradi — bu yanada chalkash nosozlik."},
+   {"t":"Imzo va probel","task":"<pre class=\"code\">tana = '{\"amount\": 5000}'   # to‘lov tizimi shunday imzoladi\n# server: json.loads(tana) -&gt; json.dumps(...) qilib qayta imzoni hisobladi\njson.dumps({\"amount\": 5000}, separators=(\",\", \":\"))  # '{\"amount\":5000}'</pre>","predict":{"q":"Imzolar mos keladimi?","o":["Ha, ma’no bir xil","Yo‘q, baytlar har xil — imzo mos kelmaydi","Faqat Python 3.12 da mos keladi","Faqat HTTPS bo‘lsa"],"a":1},"result":"Mos kelmaydi","why":"HMAC baytlar ustida hisoblanadi. Imzo <b>kelgan xom tana</b> bo‘yicha tekshiriladi (Flask: <code>request.get_data()</code>), qayta yig‘ilgan JSON bo‘yicha emas.","more":"Bitta probel, kalitlar tartibi yoki unicode ekranlash farqi ham imzoni buzadi."},
+   {"t":"429 va Retry-After","task":"<pre class=\"code\">HTTP/1.1 429 Too Many Requests\nRetry-After: 30</pre><p>Mijoz eksponensial kutish bilan ishlaydi: 1 s, 2 s, 4 s.</p>","predict":{"q":"Birinchi qayta urinishdan oldin necha soniya kutish kerak?","o":["1 s","30 s","0 s","4 s"],"a":1},"result":"30 s","why":"Server aniq aytgan bo‘lsa (Retry-After), mijoz o‘z jadvalini emas, server ko‘rsatmasini bajaradi. Aks holda yana 429 oladi va bloklanishi mumkin.","more":"Retry-After soniyalar yoki HTTP sana ko‘rinishida bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: 6 tasi Python’da (server va mijoz mantiqi, tarmoqsiz simulyatsiya), 2 tasi JavaScript’da (brauzer mijozi). Chiqish formati namunadagidek bo‘lsin — testlar aynan solishtiradi.</p>
+
+  <div class="w-py" data-title="1. So‘rov qatorini tahlil qilish" data-desc="HTTP so‘rov qatori kiritiladi: «METOD /yo‘l?parametrlar HTTP/1.1». Chiqaring: «Metod: …», «Yo‘l: …», so‘ng parametrlar nomi bo‘yicha alifbo tartibida «nom = qiymat» (URL-kodlash ochilgan). Parametr bo‘lmasa — «Parametrlar yo‘q». Maslahat: urllib.parse." data-stdin="GET /api/v1/orders?status=tolandi&amp;limit=10&amp;page=2 HTTP/1.1">
+  <script type="text/plain" class="kod">
+from urllib.parse import urlsplit, parse_qsl
+qator = input()
+metod, manzil, versiya = qator.split()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders?status=tolandi&limit=10&page=2 HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/orders\nlimit = 10\npage = 2\nstatus = tolandi","nom":"filtr va sahifa"},{"in":"DELETE /api/v1/orders/1042 HTTP/1.1","out":"Metod: DELETE\nYo‘l: /api/v1/orders/1042\nParametrlar yo‘q","nom":"parametrsiz"},{"in":"GET /api/v1/products?q=Redmi%20Note&sort=-narx HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/products\nq = Redmi Note\nsort = -narx","nom":"URL-kodlangan probel"}]</script>
+  <script type="text/plain" class="yechim">
+from urllib.parse import urlsplit, parse_qsl
+qator = input()
+metod, manzil, versiya = qator.split()
+u = urlsplit(manzil)
+print("Metod:", metod)
+print("Yo‘l:", u.path)
+param = sorted(parse_qsl(u.query))
+if not param:
+    print("Parametrlar yo‘q")
+for k, v in param:
+    print(f"{k} = {v}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Marshrutlash: 200, 404 yoki 405" data-desc="«METOD /yo‘l» kiritiladi. YOLLAR jadvalidan mosini toping ({id} — faqat raqam). Topilsa: «200 funksiya» va yo‘l parametrlari «id=…» (bo‘sh joy bilan). Yo‘l mos, lekin metod yo‘q — «405 Allow: …» (shu yo‘lga ruxsat etilgan metodlar jadval tartibida). Yo‘l umuman mos emas — «404»." data-stdin="GET /api/v1/orders/1042">
+  <script type="text/plain" class="kod">
+YOLLAR = [
+    ("GET", "/api/v1/orders", "royxat"),
+    ("POST", "/api/v1/orders", "yarat"),
+    ("GET", "/api/v1/orders/{id}", "olish"),
+    ("PATCH", "/api/v1/orders/{id}", "ozgartir"),
+    ("DELETE", "/api/v1/orders/{id}", "ochir"),
+    ("GET", "/api/v1/orders/{id}/items", "tarkib"),
+]
+metod, yol = input().split()
+
+def mos(shablon, yol):
+    """Mos kelsa parametrlar lug‘ati ({} ham bo‘lishi mumkin), aks holda None."""
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders","out":"200 royxat","nom":"ro‘yxat"},{"in":"GET /api/v1/orders/1042","out":"200 olish id=1042","nom":"bitta buyurtma"},{"in":"DELETE /api/v1/orders","out":"405 Allow: GET, POST","nom":"to‘plamni o‘chirish"},{"in":"PUT /api/v1/orders/7","out":"405 Allow: GET, PATCH, DELETE","nom":"PUT yo‘q"},{"in":"GET /api/v1/orders/abc","out":"404","nom":"id raqam emas"},{"in":"GET /api/v1/orders/15/items","out":"200 tarkib id=15","nom":"ichki resurs"},{"in":"GET /api/v1/users","out":"404","nom":"noma’lum resurs"}]</script>
+  <script type="text/plain" class="yechim">
+YOLLAR = [
+    ("GET", "/api/v1/orders", "royxat"),
+    ("POST", "/api/v1/orders", "yarat"),
+    ("GET", "/api/v1/orders/{id}", "olish"),
+    ("PATCH", "/api/v1/orders/{id}", "ozgartir"),
+    ("DELETE", "/api/v1/orders/{id}", "ochir"),
+    ("GET", "/api/v1/orders/{id}/items", "tarkib"),
+]
+metod, yol = input().split()
+
+def mos(shablon, yol):
+    a = shablon.strip("/").split("/")
+    b = yol.strip("/").split("/")
+    if len(a) != len(b):
+        return None
+    p = {}
+    for x, y in zip(a, b):
+        if x.startswith("{"):
+            if not y.isdigit():
+                return None
+            p[x[1:-1]] = y
+        elif x != y:
+            return None
+    return p
+
+ruxsat = []
+for m, sh, f in YOLLAR:
+    p = mos(sh, yol)
+    if p is None:
+        continue
+    if m == metod:
+        print("200", f, *[f"{k}={v}" for k, v in p.items()])
+        break
+    ruxsat.append(m)
+else:
+    if ruxsat:
+        print("405 Allow:", ", ".join(ruxsat))
+    else:
+        print("404")
+  </script></div>
+
+  <div class="w-py" data-title="3. Sahifalash" data-desc="Uch qatorda: jami elementlar soni n, limit, sahifa. limit 1–100 va sahifa ≥ 1 bo‘lmasa — «400 Bad Request». n &gt; 0 va sahifa mavjud bo‘lmasa — «404 Not Found». Aks holda: «Elementlar: a–b» (1 dan boshlab; n = 0 bo‘lsa «Elementlar: yo‘q»), «Sahifalar: P», «Keyingi: ha» yoki «Keyingi: yo‘q»." data-stdin="37\n10\n4">
+  <script type="text/plain" class="kod">
+n = int(input())
+limit = int(input())
+sahifa = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"37\n10\n1","out":"Elementlar: 1–10\nSahifalar: 4\nKeyingi: ha","nom":"1-sahifa"},{"in":"37\n10\n4","out":"Elementlar: 31–37\nSahifalar: 4\nKeyingi: yo‘q","nom":"oxirgi to‘liq bo‘lmagan sahifa"},{"in":"37\n10\n5","out":"404 Not Found","nom":"mavjud bo‘lmagan sahifa"},{"in":"0\n20\n1","out":"Elementlar: yo‘q\nSahifalar: 0\nKeyingi: yo‘q","nom":"bo‘sh ro‘yxat"},{"in":"50\n0\n1","out":"400 Bad Request","nom":"limit = 0"},{"in":"40\n20\n2","out":"Elementlar: 21–40\nSahifalar: 2\nKeyingi: yo‘q","nom":"aniq bo‘linadi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+limit = int(input())
+sahifa = int(input())
+if limit < 1 or limit > 100 or sahifa < 1:
+    print("400 Bad Request")
+else:
+    jami_sahifa = (n + limit - 1) // limit
+    if n > 0 and sahifa > jami_sahifa:
+        print("404 Not Found")
+    else:
+        if n == 0:
+            print("Elementlar: yo‘q")
+        else:
+            a = (sahifa - 1) * limit + 1
+            b = min(sahifa * limit, n)
+            print(f"Elementlar: {a}–{b}")
+        print("Sahifalar:", jami_sahifa)
+        print("Keyingi:", "ha" if sahifa < jami_sahifa else "yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="4. Webhook imzosini tekshirish (HMAC-SHA256)" data-desc="Uch qatorda: maxfiy kalit, xom tana (JSON matn), X-Signature (hex). HMAC-SHA256 ni hisoblab, hmac.compare_digest bilan solishtiring: «200 imzo to‘g‘ri» yoki «401 imzo noto‘g‘ri». Natijani simulyator 2 dagi imzo bilan solishtirib ko‘ring." data-stdin='sir_kalit_2026\n{"order_id":1042,"amount":5798000,"status":"paid"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62'>
+  <script type="text/plain" class="kod">
+import hmac, hashlib
+sir = input()
+tana = input()
+imzo = input().strip()
+# hmac.new(kalit_baytlari, tana_baytlari, hashlib.sha256).hexdigest()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":5798000,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"200 imzo to‘g‘ri","nom":"haqiqiy xabar"},{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":100,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"401 imzo noto‘g‘ri","nom":"summa o‘zgartirilgan"},{"in":"boshqa\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"200 imzo to‘g‘ri","nom":"boshqa kalit bilan haqiqiy"},{"in":"sir_kalit_2026\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"401 imzo noto‘g‘ri","nom":"kalit mos emas"}]</script>
+  <script type="text/plain" class="yechim">
+import hmac, hashlib
+sir = input()
+tana = input()
+imzo = input().strip()
+kutilgan = hmac.new(sir.encode(), tana.encode(), hashlib.sha256).hexdigest()
+if hmac.compare_digest(kutilgan, imzo):
+    print("200 imzo to‘g‘ri")
+else:
+    print("401 imzo noto‘g‘ri")
+  </script></div>
+
+  <div class="w-py" data-title="5. Qayta urinish strategiyasi" data-desc="Bir qatorda har bir urinishdagi javoblar (bo‘sh joy bilan): kod yoki «kod:RetryAfter» (masalan, 429:5), yoki timeout. Maksimum 4 urinish. 2xx — muvaffaqiyat. Qayta uriniladiganlar: 429, 502, 503, 504, timeout; kutish — Retry-After bo‘lsa o‘sha, aks holda 1, 2, 4 s. Boshqa kodlar qayta urinilmaydi. Formatni testlardan ko‘ring." data-stdin="503 503 200">
+  <script type="text/plain" class="kod">
+javoblar = input().split()
+QAYTA = {"429", "502", "503", "504", "timeout"}
+jami = 0
+for i, j in enumerate(javoblar[:4], start=1):
+    kod, _, ra = j.partition(":")
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"503 503 200","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 503 -> 2 s kutish\n3-urinish: 200\nNatija: 200 (3 urinish, jami kutish 3 s)","nom":"ikki marta 503"},{"in":"429:5 201","out":"1-urinish: 429 -> 5 s kutish\n2-urinish: 201\nNatija: 201 (2 urinish, jami kutish 5 s)","nom":"Retry-After"},{"in":"400","out":"1-urinish: 400\nNatija: 400 — qayta urinilmaydi","nom":"400 qayta urinilmaydi"},{"in":"timeout 502 503 504","out":"1-urinish: timeout -> 1 s kutish\n2-urinish: 502 -> 2 s kutish\n3-urinish: 503 -> 4 s kutish\n4-urinish: 504\nNatija: muvaffaqiyatsiz (504), jami kutish 7 s","nom":"4 urinishdan keyin to‘xtash"},{"in":"503 500","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 500\nNatija: 500 — qayta urinilmaydi","nom":"500 qayta urinilmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+javoblar = input().split()
+QAYTA = {"429", "502", "503", "504", "timeout"}
+jami = 0
+for i, j in enumerate(javoblar[:4], start=1):
+    kod, _, ra = j.partition(":")
+    if kod.startswith("2"):
+        print(f"{i}-urinish: {kod}")
+        print(f"Natija: {kod} ({i} urinish, jami kutish {jami} s)")
+        break
+    if kod not in QAYTA:
+        print(f"{i}-urinish: {kod}")
+        print(f"Natija: {kod} — qayta urinilmaydi")
+        break
+    if i == 4:
+        print(f"{i}-urinish: {kod}")
+        print(f"Natija: muvaffaqiyatsiz ({kod}), jami kutish {jami} s")
+        break
+    kut = int(ra) if ra else 2 ** (i - 1)
+    jami += kut
+    print(f"{i}-urinish: {kod} -> {kut} s kutish")
+  </script></div>
+
+  <div class="w-py" data-title="6. Optimistik blokirovka: ETag va If-Match" data-desc="Birinchi qatorda so‘rovlar soni n, ikkinchisida resursning boshlang‘ich qiymati (versiya v1). Keyin n qator: «GET» yoki «PUT &quot;vN&quot; yangi_qiymat» yoki «PUT - yangi_qiymat» (If-Match yo‘q). GET → 200 ETag: &quot;vN&quot; qiymat=…; mos PUT → versiya oshadi, «200 ETag: &quot;vN&quot;»; versiya mos emas → «412 Precondition Failed»; If-Match yo‘q → «428 Precondition Required»." data-stdin='5\n100\nGET\nPUT "v1" 120\nPUT "v1" 150\nGET\nPUT - 90'>
+  <script type="text/plain" class="kod">
+n = int(input())
+versiya = 1
+qiymat = input()
+for _ in range(n):
+    q = input().split()
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n100\nGET\nPUT \"v1\" 120\nPUT \"v1\" 150\nGET\nPUT - 90","out":"200 ETag: \"v1\" qiymat=100\n200 ETag: \"v2\"\n412 Precondition Failed\n200 ETag: \"v2\" qiymat=120\n428 Precondition Required","nom":"ikki operator bir vaqtda tahrirlaydi"},{"in":"3\nyangi\nPUT \"v2\" a\nPUT \"v1\" b\nPUT \"v2\" c","out":"412 Precondition Failed\n200 ETag: \"v2\"\n200 ETag: \"v3\"","nom":"ketma-ket versiyalar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+versiya = 1
+qiymat = input()
+for _ in range(n):
+    q = input().split()
+    if q[0] == "GET":
+        print(f'200 ETag: "v{versiya}" qiymat={qiymat}')
+    elif q[1] == "-":
+        print("428 Precondition Required")
+    elif q[1] != f'"v{versiya}"':
+        print("412 Precondition Failed")
+    else:
+        versiya += 1
+        qiymat = q[2]
+        print(f'200 ETag: "v{versiya}"')
+  </script></div>
+
+  <div class="w-web" data-title="7. So‘rov URL’ini xavfsiz qurish" data-height="110" data-desc="function qur(asos, params) — params obyektidan so‘rov qatorini URLSearchParams bilan tuzsin; qiymati bo‘sh satr, null yoki undefined bo‘lgan parametrlarni tashlab yuborsin; parametr qolmasa — faqat asos. Qo‘lda «+» bilan satr yig‘ish man etiladi: maxsus belgilar (&amp;, probel, =) to‘g‘ri kodlanishi kerak.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+function qur(asos, params) {
+
+}
+document.getElementById("n").textContent = qur("/api/v1/orders", {status: "tolandi", q: "Redmi Note", page: 2, bosh: ""});
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var u=window.qur('/api/v1/orders',{status:'tolandi',page:2}); return u==='/api/v1/orders?status=tolandi&page=2'","nom":"oddiy parametrlar tartib bilan"},
+    {"js":"var u=window.qur('/api/v1/orders',{status:'tolandi',q:'Redmi Note',page:2,bosh:''}); var s=new URL(u,'http://x').searchParams; return s.get('q')==='Redmi Note' && !s.has('bosh') && s.get('page')==='2'","nom":"probel kodlanadi, bo‘sh qiymat tashlanadi"},
+    {"js":"var u=window.qur('/api/v1/products',{q:'a&b=c'}); var s=new URL(u,'http://x').searchParams; return s.get('q')==='a&b=c' && Array.from(s.keys()).length===1","nom":"& va = qiymat ichida buzmaydi (injeksiya yo‘q)"},
+    {"js":"return window.qur('/api/v1/orders',{a:null,b:undefined,c:''})==='/api/v1/orders' && window.qur('/x',{})==='/x'","nom":"parametr qolmasa — faqat asos"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+function qur(asos, params) {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== "" && v !== null && v !== undefined) p.append(k, v);
+  }
+  const s = p.toString();
+  return s ? asos + "?" + s : asos;
+}
+document.getElementById("n").textContent = qur("/api/v1/orders", {status: "tolandi", q: "Redmi Note", page: 2, bosh: ""});
+  </script></div>
+
+  <div class="w-web" data-title="8. API mijozi: kalit, Accept va xato kodlari" data-height="170" data-desc="function api(yol) — fetch(yol) ni sarlavhalar bilan chaqirsin: X-API-Key: KALIT va Accept: application/json; javob ok bo‘lsa JSON’ni qaytarsin, aks holda Error(«HTTP status») tashlasin. Sahifa yuklanganda api(&quot;/api/v1/orders?status=tolandi&quot;) natijasidagi har bir buyurtmani #r ichida li («#id — mijoz») sifatida chizing; xato bo‘lsa #x ga xabar.">
+  <script type="text/plain" class="html">
+<ul id="r"></ul>
+<p id="x" style="color:#c00"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ===== Soxta server: tegmang =====
+const KALIT = "demo_read";
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  let h = opt.headers || {};
+  if (h instanceof Headers) h = Object.fromEntries(h.entries());
+  const hl = {}; Object.keys(h).forEach(k => hl[k.toLowerCase()] = h[k]);
+  window.__log.push({url: url, headers: hl});
+  const j = (s, b) => Promise.resolve(new Response(JSON.stringify(b), {status: s, headers: {"Content-Type": "application/json"}}));
+  if (hl["x-api-key"] !== KALIT) return j(401, {xato: "kalit yo‘q"});
+  if (url === "/api/v1/orders?status=tolandi") return j(200, [{id: 1002, mijoz: "Jasur"}, {id: 1007, mijoz: "Dilnoza"}]);
+  return j(404, {xato: "topilmadi"});
+};
+// ===== Sizning kodingiz =====
+function api(yol) {
+
+}
+
+// tekshiruv api() ni topishi uchun (async function yozsangiz ham ishlaydi):
+window.api = api;
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.__log.length>0 && window.__log[0].headers['x-api-key']==='demo_read'","nom":"X-API-Key sarlavhasi yuborildi"},
+    {"js":"return window.__log.length>0 && /application\\/json/.test(window.__log[0].headers['accept']||'')","nom":"Accept: application/json"},
+    {"js":"var l=document.querySelectorAll('#r li'); return l.length===2 && /1002/.test(l[0].textContent) && /Jasur/.test(l[0].textContent)","nom":"ro‘yxat chizildi: «#1002 — Jasur»"},
+    {"js":"var p=window.api('/yoq'); if(p && typeof p.catch==='function') p.catch(function(){}); return !!p && typeof p.then==='function'","nom":"api() Promise qaytaradi"},
+    {"js":"return document.getElementById('x').textContent===''","nom":"muvaffaqiyatli yuklanishda xato xabari yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim-js">
+// ===== Soxta server: tegmang =====
+const KALIT = "demo_read";
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  let h = opt.headers || {};
+  if (h instanceof Headers) h = Object.fromEntries(h.entries());
+  const hl = {}; Object.keys(h).forEach(k => hl[k.toLowerCase()] = h[k]);
+  window.__log.push({url: url, headers: hl});
+  const j = (s, b) => Promise.resolve(new Response(JSON.stringify(b), {status: s, headers: {"Content-Type": "application/json"}}));
+  if (hl["x-api-key"] !== KALIT) return j(401, {xato: "kalit yo‘q"});
+  if (url === "/api/v1/orders?status=tolandi") return j(200, [{id: 1002, mijoz: "Jasur"}, {id: 1007, mijoz: "Dilnoza"}]);
+  return j(404, {xato: "topilmadi"});
+};
+// ===== Yechim =====
+async function api(yol) {
+  const res = await fetch(yol, {headers: {"X-API-Key": KALIT, "Accept": "application/json"}});
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+api("/api/v1/orders?status=tolandi")
+  .then(list => {
+    const ul = document.getElementById("r");
+    list.forEach(o => {
+      const li = document.createElement("li");
+      li.textContent = "#" + o.id + " — " + o.mijoz;
+      ul.appendChild(li);
+    });
+  })
+  .catch(e => { document.getElementById("x").textContent = e.message; });
+
+window.api = api;
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>requests.get(url)</code> — timeout’siz</td><td>Tashqi xizmat osilsa, sizning ishchi oqimingiz ham abadiy osiladi</td><td>Har doim <code>timeout=(ulanish, o‘qish)</code></td></tr>
+    <tr><td>Webhook imzosini tekshirmaslik</td><td>Har kim «to‘landi» xabarini yuborib, tovarni bepul oladi</td><td>HMAC + <code>compare_digest</code> + summani bazadagi bilan solishtirish</td></tr>
+    <tr><td>Imzoni qayta yig‘ilgan JSON bo‘yicha hisoblash</td><td>Haqiqiy xabarlar ham rad etiladi</td><td>Xom tana: <code>request.get_data()</code></td></tr>
+    <tr><td>Har qanday xatoda cheksiz qayta urinish</td><td>Hamkor serverini o‘zingiz «DoS» qilasiz, bloklanasiz</td><td>Faqat vaqtinchalik xatolar, limit, eksponensial kutish, Retry-After</td></tr>
+    <tr><td>URL’ni satr qo‘shish bilan yig‘ish</td><td><code>&amp;</code>, probel, <code>#</code> parametrlarni buzadi; injeksiya</td><td><code>URLSearchParams</code>, <code>urllib.parse.urlencode</code></td></tr>
+    <tr><td>Parallel tahrirni tekshirmaslik</td><td>Ikki operatordan birining o‘zgarishi jimgina yo‘qoladi (lost update)</td><td>ETag + If-Match → 412</td></tr>
+    <tr><td>API kalitni Postman kolleksiyasiga yozib, ochiq repoga qo‘yish</td><td>Kalit oshkor bo‘ladi</td><td>Kalit — muhit o‘zgaruvchisida (secret), kolleksiyada <code>{{apiKey}}</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini REST server (tarmoqsiz)</h3>
+    <p>Server so‘rovlarni matn ko‘rinishida qabul qiladi: birinchi qatorda n, keyin n qatorda «METOD /yo‘l» yoki «METOD /yo‘l JSON». Har biriga javob: status kodi va (bo‘lsa) ixcham JSON tana (<code>json.dumps(…, ensure_ascii=False, separators=(",", ":"))</code>). Qoidalar:</p>
+    <ul>
+      <li><code>/orders</code>: <code>GET</code> → 200 + barcha buyurtmalar ro‘yxati (id bo‘yicha); <code>POST</code> → tana JSON obyekt bo‘lmasa 400 <code>{"xato":"JSON"}</code>; <code>mijoz</code> bo‘sh bo‘lmagan satr va <code>soni</code> 1–10 butun son bo‘lmasa 422 <code>{"xatolar":["mijoz","soni"]}</code> (faqat buzilganlari, shu tartibda); aks holda 201 + <code>{"id","mijoz","soni","status":"yangi"}</code> (id 1 dan); boshqa metod — 405.</li>
+      <li><code>/orders/{id}</code>: <code>POST</code> → 405; buyurtma yo‘q → 404; <code>GET</code> → 200 + buyurtma; <code>PATCH {"status":…}</code> → ruxsat: yangi→tolandi|bekor, tolandi→yetkazildi — 200 + buyurtma, aks holda 409; <code>DELETE</code> → faqat «yangi» bo‘lsa 204, aks holda 409.</li>
+      <li>Boshqa yo‘llar — 404. Tanasiz javoblar faqat kod bilan chiqariladi.</li>
+    </ul>
+    <p><span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Mini REST server" data-rows="22" data-stdin='6\nPOST /orders {"mijoz":"Aziza","soni":2}\nPOST /orders {"mijoz":"","soni":0}\nGET /orders/1\nPATCH /orders/1 {"status":"yetkazildi"}\nPATCH /orders/1 {"status":"tolandi"}\nDELETE /orders/1'>
+    <script type="text/plain" class="kod">
+import json
+OTISH = {"yangi": ["tolandi", "bekor"], "tolandi": ["yetkazildi"]}
+db = {}
+keyingi = 1
+
+def javob(kod, tana=None):
+    if tana is None:
+        print(kod)
+    else:
+        print(kod, json.dumps(tana, ensure_ascii=False, separators=(",", ":")))
+
+n = int(input())
+for _ in range(n):
+    qism = input().split(" ", 2)
+    metod, yol = qism[0], qism[1]
+    xom = qism[2] if len(qism) > 2 else ""
+    bolak = yol.strip("/").split("/")
+    # marshrutlash va qoidalarni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nPOST /orders {\"mijoz\":\"Aziza\",\"soni\":2}\nPOST /orders {\"mijoz\":\"\",\"soni\":0}\nGET /orders/1\nPATCH /orders/1 {\"status\":\"yetkazildi\"}\nPATCH /orders/1 {\"status\":\"tolandi\"}\nDELETE /orders/1","out":"201 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"mijoz\",\"soni\"]}\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n409\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"tolandi\"}\n409","nom":"hayot tsikli"},{"in":"7\nPOST /orders {\"mijoz\":\"Jasur\",\"soni\":1}\nPOST /orders {mijoz}\nDELETE /orders\nGET /orders/9\nDELETE /orders/1\nGET /orders\nGET /users","out":"201 {\"id\":1,\"mijoz\":\"Jasur\",\"soni\":1,\"status\":\"yangi\"}\n400 {\"xato\":\"JSON\"}\n405\n404\n204\n200 []\n404","nom":"xato kodlari"},{"in":"6\nPOST /orders {\"mijoz\":\"Ali\",\"soni\":3}\nPOST /orders {\"mijoz\":\"Vali\",\"soni\":11}\nPOST /orders {\"mijoz\":\"Gani\",\"soni\":1}\nPATCH /orders/2 {\"status\":\"bekor\"}\nPOST /orders/2\nGET /orders","out":"201 {\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"soni\"]}\n201 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"yangi\"}\n200 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}\n405\n200 [{\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"},{\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}]","nom":"ro‘yxat va bekor"}]</script>
+    <script type="text/plain" class="yechim">
+import json
+OTISH = {"yangi": ["tolandi", "bekor"], "tolandi": ["yetkazildi"]}
+db = {}
+keyingi = 1
+
+def javob(kod, tana=None):
+    if tana is None:
+        print(kod)
+    else:
+        print(kod, json.dumps(tana, ensure_ascii=False, separators=(",", ":")))
+
+n = int(input())
+for _ in range(n):
+    qism = input().split(" ", 2)
+    metod, yol = qism[0], qism[1]
+    xom = qism[2] if len(qism) > 2 else ""
+    bolak = yol.strip("/").split("/")
+    if bolak == ["orders"]:
+        if metod == "GET":
+            javob(200, [db[k] for k in sorted(db)])
+        elif metod == "POST":
+            try:
+                d = json.loads(xom)
+                assert isinstance(d, dict)
+            except Exception:
+                javob(400, {"xato": "JSON"})
+                continue
+            x = []
+            if not isinstance(d.get("mijoz"), str) or not d["mijoz"].strip():
+                x.append("mijoz")
+            s = d.get("soni")
+            if not (isinstance(s, int) and not isinstance(s, bool) and 1 <= s <= 10):
+                x.append("soni")
+            if x:
+                javob(422, {"xatolar": x})
+                continue
+            o = {"id": keyingi, "mijoz": d["mijoz"], "soni": s, "status": "yangi"}
+            db[keyingi] = o
+            keyingi += 1
+            javob(201, o)
+        else:
+            javob(405)
+    elif len(bolak) == 2 and bolak[0] == "orders" and bolak[1].isdigit():
+        oid = int(bolak[1])
+        if metod == "POST":
+            javob(405)
+        elif oid not in db:
+            javob(404)
+        elif metod == "GET":
+            javob(200, db[oid])
+        elif metod == "PATCH":
+            try:
+                yangi = json.loads(xom).get("status")
+            except Exception:
+                javob(400, {"xato": "JSON"})
+                continue
+            if yangi in OTISH.get(db[oid]["status"], []):
+                db[oid]["status"] = yangi
+                javob(200, db[oid])
+            else:
+                javob(409)
+        elif metod == "DELETE":
+            if db[oid]["status"] == "yangi":
+                del db[oid]
+                javob(204)
+            else:
+                javob(409)
+        else:
+            javob(405)
+    else:
+        javob(404)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ikki operator bir buyurtmani bir vaqtda tahrirlamoqda. Birinchisining o‘zgarishi yo‘qolib ketmasligi uchun nima ishlatiladi?","o":["ETag + If-Match (eskirgan versiyaga 412)","Faqat HTTPS","Rate limit","DELETE + POST"],"a":0,"e":"Optimistik blokirovka: yozishdan oldin versiya tekshiriladi."},
+   {"q":"Webhook imzosi qaysi ma’lumot ustida hisoblanadi?","o":["Kelgan xom tana baytlari","json.loads + json.dumps qilingan tana","Faqat URL","Faqat sarlavhalar"],"a":0,"e":"Har qanday qayta formatlash baytlarni o‘zgartiradi va imzo mos kelmaydi."},
+   {"q":"Qaysi javobdan keyin qayta urinish foydasiz?","o":["422 Unprocessable Content","503 Service Unavailable","429 Too Many Requests","504 Gateway Timeout"],"a":0,"e":"422 — ma’lumot xato; uni qayta yuborish natijani o‘zgartirmaydi."},
+   {"q":"<code>Link: &lt;/api/v1/orders?page=3&gt;; rel=\"next\"</code> sarlavhasining vazifasi?","o":["Keyingi sahifa manzilini berish","Keshni o‘chirish","Imzoni yuborish","Xatoni bildirish"],"a":0,"e":"Mijoz sahifa raqamini taxmin qilmay, server bergan havoladan foydalanadi."},
+   {"q":"Python <code>requests</code> bilan tashqi API chaqirishda eng muhim parametr?","o":["timeout","verify=False","allow_redirects=False","stream=True"],"a":0,"e":"Timeout’siz so‘rov cheksiz osilishi mumkin. verify=False esa TLS tekshiruvini o‘chiradi — xavfli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>API shartnomasi jadvalida qaysi ustunlar bo‘lishi kerak?</summary><p>Metod va yo‘l, vazifasi, parametrlar (yo‘l, so‘rov, tana sxemasi), muvaffaqiyat kodi va javob sxemasi, xato kodlari, autentifikatsiya talabi.</p></details>
+    <details class="qa"><summary>Yo‘l parametri va so‘rov parametri qachon ishlatiladi?</summary><p>Yo‘l parametri — aniq resursni identifikatsiya qilish (<code>/orders/1042</code>); so‘rov parametri — filtr, saralash, sahifalash (<code>?status=tolandi&amp;page=2</code>).</p></details>
+    <details class="qa"><summary>405 va 404 farqi nimada? 405 javobida nima bo‘lishi kerak?</summary><p>404 — yo‘l (resurs) yo‘q; 405 — yo‘l bor, lekin bu metod qo‘llanmaydi. 405 javobi <code>Allow</code> sarlavhasini o‘z ichiga oladi.</p></details>
+    <details class="qa"><summary>ETag va If-None-Match qanday ishlaydi?</summary><p>Server javobga versiya belgisi (ETag) qo‘shadi; mijoz keyingi so‘rovda uni If-None-Match’da yuboradi. Versiya o‘zgarmagan bo‘lsa — 304 va tanasiz javob, aks holda — 200 va yangi ETag.</p></details>
+    <details class="qa"><summary>Webhook xavfsizligi uchun qanday choralar ko‘riladi?</summary><p>HMAC imzosini xom tana bo‘yicha tekshirish (<code>compare_digest</code>), vaqt belgisi bilan replay’dan himoya, summa va buyurtmani bazadagi bilan solishtirish, idempotent ishlov, HTTPS.</p></details>
+    <details class="qa"><summary>Qaysi xatolarda qayta urinish kerak va qanday?</summary><p>Vaqtinchalik: 429, 502, 503, 504, timeout. Cheklangan son, eksponensial oshuvchi kutish (ko‘pincha tasodifiy jitter bilan), Retry-After’ga amal qilish; yozuvchi so‘rovlarda idempotentlik kaliti.</p></details>
+    <details class="qa"><summary>412 va 428 kodlari nimani bildiradi?</summary><p>412 Precondition Failed — If-Match’dagi versiya joriy versiyaga mos emas; 428 Precondition Required — server shartli so‘rov (If-Match) talab qiladi, lekin u yuborilmagan.</p></details>
+    <details class="qa"><summary>Postman’da muhit o‘zgaruvchilari va testlar nima uchun kerak?</summary><p>O‘zgaruvchilar (<code>{{baseUrl}}</code>, <code>{{apiKey}}</code>) kolleksiyani turli muhitlarda (lokal, test) ishlatish va maxfiy qiymatlarni koddan ajratish uchun; testlar (<code>pm.test</code>) har bir javobni avtomatik tekshiradi, Newman ularni CI’da ishga tushiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Biznes jarayonlarini ma’lumotlar bazasi va REST API bilan integratsiyalash loyihalash»</b> (12 soat). Variantingizdagi ikki tizim o‘rtasidagi integratsiyani loyihalang va amalga oshiring.</p>
+  <ol class="num-list">
+    <li>Integratsiya ssenariysining BPMN diagrammasi (ikki yo‘lak: sizning tizimingiz va tashqi tizim) va API shartnomasi jadvali (kamida 8 endpoint).</li>
+    <li>Flask’da asosiy resurs uchun CRUD API: sahifalash, filtr, ETag/304 va If-Match/412 bilan; ma’lumotlar SQLite’da.</li>
+    <li>Tashqi tizimni chaqiruvchi mijoz (timeout, qayta urinish, idempotentlik kaliti) yoki tashqi tizimdan keladigan webhook (HMAC imzo) — variantga ko‘ra.</li>
+    <li>Postman kolleksiyasi: kamida 10 ta so‘rov va har birida test; Newman natijasining ekran rasmi.</li>
+    <li>Qisqa xavfsizlik tahlili: kalitlar qayerda saqlanadi, qaysi so‘rovlar cheklanadi, qanday hujumlar oldi olinadi.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (integratsiya juftligi)"><script type="application/json">
+  ["Internet-do‘kon ↔ to‘lov tizimi: to‘lov havolasi yaratish va «to‘landi» webhook’i (HMAC).","Internet-do‘kon ↔ ombor xizmati: qoldiqni band qilish (15 daqiqa muddat) va bandni bekor qilish.","Restoran ↔ yetkazish xizmati: kuryer chaqirish, holat webhook’lari (olib ketdi, topshirdi).","Universitet ↔ HEMIS uslubidagi tizim: talabalar ro‘yxatini sahifalab olish va ETag bilan sinxronlash.","Mehmonxona ↔ bron qilish agregatori: bo‘sh xonalar, bron yaratish, bekor qilish (If-Match bilan).","Klinika ↔ laboratoriya: tahlil buyurtmasi va natija tayyor bo‘lganda webhook.","Logistika ↔ bojxona deklaratsiyasi xizmati: hujjat yuborish (202 Accepted) va holatni so‘rab turish.","Kutubxona ↔ universitet tizimi: o‘quvchi kartasi va qarzdorlik tekshiruvi API’si.","Avtosalon ↔ bank: kredit arizasi (202), qaror webhook’i, imzo tekshiruvi.","Onlayn kurs ↔ sertifikat xizmati: sertifikat yaratish, idempotent qayta urinish.","Taksi xizmati ↔ xarita API: masofa va narx hisoblash, rate limit (429) bilan ishlash.","Do‘kon ↔ SMS-provayder: bildirishnoma yuborish, yetkazilganlik hisoboti webhook’i."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN va API shartnomasi to‘liq, status kodlari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>CRUD API: sahifalash, filtr, ETag/304, If-Match/412 ishlaydi</td><td>1</td></tr>
+    <tr><td>Tashqi integratsiya: timeout, qayta urinish, idempotentlik yoki HMAC webhook</td><td>1</td></tr>
+    <tr><td>Postman kolleksiyasi va testlar (Newman natijasi)</td><td>1</td></tr>
+    <tr><td>Xavfsizlik tahlili asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Shartnoma birinchi</b>Endpoint, parametrlar, sxema va xato kodlari oldindan yoziladi (OpenAPI, jadval).</div>
+    <div><b>Marshrutlash</b>Yo‘l mos emas — 404, metod mos emas — 405 + Allow.</div>
+    <div><b>Katta ro‘yxatlar</b>Filtr, saralash, sahifalash; Link va X-Total-Count; kerak bo‘lsa kursor.</div>
+    <div><b>Kesh</b>ETag + If-None-Match → 304: trafik va yuklama tejaladi.</div>
+    <div><b>Parallel tahrir</b>If-Match → 412; shartsiz yozishga 428.</div>
+    <div><b>Webhook</b>HMAC xom tana bo‘yicha, compare_digest, summa va idempotentlik.</div>
+    <div><b>Ishonchlilik</b>Timeout, faqat vaqtinchalik xatolarda qayta urinish, eksponensial kutish, Retry-After.</div>
+    <div><b>Test</b>Postman testlari va Newman — integratsiya har o‘zgarishda avtomatik tekshiriladi.</div>
+  </div>
+</section>

@@ -1,0 +1,602 @@
+<!--meta
+{
+  "lead": "Uzum Market’da «Buyurtma berish» tugmasini bosdingiz — shu soniyadan boshlab o‘nlab odam va bir nechta axborot tizimi siz uchun ishlay boshlaydi. Bu tartibli ishlar zanjiri <b>biznes jarayoni</b> deyiladi. Bugun jarayon nimalardan yasalishini, qanday turlarga bo‘linishini va uni qanday qilib ongli ravishda <b>loyihalash</b> mumkinligini ko‘rasiz.",
+  "goals": [
+    "biznes jarayoni ta’rifini va uning asosiy elementlarini (hodisa, faoliyat, qaror, ijrochi, kirish/chiqish, natija, mijoz) real misolda ko‘rsata olasiz",
+    "jarayon modeli va jarayon nusxasi (instance) farqini tushuntira olasiz",
+    "jarayonlarni asosiy, yordamchi va boshqaruv turlariga hamda boshqa belgilarga ko‘ra tasniflay olasiz",
+    "jarayonlarni loyihalashning maqsad va vazifalarini, jumladan axborot xavfsizligi talablarini sanab bera olasiz",
+    "«vaqt–xarajat–sifat–moslashuvchanlik» muvozanatini (shayton to‘rtburchagi) misolda tahlil qila olasiz",
+    "BPM hayot siklining 6 bosqichini tartib bilan aytib, har birining natijasini ayta olasiz"
+  ],
+  "z": "Har bir tugma ortida jarayon",
+  "pyto": "Salom! Men Jarayon — BPMN studiyasidagi yo‘ldoshingizman. Bu darsda diagrammalar «jonli»: tokenni ishga tushiring, elementlarni bosing, kartalarni ustunlarga joylang. Biror narsani buzib qo‘ysangiz — <b>Qayta</b> tugmasi hammasini tiklaydi."
+}
+-->
+<style>
+  .m01-svg text{fill:var(--text);font-family:var(--f-body)}
+  .m01-svg .lb{font-size:11.5px}
+  .m01-svg .sm{font-size:10.5px;fill:var(--text-2)}
+  .m01-svg .tk rect{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+  .m01-svg .tk.on rect{fill:rgba(var(--accent-rgb),.22)}
+  .m01-svg .ev circle{fill:var(--surface);stroke:var(--ok);stroke-width:2.2}
+  .m01-svg .ev.end circle{stroke:var(--bad);stroke-width:4.5}
+  .m01-svg .ev.on circle{fill:rgba(var(--accent-rgb),.25)}
+  .m01-svg .gw polygon{fill:var(--surface);stroke:var(--warn);stroke-width:2.2}
+  .m01-svg .gw.on polygon{fill:rgba(var(--accent-rgb),.25)}
+  .m01-svg .fl{fill:none;stroke:var(--text-2);stroke-width:1.7}
+  .m01-svg .ar{fill:var(--text-2)}
+  .m01-svg .el{cursor:pointer}
+  .m01-svg .el:hover rect,.m01-svg .el:hover circle,.m01-svg .el:hover polygon{stroke-width:3.2}
+  .m01-svg .lane{fill:rgba(var(--accent-rgb),.05);stroke:var(--line)}
+  .m01-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+  .m01-svg .bxa{fill:rgba(var(--accent-rgb),.14);stroke:var(--accent);stroke-width:1.8}
+</style>
+
+<div class="hook"><b class="q">Bitta tugma — nechta odam ishlaydi?</b><p>Siz Uzum Market ilovasida simsiz quloqchin tanlab, Payme orqali to‘ladingiz. Ertasi kuni kuryer eshikni taqillatdi. Oradagi bir kecha-kunduzda nima bo‘ldi? To‘lov tizimi pulni bloklab qo‘ydi, ombor dasturi tovarni zaxiradan «band» qildi, omborchi uni javondan topib qadoqladi, logist yo‘nalish tuzdi, kuryer yetkazdi, tizim sizga SMS yubordi. Bularning hech biri tasodifan emas — hammasi <b>oldindan loyihalangan jarayon</b> bo‘yicha ishlaydi. Agar biror qadam yomon loyihalansa, siz buni darhol sezasiz: buyurtma «yo‘qoladi», pul ikki marta yechiladi yoki boshqa odamning manzili ko‘rinib qoladi. Bu fan aynan shu jarayonlarni ko‘rish, chizish, yaxshilash va dasturlashni o‘rgatadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring. Bu atamalar butun kurs davomida ishlatiladi.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Biznes jarayoni (business process)","d":"Mijoz uchun qiymatli natijaga olib keladigan hodisalar, faoliyatlar va qarorlarning tartiblangan zanjiri. Unda ijrochilar va biznes obyektlar ishtirok etadi."},
+   {"t":"Faoliyat / vazifa (activity, task)","d":"Jarayondagi bitta ish birligi: «Arizani tekshirish», «To‘lovni o‘tkazish». Nomi odatda «obyekt + harakat» shaklida yoziladi."},
+   {"t":"Hodisa (event)","d":"Jarayonda sodir bo‘ladigan, davomiyligi yo‘q voqea: «Buyurtma kelib tushdi», «To‘lov muddati o‘tdi». Jarayonni boshlaydi, to‘xtatadi yoki yo‘nalishini o‘zgartiradi."},
+   {"t":"Qaror nuqtasi (decision, gateway)","d":"Jarayon bir necha yo‘lga ajraladigan joy: «Summa limitdan oshdimi?» Ha bo‘lsa — bir yo‘l, yo‘q bo‘lsa — boshqa yo‘l."},
+   {"t":"Ijrochi, rol (actor, role)","d":"Faoliyatni bajaruvchi: inson (operator, kuryer), bo‘lim yoki axborot tizimi (Payme, 1C, HEMIS). Rol — aniq shaxs emas, vazifa egasi."},
+   {"t":"Jarayon egasi (process owner)","d":"Jarayon natijasi va uni takomillashtirish uchun javobgar shaxs. Masalan, kredit jarayoni egasi — chakana kredit bo‘limi boshlig‘i."},
+   {"t":"Jarayon nusxasi (process instance, case)","d":"Modelning bitta aniq bajarilishi: 4512-sonli buyurtma, Aziz Karimovning kredit arizasi. Bitta modeldan minglab nusxa ishlaydi."},
+   {"t":"Kirish va chiqish (input / output)","d":"Jarayon iste’mol qiladigan va yaratadigan narsalar: ariza, hujjat, ma’lumot, tovar. Chiqish — keyingi jarayon uchun kirish bo‘lishi mumkin."},
+   {"t":"AS-IS va TO-BE","d":"AS-IS — jarayonning hozirgi (amaldagi) holati modeli. TO-BE — takomillashtirilgan, kelajakdagi holati modeli."},
+   {"t":"BPM (Business Process Management)","d":"Jarayonlarni aniqlash, modellashtirish, tahlil qilish, qayta loyihalash, joriy etish va nazorat qilishga qaratilgan boshqaruv yondashuvi va fan sohasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayon va elementlari" data-sub="1.1-mavzu">
+  <h2>Biznes jarayoni tushunchasi va uning asosiy elementlari</h2>
+  <p class="lead-p">Har qanday tashkilot — bank, universitet, supermarket yoki davlat idorasi — aslida jarayonlar to‘plamidir. Mahsulot sotiladi, ariza ko‘rib chiqiladi, xodim ishga olinadi — bularning har biri takrorlanuvchi, tartibli ishlar zanjiri.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Biznes jarayoni</strong> — bitta yoki bir nechta mijoz uchun qiymatli natija yaratishga qaratilgan, o‘zaro bog‘liq <b>hodisalar, faoliyatlar va qaror nuqtalari</b> majmui. Unda <b>ijrochilar</b> (odamlar, bo‘limlar, axborot tizimlari) <b>biznes obyektlar</b> (hujjatlar, ma’lumotlar, tovarlar) ustida ishlaydi. (Dumas va boshq., «Fundamentals of Business Process Management», 2018 ta’rifi asosida.)</p></div>
+
+  <p>Ta’rifdagi uchta kalit so‘zga e’tibor bering. <b>«Mijoz uchun»</b> — jarayon o‘zi uchun emas, kimgadir foyda keltirish uchun mavjud (mijoz tashqi bo‘lishi ham, ichki bo‘lishi ham mumkin: masalan, buxgalteriya uchun HR bo‘limi). <b>«Qiymatli natija»</b> — oxirida nimadir o‘zgaradi: pul o‘tkazildi, diplom berildi, tovar yetkazildi. <b>«O‘zaro bog‘liq»</b> — faoliyatlar tasodifiy to‘plam emas, ular ma’lum tartib va qoidalar bo‘yicha bog‘langan.</p>
+
+  <h3>Jarayonning 9 ta asosiy elementi</h3>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Biznes jarayoni elementlari (Uzum Market buyurtmasi misolida)</div>
+  <table><thead><tr><th>Element</th><th>Ma’nosi</th><th>Uzum buyurtmasida</th></tr></thead><tbody>
+    <tr><td><b>Boshlovchi hodisa</b> (trigger)</td><td>Jarayonni ishga tushiradigan voqea</td><td>Mijoz «Buyurtma berish» tugmasini bosdi</td></tr>
+    <tr><td><b>Faoliyatlar</b> (activities)</td><td>Bajariladigan ishlar</td><td>To‘lovni o‘tkazish, tovarni yig‘ish, qadoqlash, yetkazish</td></tr>
+    <tr><td><b>Qaror nuqtalari</b> (decisions)</td><td>Yo‘lni tanlash joylari</td><td>To‘lov o‘tdimi? Tovar omborda bormi?</td></tr>
+    <tr><td><b>Oraliq hodisalar</b></td><td>Jarayon davomida sodir bo‘ladigan voqealar</td><td>24 soat ichida to‘lov kelmadi; mijoz buyurtmani bekor qildi</td></tr>
+    <tr><td><b>Ijrochilar va rollar</b></td><td>Kim yoki nima bajaradi</td><td>Mijoz, Payme, ombor tizimi (WMS), omborchi, kuryer</td></tr>
+    <tr><td><b>Biznes obyektlar</b> (kirish/chiqish)</td><td>Ishlanadigan ma’lumot va narsalar</td><td>Buyurtma, chek, qadoq, yetkazish varaqasi</td></tr>
+    <tr><td><b>Biznes qoidalari</b></td><td>Jarayonni cheklovchi qoidalar</td><td>«300 000 so‘mdan ortiq buyurtma — bepul yetkazish»</td></tr>
+    <tr><td><b>Natija</b> (outcome)</td><td>Jarayon qanday tugadi</td><td>Ijobiy: tovar topshirildi. Salbiy: buyurtma bekor qilindi, pul qaytarildi</td></tr>
+    <tr><td><b>Ko‘rsatkichlar</b> (KPI)</td><td>Jarayon qanchalik yaxshi ishlayotgani o‘lchovi</td><td>Yetkazish vaqti, qaytarishlar ulushi, buyurtma narxi</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Muhim</span><p>Natija <b>har doim ham ijobiy bo‘lmaydi</b>. Kredit arizasi rad etilishi ham jarayon natijasi. Yaxshi loyihalangan jarayonda salbiy natijalar ham aniq belgilangan bo‘ladi: arizachiga sababi bilan xabar boriladi, ma’lumotlari belgilangan muddatda saqlanadi.</p></div>
+
+  <h3>Jonli diagramma: buyurtma jarayoni ishga tushadi</h3>
+  <p>Quyida Uzum buyurtmasi jarayonining soddalashtirilgan sxemasi berilgan (BPMN uslubida — bu notatsiyani 4–5-ma’ruzalarda batafsil o‘rganasiz). Doiralar — <b>hodisalar</b>, yumaloq to‘rtburchaklar — <b>vazifalar</b>, romb — <b>qaror nuqtasi</b>. <b>Ishga tushirish</b> tugmasini bosing: yashil <b>token</b> (jarayon nusxasi) sxema bo‘ylab yuradi. Har qanday elementni bossangiz, uning turi, ijrochisi va kirish/chiqishlari ko‘rinadi.</p>
+
+  <div class="card" id="m01-tok">
+    <style>
+      #m01-tok .m01-info{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);min-height:62px;font-size:.93rem}
+      #m01-tok .m01-log{margin-top:8px;font:.82rem var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 12px;max-height:150px;overflow:auto;white-space:pre-wrap;border:1px solid var(--line)}
+      #m01-tok .m01-clock{font:700 1.05rem var(--f-mono);color:var(--accent)}
+      #m01-tok svg{width:100%;height:auto;display:block}
+    </style>
+    <h4 style="margin-top:0">:ik-ijro: Jarayon tokeni: Uzum buyurtmasi</h4>
+    <svg class="m01-svg" viewBox="0 0 770 235" role="img" aria-label="Buyurtma jarayoni sxemasi">
+      <defs><marker id="m01-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <path class="fl" d="M53,118 H75" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M185,118 H213" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M323,118 H342" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M370,92 V60 H418" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M528,60 H558" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M668,60 H700" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M370,144 V180 H418" marker-end="url(#m01-a)"/>
+      <path class="fl" d="M528,180 H560" marker-end="url(#m01-a)"/>
+      <text class="sm" x="378" y="80">ha</text><text class="sm" x="378" y="166">yo‘q</text>
+      <g class="el ev" data-k="s"><circle cx="35" cy="118" r="18"/><text class="sm" x="35" y="152" text-anchor="middle">Buyurtma</text><text class="sm" x="35" y="164" text-anchor="middle">berildi</text></g>
+      <g class="el tk" data-k="t1"><rect x="75" y="91" width="110" height="54" rx="10"/><text class="lb" x="130" y="114" text-anchor="middle">Buyurtmani</text><text class="lb" x="130" y="129" text-anchor="middle">ro‘yxatga olish</text></g>
+      <g class="el tk" data-k="t2"><rect x="213" y="91" width="110" height="54" rx="10"/><text class="lb" x="268" y="114" text-anchor="middle">To‘lovni</text><text class="lb" x="268" y="129" text-anchor="middle">o‘tkazish</text></g>
+      <g class="el gw" data-k="g"><polygon points="370,92 396,118 370,144 344,118"/><text class="lb" x="370" y="123" text-anchor="middle">?</text></g>
+      <g class="el tk" data-k="t3"><rect x="418" y="33" width="110" height="54" rx="10"/><text class="lb" x="473" y="56" text-anchor="middle">Tovarni yig‘ish</text><text class="lb" x="473" y="71" text-anchor="middle">va qadoqlash</text></g>
+      <g class="el tk" data-k="t4"><rect x="558" y="33" width="110" height="54" rx="10"/><text class="lb" x="613" y="56" text-anchor="middle">Mijozga</text><text class="lb" x="613" y="71" text-anchor="middle">yetkazish</text></g>
+      <g class="el ev end" data-k="e1"><circle cx="718" cy="60" r="18"/><text class="sm" x="718" y="96" text-anchor="middle">Yetkazildi</text></g>
+      <g class="el tk" data-k="t5"><rect x="418" y="153" width="110" height="54" rx="10"/><text class="lb" x="473" y="176" text-anchor="middle">Mijozga</text><text class="lb" x="473" y="191" text-anchor="middle">xabar yuborish</text></g>
+      <g class="el ev end" data-k="e2"><circle cx="578" cy="180" r="18"/><text class="sm" x="578" y="216" text-anchor="middle">Bekor qilindi</text></g>
+      <circle class="m01-token" cx="35" cy="118" r="8" style="fill:var(--ok);opacity:0;filter:drop-shadow(0 0 6px var(--ok))"/>
+    </svg>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm primary m01-run" type="button">:ik-ijro: Ishga tushirish</button>
+      <label class="chip"><input type="checkbox" class="m01-fail"> To‘lov rad etilsin</label>
+      <button class="btn sm m01-reset" type="button">:ik-takror: Qayta</button>
+      <span>Jarayon vaqti: <span class="m01-clock">0 daq</span></span>
+      <span class="chip">Nusxalar: <b class="m01-n">0</b></span>
+    </div>
+    <div class="m01-info">Elementni bosing — bu yerda uning tavsifi chiqadi.</div>
+    <div class="m01-log">Jurnal (event log) bo‘sh. Jarayonni ishga tushiring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tok'); if(!w) return;
+    var tok=w.querySelector('.m01-token'), info=w.querySelector('.m01-info'), log=w.querySelector('.m01-log'), clock=w.querySelector('.m01-clock');
+    var D={
+      s:{n:'Boshlovchi hodisa',t:'Buyurtma berildi',r:'Mijoz (ilova orqali)',i:'Savat tarkibi, manzil',o:'Yangi buyurtma so‘rovi',d:0},
+      t1:{n:'Vazifa (avtomatik)',t:'Buyurtmani ro‘yxatga olish',r:'Uzum buyurtmalar tizimi',i:'Buyurtma so‘rovi',o:'Buyurtma №, «Yangi» holati',d:1},
+      t2:{n:'Vazifa (xizmat vazifasi)',t:'To‘lovni o‘tkazish',r:'Payme to‘lov shlyuzi',i:'Summa, karta tokeni',o:'To‘lov tranzaksiyasi (muvaffaqiyatli yoki rad)',d:2},
+      g:{n:'Qaror nuqtasi (shlyuz)',t:'To‘lov o‘tdimi?',r:'Biznes qoidasi (tizim)',i:'Tranzaksiya holati',o:'Yo‘l tanlovi: ha / yo‘q',d:0},
+      t3:{n:'Vazifa (qo‘lda)',t:'Tovarni yig‘ish va qadoqlash',r:'Omborchi + ombor tizimi (WMS)',i:'Yig‘ish varaqasi',o:'Qadoqlangan jo‘natma',d:40},
+      t4:{n:'Vazifa (qo‘lda)',t:'Mijozga yetkazish',r:'Kuryer',i:'Jo‘natma, manzil',o:'Imzolangan topshirish dalolatnomasi',d:180},
+      e1:{n:'Yakuniy hodisa (ijobiy natija)',t:'Yetkazildi',r:'—',i:'—',o:'Mijoz tovarni oldi',d:0},
+      t5:{n:'Vazifa (avtomatik)',t:'Mijozga xabar yuborish',r:'SMS / push xizmati',i:'Rad etish sababi',o:'Xabarnoma',d:1},
+      e2:{n:'Yakuniy hodisa (salbiy natija)',t:'Bekor qilindi',r:'—',i:'—',o:'Buyurtma yopildi, zaxira bo‘shatildi',d:0}
+    };
+    var P={s:[35,118],t1:[130,118],t2:[268,118],g:[370,118],t3:[473,60],t4:[613,60],e1:[718,60],t5:[473,180],e2:[578,180]};
+    var via={'g>t3':[[370,60]],'g>t5':[[370,180]]};
+    var els={}; w.querySelectorAll('.el').forEach(function(g){ els[g.dataset.k]=g; g.addEventListener('click',function(){ show(g.dataset.k); }); });
+    function show(k){ var x=D[k]; info.innerHTML='<b>'+x.n+':</b> '+x.t+'<br><small>Ijrochi: '+x.r+' · Kirish: '+x.i+' · Chiqish: '+x.o+(x.d?' · Odatiy davomiylik: '+x.d+' daq':'')+'</small>'; }
+    var busy=false, cnt=0, t0, logArr=[];
+    function hl(k){ Object.keys(els).forEach(function(q){ els[q].classList.toggle('on',q===k); }); }
+    function moveTo(pts,cb){
+      var i=0; (function step(){
+        if(i>=pts.length-1){ cb(); return; }
+        var a=pts[i], b=pts[i+1], len=Math.hypot(b[0]-a[0],b[1]-a[1]), dur=Math.max(120,len*4), st=null;
+        requestAnimationFrame(function fr(ts){ if(!st) st=ts; var p=Math.min(1,(ts-st)/dur);
+          tok.setAttribute('cx',a[0]+(b[0]-a[0])*p); tok.setAttribute('cy',a[1]+(b[1]-a[1])*p);
+          if(p<1) requestAnimationFrame(fr); else { i++; step(); } });
+      })();
+    }
+    function run(){
+      if(busy) return; busy=true; cnt++; w.querySelector('.m01-n').textContent=cnt;
+      var fail=w.querySelector('.m01-fail').checked, id='B-'+(4510+cnt), min=0;
+      var route=fail?['s','t1','t2','g','t5','e2']:['s','t1','t2','g','t3','t4','e1'];
+      tok.style.opacity=1; tok.setAttribute('cx',35); tok.setAttribute('cy',118); logArr=[];
+      var k=0;
+      function nxt(){
+        var cur=route[k]; hl(cur); min+=D[cur].d; clock.textContent=min+' daq';
+        var ts=new Date(2026,10,28,10,0+min); var hh=('0'+ts.getHours()).slice(-2)+':'+('0'+ts.getMinutes()).slice(-2);
+        if(cur==='g') logArr.push(hh+'  '+id+'  qaror: to‘lov '+(fail?'RAD ETILDI -> bekor qilish yo‘li':'O‘TDI -> yig‘ish yo‘li'));
+        else logArr.push(hh+'  '+id+'  '+D[cur].t+'  ['+D[cur].r+']');
+        log.textContent=logArr.join('\n'); log.scrollTop=1e5;
+        if(k===route.length-1){ busy=false; setTimeout(function(){hl('');},900); info.innerHTML=fail?':ik-xato: Nusxa <b>salbiy</b> natija bilan tugadi. E’tibor bering: salbiy yo‘l ham modelda oldindan loyihalangan.':':ik-ok: Nusxa <b>ijobiy</b> natija bilan tugadi. Jurnaldagi har bir qator — keyinchalik tahlil (process mining) uchun xom ashyo.'; return; }
+        var nx=route[k+1], pts=[P[cur]].concat(via[cur+'>'+nx]||[]).concat([P[nx]]);
+        setTimeout(function(){ moveTo(pts,function(){ k++; nxt(); }); }, cur.charAt(0)==='t'?650:250);
+      }
+      nxt();
+    }
+    w.querySelector('.m01-run').addEventListener('click',run);
+    w.querySelector('.m01-reset').addEventListener('click',function(){ if(busy) return; cnt=0; w.querySelector('.m01-n').textContent=0; clock.textContent='0 daq'; tok.style.opacity=0; hl(''); log.textContent='Jurnal (event log) bo‘sh. Jarayonni ishga tushiring.'; info.textContent='Elementni bosing — bu yerda uning tavsifi chiqadi.'; });
+  })();
+  </script>
+
+  <h3>Model va nusxa: retsept va pishgan osh</h3>
+  <p>Diagrammadagi sxema — <b>jarayon modeli</b>. Har safar «Ishga tushirish»ni bosganingizda yangi <b>nusxa</b> (instance, ba’zan <i>case</i>) yaratildi va u o‘z raqamiga ega bo‘ldi: B-4511, B-4512… Model — osh retsepti, nusxa — qozondan suzilgan aniq bir lagan osh. Uzum’da bir kunda yuz minglab buyurtma nusxasi bitta model bo‘yicha yashaydi. Har bir nusxa jurnalda iz qoldiradi: qaysi vazifa, qachon, kim tomonidan bajarildi. Bu jurnal <b>hodisalar jurnali</b> (event log) deyiladi va u axborot xavfsizligida <b>audit izi</b> vazifasini ham bajaradi.</p>
+
+  <div class="w-py" data-title="Model va nusxalar Python’da" data-desc="Bitta model (ro‘yxat) va uch xil nusxa. Ishga tushiring, keyin buyurtmalar ro‘yxatiga o‘zingiz yangi buyurtma qo‘shing.">
+  <script type="text/plain" class="kod">
+# Jarayon MODELI: vazifalar ketma-ketligi va qaror qoidasi
+model = ["Buyurtmani ro‘yxatga olish", "To‘lovni o‘tkazish",
+         "Tovarni yig‘ish", "Mijozga yetkazish"]
+
+def bajar(buyurtma):
+    """Bitta jarayon NUSXASI: modelni aniq buyurtma uchun bajaradi."""
+    jurnal = []
+    for vazifa in model:
+        jurnal.append(vazifa)
+        if vazifa == "To‘lovni o‘tkazish" and not buyurtma["tolov_ok"]:
+            jurnal.append("Mijozga xabar yuborish")
+            return jurnal, "Bekor qilindi"
+    return jurnal, "Yetkazildi"
+
+buyurtmalar = [
+    {"id": "B-4511", "tolov_ok": True},
+    {"id": "B-4512", "tolov_ok": False},
+    {"id": "B-4513", "tolov_ok": True},
+]
+for b in buyurtmalar:
+    jurnal, natija = bajar(b)
+    print(b["id"], "->", natija, "|", len(jurnal), "ta qadam")
+  </script></div>
+
+  <h3>SIPOC: jarayonni bir qarashda tasvirlash</h3>
+  <p>Jarayonni chizishdan oldin uning chegaralarini aniqlash kerak. Buning uchun oddiy, lekin juda foydali jadval — <b>SIPOC</b> (Suppliers – Inputs – Process – Outputs – Customers: yetkazib beruvchilar, kirishlar, jarayon, chiqishlar, mijozlar) ishlatiladi. U Six Sigma metodologiyasidan keng tarqalgan.</p>
+  <figure class="fig">
+    <svg class="m01-svg" viewBox="0 0 760 170" role="img" aria-label="SIPOC sxemasi">
+      <g>
+        <rect class="bx" x="10" y="20" width="135" height="130" rx="12"/><text class="lb" x="77" y="42" text-anchor="middle" style="font-weight:700">S · Yetkazuvchi</text>
+        <text class="sm" x="22" y="70">Talaba</text><text class="sm" x="22" y="88">Dekanat</text><text class="sm" x="22" y="106">HEMIS tizimi</text>
+        <rect class="bx" x="160" y="20" width="135" height="130" rx="12"/><text class="lb" x="227" y="42" text-anchor="middle" style="font-weight:700">I · Kirish</text>
+        <text class="sm" x="172" y="70">Ariza (onlayn)</text><text class="sm" x="172" y="88">Talaba ma’lumotlari</text><text class="sm" x="172" y="106">Buyruq raqami</text>
+        <rect class="bxa" x="310" y="20" width="140" height="130" rx="12"/><text class="lb" x="380" y="42" text-anchor="middle" style="font-weight:700">P · Jarayon</text>
+        <text class="sm" x="322" y="70">1. Arizani qabul qilish</text><text class="sm" x="322" y="88">2. Ma’lumotni tekshirish</text><text class="sm" x="322" y="106">3. Ma’lumotnoma yaratish</text><text class="sm" x="322" y="124">4. Imzolash (ERI)</text>
+        <rect class="bx" x="465" y="20" width="135" height="130" rx="12"/><text class="lb" x="532" y="42" text-anchor="middle" style="font-weight:700">O · Chiqish</text>
+        <text class="sm" x="477" y="70">Ma’lumotnoma (PDF)</text><text class="sm" x="477" y="88">QR-kod</text><text class="sm" x="477" y="106">Jurnal yozuvi</text>
+        <rect class="bx" x="615" y="20" width="135" height="130" rx="12"/><text class="lb" x="682" y="42" text-anchor="middle" style="font-weight:700">C · Mijoz</text>
+        <text class="sm" x="627" y="70">Talaba</text><text class="sm" x="627" y="88">Harbiy komissariat</text><text class="sm" x="627" y="106">Ish beruvchi</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> «Talabalik ma’lumotnomasini berish» jarayonining SIPOC jadvali (universitet misolida)</figcaption>
+  </figure>
+
+  <div class="w-match" data-title="Element va uning misoli" data-desc="Bank kredit arizasi jarayoni. Har bir elementga mos misolni toping."><script type="application/json">
+  [["Boshlovchi hodisa","Mijoz bank ilovasida kredit arizasini yubordi"],["Vazifa","Kredit tarixini tekshirish"],["Qaror nuqtasi","Skoring bali 600 dan yuqorimi?"],["Ijrochi (tizim)","Kredit byurosi xizmati"],["Biznes obyekt","Kredit shartnomasi"],["Biznes qoidasi","Oylik to‘lov daromadning 50 foizidan oshmasligi kerak"],["Natija","Kredit mablag‘i kartaga o‘tkazildi"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"Kredit arizasining rad etilishi ham biznes jarayoni natijasi hisoblanadi.","a":true,"e":"Natija ijobiy yoki salbiy bo‘lishi mumkin; muhimi, u oldindan aniqlangan va mijozga ma’lum qilinadi."},
+   {"s":"Jarayon modeli va jarayon nusxasi — bir xil narsa.","a":false,"e":"Model — umumiy sxema (retsept), nusxa — uning aniq bajarilishi (4512-sonli buyurtma)."},
+   {"s":"Jarayon ijrochisi faqat inson bo‘lishi mumkin.","a":false,"e":"Ijrochi axborot tizimi ham bo‘lishi mumkin: Payme, HEMIS, ombor tizimi."},
+   {"s":"Hodisalar jurnali axborot xavfsizligida audit izi sifatida ishlatiladi.","a":true,"e":"Kim, qachon, qaysi amalni bajargani yozib boriladi — bu tergov va nazorat uchun asos."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Turlari va tasnifi" data-sub="1.2-mavzu">
+  <h2>Biznes jarayonlarining turlari va tasnifi</h2>
+  <p class="lead-p">Tashkilotda yuzlab jarayon bo‘ladi. Ularning hammasini birdek boshqarib bo‘lmaydi — avval ularni turlarga ajratish kerak. Eng mashhur tasnif M. Porterning <b>qiymat zanjiri</b> (value chain, 1985) g‘oyasidan kelib chiqadi.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-raketa:</div><h4>Asosiy (core)</h4><p>Mijoz uchun bevosita qiymat yaratadi va daromad keltiradi. Bank: kredit berish, hisob ochish. Uzum: buyurtmani bajarish.</p></div>
+    <div class="feature"><div class="ic">:ik-asbob:</div><h4>Yordamchi (support)</h4><p>Asosiy jarayonlar ishlashi uchun resurs ta’minlaydi. HR, buxgalteriya, IT xizmati, axborot xavfsizligi xizmati.</p></div>
+    <div class="feature"><div class="ic">:ik-kompas:</div><h4>Boshqaruv (management)</h4><p>Boshqa jarayonlarni rejalashtiradi, nazorat qiladi va yo‘naltiradi. Strategiya, risklarni boshqarish, ichki audit.</p></div>
+  </div>
+
+  <p>Bu uch tur birgalikda <b>jarayonlar arxitekturasi</b> (process architecture, process landscape) ni tashkil qiladi. Odatda u bir sahifalik xarita sifatida chiziladi: yuqorida — boshqaruv, o‘rtada — chapdan o‘ngga (mijoz so‘rovidan mijoz qoniqishigacha) asosiy jarayonlar, pastda — yordamchi jarayonlar. Bunday xaritani 1-laboratoriya ishida o‘zingiz tuzasiz.</p>
+
+  <h3>Boshqa tasniflash belgilari</h3>
+  <div class="table-wrap"><div class="cap">1.2-jadval. Jarayonlarni tasniflash belgilari</div>
+  <table><thead><tr><th>Belgi</th><th>Turlar</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Qamrovi bo‘yicha</td><td>Bo‘lim ichidagi (intra-functional) · bo‘limlararo (cross-functional) · tashkilotlararo (inter-organizational)</td><td>Buxgalteriyada hisobot tuzish · kredit berish (front-ofis + risk + buxgalteriya) · Uzum + Payme + bank</td></tr>
+    <tr><td>Tuzilganlik darajasi</td><td>Qat’iy tuzilgan (structured) · yarim tuzilgan · tuzilmagan (ad hoc)</td><td>Pul o‘tkazmasi · shifokor tashxisi · inqiroz paytida qaror qabul qilish</td></tr>
+    <tr><td>Avtomatlashtirish darajasi</td><td>Qo‘lda · qisman avtomatlashtirilgan · to‘liq avtomatik (STP)</td><td>Qog‘oz ariza · my.gov.uz + xodim tekshiruvi · Click orqali kommunal to‘lov</td></tr>
+    <tr><td>Mijoz turi</td><td>Tashqi mijozga · ichki mijozga xizmat</td><td>Mehmonxona bron qilish · IT bo‘limining parol tiklashi</td></tr>
+    <tr><td>Takrorlanish chastotasi</td><td>Yuqori hajmli (kuniga minglab) · davriy · bir martalik (loyiha)</td><td>Taksi buyurtmasi · oylik maosh hisoblash · yangi filial ochish</td></tr>
+    <tr><td>Detallashtirish darajasi</td><td>L0 (jarayonlar xaritasi) → L1 (jarayon guruhi) → L2 (jarayon) → L3 (vazifalar)</td><td>«Savdo» → «Onlayn savdo» → «Buyurtmani bajarish» → «Tovarni qadoqlash»</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">Axborot xavfsizligi nigohi</span><p>Tasnif xavfsizlik uchun ham muhim. Bo‘limlararo va tashkilotlararo jarayonlarda ma’lumot <b>chegaradan o‘tadi</b> — aynan shu joylarda sizib chiqish, almashtirish va ruxsatsiz kirish xavfi eng yuqori. Shuning uchun xavfsizlik mutaxassisi jarayonlar xaritasida birinchi navbatda «chegara kesishmalari»ni qidiradi.</p></div>
+
+  <h3>Kanban mashqi: bank jarayonlarini ustunlarga joylang</h3>
+  <p>Tijorat bankining 9 ta jarayoni aralashib ketgan. Kartani bosing (u ajratiladi), so‘ng mos ustunni bosing. Kompyuterda kartani sichqoncha bilan sudrab ham qo‘yishingiz mumkin. Hammasini joylagach, <b>Tekshirish</b>ni bosing.</p>
+
+  <div class="card" id="m01-kb">
+    <style>
+      #m01-kb .m01-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+      @media (max-width:760px){#m01-kb .m01-cols{grid-template-columns:1fr 1fr}}
+      #m01-kb .m01-col{background:var(--surface-2);border:1px dashed var(--line-2);border-radius:12px;padding:8px;min-height:150px;cursor:pointer}
+      #m01-kb .m01-col h5{margin:0 0 8px;font:700 .85rem var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:var(--text-2)}
+      #m01-kb .m01-col.over{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+      #m01-kb .m01-c{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:7px 9px;margin-bottom:7px;font-size:.86rem;cursor:grab;user-select:none}
+      #m01-kb .m01-c.sel{outline:2px solid var(--accent)}
+      #m01-kb .m01-c.ok{border-left-color:var(--ok);background:rgba(34,197,94,.08)}
+      #m01-kb .m01-c.no{border-left-color:var(--bad);background:rgba(239,68,68,.08)}
+      #m01-kb .m01-c small{display:block;color:var(--text-2);margin-top:3px}
+      #m01-kb .m01-res{margin-top:10px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: Kanban: jarayon turlari</h4>
+    <div class="m01-cols">
+      <div class="m01-col" data-c="0"><h5>Saralanmagan</h5></div>
+      <div class="m01-col" data-c="1"><h5>Asosiy</h5></div>
+      <div class="m01-col" data-c="2"><h5>Yordamchi</h5></div>
+      <div class="m01-col" data-c="3"><h5>Boshqaruv</h5></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m01-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm m01-rs" type="button">:ik-takror: Qayta</button></div>
+    <div class="m01-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-kb'); if(!w) return;
+    var K=[
+      ['Kredit arizasini ko‘rib chiqish',1,'Mijozga bevosita mahsulot (kredit) yetkazadi, daromad manbai.'],
+      ['Ichki audit va risklarni baholash',3,'Boshqa jarayonlarni nazorat qiladi va baholaydi.'],
+      ['Xodimlarni yollash va o‘qitish (HR)',2,'Asosiy jarayonlarga inson resursi yetkazadi.'],
+      ['Omonat hisobini ochish',1,'Mijoz uchun to‘g‘ridan-to‘g‘ri xizmat.'],
+      ['Axborot xavfsizligi insidentlariga javob berish',2,'IT va xavfsizlik xizmati — boshqa jarayonlarni himoyalab, qo‘llab-quvvatlaydi.'],
+      ['Strategik reja va byudjetni tasdiqlash',3,'Yo‘nalish va resurs taqsimotini belgilaydi.'],
+      ['Click/Payme orqali pul o‘tkazmalarini bajarish',1,'Mijozning to‘lov xizmati — asosiy daromad jarayoni.'],
+      ['Server va tarmoq infratuzilmasini qo‘llab-quvvatlash',2,'Texnik resurs ta’minoti.'],
+      ['KPI monitoringi va boshqaruv hisobotlari',3,'Jarayonlar samaradorligini o‘lchab, boshqaruvga qaror uchun ma’lumot beradi.']
+    ];
+    var cols=w.querySelectorAll('.m01-col'), sel=null, res=w.querySelector('.m01-res');
+    function build(){
+      w.querySelectorAll('.m01-c').forEach(function(c){c.remove();}); res.textContent=''; sel=null;
+      var ord=K.map(function(_,i){return i;}).sort(function(){return Math.random()-.5;});
+      ord.forEach(function(i){ var c=document.createElement('div'); c.className='m01-c'; c.draggable=true; c.dataset.i=i; c.textContent=K[i][0];
+        c.addEventListener('click',function(e){ e.stopPropagation(); if(sel) sel.classList.remove('sel'); sel=(sel===c?null:c); if(sel) sel.classList.add('sel'); });
+        c.addEventListener('dragstart',function(e){ sel=c; e.dataTransfer.setData('text','x'); });
+        cols[0].appendChild(c); });
+    }
+    cols.forEach(function(col){
+      col.addEventListener('click',function(){ if(sel){ sel.classList.remove('sel','ok','no'); var s=sel.querySelector('small'); if(s) s.remove(); col.appendChild(sel); sel=null; } });
+      col.addEventListener('dragover',function(e){ e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave',function(){ col.classList.remove('over'); });
+      col.addEventListener('drop',function(e){ e.preventDefault(); col.classList.remove('over'); if(sel){ sel.classList.remove('sel','ok','no'); col.appendChild(sel); sel=null; } });
+    });
+    w.querySelector('.m01-chk').addEventListener('click',function(){
+      var ok=0, left=0;
+      w.querySelectorAll('.m01-c').forEach(function(c){
+        var col=+c.parentNode.dataset.c, k=K[+c.dataset.i]; var s=c.querySelector('small'); if(s) s.remove();
+        if(col===0){ left++; c.classList.remove('ok','no'); return; }
+        var good=(col===k[1]); c.classList.toggle('ok',good); c.classList.toggle('no',!good); if(good) ok++;
+        var m=document.createElement('small'); m.textContent=k[2]; c.appendChild(m);
+      });
+      res.innerHTML=(left?':ik-ogoh: Hali '+left+' ta karta saralanmagan. ':'')+'To‘g‘ri: <b>'+ok+' / 9</b>'+(ok===9?' — :ik-kubok: a’lo! Siz bankning jarayonlar arxitekturasini to‘g‘ri ko‘rdingiz.':'. Qizil kartalardagi izohni o‘qing va qayta joylang.');
+    });
+    w.querySelector('.m01-rs').addEventListener('click',build);
+    build();
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">Bahs uchun</span><p>Bir jarayon turli tashkilotda turli turga kirishi mumkin. Masalan, «Axborot xavfsizligi monitoringi» bankda — yordamchi jarayon, lekin kiberxavfsizlik xizmatlarini sotuvchi kompaniyada (SOC-provayder) — <b>asosiy</b> jarayon, chunki aynan shu xizmat uchun mijoz pul to‘laydi. Tasnif har doim tashkilotning <b>qiymat taklifiga</b> qarab belgilanadi.</p></div>
+</section>
+
+<section class="sec" data-toc="Maqsad va vazifalar" data-sub="1.3-mavzu">
+  <h2>Biznes jarayonlarini loyihalashning maqsad va vazifalari</h2>
+  <p class="lead-p">Jarayonni «loyihalash» — uni o‘z-o‘zidan shakllanishiga qo‘yib bermasdan, maqsadli ravishda chizish, sinash va joriy etish. Bunga nima uchun kerak? Chunki loyihalanmagan jarayon odatda «qanday bo‘lsa shunday» ishlaydi: kim qanday o‘rgangan bo‘lsa, o‘shanday.</p>
+
+  <h3>Loyihalashning asosiy maqsadlari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-vaqt: Tezlik</h4><p style="margin:0">Mijoz kutadigan vaqtni (sikl vaqti, cycle time) qisqartirish. Masalan, kredit qarorini 3 kundan 15 daqiqaga tushirish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tanga: Xarajat</h4><p style="margin:0">Bitta nusxa (bitta buyurtma, bitta ariza) narxini kamaytirish: ortiqcha qadamlarni olib tashlash, qo‘lda kiritishni avtomatlashtirish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-yulduz: Sifat</h4><p style="margin:0">Xatolar, qaytarishlar va shikoyatlar sonini kamaytirish; natijani bashorat qilinadigan qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-qalqon: Muvofiqlik va xavfsizlik</h4><p style="margin:0">Qonunlar («Shaxsga doir ma’lumotlar to‘g‘risida»gi qonun), standartlar (ISO/IEC 27001) va ichki siyosatlarga moslik: vakolatlar ajratilgan, har bir amal jurnalga yoziladi.</p></div>
+  </div>
+
+  <h3>Loyihalashning vazifalari</h3>
+  <ol class="num-list">
+    <li><b>Shaffoflik berish</b> — jarayonni hamma uchun tushunarli model ko‘rinishida hujjatlashtirish (kim, nima, qachon, qaysi tizimda).</li>
+    <li><b>Javobgarlikni belgilash</b> — har bir vazifa uchun ijrochi rolni va butun jarayon uchun jarayon egasini tayinlash (RACI matritsasi).</li>
+    <li><b>Standartlashtirish</b> — bir xil ish filiallarda bir xil bajarilishini ta’minlash.</li>
+    <li><b>Muammolarni oldindan topish</b> — tor joylar, takrorlar, keraksiz tasdiqlashlarni model bosqichidayoq aniqlash.</li>
+    <li><b>Avtomatlashtirishga tayyorlash</b> — model axborot tizimi uchun talablar manbai bo‘ladi; BPMN modeli hatto bevosita ishga tushirilishi mumkin (BPMS, 9-ma’ruza).</li>
+    <li><b>Nazorat nuqtalarini joylashtirish</b> — vakolatlarni ajratish (segregation of duties, SoD), «to‘rt ko‘z» tamoyili, audit jurnali, ma’lumotlarni minimallashtirish.</li>
+    <li><b>O‘lchash mumkin qilish</b> — har bir jarayon uchun KPI va ularni yig‘ish usulini belgilash.</li>
+  </ol>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Vakolatlarni ajratish (Segregation of Duties, SoD)</strong> — bitta muhim operatsiyaning bosqichlarini turli shaxslarga taqsimlash tamoyili: masalan, to‘lovni <b>kiritgan</b> xodim uni <b>tasdiqlay</b> olmaydi. Bu firibgarlik va xatolar xavfini kamaytiradi. Jarayonni loyihalashda SoD qoidalari diagrammaga oldindan kiritiladi.</p></div>
+
+  <h3>Shayton to‘rtburchagi: hamma narsani birdan yaxshilab bo‘lmaydi</h3>
+  <p>Jarayonni qayta loyihalashda to‘rtta o‘lchov bir-biri bilan tortishadi: <b>vaqt, xarajat, sifat va moslashuvchanlik</b>. Bu g‘oya Brand va van der Kolk (1995) tomonidan «shayton to‘rtburchagi» (devil’s quadrangle) deb nomlangan: bitta o‘lchovni yaxshilash odatda boshqasini yomonlashtiradi. Quyidagi simulyatorda bank kredit jarayoniga qayta loyihalash usullarini (redesign heuristics) qo‘llab ko‘ring.</p>
+
+  <div class="card" id="m01-dq">
+    <style>
+      #m01-dq .m01-g{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+      @media (max-width:700px){#m01-dq .m01-g{grid-template-columns:1fr}}
+      #m01-dq label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:.9rem}
+      #m01-dq label:hover{background:var(--surface-2)}
+      #m01-dq .m01-out{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem;border:1px solid var(--line)}
+      #m01-dq svg{width:100%;max-width:260px;height:auto}
+      #m01-dq .ax{stroke:var(--line-2);stroke-width:1}
+      #m01-dq .base{fill:none;stroke:var(--text-2);stroke-dasharray:4 3;stroke-width:1.3}
+      #m01-dq .cur{fill:rgba(var(--accent-rgb),.25);stroke:var(--accent);stroke-width:2;transition:.3s}
+      #m01-dq text{fill:var(--text);font:600 11px var(--f-body)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Qayta loyihalash simulyatori</h4>
+    <div class="m01-g">
+      <svg viewBox="0 0 260 260" role="img" aria-label="Shayton to‘rtburchagi diagrammasi">
+        <line class="ax" x1="130" y1="20" x2="130" y2="240"/><line class="ax" x1="20" y1="130" x2="240" y2="130"/>
+        <polygon class="base" points="130,85 175,130 130,175 85,130"/>
+        <polygon class="cur m01-poly" points="130,85 175,130 130,175 85,130"/>
+        <text x="130" y="14" text-anchor="middle">Vaqt</text><text x="252" y="134" text-anchor="end">Xarajat</text>
+        <text x="130" y="256" text-anchor="middle">Sifat</text><text x="8" y="134">Moslashuv</text>
+      </svg>
+      <div class="m01-opts"></div>
+    </div>
+    <div class="m01-out">Usullarni tanlang. Shtrixli to‘rtburchak — AS-IS holat (har o‘lchov 50 ball). Uchi tashqariga chiqsa — o‘sha o‘lchov yaxshilangan.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-dq'); if(!w) return;
+    var H=[
+      ['Kredit skoringini avtomatlashtirish',[25,20,10,-15],'Algoritm xatosi va ma’lumotlar sizishi xavfi: model va kirish huquqlarini nazorat qiling.'],
+      ['Hujjat tekshiruvlarini parallel bajarish',[20,-5,0,-5],'Parallel tarmoqlar sinxronlashuvi kerak; xavfsizlikka ta’siri neytral.'],
+      ['«To‘rt ko‘z» tamoyili: ikkinchi xodim tasdig‘i',[-15,-10,20,0],'SoD kuchayadi: bitta xodim firibgarlik qila olmaydi.'],
+      ['Triaj: oddiy va murakkab arizalarni ajratish',[15,5,5,5],'Mezonlar oshkor bo‘lsa, firibgarlar «oddiy» toifaga moslashishi mumkin.'],
+      ['Bitta xodim arizani boshidan oxirigacha olib boradi',[10,5,5,-10],'SoD susayadi: kirituvchi va tasdiqlovchi bitta shaxs bo‘lib qolmasligi kerak!'],
+      ['Mijozdan hujjatlarni bir marta, onlayn so‘rash',[10,5,10,0],'Onlayn kanal shifrlangan bo‘lishi va ma’lumotlar minimallashtirilishi kerak.']
+    ];
+    var box=w.querySelector('.m01-opts'), out=w.querySelector('.m01-out'), poly=w.querySelector('.m01-poly');
+    H.forEach(function(h,i){ var l=document.createElement('label'); l.innerHTML='<input type="checkbox" data-i="'+i+'"> <span>'+h[0]+'</span>'; box.appendChild(l); });
+    function cl(v){ return Math.max(5,Math.min(100,v)); }
+    function upd(){
+      var v=[50,50,50,50], notes=[];
+      box.querySelectorAll('input').forEach(function(c){ if(c.checked){ var h=H[+c.dataset.i]; for(var j=0;j<4;j++) v[j]+=h[1][j]; notes.push('• '+h[2]); } });
+      v=v.map(cl); var r=function(x){ return x*0.9; };
+      poly.setAttribute('points',[130+','+(130-r(v[0])), (130+r(v[1]))+',130', '130,'+(130+r(v[2])), (130-r(v[3]))+',130'].join(' '));
+      var nm=['Vaqt','Xarajat','Sifat','Moslashuvchanlik'], up=[], dn=[];
+      v.forEach(function(x,j){ if(x>50) up.push(nm[j]+' '+x); else if(x<50) dn.push(nm[j]+' '+x); });
+      if(!notes.length){ out.innerHTML='Usullarni tanlang. Shtrixli to‘rtburchak — AS-IS holat (har o‘lchov 50 ball). Uchi tashqariga chiqsa — o‘sha o‘lchov yaxshilangan.'; return; }
+      out.innerHTML='<b>Yaxshilandi:</b> '+(up.join(', ')||'—')+'<br><b>Yomonlashdi:</b> '+(dn.join(', ')||'—')+
+        (dn.length?'<br>:ik-tarozi: Muvozanat: yutuq evaziga nimadir yo‘qotildi — bu shayton to‘rtburchagining mohiyati.':'<br>:ik-ogoh: Hech narsa yomonlashmadimi? Real hayotda bunday kam bo‘ladi — joriy etish xarajatini ham hisobga oling.')+
+        '<br><b>Xavfsizlik izohlari:</b><br>'+notes.join('<br>')+'<br><small>Ballar o‘quv maqsadidagi taxminiy yo‘nalishlar, aniq o‘lchov emas.</small>';
+    }
+    box.addEventListener('change',upd); upd();
+  })();
+  </script>
+
+  <div class="w-quiz" data-title="Maqsadni aniqlang"><script type="application/json">
+  [{"q":"Bank kredit qarorini 3 kundan 15 daqiqaga tushirmoqchi. Bu loyihalashning qaysi maqsadi?","o":["Vaqtni qisqartirish","Xarajatni kamaytirish","Muvofiqlikni ta’minlash","Moslashuvchanlikni oshirish"],"a":0,"e":"Mijoz kutadigan sikl vaqti qisqaradi."},
+   {"q":"To‘lovni kiritgan buxgalter uni o‘zi tasdiqlay olmasligi qaysi tamoyil?","o":["Vakolatlarni ajratish (SoD)","Triaj","Parallel bajarish","Standartlashtirish"],"a":0,"e":"Bitta muhim operatsiyaning bosqichlari turli shaxslarga taqsimlanadi."},
+   {"q":"Shayton to‘rtburchagining to‘rt o‘lchovi qaysilar?","o":["Vaqt, xarajat, sifat, moslashuvchanlik","Vaqt, xavfsizlik, foyda, xodimlar","Maxfiylik, yaxlitlik, mavjudlik, audit","Kirish, jarayon, chiqish, mijoz"],"a":0,"e":"Brand va van der Kolk to‘rtburchagi: time, cost, quality, flexibility."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Loyihalash bosqichlari" data-sub="1.4-mavzu">
+  <h2>Biznes jarayonlarini loyihalash bosqichlari</h2>
+  <p class="lead-p">Jarayonni loyihalash bir martalik ish emas, balki takrorlanuvchi sikl. Uni <b>BPM hayot sikli</b> (BPM lifecycle) deyiladi. Dumas va hammualliflarning darsligida u 6 bosqichdan iborat.</p>
+
+  <figure class="fig">
+    <svg class="m01-svg" viewBox="0 0 640 330" role="img" aria-label="BPM hayot sikli">
+      <defs><marker id="m01-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="bxa" x="245" y="10" width="150" height="54" rx="12"/><text class="lb" x="320" y="33" text-anchor="middle" style="font-weight:700">1. Aniqlash</text><text class="sm" x="320" y="50" text-anchor="middle">jarayonlar arxitekturasi</text>
+      <rect class="bx" x="455" y="80" width="160" height="54" rx="12"/><text class="lb" x="535" y="103" text-anchor="middle" style="font-weight:700">2. Kashf etish</text><text class="sm" x="535" y="120" text-anchor="middle">AS-IS model</text>
+      <rect class="bx" x="455" y="200" width="160" height="54" rx="12"/><text class="lb" x="535" y="223" text-anchor="middle" style="font-weight:700">3. Tahlil</text><text class="sm" x="535" y="240" text-anchor="middle">muammolar reyestri</text>
+      <rect class="bx" x="245" y="268" width="150" height="54" rx="12"/><text class="lb" x="320" y="291" text-anchor="middle" style="font-weight:700">4. Qayta loyihalash</text><text class="sm" x="320" y="308" text-anchor="middle">TO-BE model</text>
+      <rect class="bx" x="25" y="200" width="160" height="54" rx="12"/><text class="lb" x="105" y="223" text-anchor="middle" style="font-weight:700">5. Joriy etish</text><text class="sm" x="105" y="240" text-anchor="middle">tashkiliy + IT o‘zgarish</text>
+      <rect class="bx" x="25" y="80" width="160" height="54" rx="12"/><text class="lb" x="105" y="103" text-anchor="middle" style="font-weight:700">6. Monitoring</text><text class="sm" x="105" y="120" text-anchor="middle">KPI, jurnallar</text>
+      <path class="fl" d="M395,40 Q520,40 530,78" marker-end="url(#m01-b)"/>
+      <path class="fl" d="M535,134 V198" marker-end="url(#m01-b)"/>
+      <path class="fl" d="M530,254 Q520,295 397,295" marker-end="url(#m01-b)"/>
+      <path class="fl" d="M245,295 Q120,295 108,256" marker-end="url(#m01-b)"/>
+      <path class="fl" d="M105,200 V136" marker-end="url(#m01-b)"/>
+      <path class="fl" d="M110,80 Q120,40 243,40" marker-end="url(#m01-b)"/>
+      <text class="lb" x="320" y="165" text-anchor="middle" style="font-weight:700">BPM hayot sikli</text>
+      <text class="sm" x="320" y="183" text-anchor="middle">monitoring yangi muammolarni ochadi →</text>
+      <text class="sm" x="320" y="197" text-anchor="middle">sikl qaytadan aylanadi</text>
+    </svg>
+    <figcaption><b>1.2-rasm.</b> BPM hayot sikli (Dumas va boshq., 2018 asosida)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">1.3-jadval. Bosqichlar, natijalar va vositalar (my.gov.uz’dagi davlat xizmati misolida)</div>
+  <table><thead><tr><th>Bosqich</th><th>Asosiy savol</th><th>Natija (artefakt)</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>1. Jarayonni aniqlash</b> (identification)</td><td>Qanday jarayonlarimiz bor va qaysi biri muhim?</td><td>Jarayonlar arxitekturasi, ustuvorlik ro‘yxati</td><td>Hokimlikning 40 ta xizmatidan eng ko‘p shikoyat keladigani — «Yer uchastkasi ajratish»</td></tr>
+    <tr><td><b>2. Kashf etish</b> (discovery)</td><td>Jarayon hozir qanday ishlaydi?</td><td>AS-IS modeli (BPMN)</td><td>Xodimlar bilan intervyu, hujjatlar, tizim jurnallari asosida 14 qadamli model</td></tr>
+    <tr><td><b>3. Tahlil</b> (analysis)</td><td>Qayerda va nima uchun muammo bor?</td><td>Muammolar reyestri, o‘lchovlar</td><td>Ariza 3 ta bo‘limda 9 kun kutadi; ma’lumot 4 marta qayta kiritiladi</td></tr>
+    <tr><td><b>4. Qayta loyihalash</b> (redesign)</td><td>Qanday bo‘lishi kerak?</td><td>TO-BE modeli, o‘zgarishlar asoslanishi</td><td>Kadastr bilan API integratsiyasi, parallel kelishuvlar, 5 kunlik muddat</td></tr>
+    <tr><td><b>5. Joriy etish</b> (implementation)</td><td>O‘zgarishni qanday amalga oshiramiz?</td><td>Yangi tizim/BPMS, yo‘riqnomalar, o‘qitish</td><td>Elektron ariza, rollar va ruxsatlar sozlandi, xodimlar o‘qitildi</td></tr>
+    <tr><td><b>6. Monitoring va nazorat</b> (monitoring &amp; controlling)</td><td>Natija rejadagidekmi?</td><td>KPI panellari, audit hisobotlari</td><td>O‘rtacha muddat 4,2 kun; 3% ariza muddatidan o‘tgan → yangi tahlil</td></tr>
+  </tbody></table></div>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Xavfsizlik — alohida «7-bosqich» emas, u <b>har bir</b> bosqichga singdirilgan bo‘lishi kerak (security by design). Kashf etishda — qaysi qadamda shaxsiy ma’lumot ishlanishini belgilash, tahlilda — tahdidlarni baholash, qayta loyihalashda — SoD va audit nuqtalarini qo‘yish, joriy etishda — rollar va ruxsatlarni sozlash, monitoringda — g‘ayritabiiy amallarni kuzatish.</p></div>
+
+  <div class="w-order" data-title="BPM hayot sikli bosqichlarini tartiblang" data-desc="Bosqichlarni to‘g‘ri ketma-ketlikka keltiring (sudrang yoki ↑ ↓ bosing)."><script type="application/json">
+  ["Jarayonni aniqlash: jarayonlar arxitekturasini tuzish va ustuvor jarayonni tanlash","Kashf etish: amaldagi (AS-IS) jarayon modelini qurish","Tahlil: muammolarni aniqlash va ularni o‘lchash","Qayta loyihalash: takomillashtirilgan (TO-BE) modelni ishlab chiqish","Joriy etish: tashkiliy va axborot tizimidagi o‘zgarishlarni amalga oshirish","Monitoring va nazorat: KPI va jurnallar orqali natijani kuzatish"]
+  </script></div>
+
+  <h3>Kichik kod topshirig‘i: jarayon tavsifini tahlil qilish</h3>
+  <p>Jarayon modeli ko‘pincha tizimda oddiy ro‘yxat sifatida saqlanadi: har bir element — <code>(turi, nomi)</code>. Dastur nechta hodisa, vazifa va shlyuz borligini sanasin.</p>
+  <div class="boss">
+    <h3>Mini-topshiriq: element sanovchi</h3>
+    <p>Birinchi qatorda elementlar soni <code>n</code>, keyingi <code>n</code> qatorda har bir elementning turi kiritiladi: <code>hodisa</code>, <code>vazifa</code> yoki <code>shlyuz</code>. Dastur aynan shu ko‘rinishda chiqarsin: <code>Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1</code>. Keyingi qatorda — agar hodisalar soni 2 dan kam bo‘lsa (boshlanish va tugash yo‘q) <code>Model to‘liq emas</code>, aks holda <code>Model tayyor</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Element sanovchi" data-stdin="6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa">
+    <script type="text/plain" class="kod">
+n = int(input())
+# turlarni o‘qing va sanang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1\nModel tayyor","nom":"buyurtma jarayoni"},{"in":"3\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 1, Vazifalar: 2, Shlyuzlar: 0\nModel to‘liq emas","nom":"tugash hodisasi yo‘q"},{"in":"5\nhodisa\nshlyuz\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 2, Shlyuzlar: 1\nModel tayyor"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+h = v = s = 0
+for _ in range(n):
+    t = input().strip()
+    if t == "hodisa":
+        h += 1
+    elif t == "vazifa":
+        v += 1
+    elif t == "shlyuz":
+        s += 1
+print(f"Hodisalar: {h}, Vazifalar: {v}, Shlyuzlar: {s}")
+if h < 2:
+    print("Model to‘liq emas")
+else:
+    print("Model tayyor")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun yomon</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jarayonni bo‘lim bilan adashtirish: «Buxgalteriya jarayoni»</td><td>Bo‘lim — tashkiliy birlik, jarayon esa bo‘limlar kesishmasidan o‘tadi</td><td>Natija bo‘yicha nomlang: «Yetkazib beruvchiga to‘lovni amalga oshirish»</td></tr>
+    <tr><td>Faqat ijobiy («baxtli») yo‘lni chizish</td><td>Rad etish, bekor qilish, muddat o‘tishi kabi holatlar boshqarilmay qoladi</td><td>Har bir qaror nuqtasida barcha chiqishlarni chizing</td></tr>
+    <tr><td>Mijozni aniqlamaslik</td><td>Kim uchun qiymat yaratilayotgani noma’lum — samaradorlikni o‘lchab bo‘lmaydi</td><td>SIPOC’ning «C» ustunidan boshlang</td></tr>
+    <tr><td>Vazifani noaniq nomlash: «Ishlov berish», «Ma’lumotlar»</td><td>Nima qilinayotgani tushunarsiz</td><td>«Obyekt + harakat»: «Arizani ro‘yxatga olish»</td></tr>
+    <tr><td>Xavfsizlikni oxirida «qo‘shib qo‘yish»</td><td>Qimmat va to‘liqsiz; SoD buzilishlari tizim tuzilishida qolib ketadi</td><td>Kashf etish bosqichidanoq ma’lumotlar va rollarni belgilang</td></tr>
+    <tr><td>Bir martalik loyihalash</td><td>Jarayon eskiradi, monitoring yo‘q</td><td>Hayot siklini takrorlang: monitoring → tahlil → qayta loyihalash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Biznes jarayoni — mijozga qiymatli natija beradigan hodisalar, faoliyatlar va qarorlar zanjiri.</li>
+    <li>Elementlar: hodisa, vazifa, qaror nuqtasi, ijrochi, biznes obyekt, qoida, natija, KPI.</li>
+    <li>Model — retsept, nusxa (case) — uning aniq bajarilishi; nusxalar jurnalda iz qoldiradi.</li>
+    <li>Turlar: asosiy, yordamchi, boshqaruv; jarayonlar arxitekturasi L0 → L3.</li>
+    <li>Shayton to‘rtburchagi: vaqt, xarajat, sifat, moslashuvchanlik — muvozanat.</li>
+    <li>BPM sikli: aniqlash → kashf etish → tahlil → qayta loyihalash → joriy etish → monitoring.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum / Korzinka</b>Buyurtma, ombor, yetkazish — asosiy jarayonlar; kassa nazorati va inventarizatsiya — boshqaruv va yordamchi.</div>
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>Har bir davlat xizmati — idoralararo jarayon; elektron reglament uning modeli.</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS</b>Talabani ro‘yxatga olish, baholash, ma’lumotnoma berish — universitet jarayonlari tizim ichida.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Axborot xavfsizligi xizmatining insidentlarga javob berishi bankda odatda yordamchi jarayon hisoblanadi.","a":true,"e":"U mijozga bevosita mahsulot bermaydi, lekin asosiy jarayonlarni himoyalaydi."},
+   {"s":"Bo‘limlararo jarayonlar xavfsizlik nuqtai nazaridan bo‘lim ichidagi jarayonlardan xavfsizroq.","a":false,"e":"Ma’lumot chegaralardan o‘tgan joyda xavf ortadi."},
+   {"s":"BPM hayot siklida monitoringdan keyin jarayon «yopiladi» va boshqa ko‘rilmaydi.","a":false,"e":"Monitoring yangi muammolarni ochadi va sikl qayta boshlanadi."},
+   {"s":"TO-BE modeli tahlil bosqichidan keyin, qayta loyihalashda yaratiladi.","a":true,"e":"Avval AS-IS va muammolar, so‘ng TO-BE."},
+   {"s":"«Ishlov berish» — vazifa uchun yaxshi nom.","a":false,"e":"Noaniq. «Obyekt + harakat» shaklida yozing: «To‘lovni tasdiqlash»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Biznes jarayonining asosiy maqsadi nima?","o":["Mijoz uchun qiymatli natija yaratish","Bo‘lim xodimlarini band qilish","Hujjatlar sonini ko‘paytirish","Axborot tizimini sotish"],"a":0,"e":"Jarayon mijozga (tashqi yoki ichki) foyda keltirish uchun mavjud."},
+   {"q":"«Buyurtma berildi» jarayonning qaysi elementi?","o":["Boshlovchi hodisa","Vazifa","Qaror nuqtasi","Biznes qoidasi"],"a":0,"e":"Jarayonni ishga tushiradigan, davomiyligi yo‘q voqea — hodisa."},
+   {"q":"«Summa 10 mln so‘mdan oshdimi?» qaysi element?","o":["Qaror nuqtasi (shlyuz)","Hodisa","Biznes obyekt","Ijrochi"],"a":0,"e":"Yo‘l tanlanadigan joy."},
+   {"q":"4512-sonli aniq buyurtma bu…","o":["jarayon nusxasi (instance)","jarayon modeli","jarayonlar arxitekturasi","SIPOC jadvali"],"a":0,"e":"Modelning bitta aniq bajarilishi."},
+   {"q":"Universitetda «Talabalarni o‘qitish» jarayoni qaysi turga kiradi?","o":["Asosiy","Yordamchi","Boshqaruv","Tasniflanmaydi"],"a":0,"e":"Universitetning qiymat taklifi — ta’lim xizmati."},
+   {"q":"SIPOC dagi «C» harfi nimani bildiradi?","o":["Mijozlar (Customers)","Nazorat (Control)","Xarajat (Cost)","Kanal (Channel)"],"a":0,"e":"Suppliers, Inputs, Process, Outputs, Customers."},
+   {"q":"Shayton to‘rtburchagiga qaysi o‘lchov kirmaydi?","o":["Maxfiylik","Vaqt","Sifat","Moslashuvchanlik"],"a":0,"e":"To‘rt o‘lchov: vaqt, xarajat, sifat, moslashuvchanlik."},
+   {"q":"AS-IS modeli BPM hayot siklining qaysi bosqichida yaratiladi?","o":["Kashf etish (discovery)","Monitoring","Joriy etish","Qayta loyihalash"],"a":0,"e":"Kashf etish — amaldagi jarayonni hujjatlashtirish."},
+   {"q":"Vakolatlarni ajratish (SoD) qaysi xavfni kamaytiradi?","o":["Bitta xodimning firibgarlik yoki xatoni yashirishi","Server yuklamasining oshishi","Tarmoq tezligining pasayishi","Mijozlar sonining kamayishi"],"a":0,"e":"Kirituvchi va tasdiqlovchi turli shaxslar bo‘lsa, bitta odam nazoratsiz operatsiya qila olmaydi."},
+   {"q":"Uzum + Payme + bank ishtirok etadigan to‘lov jarayoni qamroviga ko‘ra qanday?","o":["Tashkilotlararo","Bo‘lim ichidagi","Bir martalik","Tuzilmagan"],"a":0,"e":"Bir necha mustaqil tashkilot ishtirok etadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Biznes jarayoniga ta’rif bering va uning uchta kalit belgisini ayting.</summary><p>Mijoz uchun qiymatli natija yaratadigan o‘zaro bog‘liq hodisalar, faoliyatlar va qarorlar majmui. Belgilari: mijozga yo‘naltirilganlik, aniq natija, faoliyatlarning tartibli bog‘lanishi.</p></details>
+    <details class="qa"><summary>Biznes jarayonining asosiy elementlarini sanang.</summary><p>Boshlovchi va oraliq hodisalar, faoliyatlar (vazifalar), qaror nuqtalari, ijrochilar/rollar, biznes obyektlar (kirish/chiqish), biznes qoidalari, natija, ko‘rsatkichlar (KPI).</p></details>
+    <details class="qa"><summary>Jarayon modeli va jarayon nusxasining farqi nimada?</summary><p>Model — umumiy sxema; nusxa — uning aniq bir holat uchun bajarilishi (masalan, bitta buyurtma). Bitta modeldan ko‘plab nusxa bir vaqtda ishlaydi.</p></details>
+    <details class="qa"><summary>Asosiy, yordamchi va boshqaruv jarayonlariga bankdan misol keltiring.</summary><p>Asosiy — kredit berish; yordamchi — IT infratuzilmani qo‘llab-quvvatlash, HR; boshqaruv — strategik rejalashtirish, ichki audit.</p></details>
+    <details class="qa"><summary>SIPOC nima va u qachon ishlatiladi?</summary><p>Yetkazuvchilar, kirishlar, jarayon, chiqishlar va mijozlar jadvali; jarayon chegaralarini batafsil modellashtirishdan oldin aniqlash uchun.</p></details>
+    <details class="qa"><summary>Jarayonni loyihalashning asosiy maqsadlari qaysilar?</summary><p>Vaqt va xarajatni kamaytirish, sifatni oshirish, muvofiqlik va xavfsizlikni ta’minlash, shaffoflik va o‘lchanuvchanlik.</p></details>
+    <details class="qa"><summary>Shayton to‘rtburchagi nimani ko‘rsatadi?</summary><p>Vaqt, xarajat, sifat va moslashuvchanlik o‘rtasidagi muvozanatni: bitta o‘lchovni yaxshilash ko‘pincha boshqasini yomonlashtiradi.</p></details>
+    <details class="qa"><summary>BPM hayot siklining bosqichlarini va har birining natijasini ayting.</summary><p>Aniqlash (jarayonlar arxitekturasi), kashf etish (AS-IS model), tahlil (muammolar reyestri), qayta loyihalash (TO-BE model), joriy etish (yangi tizim/tartib), monitoring (KPI, hisobotlar).</p></details>
+    <details class="qa"><summary>Vakolatlarni ajratish (SoD) tamoyili nima? Misol keltiring.</summary><p>Muhim operatsiya bosqichlarini turli shaxslarga taqsimlash: to‘lovni kiritgan xodim uni tasdiqlay olmaydi.</p></details>
+    <details class="qa"><summary>Nima uchun xavfsizlik talablari jarayon loyihalashning boshidanoq hisobga olinishi kerak?</summary><p>Keyin qo‘shilgan nazoratlar qimmat va to‘liqsiz bo‘ladi; rollar, ma’lumotlar oqimi va audit nuqtalari jarayon tuzilishining o‘ziga bog‘liq.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Korxonaning biznes jarayonlarini tahlil qilish va BPMN asosida modellashtirish loyihalash»</b> (12 soat). Bu darsdan keyin loyihaning birinchi bosqichini bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun kamida 9 ta jarayonni aniqlang va ularni asosiy, yordamchi va boshqaruv turlariga ajrating.</li>
+    <li>Bitta asosiy jarayon uchun SIPOC jadvali tuzing va uning elementlarini (hodisalar, vazifalar, qarorlar, ijrochilar, natijalar) 1.1-jadval shaklida yozing.</li>
+    <li>Shu jarayonda shaxsiy yoki moliyaviy ma’lumot ishlanadigan kamida 2 ta qadamni belgilang va qanday nazorat (SoD, jurnal, ruxsat) kerakligini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: tashkilot"><script type="application/json">
+  ["Supermarketlar tarmog‘i (Korzinka kabi): ombordan javongacha tovar aylanishi","Internet-do‘kon (Uzum Market kabi): buyurtma qabul qilish va yetkazish","Tijorat banki: iste’mol krediti berish","To‘lov tizimi (Payme/Click kabi): kommunal to‘lovni qabul qilish","Universitet: talabalikka ma’lumotnoma berish (HEMIS)","Mehmonxona: xonani bron qilish va mehmonni joylashtirish","Taksi agregatori (Yandex Go kabi): buyurtmani haydovchiga biriktirish","Ovqat yetkazish xizmati (Express24 kabi): restoran–kuryer–mijoz","Davlat xizmatlari markazi: my.gov.uz orqali ariza ko‘rib chiqish","Xususiy klinika: shifokor qabuliga yozilish va to‘lov","Mobil aloqa operatori: yangi SIM-karta rasmiylashtirish","Logistika kompaniyasi: shaharlararo yuk jo‘natish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida 9 ta jarayon aniqlangan va to‘g‘ri tasniflangan</td><td>1</td></tr>
+    <tr><td>SIPOC jadvali to‘liq va mantiqan izchil</td><td>1</td></tr>
+    <tr><td>Jarayon elementlari (hodisa, vazifa, qaror, ijrochi, natija) to‘g‘ri ajratilgan, salbiy natijalar ham ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Xavfsizlik nuqtalari va nazoratlar asoslangan</td><td>1</td></tr>
+    <tr><td>Rasmiylashtirish: aniq nomlar («obyekt + harakat»), jadval va sxemalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Jarayon</b>Mijozga qiymatli natija beradigan hodisalar, vazifalar va qarorlar zanjiri.</div>
+    <div><b>Elementlar</b>Hodisa, vazifa, qaror, ijrochi, biznes obyekt, qoida, natija, KPI.</div>
+    <div><b>Model va nusxa</b>Bitta model — minglab nusxa; har nusxa jurnalda iz qoldiradi.</div>
+    <div><b>Tasnif</b>Asosiy, yordamchi, boshqaruv; qamrov, tuzilganlik, avtomatlashtirish bo‘yicha.</div>
+    <div><b>Maqsadlar</b>Tezlik, xarajat, sifat, muvofiqlik va xavfsizlik.</div>
+    <div><b>Muvozanat</b>Shayton to‘rtburchagi: hamma o‘lchovni birdan yaxshilab bo‘lmaydi.</div>
+    <div><b>BPM sikli</b>Aniqlash → kashf etish → tahlil → qayta loyihalash → joriy etish → monitoring.</div>
+    <div><b>Security by design</b>SoD, jurnal va ruxsatlar har bir bosqichda loyihaga kiritiladi.</div>
+  </div>
+</section>

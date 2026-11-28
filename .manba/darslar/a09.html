@@ -1,0 +1,535 @@
+<!--meta
+{
+  "lead": "Bugun siz Samarqanddagi kichik mehmonxona uchun bron qilish jarayonini avtomatlashtirishga tayyorlaysiz: reglamentdagi qoidalarni <b>qaror jadvali</b>ga (DMN uslubida) aylantirasiz, uning to‘liqligi va ziddiyatsizligini tekshirasiz, psevdokod va test holatlarini yozasiz, so‘ng algoritmni Python’da amalga oshirasiz. Ikkinchi keys — bank kredit arizasini skoring qilish. Oxirida boss level’da haqiqiy bron tizimining «yuragi»ni — ikki marta sotishga (overbooking) yo‘l qo‘ymaydigan algoritmni yozasiz.",
+  "goals": [
+    "biznes jarayoni uchun kiruvchi ma’lumotlar, natijalar, cheklovlar va ma’lumotlar modelini aniqlay olasiz",
+    "reglament qoidalarini qaror jadvaliga aylantirib, FIRST va UNIQUE siyosatlari farqini tushuntira olasiz",
+    "qaror jadvalining to‘liqligi (bo‘shliqlar) va ziddiyatlarini tekshira olasiz",
+    "algoritmni psevdokod va test holatlari (ekvivalent sinflar, chegaraviy qiymatlar) bilan rasmiylashtira olasiz",
+    "validatsiya, skoring, narx hisoblash, bo‘sh xona qidirish va annuitet algoritmlarini Python’da yoza olasiz",
+    "vaqt oralig‘i kesishuvi bo‘yicha ikki marta bron qilishning oldini oluvchi algoritmni amalga oshira olasiz"
+  ],
+  "z": "Qoida → jadval → algoritm",
+  "pyto": "Qaror jadvalini yozib bo‘lgach, o‘zingizga ikki savol bering: <b>«Qaysi kirish kombinatsiyasiga hech bir qoida mos kelmaydi?»</b> (bo‘shliq) va <b>«Qaysi kombinatsiyaga ikki qoida birdan mos keladi?»</b> (ziddiyat). Bugungi simulyator ikkalasini ham avtomatik topadi."
+}
+-->
+<div class="hook"><b class="q">Nega bitta xona ikki mehmonga sotildi?</b><p>Yozgi mavsumda mehmonxona administratori ikki xil kanaldan — sayt va telefon orqali — bir vaqtda bron qabul qildi. Ikkalasi ham «101-xona bo‘sh» deb ko‘rdi, ikkalasi ham tasdiqladi. Kechqurun ikki oila bitta kalitni kutib turibdi. Sabab — «xona bo‘shmi?» degan savolning <b>aniq algoritmi</b> yo‘q edi: sanalar kesishuvi to‘g‘ri tekshirilmagan, tekshiruv va yozish bitta amal sifatida bajarilmagan. Bugun shunday xatolarni loyihalash bosqichidayoq yo‘q qilishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"DMN (Decision Model and Notation)","d":"OMG standarti: biznes qarorlarini qaror jadvallari ko‘rinishida tavsiflash. BPMN bilan birga ishlatiladi: BPMN’dagi «biznes qoidasi vazifasi» DMN jadvalini chaqiradi."},
+   {"t":"Mos kelish siyosati (hit policy)","d":"Bir nechta qoida mos kelganda jadval nima qilishini belgilaydi: UNIQUE — faqat bittasi mos kelishi shart, FIRST — tartib bo‘yicha birinchisi, COLLECT — hammasi."},
+   {"t":"Jadval to‘liqligi","d":"Kirishlarning har qanday ruxsat etilgan kombinatsiyasi uchun kamida bitta qoida mos kelishi. Bo‘shliq — algoritm javobsiz qoladigan holat."},
+   {"t":"Ekvivalent sinf","d":"Dastur bir xil ishlashi kutilgan kirish qiymatlari guruhi: 3–6 kecha bitta sinf. Har sinfdan bitta test yetarli."},
+   {"t":"Chegaraviy qiymat","d":"Sinflar chegarasidagi qiymatlar (2/3, 6/7 kecha). Xatolarning aksariyati shu yerda."},
+   {"t":"Skoring","d":"Mijozning kredit qobiliyatini ball ko‘rinishida baholash: daromad, qarz yuki, kredit tarixi, yosh va h.k."},
+   {"t":"Qarz yuki (DTI/PTI)","d":"Oylik qarz to‘lovlari yig‘indisining oylik daromadga nisbati, foizda. Yuqori bo‘lsa — mijoz to‘lay olmasligi xavfi."},
+   {"t":"Annuitet to‘lov","d":"Kredit muddati davomida har oy bir xil miqdorda to‘lanadigan to‘lov: P·r / (1 − (1 + r)<sup>−n</sup>), r — oylik foiz stavkasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayonini avtomatlashtirish uchun uning algoritmini ishlab chiqish: masalani qo‘yish, qoidalarni qaror jadvaliga aylantirish va tekshirish, psevdokod va test holatlarini tuzish hamda algoritmni Python’da amalga oshirib, testlar bilan tasdiqlash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter va brauzer; shu sahifadagi DMN simulyatori, Python vidjetlari va vizualizator. Ixtiyoriy: Camunda Modeler (DMN jadvalini «DMN diagram» faylida qurish uchun), Python 3.10+, elektron jadval (test jadvali uchun).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing (8-ma’ruzadagi bosqichlar).</li>
+    <li>1-namuna: mehmonxona bron jarayoni uchun masalani qo‘yish jadvalini to‘ldiring.</li>
+    <li>2-namuna: DMN simulyatorida chegirma jadvalini tekshiring — bo‘shliq va ziddiyatlarni toping, tuzating.</li>
+    <li>3-namuna: psevdokod va test holatlari jadvalini yozing.</li>
+    <li>4-namuna: kredit arizasi algoritmini vizualizatorda kuzating.</li>
+    <li>7 ta mustaqil topshiriq va boss level’ni bajaring; testlar o‘tishi shart.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi, jarayon tavsifi</li>
+    <li data-pts="1">Masalani qo‘yish jadvali: kirishlar, chiqishlar, cheklovlar, ma’lumotlar modeli</li>
+    <li data-pts="2">Qaror jadvali (FIRST siyosati), to‘liqlik va ziddiyat tahlili natijasi</li>
+    <li data-pts="2">Psevdokod va test holatlari jadvali (ekvivalent sinflar + chegaralar)</li>
+    <li data-pts="2">Python kodi va testlar natijasi (mustaqil topshiriqlar)</li>
+    <li data-pts="2">Boss level: bron tizimi kodi va uning ikki marta bron qilishni qanday oldini olishi haqida xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Jarayon algoritmini ishlab chiqish bosqichlari va natijalari (8-ma’ruzadan)</div>
+  <table><thead><tr><th>Bosqich</th><th>Natija (artefakt)</th></tr></thead><tbody>
+    <tr><td>1. Masalani qo‘yish</td><td>Kirish/chiqish jadvali, cheklovlar</td></tr>
+    <tr><td>2. Ma’lumotlar modeli</td><td>Obyektlar va maydonlar ro‘yxati, holatlar</td></tr>
+    <tr><td>3. Qoidalarni ajratish</td><td>Qaror jadvali (to‘liq, ziddiyatsiz)</td></tr>
+    <tr><td>4. Algoritmni loyihalash</td><td>Psevdokod / blok-sxema</td></tr>
+    <tr><td>5. Testlarni loyihalash</td><td>Test holatlari jadvali</td></tr>
+    <tr><td>6–7. Kodlash va testlash</td><td>Ishlaydigan kod, o‘tgan testlar</td></tr>
+    <tr><td>8. Joriy etish va monitoring</td><td>Jurnal, ko‘rsatkichlar</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"FIRST siyosatida qoidalar tartibi natijaga ta’sir qiladi.","a":true,"e":"Birinchi mos kelgan qoida ishlaydi — tartibni o‘zgartirsangiz, natija o‘zgarishi mumkin."},
+   {"s":"UNIQUE siyosatida bir vaqtda ikki qoida mos kelishi normal holat.","a":false,"e":"UNIQUE — qoidalar kesishmasligi shart; ikki qoida mos kelsa, jadval xato."},
+   {"s":"3–6 kecha oralig‘i uchun 3, 4, 5, 6 kechaning barchasini alohida test qilish shart.","a":false,"e":"Bu bitta ekvivalent sinf: bitta ichki qiymat + chegaralar (2/3 va 6/7) yetarli."},
+   {"s":"[10;14) va [14;16) sanalardagi ikki bron bir xonada to‘qnashmaydi.","a":true,"e":"Mehmon 14-kuni chiqib ketadi, ikkinchisi shu kuni kiradi: a &lt; d va c &lt; b sharti bajarilmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jarayon algoritmi" data-sub="9-laboratoriya">
+  <h2>Biznes jarayonlarini avtomatlashtirish uchun jarayon algoritmini ishlab chiqish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: masaladan qaror jadvaligacha, jadvaldan psevdokod va testlargacha, so‘ng ikkinchi keysda butun algoritmni vizualizatorda kuzatish.</p>
+
+  <h3>1-namuna. Masalani qo‘yish: mehmonxona broni</h3>
+  <p><b>Reglamentdan parcha:</b> «Mehmon saytda kirish va chiqish sanasini, xona turini (standart — 2 kishi, lyuks — 3, oilaviy — 4), mehmonlar sonini kiritadi. Standart xona kechasi 450 000, lyuks 900 000 so‘m. Yuqori mavsumda narx 20% oshadi. Doimiy va korporativ mijozlarga chegirma beriladi. Bir bron 30 kechadan oshmaydi. Bron tasdiqlangach, mehmonga raqam yuboriladi.»</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Masalani qo‘yish</div>
+  <table><thead><tr><th>Element</th><th>Tavsif</th></tr></thead><tbody>
+    <tr><td><b>Kirishlar</b></td><td>kirish_sanasi, chiqish_sanasi, xona_turi, kattalar, bolalar, mijoz_toifasi, mavsum</td></tr>
+    <tr><td><b>Chiqishlar</b></td><td>bron_raqami yoki xatolar ro‘yxati; chegirma, jami narx; tanlangan xona</td></tr>
+    <tr><td><b>Cheklovlar</b></td><td>chiqish &gt; kirish; kechalar ≤ 30; kattalar ≥ 1; mehmonlar ≤ sig‘im; xona shu sanalarda bo‘sh</td></tr>
+    <tr><td><b>Ma’lumotlar modeli</b></td><td>Xona(raqam, tur, sig‘im, narx); Bron(id, xona, kirish, chiqish, mehmon, holat, summa); Mehmon(id, ism, telefon, toifa)</td></tr>
+    <tr><td><b>Holatlar</b></td><td>YANGI → TASDIQLANDI → JOYLASHDI → CHIQDI; YANGI/TASDIQLANDI → BEKOR</td></tr>
+    <tr><td><b>Xavfsizlik</b></td><td>Mehmon shaxsiy ma’lumotlari (pasport) — faqat resepshn va ma’mur; narx va chegirmani o‘zgartirish — faqat menejer, jurnal bilan</td></tr>
+  </tbody></table></div>
+
+  <h3>2-namuna. Qaror jadvali: chegirma (DMN simulyatori)</h3>
+  <p>Marketing bo‘limi chegirma qoidalarini yozdi. Ularni jadvalga joyladik. Kirishlarni o‘zgartiring va qaysi qoidalar mos kelishini kuzating. Keyin <b>siyosatni UNIQUE</b>ga almashtiring va <b>«To‘liqlik va ziddiyat tahlili»</b>ni bosing: jadvalda bitta bo‘shliq va bir nechta ziddiyat bor. Bo‘shliqni 8-qoidani yoqib tuzating.</p>
+
+  <div class="card" id="a09-dmn">
+    <style>
+      #a09-dmn .a09-in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+      #a09-dmn select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a09-dmn input[type=range]{accent-color:var(--accent);vertical-align:middle}
+      #a09-dmn table{width:100%;border-collapse:collapse;font-size:.88rem}
+      #a09-dmn th,#a09-dmn td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+      #a09-dmn th{background:var(--surface-2)}
+      #a09-dmn th.o{background:rgba(var(--accent-rgb),.15)}
+      #a09-dmn tr.m td{background:rgba(var(--accent-rgb),.16)}
+      #a09-dmn tr.w td{background:rgba(52,211,153,.25);font-weight:700}
+      #a09-dmn tr.off td{opacity:.45;text-decoration:line-through}
+      #a09-dmn tr.off td:first-child{text-decoration:none}
+      #a09-dmn .a09-res{margin-top:10px;font:700 1.05rem var(--f-mono)}
+      #a09-dmn .a09-an{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);white-space:pre-wrap;font:13px/1.55 var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Chegirma qarori (DMN)</h4>
+    <div class="a09-in">
+      <label>Toifa <select class="a09-t"><option>oddiy</option><option>doimiy</option><option>korporativ</option></select></label>
+      <label>Kechalar: <b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
+      <label>Mavsum <select class="a09-m"><option>past</option><option>yuqori</option></select></label>
+      <label>Siyosat <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Yoq.</th><th>#</th><th>Toifa</th><th>Kechalar</th><th>Mavsum</th><th class="o">Chegirma</th></tr></thead><tbody class="a09-rows"></tbody></table></div>
+    <div class="a09-res"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a09-chk" type="button">:ik-qidiruv: To‘liqlik va ziddiyat tahlili</button></div>
+    <div class="a09-an">Tahlil natijasi shu yerda chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-dmn'); if(!w) return;
+    var R=[{t:['korporativ'],k:[1,99],m:null,o:15,on:1},{t:['doimiy'],k:[7,99],m:null,o:12,on:1},{t:['doimiy'],k:null,m:'past',o:10,on:1},{t:['oddiy','doimiy'],k:[7,99],m:'past',o:8,on:1},{t:['doimiy'],k:null,m:'yuqori',o:5,on:1},{t:['oddiy'],k:[3,6],m:'past',o:3,on:1},{t:['oddiy'],k:null,m:'yuqori',o:0,on:1},{t:['oddiy'],k:[1,2],m:'past',o:0,on:0}];
+    var tb=w.querySelector('.a09-rows'),trs=[];
+    function kTxt(k){if(!k)return '—';if(k[1]>=99)return '≥ '+k[0];return k[0]+'–'+k[1];}
+    R.forEach(function(r,i){var tr=document.createElement('tr');tr.innerHTML='<td><input type="checkbox" '+(r.on?'checked':'')+' aria-label="qoida '+(i+1)+'"></td><td>'+(i+1)+'</td><td>'+r.t.join(', ')+'</td><td>'+kTxt(r.k)+'</td><td>'+(r.m||'—')+'</td><td>'+r.o+'%</td>';
+      tr.querySelector('input').addEventListener('change',function(){r.on=this.checked?1:0;upd();});tb.appendChild(tr);trs.push(tr);});
+    function mos(r,t,k,m){return r.on&&r.t.indexOf(t)>=0&&(!r.k||(k>=r.k[0]&&k<=r.k[1]))&&(!r.m||r.m===m);}
+    function hits(t,k,m){var a=[];R.forEach(function(r,i){if(mos(r,t,k,m))a.push(i);});return a;}
+    var sT=w.querySelector('.a09-t'),sK=w.querySelector('.a09-k'),sM=w.querySelector('.a09-m'),sH=w.querySelector('.a09-hp'),res=w.querySelector('.a09-res');
+    function upd(){var t=sT.value,k=+sK.value,m=sM.value,hp=sH.value,h=hits(t,k,m);w.querySelector('.a09-kv').textContent=k;
+      trs.forEach(function(tr,i){tr.className=(R[i].on?'':'off');if(h.indexOf(i)>=0)tr.className='m';});
+      if(!h.length){res.innerHTML=':ik-yoq: Hech bir qoida mos kelmadi — <b>jadvalda bo‘shliq!</b> Algoritm javobsiz qoldi.';return;}
+      if(hp==='UNIQUE'&&h.length>1){res.innerHTML=':ik-ogoh: UNIQUE buzildi: '+h.length+' ta qoida mos keldi ('+h.map(function(i){return '#'+(i+1);}).join(', ')+'). Natija aniqlanmagan.';return;}
+      trs[h[0]].className='w';res.innerHTML=':ik-ok: Natija: chegirma <b>'+R[h[0]].o+'%</b> (qoida #'+(h[0]+1)+(h.length>1?'; yana '+(h.length-1)+' ta qoida mos keldi, lekin FIRST birinchisini oldi':'')+')';}
+    [sT,sK,sM,sH].forEach(function(e){e.addEventListener('input',upd);e.addEventListener('change',upd);});
+    w.querySelector('.a09-chk').addEventListener('click',function(){
+      var T=['oddiy','doimiy','korporativ'],K=[[1,'1–2'],[3,'3–6'],[7,'7+']],M=['past','yuqori'],gap=[],ov=[];
+      T.forEach(function(t){K.forEach(function(k){M.forEach(function(m){var h=hits(t,k[0],m);if(!h.length)gap.push(t+', '+k[1]+' kecha, '+m);else if(h.length>1)ov.push(t+', '+k[1]+', '+m+' → #'+h.map(function(i){return i+1;}).join(', #'));});});});
+      w.querySelector('.a09-an').textContent='Tekshirilgan kombinatsiyalar: '+(T.length*K.length*M.length)+' (3 toifa × 3 kecha sinfi × 2 mavsum)\n\nBo‘shliqlar ('+gap.length+'):\n'+(gap.length?gap.map(function(g){return '  • '+g;}).join('\n'):'  yo‘q — jadval to‘liq')+'\n\nBir nechta qoida mos keladi ('+ov.length+'):\n'+(ov.length?ov.map(function(g){return '  • '+g;}).join('\n'):'  yo‘q')+'\n\n'+(ov.length?'Xulosa: UNIQUE siyosati uchun jadval yaroqsiz. FIRST bilan ishlaydi, lekin qoidalar tartibi muhim — tartibni hujjatlashtiring.':'Xulosa: jadval UNIQUE uchun ham yaroqli.');});
+    upd();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Nega aynan 18 kombinatsiya?</span><p>Kechalar soni 1 dan 30 gacha bo‘lishi mumkin, lekin jadval nuqtai nazaridan faqat uchta <b>ekvivalent sinf</b> bor: 1–2, 3–6 va 7+. Har sinfdan bitta vakil olish kifoya. Shuning uchun to‘liqlikni tekshirish uchun 3 × 3 × 2 = 18 holat yetadi, 3 × 30 × 2 = 180 emas. Xuddi shu g‘oya test holatlarini tanlashda ham ishlatiladi.</p></div>
+
+  <h3>3-namuna. Psevdokod va test holatlari</h3>
+  <pre class="code"><span class="code-cap">psevdokod: bron qilish</span>FUNKSIYA bron_qilish(so‘rov):
+    xatolar ← validatsiya(so‘rov)                 <span class="tc">// sanalar, mehmonlar, sig‘im</span>
+    AGAR xatolar bo‘sh emas BO‘LSA QAYTAR xatolar
+    xona ← bosh_xona_top(so‘rov.tur, so‘rov.kirish, so‘rov.chiqish)
+    AGAR xona yo‘q BO‘LSA QAYTAR "Bo‘sh xona yo‘q"
+    ch ← chegirma_jadvali(toifa, kechalar, mavsum)   <span class="tc">// DMN, FIRST</span>
+    summa ← narx(xona) × kechalar × mavsum_koeff × (100 − ch) / 100
+    <span class="tk">TRANZAKSIYA BOSHLA</span>                            <span class="tc">// tekshiruv va yozish — bitta amal!</span>
+        AGAR xona hali ham bo‘sh BO‘LSA bron ← yarat(xona, so‘rov, summa, holat=TASDIQLANDI)
+        AKS HOLDA BEKOR QIL va QAYTAR "Xona band bo‘ldi"
+    <span class="tk">TRANZAKSIYA TUGAT</span>
+    jurnal(foydalanuvchi, "bron yaratildi", bron.id)
+    xabar_yubor(mehmon, bron.id)
+    QAYTAR bron.id</pre>
+  <div class="table-wrap"><div class="cap">9.3-jadval. Test holatlari (namuna)</div>
+  <table><thead><tr><th>#</th><th>Kirish</th><th>Kutilgan natija</th><th>Nima tekshiriladi</th></tr></thead><tbody>
+    <tr><td>T1</td><td>standart, 3 kecha, past, oddiy</td><td>chegirma 3%, 1 309 500 so‘m</td><td>3–6 sinfi, quyi chegara</td></tr>
+    <tr><td>T2</td><td>standart, 2 kecha, past, oddiy</td><td>0%, 900 000</td><td>1–2 sinfi, yuqori chegara (bo‘shliq tuzatilganmi?)</td></tr>
+    <tr><td>T3</td><td>standart, 7 kecha, past, oddiy</td><td>8%</td><td>7+ sinfi, quyi chegara</td></tr>
+    <tr><td>T4</td><td>lyuks, 7 kecha, past, doimiy</td><td>12%</td><td>FIRST tartibi (#2 va #3, #4 ham mos)</td></tr>
+    <tr><td>T5</td><td>chiqish = kirish</td><td>«Xato: chiqish sanasi…»</td><td>salbiy test, validatsiya</td></tr>
+    <tr><td>T6</td><td>31 kecha</td><td>«Xato: 30 kechadan ko‘p…»</td><td>cheklov chegarasi</td></tr>
+    <tr><td>T7</td><td>bir vaqtda ikki so‘rov bitta xonaga</td><td>biri tasdiqlanadi, biri «band»</td><td>parallel kirish (overbooking)</td></tr>
+  </tbody></table></div>
+
+  <h3>4-namuna. Kredit arizasi algoritmi (vizualizator)</h3>
+  <p><b>Qoidalar</b> (o‘quv misoli): yosh 18–70 dan tashqarida — rad. Qarz yuki (mavjud + so‘ralgan oylik to‘lov) daromadning 50% idan oshsa — rad. Aks holda ball 500 dan boshlanadi: kredit tarixi yaxshi +150, yomon −200; yosh 25–55 bo‘lsa +50; qarz yuki 30% dan kam +100, 30–40% +50. Ball ≥ 700 — tasdiq, 550–699 — qo‘mitaga, aks holda rad. Qadamma-qadam kuzating:</p>
+  <div class="w-trace" data-title="Skoring qadamma-qadam" data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
+  <script type="text/plain" class="kod">
+yosh = int(input())
+daromad = int(input())
+mavjud = int(input())
+soralgan = int(input())
+tarix = input()
+yuk = (mavjud + soralgan) * 100 // daromad
+ball = 500
+if tarix == "yaxshi":
+    ball += 150
+elif tarix == "yomon":
+    ball -= 200
+if 25 <= yosh <= 55:
+    ball += 50
+if yuk < 30:
+    ball += 100
+elif yuk <= 40:
+    ball += 50
+print("Qarz yuki:", yuk, "% | ball:", ball)
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Qoidalar tartibi almashdi","task":"<p>FIRST siyosatidagi jadvalda #3 (doimiy, past → 10%) qoidasini #2 (doimiy, 7+ → 12%) dan yuqoriga ko‘chirdik. Doimiy mijoz, 8 kecha, past mavsum.</p>","predict":{"q":"Chegirma qancha bo‘ladi?","o":["10%","12%","8%","22%"],"a":0},"result":"<b>10%</b>","why":"FIRST — birinchi mos qoida. Endi birinchi bo‘lib «doimiy, past» mos keladi va mijoz 2% yo‘qotadi.","more":"FIRST jadvallarda «xususiyroq» qoidalar yuqorida turishi kerak."},
+   {"t":"Sanalar kesishuvi","task":"<p>101-xonada bron: kirish 10, chiqish 14. Yangi so‘rov: kirish 14, chiqish 16. Shart: <code>yangi_kirish &lt; eski_chiqish and eski_kirish &lt; yangi_chiqish</code>.</p>","predict":{"q":"Xona bandmi?","o":["Yo‘q, bo‘sh","Ha, band","Shartni hisoblab bo‘lmaydi","Faqat yarim kun band"],"a":0},"result":"Bo‘sh","why":"14 &lt; 14 — False. Chiqish kuni xona bo‘shaydi. Agar &lt;= yozilsa, mehmonxona har bir «almashinuv» kunini behuda yo‘qotadi.","more":"Bu yarim ochiq oraliq [kirish; chiqish) tamoyili."},
+   {"t":"Butun bo‘lish va pul","task":"<pre class=\"code\">narx = 450000 * 3\nnarx = narx * 120 // 100\nnarx = narx * 97 // 100\nprint(narx)</pre>","predict":{"q":"Natija?","o":["1571400","1571400.0","1309500","1620000"],"a":0},"result":"<code>1571400</code>","why":"1 350 000 × 1,2 = 1 620 000; × 0,97 = 1 571 400. // butun natija beradi, float yaxlitlash xatolari yo‘q.","more":"Pul hisob-kitobida float o‘rniga butun son (tiyin/so‘m) yoki Decimal ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq, oson → qiyin. <code>input()</code> taklif matnisiz; har birida <b>Tekshirish</b> barcha test holatlarini sinaydi.</p>
+
+  <div class="w-order" data-title="1. Kredit algoritmi bosqichlari" data-desc="Bank kredit arizasi algoritmini ishlab chiqish bosqichlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Kirish/chiqishni aniqlash: yosh, daromad, to‘lovlar, tarix → qaror va ball","Ma’lumotlar modeli: Mijoz, Ariza, Skoring natijasi, holatlar","Skoring qoidalarini qaror jadvaliga yozish va to‘liqligini tekshirish","Psevdokod: validatsiya → qarz yuki → ball → qaror → jurnal","Test holatlari: 17 yosh, 50% chegarasi, ball 549/550/699/700","Python’da kodlash va testlarni ishga tushirish","Joriy etish: qaror jurnali, kunlik tasdiq/rad statistikasi"]
+  </script></div>
+
+  <div class="w-py" data-title="2. Bron narxi (qaror jadvali)" data-desc="Kiritiladi: xona (standart/lyuks), kechalar, mavsum (past/yuqori), toifa (oddiy/doimiy/korporativ). Kecha narxi: standart 450000, lyuks 900000; yuqori mavsumda jami × 120 // 100. Chegirma — simulyatordagi jadval, FIRST siyosati, 8-qoida yoqilgan. Chiqaring: «Chegirma: C%» va «Jami: X so‘m» (jami × (100 − C) // 100)." data-stdin="standart\n3\npast\noddiy">
+  <script type="text/plain" class="kod">
+xona = input().strip()
+k = int(input())
+mavsum = input().strip()
+toifa = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"T2 bo‘shliq"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+xona = input().strip()
+k = int(input())
+mavsum = input().strip()
+toifa = input().strip()
+narx = {"standart": 450000, "lyuks": 900000}[xona]
+if toifa == "korporativ":
+    ch = 15
+elif toifa == "doimiy" and k >= 7:
+    ch = 12
+elif toifa == "doimiy" and mavsum == "past":
+    ch = 10
+elif k >= 7 and mavsum == "past":
+    ch = 8
+elif toifa == "doimiy":
+    ch = 5
+elif k >= 3 and mavsum == "past":
+    ch = 3
+else:
+    ch = 0
+jami = narx * k
+if mavsum == "yuqori":
+    jami = jami * 120 // 100
+jami = jami * (100 - ch) // 100
+print(f"Chegirma: {ch}%")
+print(f"Jami: {jami} so‘m")
+  </script></div>
+
+  <div class="w-py" data-title="3. Bron arizasini validatsiya qilish" data-desc="Kiritiladi: kirish kuni, chiqish kuni (yil kuni, butun), xona turi, kattalar, bolalar. Sig‘im: standart 2, lyuks 3, oilaviy 4. Xatolarni shu tartibda chiqaring: chiqish ≤ kirish → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak», aks holda kechalar > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»; kattalar < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»; noma’lum xona → «Xato: noma’lum xona turi», aks holda sig‘imdan oshsa → «Xato: xona sig‘imi N kishi». Xato yo‘q bo‘lsa — «Ariza to‘g‘ri: K kecha»." data-stdin="100\n103\nstandart\n2\n0">
+  <script type="text/plain" class="kod">
+kirish = int(input())
+chiqish = int(input())
+xona = input().strip()
+kattalar = int(input())
+bolalar = int(input())
+SIGIM = {"standart": 2, "lyuks": 3, "oilaviy": 4}
+xatolar = []
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"ikki xato birdan"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"chegara: aynan 30 kecha, aynan 3 kishi"}]</script>
+  <script type="text/plain" class="yechim">
+kirish = int(input())
+chiqish = int(input())
+xona = input().strip()
+kattalar = int(input())
+bolalar = int(input())
+SIGIM = {"standart": 2, "lyuks": 3, "oilaviy": 4}
+xatolar = []
+if chiqish <= kirish:
+    xatolar.append("Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak")
+elif chiqish - kirish > 30:
+    xatolar.append("Xato: 30 kechadan ko‘p bron qilinmaydi")
+if kattalar < 1:
+    xatolar.append("Xato: kamida 1 katta yoshli mehmon kerak")
+if xona not in SIGIM:
+    xatolar.append("Xato: noma’lum xona turi")
+elif kattalar + bolalar > SIGIM[xona]:
+    xatolar.append(f"Xato: xona sig‘imi {SIGIM[xona]} kishi")
+if xatolar:
+    print("\n".join(xatolar))
+else:
+    print(f"Ariza to‘g‘ri: {chiqish - kirish} kecha")
+  </script></div>
+
+  <div class="w-py" data-title="4. Kredit skoringi" data-desc="Kiritiladi: yosh, oylik daromad, mavjud oylik to‘lovlar, so‘ralgan oylik to‘lov, tarix (yaxshi/yoq/yomon). 4-namunadagi qoidalar. Qarz yuki = (mavjud + so‘ralgan) × 100 // daromad. Natija: «Rad: yosh talabga mos emas», «Rad: qarz yuki X%», «Tasdiqlandi (ball B)», «Qo‘mitaga (ball B)» yoki «Rad (ball B)»." data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
+  <script type="text/plain" class="kod">
+yosh = int(input())
+daromad = int(input())
+mavjud = int(input())
+soralgan = int(input())
+tarix = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 yosh"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"chegara 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
+  <script type="text/plain" class="yechim">
+yosh = int(input())
+daromad = int(input())
+mavjud = int(input())
+soralgan = int(input())
+tarix = input().strip()
+if yosh < 18 or yosh > 70:
+    print("Rad: yosh talabga mos emas")
+else:
+    yuk = (mavjud + soralgan) * 100 // daromad
+    if yuk > 50:
+        print(f"Rad: qarz yuki {yuk}%")
+    else:
+        ball = 500
+        if tarix == "yaxshi":
+            ball += 150
+        elif tarix == "yomon":
+            ball -= 200
+        if 25 <= yosh <= 55:
+            ball += 50
+        if yuk < 30:
+            ball += 100
+        elif yuk <= 40:
+            ball += 50
+        if ball >= 700:
+            print(f"Tasdiqlandi (ball {ball})")
+        elif ball >= 550:
+            print(f"Qo‘mitaga (ball {ball})")
+        else:
+            print(f"Rad (ball {ball})")
+  </script></div>
+
+  <div class="w-py" data-title="5. Bo‘sh xonalarni qidirish" data-desc="1-qatorda xonalar raqamlari. 2-qatorda n, keyin n qatorda bron: «xona kirish chiqish». Oxirgi qatorda so‘rov: «kirish chiqish». Oraliqlar yarim ochiq [kirish; chiqish). Bo‘sh xonalarni kiritilish tartibida «Bo‘sh: 102, 201» ko‘rinishida chiqaring; yo‘q bo‘lsa — «Bo‘sh xona yo‘q»." data-stdin="101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12">
+  <script type="text/plain" class="kod">
+xonalar = input().split()
+n = int(input())
+bronlar = [input().split() for _ in range(n)]
+kirish, chiqish = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"chegaralar tegib turadi"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"chiqish kuni kirish"}]</script>
+  <script type="text/plain" class="yechim">
+xonalar = input().split()
+n = int(input())
+bronlar = [input().split() for _ in range(n)]
+kirish, chiqish = map(int, input().split())
+bosh = []
+for x in xonalar:
+    band = False
+    for xona, a, b in bronlar:
+        if xona == x and kirish < int(b) and int(a) < chiqish:
+            band = True
+            break
+    if not band:
+        bosh.append(x)
+print("Bo‘sh: " + ", ".join(bosh) if bosh else "Bo‘sh xona yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Annuitet to‘lov jadvali" data-desc="Kiritiladi: kredit summasi (butun), yillik foiz (kasr bo‘lishi mumkin), oylar soni. r = foiz / 12 / 100; oylik = summa · r / (1 − (1 + r)^(−n)), foiz 0 bo‘lsa summa / n. round() bilan butun songa yaxlitlang. Chiqaring: «Oylik to‘lov: X so‘m», «Jami to‘lov: Y so‘m» (X · n), «Ortiqcha to‘lov: Z so‘m»." data-stdin="50000000\n24\n12">
+  <script type="text/plain" class="kod">
+summa = int(input())
+foiz = float(input())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"foizsiz muddatli to‘lov"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+summa = int(input())
+foiz = float(input())
+n = int(input())
+r = foiz / 12 / 100
+if r == 0:
+    tolov = summa / n
+else:
+    tolov = summa * r / (1 - (1 + r) ** -n)
+tolov = round(tolov)
+print(f"Oylik to‘lov: {tolov} so‘m")
+print(f"Jami to‘lov: {tolov * n} so‘m")
+print(f"Ortiqcha to‘lov: {tolov * n - summa} so‘m")
+  </script></div>
+
+  <div class="w-quiz" data-title="7. Test holatlarini loyihalash"><script type="application/json">
+  [{"q":"«Ball ≥ 700 — tasdiq, 550–699 — qo‘mita» qoidasi uchun eng foydali test qiymatlari?","o":["549, 550, 699, 700","100, 500, 900","600, 650","0 va 1000"],"a":0,"e":"Har bir chegaraning ikki tomoni."},
+   {"q":"Kechalar soni uchun ekvivalent sinflar (1–30 ruxsat): qaysi to‘plam yetarli?","o":["0, 1, 2, 3, 6, 7, 30, 31","1, 2, 3, 4, 5, …, 30","5 va 10","faqat 15"],"a":0,"e":"Har sinfdan vakil va har chegaraning ikki tomoni, shu jumladan ruxsat etilmagan 0 va 31."},
+   {"q":"Salbiy test (negative test) nima?","o":["Noto‘g‘ri kirish bilan tizim to‘g‘ri xato berishini tekshirish","Natijasi manfiy son chiqadigan test","Muvaffaqiyatsiz tugagan test","Faqat ishlab chiqaruvchi bajaradigan test"],"a":0,"e":"Masalan, chiqish = kirish bo‘lsa, validatsiya xatosi chiqishi kerak."},
+   {"q":"Overbooking’ni sinash uchun qanday test kerak?","o":["Bitta xonaga bir vaqtda ikki so‘rov yuborish","Bitta so‘rovni ikki marta o‘qish","Narxni ikki baravar qilish","Xona turini o‘zgartirish"],"a":0,"e":"Parallel (bir vaqtdagi) so‘rovlar testi; tekshiruv va yozish bitta tranzaksiyada bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Qaror jadvalini to‘liqlikka tekshirmaslik</td><td>Ba’zi mijozlar uchun algoritm javob bermaydi yoki tasodifiy natija</td><td>Ekvivalent sinflar bo‘yicha barcha kombinatsiyalarni sanab tekshirish</td></tr>
+    <tr><td>FIRST jadvalida umumiy qoida yuqorida</td><td>Xususiy (foydaliroq) qoidalar hech qachon ishlamaydi</td><td>Xususiydan umumiyga tartiblash</td></tr>
+    <tr><td>Sanalar kesishuvida <code>&lt;=</code></td><td>Chiqish kuni xona «band» bo‘lib, sotilmaydi</td><td>Yarim ochiq oraliq: <code>a &lt; d and c &lt; b</code></td></tr>
+    <tr><td>Pulni float bilan hisoblash</td><td>0,1 so‘mlik farqlar, solishtirishda xato</td><td>Butun sonlar (//) yoki Decimal</td></tr>
+    <tr><td>Bo‘shlikni tekshirish va bron yozish alohida</td><td>Ikki so‘rov bir vaqtda o‘tib, bitta xona ikki marta sotiladi</td><td>Tekshiruv + yozish bitta tranzaksiyada (yoki noyoblik cheklovi bilan)</td></tr>
+    <tr><td>Faqat «baxtli yo‘l» testlari</td><td>Noto‘g‘ri kirishda dastur yiqiladi</td><td>Salbiy va chegaraviy testlar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: kesishuv tekshiruvi" data-desc="Funksiya ikki bron [a; b) va [c; d) kesishsa «Band», aks holda «Bo‘sh» chiqarishi kerak. Kiritiladi: a b c d (bitta qatorda). Kodda 2 ta mantiqiy xato bor." data-stdin="10 14 14 16">
+  <script type="text/plain" class="kod">
+a, b, c, d = map(int, input().split())
+if c <= b or a <= d:
+    print("Band")
+else:
+    print("Bo‘sh")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"tegib turadi"},{"in":"10 14 12 13","out":"Band","nom":"ichida"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"oldin"},{"in":"10 14 8 11","out":"Band","nom":"chapdan kesishadi"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"keyin"}]</script>
+  <script type="text/plain" class="yechim">
+a, b, c, d = map(int, input().split())
+if c < b and a < d:
+    print("Band")
+else:
+    print("Bo‘sh")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: overbooking’siz bron tizimi</h3>
+    <p>1-qatorda xonalar. 2-qatorda n, keyin n ta buyruq:</p>
+    <ul>
+      <li><code>BRON id xona kirish chiqish</code> — xona yo‘q bo‘lsa <code>id: rad — xona yo‘q</code>; chiqish ≤ kirish bo‘lsa <code>id: rad — sana xato</code>; faol bron bilan kesishsa <code>id: rad — xona band (to‘qnashgan_id)</code>; aks holda <code>id: tasdiqlandi</code>.</li>
+      <li><code>BEKOR id</code> — faol bo‘lsa <code>id: bekor qilindi</code>, aks holda <code>id: topilmadi</code>.</li>
+    </ul>
+    <p>Oxirida <code>Faol bronlar: K</code> va <code>Bandlik: N kecha</code> (faol bronlar kechalari yig‘indisi). To‘qnashuvlar faol bronlar orasida yaratilish tartibida qidiriladi. <span class="xp">+70 XP</span></p>
+    <div class="w-py" data-title="Bron tizimi" data-stdin="101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2" data-rows="18">
+    <script type="text/plain" class="kod">
+xonalar = input().split()
+n = int(input())
+faol = {}      # id -> (xona, kirish, chiqish)
+for i in range(n):
+    q = input().split()
+    # BRON va BEKOR buyruqlarini qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"sana xatosi va tegib turgan bronlar"}]</script>
+    <script type="text/plain" class="yechim">
+xonalar = input().split()
+n = int(input())
+faol = {}
+for i in range(n):
+    q = input().split()
+    if q[0] == "BRON":
+        bid, xona, a, b = q[1], q[2], int(q[3]), int(q[4])
+        if xona not in xonalar:
+            print(f"{bid}: rad — xona yo‘q")
+            continue
+        if b <= a:
+            print(f"{bid}: rad — sana xato")
+            continue
+        tuqnash = None
+        for fid, (fx, fa, fb) in faol.items():
+            if fx == xona and a < fb and fa < b:
+                tuqnash = fid
+                break
+        if tuqnash:
+            print(f"{bid}: rad — xona band ({tuqnash})")
+        else:
+            faol[bid] = (xona, a, b)
+            print(f"{bid}: tasdiqlandi")
+    elif q[0] == "BEKOR":
+        bid = q[1]
+        if bid in faol:
+            del faol[bid]
+            print(f"{bid}: bekor qilindi")
+        else:
+            print(f"{bid}: topilmadi")
+print("Faol bronlar:", len(faol))
+print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaror jadvalida doimiy mijoz, 8 kecha, past mavsum uchun #2, #3 va #4 qoidalar mos keldi. UNIQUE siyosatida natija?","o":["Xato — jadval UNIQUE talabini buzadi","12%","10%","Uchalasining yig‘indisi"],"a":0,"e":"UNIQUE da faqat bitta qoida mos kelishi shart."},
+   {"q":"Jadval to‘liqligini tekshirish uchun nima qilinadi?","o":["Kirishlarning ekvivalent sinflari bo‘yicha barcha kombinatsiyalar uchun kamida bitta qoida borligi tekshiriladi","Qoidalar soni sanaladi","Eng katta chegirma topiladi","Jadval alifbo bo‘yicha saralanadi"],"a":0,"e":"Bo‘shliq — hech bir qoida mos kelmaydigan kombinatsiya."},
+   {"q":"Bron [3; 7) va so‘rov [7; 9) — xona bandmi?","o":["Yo‘q","Ha","Faqat 7-kuni","Aniqlab bo‘lmaydi"],"a":0,"e":"7 &lt; 7 — False; yarim ochiq oraliqlar tegib turadi, lekin kesishmaydi."},
+   {"q":"Ikki marta bron qilishning (overbooking) asosiy texnik sababi?","o":["Bo‘shlikni tekshirish va bron yozish alohida, bir vaqtdagi so‘rovlar orasida bajariladi","Narx noto‘g‘ri hisoblanadi","Mehmon ismi takrorlanadi","SMS kechikadi"],"a":0,"e":"Tekshiruv va yozish atomar (bitta tranzaksiya) bo‘lishi kerak."},
+   {"q":"50 mln so‘m, yillik 24%, 12 oy annuitet: ortiqcha to‘lov taxminan qancha?","o":["≈ 6,7 mln so‘m","12 mln so‘m","24 mln so‘m","0"],"a":0,"e":"Oylik ≈ 4 727 980; × 12 ≈ 56,7 mln; ortiqcha ≈ 6,7 mln. Oddiy «24% × summa» noto‘g‘ri, chunki qarz qoldig‘i har oy kamayadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Masalani qo‘yish bosqichida qanday elementlar aniqlanadi?</summary><p>Kiruvchi ma’lumotlar, chiquvchi natijalar, cheklovlar, ma’lumotlar modeli, holatlar va xavfsizlik talablari.</p></details>
+    <details class="qa"><summary>Qaror jadvali nima? DMN’dagi FIRST va UNIQUE siyosatlarini farqlang.</summary><p>Shartlar kombinatsiyalari va natijalar jadvali. FIRST — tartib bo‘yicha birinchi mos qoida; UNIQUE — faqat bitta qoida mos kelishi shart, aks holda jadval xato.</p></details>
+    <details class="qa"><summary>Qaror jadvalidagi bo‘shliq va ziddiyat qanday topiladi?</summary><p>Ekvivalent sinflar bo‘yicha barcha kombinatsiyalar sanab chiqiladi: hech bir qoida mos kelmasa — bo‘shliq, bir nechtasi mos kelsa — ziddiyat (UNIQUE uchun).</p></details>
+    <details class="qa"><summary>Ekvivalent sinf va chegaraviy qiymat tushunchalarini misol bilan tushuntiring.</summary><p>Kechalar 3–6 — bitta sinf (bitta test yetadi); chegaralar 2/3 va 6/7 alohida sinaladi.</p></details>
+    <details class="qa"><summary>Ikki bron oralig‘i kesishishi sharti qanday yoziladi va nega yarim ochiq oraliq ishlatiladi?</summary><p><code>a &lt; d and c &lt; b</code> ([a;b) va [c;d)). Chiqish kuni xona bo‘shaydi va shu kuni yangi mehmon kirishi mumkin.</p></details>
+    <details class="qa"><summary>Qarz yuki (PTI) qanday hisoblanadi va skoringda nima uchun kerak?</summary><p>(Mavjud + yangi oylik to‘lovlar) / oylik daromad × 100%. Yuqori qarz yuki to‘lov qobiliyatsizligi xavfini bildiradi.</p></details>
+    <details class="qa"><summary>Annuitet to‘lov formulasini yozing.</summary><p>P · r / (1 − (1 + r)<sup>−n</sup>), bunda r — oylik stavka (yillik foiz / 12 / 100), n — oylar soni.</p></details>
+    <details class="qa"><summary>Overbooking’ning oldini olish uchun algoritm va ma’lumotlar bazasi darajasida nima qilinadi?</summary><p>Bo‘shlikni tekshirish va bron yozish bitta tranzaksiyada bajariladi; parallel so‘rovlar testi o‘tkaziladi; har bir amal jurnalga yoziladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mehmonxona xizmatlarini bron qilish va mijozlarga xizmat ko‘rsatish biznes jarayonini avtomatlashtirish loyihalash»</b> (12 soat). Variantingizdagi qo‘shimcha talab bilan bron jarayoni algoritmini to‘liq ishlab chiqing: masalani qo‘yish jadvali, qaror jadvali (to‘liqlik tahlili bilan), psevdokod, test holatlari (kamida 10 ta) va Python’dagi ishlaydigan kod.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Erta kirish (early check-in) va kech chiqish (late check-out) uchun qo‘shimcha to‘lov qoidalari.",
+   "Bepul bekor qilish muddati: kirishdan 48 soat oldin — bepul, keyin — 1 kecha narxi jarima.",
+   "Bolalar uchun narx: 6 yoshgacha bepul, 6–12 — 50%, qo‘shimcha karavot narxi.",
+   "Guruh broni: 5 va undan ko‘p xona — maxsus chegirma va yagona hisob.",
+   "Nonushta, yarim pansion va to‘liq pansion tariflari.",
+   "Sodiqlik dasturi: har kecha uchun ball, ballar bilan to‘lash qoidalari.",
+   "Mavsumiy narxlar: 4 mavsum, bayram kunlari uchun alohida koeffitsiyent.",
+   "Korporativ shartnoma: kompaniya limiti, oy oxirida yagona hisob-faktura.",
+   "Xona yangilash (upgrade): bo‘sh lyuks bo‘lsa doimiy mijozga bepul yangilash.",
+   "Uzoq muddatli turish: 14+ kechada haftalik tozalash va maxsus narx.",
+   "Transfer xizmati: aeroport/vokzal transferini bron bilan birga buyurtma qilish.",
+   "Konferens-zal va xonalarni birgalikda bron qilish (tadbir paketi)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Masalani qo‘yish jadvali va ma’lumotlar modeli to‘liq</td><td>1</td></tr>
+    <tr><td>Qaror jadvali to‘liq, ziddiyatlar tahlil qilingan, siyosat asoslangan</td><td>1</td></tr>
+    <tr><td>Psevdokod/blok-sxema kod bilan mos; tranzaksiya va jurnal hisobga olingan</td><td>1</td></tr>
+    <tr><td>Kamida 10 ta test holati (sinflar, chegaralar, salbiy), barchasi o‘tadi</td><td>1</td></tr>
+    <tr><td>Xavfsizlik talablari (shaxsiy ma’lumotlar, narxni o‘zgartirish huquqi, audit)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Masalani qo‘yish</b>Kirish, chiqish, cheklov, model, holatlar va xavfsizlik — koddan oldin.</div>
+    <div><b>Qaror jadvali</b>Reglament → DMN uslubidagi jadval; FIRST yoki UNIQUE siyosati.</div>
+    <div><b>To‘liqlik</b>Ekvivalent sinflar bo‘yicha kombinatsiyalarni sanab, bo‘shliq va ziddiyatlarni toping.</div>
+    <div><b>Testlar</b>Har sinfdan vakil, har chegaraning ikki tomoni, salbiy holatlar.</div>
+    <div><b>Kesishuv</b>[a;b) va [c;d): <code>a &lt; d and c &lt; b</code>.</div>
+    <div><b>Pul</b>Butun sonlar bilan hisoblang; annuitet formulasini biling.</div>
+    <div><b>Atomarlik</b>Tekshiruv va yozish — bitta tranzaksiya; overbooking shunday yo‘qoladi.</div>
+  </div>
+</section>

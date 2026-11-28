@@ -1,0 +1,691 @@
+<!--meta
+{
+  "lead": "Kredit arizasi, Payme’dagi o‘tkazma, HEMIS’dagi baho — har biri biznes jarayoni, va har birida «kim nima qila oladi?» degan savol bor. Bu ma’ruzada jarayonni xavfsizlik ko‘zi bilan o‘qishni o‘rganasiz: <b>CIA triadasi</b>, autentifikatsiya omillari va <b>MFA</b>, <b>OAuth 2.0 / OpenID Connect</b> va <b>JWT</b>, <b>RBAC/ABAC</b>, eng kam imtiyoz va <b>4 ko‘z tamoyili</b>, tuzli xeshlash va o‘zgarmas audit jurnali. Hammasi — simulyatorlarda sinab ko‘riladi.",
+  "goals": [
+    "biznes jarayonining har bir bosqichi uchun maxfiylik, yaxlitlik va mavjudlik tahdidlarini aniqlay olasiz",
+    "autentifikatsiya va avtorizatsiyani farqlab, autentifikatsiya omillari va MFA sxemalarini tanlay olasiz",
+    "OAuth 2.0 Authorization Code oqimi, OpenID Connect va JWT tuzilishini tushuntira olasiz",
+    "RBAC va ABAC modellarini qo‘llab, eng kam imtiyoz va vazifalarni ajratish (SoD) talablarini loyihalay olasiz",
+    "parollarni tuz bilan xeshlash, audit jurnali va boshqa himoya nazoratlarini jarayon modeliga joylashtira olasiz",
+    "jarayondagi xavfsizlik nazoratlarini BPMN diagrammasida ko‘rsata olasiz"
+  ],
+  "z": "Kim? Nima? Qachon? Isbot?",
+  "pyto": "Xavfsizlikni jarayon chizilib bo‘lgach «yopishtirib» bo‘lmaydi. Har bir vazifa ustida to‘rtta savol bering: <b>kim bajaradi, qanday ma’lumotga tegadi, nima noto‘g‘ri ketishi mumkin, buni qanday isbotlaymiz</b>. Shu to‘rt savol — butun dars."
+}
+-->
+<div class="hook"><b class="q">Nega bankdagi bitta xodim o‘zi yozgan kredit arizasini o‘zi tasdiqlay olmaydi?</b><p>Chunki bu — firibgarlikka ochiq eshik. Ichki firibgarlik ko‘pincha «texnik buzish» emas, balki <b>jarayon dizaynidagi bo‘shliq</b>: bir odamga haddan ortiq huquq berilgan, tasdiq bosqichi yo‘q, kim nima qilgani yozilmaydi. Hujumchiga murakkab ekspluatatsiya kerak emas — jarayonning o‘zi unga yo‘l ochib beradi. Bugun jarayonni xakker ko‘zi bilan ko‘rib, keyin uni himoyachi sifatida qayta chizamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atama ma’nosini o‘zingiz eslang, so‘ng kartani bosib tekshiring. Bu atamalar keyingi ikki laboratoriya ishida ham kerak bo‘ladi.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"CIA triadasi","d":"Axborot xavfsizligining uch asosiy xususiyati: <b>maxfiylik</b> (confidentiality), <b>yaxlitlik</b> (integrity), <b>mavjudlik</b> (availability)."},
+   {"t":"Identifikatsiya","d":"Foydalanuvchining «men kimman» deb da’vo qilishi: login, telefon raqami, JShShIR."},
+   {"t":"Autentifikatsiya (authentication)","d":"Da’voni isbotlash: parol, SMS-kod, barmoq izi. Savol: «Siz haqiqatan o‘zingizmisiz?»"},
+   {"t":"Avtorizatsiya (authorization)","d":"Isbotlangan foydalanuvchiga nima ruxsat etilganini aniqlash. Savol: «Sizga buni qilish mumkinmi?»"},
+   {"t":"MFA (ko‘p faktorli autentifikatsiya)","d":"Kamida ikki <b>turli</b> toifadagi omil: bilim (parol), egalik (telefon, kalit), biometriya (yuz, barmoq izi)."},
+   {"t":"OAuth 2.0","d":"Avtorizatsiyani topshirish (delegated authorization) freymvorki: ilova foydalanuvchi parolini bilmasdan, cheklangan ruxsatli <b>access token</b> oladi."},
+   {"t":"JWT (JSON Web Token)","d":"Uch qismli token: <code>header.payload.signature</code>, base64url bilan kodlangan va imzolangan. Shifrlanmagan — mazmunini har kim o‘qiy oladi!"},
+   {"t":"RBAC","d":"Role-Based Access Control — huquqlar foydalanuvchiga emas, <b>rolga</b> beriladi, foydalanuvchi esa rolga biriktiriladi."},
+   {"t":"SoD (vazifalarni ajratish)","d":"Segregation of Duties: muhim operatsiyani bitta odam boshidan oxirigacha bajara olmaydi. Mashhur ko‘rinishi — «4 ko‘z» (maker-checker)."},
+   {"t":"Audit izi (audit trail)","d":"Kim, nima, qachon, qayerdan va qanday natija bilan qilganini qayd etuvchi, o‘zgartirib bo‘lmaydigan jurnal."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik ahamiyati" data-sub="13.1-mavzu">
+  <h2>Biznes jarayonlarida axborot xavfsizligining ahamiyati</h2>
+  <p class="lead-p">Oldingi darslarda jarayonni BPMN’da chizdik, BPMS’da ishga tushirdik, ma’lumotlar bazasi, web-ilova va REST API bilan bog‘ladik. Endi savol: shu zanjirning <b>qaysi bo‘g‘ini uziladi</b>? Har bir vazifa, har bir oqim va har bir API chaqiruv — potensial hujum nuqtasi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Biznes jarayoni xavfsizligi</strong> — jarayon davomida yaratiladigan, o‘zgartiriladigan va uzatiladigan ma’lumotlarning <b>maxfiyligi, yaxlitligi va mavjudligini</b>, shuningdek har bir harakatning <b>kim tomonidan</b> bajarilganini isbotlash imkoniyatini (hisobdorlik, rad etib bo‘lmaslik) ta’minlovchi tashkiliy va texnik choralar majmui.</p></div>
+
+  <h3>CIA triadasi va jarayon</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">C</div><h4>Maxfiylik</h4><p>Ma’lumotni faqat ruxsati borlar ko‘radi. <b>Buzilishi:</b> call-center operatori mijozning karta ma’lumotlarini nusxalab oladi.</p></div>
+    <div class="feature"><div class="ic">I</div><h4>Yaxlitlik</h4><p>Ma’lumot ruxsatsiz o‘zgarmaydi. <b>Buzilishi:</b> to‘lov topshirig‘ida qabul qiluvchi hisob raqami yo‘lda almashtiriladi.</p></div>
+    <div class="feature"><div class="ic">A</div><h4>Mavjudlik</h4><p>Tizim kerak paytda ishlaydi. <b>Buzilishi:</b> «qora juma» kuni do‘kon serveri DDoS ostida — buyurtma jarayoni to‘xtaydi.</p></div>
+  </div>
+  <p>Triadaga ko‘pincha yana ikki xususiyat qo‘shiladi: <b>autentiklik</b> (ma’lumot haqiqatan da’vo qilingan manbadan kelgan) va <b>rad etib bo‘lmaslik</b> (non-repudiation — xodim «men bu to‘lovni tasdiqlamaganman» deya olmaydi, chunki elektron imzo va audit izi bor). Biznes jarayonlari uchun aynan oxirgisi juda muhim: nizoli holatda kim qaror qabul qilganini isbotlash kerak.</p>
+
+  <h3>Jarayonga xos tahdidlar</h3>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Biznes jarayonlaridagi tipik tahdidlar</div>
+  <table><thead><tr><th>Tahdid</th><th>Jarayondagi ko‘rinishi</th><th>Buziladigan xususiyat</th></tr></thead><tbody>
+    <tr><td>Ichki firibgarlik</td><td>Xodim o‘zi yaratgan to‘lovni o‘zi tasdiqlaydi</td><td>Yaxlitlik, hisobdorlik</td></tr>
+    <tr><td>Imtiyozlarning ortib ketishi (privilege creep)</td><td>Bo‘limdan bo‘limga o‘tgan xodimda eski huquqlar qolib ketadi</td><td>Maxfiylik</td></tr>
+    <tr><td>Biznes-pochtani buzish (BEC)</td><td>«Direktor» nomidan xat: «shu rekvizitga zudlik bilan o‘tkazing»</td><td>Yaxlitlik, autentiklik</td></tr>
+    <tr><td>Hisob ma’lumotlarini o‘g‘irlash</td><td>Fishing sahifa orqali login/parol olinadi va jarayonga kiriladi</td><td>Maxfiylik</td></tr>
+    <tr><td>Jarayonni chetlab o‘tish</td><td>API’ga to‘g‘ridan-to‘g‘ri so‘rov yuborib, tasdiq bosqichi «sakrab o‘tiladi»</td><td>Yaxlitlik</td></tr>
+    <tr><td>Xizmatni rad etish (DoS)</td><td>Bron tizimiga ko‘plab soxta so‘rovlar — haqiqiy mijozlar xona bron qila olmaydi</td><td>Mavjudlik</td></tr>
+    <tr><td>Jurnalni tozalash</td><td>Administrator o‘z harakatlari izini o‘chirib yuboradi</td><td>Hisobdorlik</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Qonunchilik</span><p>O‘zbekistonda shaxsga doir ma’lumotlar bilan ishlash «Shaxsga doir ma’lumotlar to‘g‘risida»gi Qonun (2019) bilan tartibga solinadi. Unga ko‘ra ma’lumot egasi rozilik beradi, operator esa ma’lumotlarni himoya qilish choralarini ko‘rishi shart; 2021-yildan O‘zbekiston fuqarolarining shaxsga doir ma’lumotlarini mamlakat hududidagi texnik vositalarda saqlash talabi ham kuchga kirgan. Xalqaro miqyosda tashkilotlar <b>ISO/IEC 27001</b> standarti asosida axborot xavfsizligini boshqarish tizimini quradi. Jarayon loyihachisi uchun xulosa: «qaysi shaxsiy ma’lumot qaysi vazifada ishlatiladi» degan savolga diagrammaning o‘zi javob berishi kerak.</p></div>
+
+  <h3>Xavfsizlik — dizayn bosqichida (security by design)</h3>
+  <p>Jarayon modelini xavfsizlik nuqtai nazaridan tahlil qilishning oddiy usuli: har bir vazifa uchun <b>«aktiv – tahdid – nazorat»</b> uchligini yozish. Aktiv — himoyalanadigan narsa (mijoz pasporti, summa, qaror). Tahdid — nima noto‘g‘ri ketishi mumkin. Nazorat (control) — tahdid ehtimoli yoki zararini kamaytiruvchi chora. Nazoratlar uch turga bo‘linadi: <b>oldini oluvchi</b> (preventive: MFA, RBAC), <b>aniqlovchi</b> (detective: audit jurnali, monitoring) va <b>tiklovchi</b> (corrective: zaxira nusxa, hodisaga javob rejasi).</p>
+
+  <h3>Simulyator: kredit arizasi jarayonining xavf xaritasi</h3>
+  <p>Quyida bank kredit arizasi jarayoni. Har bir vazifani bosing: uning tahdidlari va mumkin bo‘lgan nazoratlar chiqadi. Nazoratlar «byudjet ball»iga ega — hammasini birdaniga yoqib bo‘lmaydi. Maqsad: <b>byudjetni oshirmasdan</b> barcha vazifalarni yashil holatga keltirish.</p>
+
+  <div class="card" id="m13-xavf">
+    <style>
+      #m13-xavf .m13-pool{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:14px 10px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface-2)}
+      #m13-xavf .m13-ev{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--ok)}
+      #m13-xavf .m13-ev.end{border:4px solid var(--bad)}
+      #m13-xavf .m13-ar{flex:0 0 18px;height:2px;background:var(--text-2);position:relative}
+      #m13-xavf .m13-ar:after{content:"";position:absolute;right:-2px;top:-4px;border-left:7px solid var(--text-2);border-top:5px solid transparent;border-bottom:5px solid transparent}
+      #m13-xavf .m13-t{flex:0 0 118px;min-height:70px;padding:8px;border-radius:10px;border:2px solid var(--line-2);background:var(--surface);font-size:.8rem;line-height:1.25;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:.2s}
+      #m13-xavf .m13-t small{font:600 .68rem var(--f-mono);color:var(--muted)}
+      #m13-xavf .m13-t.r{border-color:var(--bad);box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+      #m13-xavf .m13-t.y{border-color:var(--warn);box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+      #m13-xavf .m13-t.g{border-color:var(--ok);box-shadow:0 0 0 3px rgba(5,150,105,.15)}
+      #m13-xavf .m13-t.sel{transform:translateY(-3px);outline:2px dashed var(--accent);outline-offset:3px}
+      #m13-xavf .m13-panel{margin-top:14px;display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+      @media (max-width:700px){#m13-xavf .m13-panel{grid-template-columns:1fr}}
+      #m13-xavf .m13-box{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #m13-xavf label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.9rem;cursor:pointer}
+      #m13-xavf .m13-bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+      #m13-xavf .m13-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .3s}
+      #m13-xavf .m13-msg{margin-top:10px;font-weight:600}
+      #m13-xavf .m13-cost{font:600 .75rem var(--f-mono);color:var(--accent-2);margin-left:auto;white-space:nowrap}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Xavf xaritasi: «Kredit arizasi» jarayoni</h4>
+    <div class="m13-pool" aria-label="Jarayon"></div>
+    <div class="m13-panel">
+      <div class="m13-box m13-det">Vazifani tanlang…</div>
+      <div class="m13-box">
+        <b>Byudjet:</b> <span class="m13-bud"></span>
+        <div class="m13-bar"><i class="m13-bud-i"></i></div>
+        <b>Jarayonning umumiy qoldiq xavfi:</b> <span class="m13-risk"></span>
+        <div class="m13-bar"><i class="m13-risk-i"></i></div>
+        <div class="m13-msg"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm m13-reset" type="button">:ik-takror: Qaytadan</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-xavf'); if(!w) return;
+    var BUD=17;
+    var T=[
+      {n:'Onlayn ariza qabul qilish',l:'Mijoz · web',b:8,th:['Boshqa shaxs nomidan ariza (identity fraud) — A, I','Pasport ma’lumotlarining ochiq kanalda uzatilishi — C'],c:[['OneID orqali identifikatsiya',3,3],['Faqat HTTPS (TLS) orqali uzatish',1,2],['So‘rovlar chastotasini cheklash (rate limit)',1,1]]},
+      {n:'Kredit tarixini so‘rash',l:'Tizim · API',b:7,th:['API kaliti sizib chiqsa, istalgan shaxs tarixi so‘raladi — C','Ortiqcha ma’lumot yig‘ish — C'],c:[['API kaliti seyfda, muntazam almashtiriladi',2,3],['Faqat zarur maydonlarni so‘rash (data minimization)',1,2],['Har bir so‘rovni jurnalga yozish',1,1]]},
+      {n:'Inspektor xulosasi',l:'Kredit inspektori',b:7,th:['Inspektor boshqa filial mijozlarini ham ko‘radi — C','Xulosa izsiz o‘zgartiriladi — I'],c:[['RBAC + faqat biriktirilgan arizalar',2,3],['Xulosa versiyalari va audit yozuvi',1,2],['Ekrandan nusxa olishni cheklash',1,1]]},
+      {n:'Kredit qo‘mitasi tasdig‘i',l:'Risk menejeri',b:9,th:['Ariza muallifi o‘zi tasdiqlaydi — I, hisobdorlik','Limitdan katta summa bitta imzo bilan o‘tadi — I'],c:[['4 ko‘z tamoyili (SoD)',2,4],['Summaga qarab tasdiqlash darajalari',2,2],['Tasdiq uchun MFA',1,2]]},
+      {n:'Mablag‘ni o‘tkazish',l:'Tizim · bank',b:9,th:['Hisob raqami yo‘lda almashtiriladi — I','«Men tasdiqlamaganman» degan nizo — rad etib bo‘lmaslik'],c:[['To‘lov topshirig‘iga elektron imzo / HMAC',2,4],['O‘zgarmas (hash-zanjirli) audit jurnali',2,2],['Anomaliya monitoringi',1,1]]}
+    ];
+    var on=T.map(function(t){return t.c.map(function(){return false;});}), cur=0;
+    var pool=w.querySelector('.m13-pool');
+    function res(i){var r=T[i].b;T[i].c.forEach(function(c,j){if(on[i][j]) r-=c[2];});return Math.max(1,r);}
+    function spent(){var s=0;on.forEach(function(a,i){a.forEach(function(v,j){if(v) s+=T[i].c[j][1];});});return s;}
+    function cls(r){return r>=7?'r':(r>=4?'y':'g');}
+    function draw(){
+      var h='<span class="m13-ev" title="Boshlanish"></span>';
+      T.forEach(function(t,i){h+='<span class="m13-ar"></span><div class="m13-t '+cls(res(i))+(i===cur?' sel':'')+'" data-i="'+i+'" tabindex="0"><span>'+t.n+'</span><small>'+t.l+' · xavf '+res(i)+'/10</small></div>';});
+      h+='<span class="m13-ar"></span><span class="m13-ev end" title="Yakun"></span>';
+      pool.innerHTML=h;
+      var t=T[cur], d='<b>'+t.n+'</b> <small style="color:var(--muted)">('+t.l+')</small><div style="margin:6px 0"><b>Tahdidlar:</b><ul style="margin:4px 0 6px 18px;padding:0">'+t.th.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div><b>Nazoratlar:</b>';
+      t.c.forEach(function(c,j){d+='<label><input type="checkbox" data-j="'+j+'"'+(on[cur][j]?' checked':'')+'><span>'+c[0]+'</span><span class="m13-cost">−'+c[2]+' xavf · '+c[1]+' ball</span></label>';});
+      w.querySelector('.m13-det').innerHTML=d;
+      var s=spent(), tot=0, mx=0; T.forEach(function(x,i){tot+=res(i);mx+=x.b;});
+      w.querySelector('.m13-bud').textContent=s+' / '+BUD+' ball';
+      w.querySelector('.m13-bud-i').style.width=Math.min(100,s/BUD*100)+'%';
+      w.querySelector('.m13-risk').textContent=tot+' (boshida '+mx+')';
+      w.querySelector('.m13-risk-i').style.width=(tot/mx*100)+'%';
+      var allg=T.every(function(x,i){return res(i)<=3;}), m=w.querySelector('.m13-msg');
+      if(s>BUD){m.style.color='var(--bad)';m.textContent='Byudjet oshib ketdi! Eng samarali nazoratlarni qoldiring.';}
+      else if(allg){m.style.color='var(--ok)';m.innerHTML=':ik-kubok: Barcha vazifalar yashil va byudjet ichida! Qaysi nazoratlarni tanlaganingizga e’tibor bering: ko‘pincha eng arzon emas, eng «aniq nishonga oluvchi» nazorat yutadi.';}
+      else {m.style.color='var(--text-2)';m.textContent='Qizil va sariq vazifalarni yashilga keltiring (xavf ≤ 3).';}
+      pool.querySelectorAll('.m13-t').forEach(function(el){el.addEventListener('click',function(){cur=+el.getAttribute('data-i');draw();});el.addEventListener('keydown',function(e){if(e.key==='Enter'){cur=+el.getAttribute('data-i');draw();}});});
+      w.querySelectorAll('.m13-det input').forEach(function(cb){cb.addEventListener('change',function(){on[cur][+cb.getAttribute('data-j')]=cb.checked;draw();});});
+    }
+    w.querySelector('.m13-reset').addEventListener('click',function(){on=T.map(function(t){return t.c.map(function(){return false;});});cur=0;draw();});
+    draw();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 13.1-mavzu"><script type="application/json">
+  [{"s":"To‘lov topshirig‘idagi hisob raqamining yo‘lda almashtirilishi — yaxlitlikning buzilishi.","a":true,"e":"Ma’lumot ruxsatsiz o‘zgardi — bu yaxlitlik (integrity) buzilishi."},
+   {"s":"Audit jurnali oldini oluvchi (preventive) nazorat hisoblanadi.","a":false,"e":"Jurnal hodisani to‘xtatmaydi, balki uni aniqlash va isbotlashga yordam beradi — bu aniqlovchi (detective) nazorat."},
+   {"s":"Xavfsizlik talablarini jarayon ishga tushgandan keyin qo‘shish eng arzon yo‘l.","a":false,"e":"Aksincha: talablar dizayn bosqichida hisobga olinsa, qayta ishlash xarajati ancha kam bo‘ladi (security by design)."},
+   {"s":"Rad etib bo‘lmaslik (non-repudiation) elektron imzo va audit izi bilan ta’minlanadi.","a":true,"e":"Ishtirokchi o‘z harakatini inkor qila olmasligi uchun harakat unga bog‘langan isbot bilan qayd etiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Autentifikatsiya va avtorizatsiya" data-sub="13.2-mavzu">
+  <h2>Autentifikatsiya va avtorizatsiya mexanizmlari</h2>
+  <p class="lead-p">my.gov.uz’ga kirasiz: OneID sizdan login va parol so‘raydi, keyin telefoningizga kod keladi — bu <b>autentifikatsiya</b>. Kirgach, siz faqat o‘zingizning arizalaringizni ko‘rasiz, boshqa fuqaroniki emas — bu <b>avtorizatsiya</b>. Ikkalasini adashtirish — eng ko‘p uchraydigan loyihaviy xatolardan biri.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kalit: Autentifikatsiya (AuthN)</h4><p>«Siz kimsiz?» — shaxsni isbotlash. Natijasi: tasdiqlangan identifikator (masalan, <code>sub = u1024</code>). Xatolik kodi HTTP’da odatda <b>401 Unauthorized</b> (nomi chalkash, aslida «autentifikatsiya qilinmagan»).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-qulf: Avtorizatsiya (AuthZ)</h4><p>«Sizga nima mumkin?» — huquqni tekshirish. Har bir so‘rovda, har bir resurs uchun qayta tekshiriladi. Rad etilsa HTTP <b>403 Forbidden</b>.</p></div>
+  </div>
+
+  <h3>Autentifikatsiya omillari</h3>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Omillar toifalari</div>
+  <table><thead><tr><th>Toifa</th><th>Misollar</th><th>Zaif tomoni</th></tr></thead><tbody>
+    <tr><td><b>Bilim</b> (something you know)</td><td>Parol, PIN-kod, maxfiy savol</td><td>Fishing, takroriy ishlatish, oddiy parollar</td></tr>
+    <tr><td><b>Egalik</b> (something you have)</td><td>Telefondagi SMS/push, TOTP ilovasi, USB-kalit (FIDO2), ERI kaliti</td><td>Yo‘qolishi; SMS — SIM-almashtirish (SIM swap) hujumi</td></tr>
+    <tr><td><b>Biometriya</b> (something you are)</td><td>Barmoq izi, yuz, ovoz</td><td>Almashtirib bo‘lmaydi: biometrik namuna sizsa — umrbod</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Parol + maxfiy savol — bu <b>MFA emas</b>: ikkalasi ham «bilim» toifasidan. MFA uchun omillar <b>turli toifadan</b> bo‘lishi shart. Parol + SMS-kod — ikki faktorli (2FA), lekin SMS eng zaif egalik omili hisoblanadi; imkon bo‘lsa TOTP ilovasi yoki FIDO2 kalit (passkey) afzal.</p></div>
+
+  <h3>Bir martalik parollar: TOTP qanday ishlaydi?</h3>
+  <p>Google Authenticator kabi ilovalardagi 6 xonali kod <b>TOTP</b> (Time-based One-Time Password, RFC 6238) algoritmi bilan hisoblanadi. Server va ilova ro‘yxatdan o‘tishda (QR-kod orqali) umumiy <b>maxfiy kalit</b>ni bo‘lishadi. Keyin har ikki tomon mustaqil ravishda: <code>T = (Unix vaqt) // 30</code> qadam raqamini oladi, <code>HMAC-SHA1(kalit, T)</code> ni hisoblaydi va undan 6 ta raqam «qirqib» oladi. Tarmoq orqali kalit qayta uzatilmaydi — shuning uchun kod 30 soniyada eskiradi va uni ushlab olish deyarli foydasiz.</p>
+
+  <h3>Simulyator: login + 2FA jarayoni</h3>
+  <p>Bu simulyatorda kirish jarayoni BPMN vazifalari ketma-ketligi sifatida ko‘rsatilgan. Avval to‘g‘ri kirib ko‘ring (test hisob: <code>aziz</code> / <code>Andijon#2026</code>), so‘ng «Hujumchi» ssenariylarini sinang va audit jurnaliga qarang.</p>
+
+  <div class="card" id="m13-login">
+    <style>
+      #m13-login .m13l-g{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}
+      @media (max-width:720px){#m13-login .m13l-g{grid-template-columns:1fr}}
+      #m13-login .m13l-steps{display:flex;flex-direction:column;gap:6px}
+      #m13-login .m13l-s{padding:8px 12px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);font-size:.86rem;display:flex;justify-content:space-between;gap:8px}
+      #m13-login .m13l-s.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+      #m13-login .m13l-s.ok{border-color:var(--ok)}
+      #m13-login .m13l-s.no{border-color:var(--bad);background:rgba(220,38,38,.08)}
+      #m13-login input[type=text],#m13-login input[type=password]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;margin:3px 0 8px}
+      #m13-login .m13l-tel{padding:10px 12px;border-radius:14px;background:#0B1020;color:#CFFFE3;font:600 1.1rem var(--f-mono);display:flex;justify-content:space-between;align-items:center}
+      #m13-login .m13l-tel small{font-size:.7rem;color:#7A84A8}
+      #m13-login .m13l-log{margin-top:10px;max-height:190px;overflow:auto;padding:8px 10px;border-radius:10px;background:#05080F;color:#CFFFE3;font:12px/1.5 var(--f-mono);white-space:pre-wrap}
+      #m13-login .m13l-opt{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-size:.88rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: Kirish jarayoni simulyatori</h4>
+    <div class="m13l-g">
+      <div>
+        <label>Login<input type="text" class="m13l-u" value="aziz" autocomplete="off"></label>
+        <label>Parol<input type="password" class="m13l-p" value="" autocomplete="off"></label>
+        <div class="m13l-otpw" style="display:none"><label>SMS / ilovadagi 6 xonali kod<input type="text" class="m13l-o" maxlength="6" autocomplete="off"></label></div>
+        <div class="row"><button class="btn sm primary m13l-go" type="button">:ik-ijro: Kirish</button><button class="btn sm m13l-a1" type="button">Hujumchi: parol terish (brute force)</button><button class="btn sm m13l-a2" type="button">Hujumchi: parol o‘g‘irlangan</button><button class="btn sm m13l-rs" type="button">:ik-takror:</button></div>
+        <div class="m13l-opt"><label><input type="checkbox" class="m13l-mfa" checked> 2FA yoqilgan</label><label><input type="checkbox" class="m13l-lock" checked> 5 xato urinishdan keyin bloklash</label></div>
+        <div class="m13l-tel"><span>:ik-telefon: Aziz telefoni</span><span class="m13l-code">— — —</span><small class="m13l-sec"></small></div>
+      </div>
+      <div>
+        <div class="m13l-steps">
+          <div class="m13l-s" data-k="0"><span>1. Login va parolni qabul qilish</span><b></b></div>
+          <div class="m13l-s" data-k="1"><span>2. Bloklanganligini tekshirish</span><b></b></div>
+          <div class="m13l-s" data-k="2"><span>3. Parol xeshini taqqoslash (tuz + SHA-256)</span><b></b></div>
+          <div class="m13l-s" data-k="3"><span>4. Ikkinchi omil: bir martalik kod</span><b></b></div>
+          <div class="m13l-s" data-k="4"><span>5. Sessiya / token berish</span><b></b></div>
+        </div>
+        <div class="m13l-log">audit.log</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-login'); if(!w) return;
+    var SALT='7f3a91c2', st={fail:0,locked:false,stage:0,code:null,exp:0,ip:'85.209.10.4'};
+    var stored=null;
+    function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
+    function sha(s){ if(window.crypto&&crypto.subtle){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(hex);} var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return Promise.resolve('fallback'+h.toString(16)); }
+    sha(SALT+'Andijon#2026').then(function(h){stored=h;});
+    var steps=w.querySelectorAll('.m13l-s'), logEl=w.querySelector('.m13l-log');
+    function mark(k,c,t){var s=steps[k];s.className='m13l-s '+c;s.querySelector('b').textContent=t||'';}
+    function clear(){steps.forEach(function(s,i){mark(i,'','');});}
+    function now(){var d=new Date();return d.toTimeString().slice(0,8);}
+    function log(ev,res){logEl.textContent+='\n'+now()+' user='+w.querySelector('.m13l-u').value+' ip='+st.ip+' event='+ev+' result='+res;logEl.scrollTop=1e6;}
+    function newCode(){st.code=String(Math.floor(100000+Math.random()*900000));st.exp=Date.now()+30000;w.querySelector('.m13l-code').textContent=st.code;}
+    setInterval(function(){var s=w.querySelector('.m13l-sec');if(st.code){var r=Math.max(0,Math.ceil((st.exp-Date.now())/1000));s.textContent=r+' s';if(r===0){w.querySelector('.m13l-code').textContent='eskirdi';}}else s.textContent='';},500);
+    function login(pw,otp){
+      clear(); mark(0,'ok','✓');
+      var lockOn=w.querySelector('.m13l-lock').checked, mfa=w.querySelector('.m13l-mfa').checked;
+      if(st.locked&&lockOn){mark(1,'no','bloklangan');log('login','DENIED_LOCKED');return;}
+      mark(1,'ok','✓');
+      return sha(SALT+pw).then(function(h){
+        if(h!==stored){st.fail++;mark(2,'no','xato ('+st.fail+')');log('password','FAIL#'+st.fail);
+          if(lockOn&&st.fail>=5){st.locked=true;log('account','LOCKED');mark(1,'no','endi bloklandi');}
+          return false;}
+        mark(2,'ok','✓');
+        if(!mfa){st.fail=0;mark(3,'','o‘chirilgan');mark(4,'ok','token berildi');log('session','ISSUED (1 omil)');return true;}
+        if(otp===undefined){mark(3,'on','kod kutilmoqda');newCode();w.querySelector('.m13l-otpw').style.display='';log('otp','SENT');st.stage=1;return null;}
+        if(otp===st.code&&Date.now()<st.exp){st.fail=0;st.stage=0;st.code=null;mark(3,'ok','✓');mark(4,'ok','token berildi');w.querySelector('.m13l-otpw').style.display='none';w.querySelector('.m13l-code').textContent='— — —';log('session','ISSUED (2 omil)');return true;}
+        st.fail++;mark(3,'no','kod xato');log('otp','FAIL#'+st.fail);if(lockOn&&st.fail>=5){st.locked=true;log('account','LOCKED');}return false;
+      });
+    }
+    w.querySelector('.m13l-go').addEventListener('click',function(){
+      var pw=w.querySelector('.m13l-p').value;
+      if(st.stage===1){login(pw,w.querySelector('.m13l-o').value.trim());} else login(pw);
+    });
+    w.querySelector('.m13l-a1').addEventListener('click',function(){
+      st.ip='203.0.113.77'; var lst=['123456','password','qwerty','aziz2006','Andijon2026','Toshkent#1','12345678'], i=0;
+      (function next(){ if(i>=lst.length||(st.locked&&w.querySelector('.m13l-lock').checked)){log('attack','STOP: '+(st.locked?'hisob bloklandi':'lug‘at tugadi'));return;}
+        w.querySelector('.m13l-p').value=lst[i++]; var r=login(w.querySelector('.m13l-p').value); if(r&&r.then) r.then(function(){setTimeout(next,350);}); else setTimeout(next,350); })();
+    });
+    w.querySelector('.m13l-a2').addEventListener('click',function(){
+      st.ip='198.51.100.23'; w.querySelector('.m13l-p').value='Andijon#2026';
+      var r=login('Andijon#2026'); if(r&&r.then) r.then(function(x){ if(x===null){ var g=String(Math.floor(100000+Math.random()*900000)); w.querySelector('.m13l-o').value=g; setTimeout(function(){login('Andijon#2026',g).then(function(){log('attack','Hujumchi kodni bilmaydi: '+g+' ≠ telefondagi kod');});},700);} else if(x===true){log('attack','2FA o‘chiq — hujumchi ichkarida!');} });
+    });
+    w.querySelector('.m13l-rs').addEventListener('click',function(){st={fail:0,locked:false,stage:0,code:null,exp:0,ip:'85.209.10.4'};clear();logEl.textContent='audit.log';w.querySelector('.m13l-otpw').style.display='none';w.querySelector('.m13l-code').textContent='— — —';w.querySelector('.m13l-p').value='';});
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzating</span><p>«Parol o‘g‘irlangan» ssenariysini 2FA yoqilgan va o‘chirilgan holatda solishtiring. So‘ng «brute force»ni bloklash yoqilgan va o‘chirilgan holatda ishga tushiring. Audit jurnalidagi har bir yozuvda <b>kim, qachon, qayerdan, qaysi hodisa, natija</b> bor — aynan shu maydonlar keyinchalik tergov uchun kerak bo‘ladi.</p></div>
+
+  <h3>OAuth 2.0: parolni bermasdan ruxsat berish</h3>
+  <p>Uzum Market ilovasi orqali «Google bilan kirish» yoki davlat xizmatlari portalida <b>OneID</b> orqali kirish — bu bitta g‘oyaga asoslanadi: ilova sizning parolingizni ko‘rmaydi. U <b>avtorizatsiya serveri</b>dan cheklangan muddatli va cheklangan huquqli <b>access token</b> oladi. OAuth 2.0 (RFC 6749) to‘rtta rolni ajratadi:</p>
+  <div class="table-wrap"><div class="cap">13.3-jadval. OAuth 2.0 rollari</div>
+  <table><thead><tr><th>Rol</th><th>Kim?</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Resurs egasi (resource owner)</td><td>Ma’lumot egasi — foydalanuvchi</td><td>Fuqaro Aziz</td></tr>
+    <tr><td>Mijoz (client)</td><td>Ruxsat so‘rayotgan ilova</td><td>Bankning kredit ilovasi</td></tr>
+    <tr><td>Avtorizatsiya serveri</td><td>Foydalanuvchini autentifikatsiya qilib, token beradi</td><td>Yagona identifikatsiya tizimi (masalan, OneID)</td></tr>
+    <tr><td>Resurs serveri</td><td>Token bilan himoyalangan API</td><td>Daromad haqidagi ma’lumotnoma API’si</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 330" role="img" aria-label="OAuth 2.0 Authorization Code oqimi">
+      <style>#m13-oa line{stroke:var(--line-2);stroke-width:1.5}#m13-oa .ar{stroke:var(--accent);stroke-width:2;marker-end:url(#m13-oa-m)}#m13-oa .ar2{stroke:var(--accent-2);stroke-width:2;marker-end:url(#m13-oa-m2)}</style>
+      <defs><marker id="m13-oa-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svg-accent"/></marker><marker id="m13-oa-m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
+      <g id="m13-oa" font-size="12">
+        <rect x="20" y="10" width="130" height="34" rx="8" class="svg-surface svg-stroke"/><text x="85" y="32" text-anchor="middle" class="svg-text">Foydalanuvchi</text>
+        <rect x="200" y="10" width="130" height="34" rx="8" class="svg-surface svg-stroke"/><text x="265" y="32" text-anchor="middle" class="svg-text">Ilova (client)</text>
+        <rect x="380" y="10" width="150" height="34" rx="8" class="svg-surface svg-stroke"/><text x="455" y="32" text-anchor="middle" class="svg-text">Avtorizatsiya serveri</text>
+        <rect x="575" y="10" width="130" height="34" rx="8" class="svg-surface svg-stroke"/><text x="640" y="32" text-anchor="middle" class="svg-text">Resurs (API)</text>
+        <line x1="85" y1="44" x2="85" y2="320"/><line x1="265" y1="44" x2="265" y2="320"/><line x1="455" y1="44" x2="455" y2="320"/><line x1="640" y1="44" x2="640" y2="320"/>
+        <line x1="85" y1="70" x2="263" y2="70" class="ar"/><text x="174" y="64" text-anchor="middle" class="svg-text">1. «Kirish» tugmasi</text>
+        <line x1="265" y1="100" x2="453" y2="100" class="ar"/><text x="360" y="94" text-anchor="middle" class="svg-text">2. Redirect: client_id, scope, state, code_challenge</text>
+        <line x1="455" y1="130" x2="87" y2="130" class="ar"/><text x="270" y="124" text-anchor="middle" class="svg-text">3. Login + parol + 2FA, rozilik</text>
+        <line x1="455" y1="165" x2="267" y2="165" class="ar"/><text x="360" y="159" text-anchor="middle" class="svg-text">4. Redirect: code (bir martalik), state</text>
+        <line x1="265" y1="200" x2="453" y2="200" class="ar2"/><text x="360" y="194" text-anchor="middle" class="svg-text">5. code + code_verifier (+ client secret)</text>
+        <line x1="455" y1="235" x2="267" y2="235" class="ar2"/><text x="360" y="229" text-anchor="middle" class="svg-text">6. access_token (+ id_token OIDC’da)</text>
+        <line x1="265" y1="270" x2="638" y2="270" class="ar2"/><text x="452" y="264" text-anchor="middle" class="svg-text">7. Authorization: Bearer access_token</text>
+        <line x1="640" y1="305" x2="267" y2="305" class="ar2"/><text x="452" y="299" text-anchor="middle" class="svg-text">8. Ma’lumot (agar scope ruxsat bersa)</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> OAuth 2.0 Authorization Code oqimi (PKCE bilan). Yashil-ko‘k strelkalar — brauzer orqali, to‘q sariqlari — serverlar orasida to‘g‘ridan-to‘g‘ri</figcaption>
+  </figure>
+  <p><b>Muhim tafsilotlar:</b> <code>state</code> parametri CSRF hujumidan himoya qiladi; <b>PKCE</b> (<code>code_challenge</code>/<code>code_verifier</code>) ushlab olingan <code>code</code>ni boshqa ilova almashtira olmasligini ta’minlaydi; <code>scope</code> — tokenning ruxsat doirasi (masalan, faqat <code>income.read</code>). Token qisqa muddatli bo‘ladi, uzoq sessiya uchun <b>refresh token</b> ishlatiladi.</p>
+  <p><b>OpenID Connect (OIDC)</b> — OAuth 2.0 ustiga qurilgan <b>autentifikatsiya</b> qatlami. OAuth o‘zi «bu ilova nimaga ruxsat oldi» degan savolga javob beradi, OIDC esa qo‘shimcha ravishda <b>id_token</b> (JWT ko‘rinishida) qaytarib, «foydalanuvchi kim» degan savolga javob beradi. Yagona kirish (SSO) tizimlari odatda aynan OIDC’ga tayanadi.</p>
+
+  <div class="w-order" data-title="OAuth 2.0 kod oqimini tartiblang" data-desc="Kredit ilovasi daromad ma’lumotnomasini olishi uchun qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Foydalanuvchi ilovada «Davlat ID orqali kirish»ni bosadi","Ilova brauzerni avtorizatsiya serveriga client_id, scope, state va code_challenge bilan yo‘naltiradi","Foydalanuvchi avtorizatsiya serverida autentifikatsiyadan o‘tadi va ruxsat beradi","Server brauzerni bir martalik code bilan ilovaga qaytaradi","Ilova serveri code va code_verifier’ni token endpoint’ga yuborib, access token oladi","Ilova API’ga Authorization: Bearer token bilan so‘rov yuboradi"]
+  </script></div>
+
+  <h3>JWT — tokenning ichiga qaraymiz</h3>
+  <p>JWT uchta qismdan iborat, nuqta bilan ajratilgan: <b>header</b> (algoritm, masalan <code>HS256</code> yoki <code>RS256</code>), <b>payload</b> (da’volar — claims: <code>iss</code> kim berdi, <code>sub</code> kimga, <code>aud</code> qaysi ilova uchun, <code>exp</code> qachon eskiradi, <code>iat</code> qachon berildi) va <b>signature</b> (imzo). Header va payload faqat <b>base64url</b> bilan kodlangan — shifrlanmagan! Imzo esa ularni kalit bilan bog‘laydi: bitta belgi o‘zgarsa, imzo mos kelmay qoladi.</p>
+
+  <div class="card" id="m13-jwt">
+    <style>
+      #m13-jwt textarea{width:100%;min-height:86px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:12.5px/1.45 var(--f-mono);word-break:break-all}
+      #m13-jwt .m13j-col{font:12.5px/1.5 var(--f-mono);word-break:break-all;padding:10px;border-radius:10px;background:var(--surface-2);margin:8px 0}
+      #m13-jwt .m13j-col .h{color:#E11D48}#m13-jwt .m13j-col .p{color:#7C3AED}#m13-jwt .m13j-col .s{color:#0891B2}
+      #m13-jwt .m13j-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m13-jwt .m13j-g{grid-template-columns:1fr}}
+      #m13-jwt pre{margin:0;padding:10px;border-radius:10px;background:#0B1020;color:#CFFFE3;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+      #m13-jwt .m13j-w{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+      #m13-jwt .m13j-w div{padding:7px 10px;border-radius:9px;font-size:.88rem}
+      #m13-jwt .bad{background:rgba(220,38,38,.1);border:1px solid var(--bad)}
+      #m13-jwt .ok{background:rgba(5,150,105,.1);border:1px solid var(--ok)}
+      #m13-jwt .wr{background:rgba(217,119,6,.1);border:1px solid var(--warn)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: JWT dekoder</h4>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" data-s="0">Namuna 1: oddiy token</button><button class="btn sm" type="button" data-s="1">Namuna 2: alg = none</button><button class="btn sm" type="button" data-s="2">Namuna 3: muddati o‘tgan</button></div>
+    <textarea class="m13j-in" spellcheck="false" aria-label="JWT"></textarea>
+    <div class="row" style="font-size:.88rem">Simulyatsiya vaqti: <b class="m13j-t"></b> <input type="range" class="m13j-r" min="0" max="30" value="5" aria-label="daqiqa"> <span>(28.11.2026, 08:00 UTC dan keyingi daqiqalar)</span></div>
+    <div class="m13j-col"></div>
+    <div class="m13j-g"><div><b>Header</b><pre class="m13j-h"></pre></div><div><b>Payload</b><pre class="m13j-p"></pre></div></div>
+    <div class="m13j-w"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-jwt'); if(!w) return;
+    var S=['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguYmFuay5leGFtcGxlIiwic3ViIjoidTEwMjQiLCJhdWQiOiJrcmVkaXQtYXBwIiwibmFtZSI6IkF6aXogS2FyaW1vdiIsInJvbGUiOiJrcmVkaXRfaW5zcGVrdG9yaSIsImlhdCI6MTc5NTg1MjgwMCwiZXhwIjoxNzk1ODUzNzAwfQ.bRnt_TJaxc-sgwec6d-YjJejStoQ4SEmn7Lv4R7y9gs',
+      'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2F1dGguYmFuay5leGFtcGxlIiwic3ViIjoidTEwMjQiLCJhdWQiOiJrcmVkaXQtYXBwIiwibmFtZSI6IkF6aXogS2FyaW1vdiIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5NTg1MjgwMCwiZXhwIjoxNzk1ODUzNzAwfQ.',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguYmFuay5leGFtcGxlIiwic3ViIjoidTEwMjQiLCJhdWQiOiJrcmVkaXQtYXBwIiwibmFtZSI6IkF6aXogS2FyaW1vdiIsInJvbGUiOiJrcmVkaXRfaW5zcGVrdG9yaSIsImlhdCI6MTc5NTc2NjQwMCwiZXhwIjoxNzk1NzY3MzAwLCJwYXNzcG9ydCI6IkFCMTIzNDU2NyJ9.i-KJ-gc5BHVtXJa4WZmzliX8YohkSSCr_kzjckg4s_0'];
+    var T0=1795852800, ta=w.querySelector('.m13j-in'), rg=w.querySelector('.m13j-r');
+    function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
+    function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function fmt(t){var d=new Date(t*1000);return d.toISOString().replace('T',' ').slice(0,16)+' UTC';}
+    function run(){
+      var now=T0+(+rg.value)*60; w.querySelector('.m13j-t').textContent=fmt(now);
+      var tok=ta.value.trim(), p=tok.split('.'), out=w.querySelector('.m13j-w'), msgs=[];
+      w.querySelector('.m13j-col').innerHTML='<span class="h">'+esc(p[0]||'')+'</span>.<span class="p">'+esc(p[1]||'')+'</span>.<span class="s">'+esc(p[2]||'')+'</span>';
+      var H,P;
+      try{H=JSON.parse(b64u(p[0]));P=JSON.parse(b64u(p[1]));}catch(e){w.querySelector('.m13j-h').textContent='—';w.querySelector('.m13j-p').textContent='—';out.innerHTML='<div class="bad">Token to‘g‘ri JWT formatida emas (3 qism, base64url JSON).</div>';return;}
+      w.querySelector('.m13j-h').textContent=JSON.stringify(H,null,2);
+      var Pd={};for(var k in P){Pd[k]=P[k];} if(P.iat)Pd.iat=P.iat+'  // '+fmt(P.iat); if(P.exp)Pd.exp=P.exp+'  // '+fmt(P.exp);
+      w.querySelector('.m13j-p').textContent=JSON.stringify(Pd,null,2);
+      if(String(H.alg).toLowerCase()==='none'||!p[2]) msgs.push(['bad','alg = «none» yoki imzo yo‘q! Server bunday tokenni HECH QACHON qabul qilmasligi kerak — aks holda har kim payload’ga «role: admin» yozib oladi. Ruxsat etilgan algoritmlar ro‘yxati serverda qat’iy belgilanadi.']);
+      else msgs.push(['wr','Imzo ('+esc(H.alg)+') bor, lekin brauzer uni tekshira olmaydi: buning uchun server kaliti kerak. Dekodlash ≠ tekshirish!']);
+      if(!P.exp) msgs.push(['bad','exp yo‘q — token abadiy amal qiladi.']);
+      else if(now>=P.exp) msgs.push(['bad','Muddati o‘tgan: exp = '+fmt(P.exp)+', hozir '+fmt(now)+'. Server 401 qaytaradi.']);
+      else msgs.push(['ok','Muddati amal qiladi: yana '+Math.round((P.exp-now)/60)+' daqiqa.']);
+      if(P.aud&&P.aud!=='kredit-app') msgs.push(['bad','aud boshqa ilova uchun!']); else if(P.aud) msgs.push(['ok','aud = kredit-app — token aynan shu ilova uchun berilgan.']);
+      ['passport','password','parol','pinfl','card'].forEach(function(k){if(P[k]!==undefined) msgs.push(['bad','Payload’da maxfiy ma’lumot bor («'+k+'»)! JWT shifrlanmagan — bu ma’lumotni tokenni ko‘rgan har kim o‘qiydi.']);});
+      out.innerHTML=msgs.map(function(m){return '<div class="'+m[0]+'">'+m[1]+'</div>';}).join('');
+    }
+    w.querySelectorAll('button[data-s]').forEach(function(b){b.addEventListener('click',function(){ta.value=S[+b.getAttribute('data-s')];run();});});
+    ta.addEventListener('input',run); rg.addEventListener('input',run);
+    ta.value=S[0]; run();
+  })();
+  </script>
+  <div class="callout bad"><span class="ct">Tipik zaifliklar</span><p>(1) Serverning <code>alg: none</code> yoki kutilmagan algoritmni qabul qilishi; (2) <code>exp</code>, <code>aud</code>, <code>iss</code>ni tekshirmaslik; (3) HS256 uchun qisqa, taxmin qilinadigan maxfiy kalit; (4) payload’ga parol yoki pasport ma’lumotini yozish; (5) tokenni brauzerning <code>localStorage</code>ida saqlash (XSS orqali o‘g‘irlanishi mumkin) — imkon bo‘lsa <code>HttpOnly; Secure; SameSite</code> cookie ishlatiladi.</p></div>
+
+  <div class="w-match" data-title="Omil va uning toifasi"><script type="application/json">
+  [["Parol yoki PIN-kod","Bilim"],["TOTP ilovasidagi 6 xonali kod","Egalik"],["Yuzni tanish (Face ID)","Biometriya"],["FIDO2 USB-kalit (passkey)","Egalik (eng fishingga chidamli)"],["Maxfiy savolga javob","Bilim (parol bilan birga MFA bo‘lmaydi)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Huquqlarni boshqarish" data-sub="13.3-mavzu">
+  <h2>Foydalanuvchilar huquqlarini boshqarish</h2>
+  <p class="lead-p">HEMIS’da talaba o‘z bahosini ko‘radi, o‘qituvchi o‘z guruhiga baho qo‘yadi, dekanat esa qaydnomani yopadi. Hech kim «hammasi»ga ega emas. Huquqlarni boshqarish (access management) — «kimga, nimaga, qanday sharoitda» degan savollarga tizimli javob.</p>
+
+  <h3>Kirishni boshqarish modellari</h3>
+  <div class="table-wrap"><div class="cap">13.4-jadval. Asosiy modellar</div>
+  <table><thead><tr><th>Model</th><th>Qaror qanday qabul qilinadi</th><th>Qayerda qo‘llanadi</th></tr></thead><tbody>
+    <tr><td><b>DAC</b> (Discretionary)</td><td>Resurs egasi o‘zi kimga ruxsat berishni hal qiladi</td><td>Google Drive’dagi «Ulashish», Windows fayl ruxsatlari</td></tr>
+    <tr><td><b>MAC</b> (Mandatory)</td><td>Markaziy siyosat: maxfiylik darajalari (yorliqlar) va ruxsatnoma</td><td>Harbiy va davlat sirlari bilan ishlovchi tizimlar</td></tr>
+    <tr><td><b>RBAC</b> (Role-Based)</td><td>Foydalanuvchi → rol → huquqlar</td><td>ERP, bank tizimlari, HEMIS, BPMS — biznes jarayonlarining asosiy modeli</td></tr>
+    <tr><td><b>ABAC</b> (Attribute-Based)</td><td>Subyekt, resurs, amal va muhit atributlari asosidagi qoidalar</td><td>«Faqat ish vaqtida, faqat o‘z filiali, 50 mln so‘mgacha» kabi nozik qoidalar</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 200" role="img" aria-label="RBAC modeli">
+      <g font-size="13">
+        <rect x="20" y="70" width="140" height="60" rx="12" class="svg-surface svg-stroke"/><text x="90" y="97" text-anchor="middle" class="svg-text" font-weight="700">Foydalanuvchilar</text><text x="90" y="116" text-anchor="middle" class="svg-muted" font-size="11">Aziz, Malika, Bobur</text>
+        <rect x="280" y="70" width="140" height="60" rx="12" class="svg-surface" style="stroke:var(--accent);stroke-width:2"/><text x="350" y="97" text-anchor="middle" class="svg-text" font-weight="700">Rollar</text><text x="350" y="116" text-anchor="middle" class="svg-muted" font-size="11">operator, inspektor, auditor</text>
+        <rect x="540" y="70" width="140" height="60" rx="12" class="svg-surface svg-stroke"/><text x="610" y="97" text-anchor="middle" class="svg-text" font-weight="700">Huquqlar</text><text x="610" y="116" text-anchor="middle" class="svg-muted" font-size="11">amal + obyekt</text>
+        <path d="M160 100 H278" style="stroke:var(--accent);stroke-width:2;fill:none"/><text x="219" y="92" text-anchor="middle" class="svg-muted" font-size="11">UA (M:N)</text>
+        <path d="M420 100 H538" style="stroke:var(--accent);stroke-width:2;fill:none"/><text x="479" y="92" text-anchor="middle" class="svg-muted" font-size="11">PA (M:N)</text>
+        <path d="M330 70 C 300 20, 400 20, 370 70" style="stroke:var(--accent-2);stroke-width:2;fill:none"/><text x="350" y="22" text-anchor="middle" class="svg-text" font-size="11">rollar iyerarxiyasi (meros)</text>
+        <rect x="250" y="150" width="200" height="38" rx="10" style="fill:none;stroke:var(--bad);stroke-dasharray:5 4"/><text x="350" y="174" text-anchor="middle" class="svg-text" font-size="11">cheklovlar: SoD (mos kelmas rollar)</text>
+      </g>
+    </svg>
+    <figcaption><b>13.2-rasm.</b> RBAC modeli (NIST standarti asosida): foydalanuvchi–rol va rol–huquq bog‘lanishlari, iyerarxiya va cheklovlar</figcaption>
+  </figure>
+
+  <p>RBAC’ning kuchi — boshqaruv soddaligida: 500 xodimga 40 ta huquqni alohida berish o‘rniga, 8 ta rol tuziladi va xodim rolga biriktiriladi. Xodim lavozimi o‘zgarsa, faqat rol almashtiriladi. <b>Rollar iyerarxiyasi</b>da yuqori rol quyi rol huquqlarini meros oladi (masalan, «katta inspektor» = «inspektor» + tasdiqlash).</p>
+  <p><b>ABAC</b> esa qoidani atributlar orqali ifodalaydi. Masalan: <i>«ruxsat, agar subyekt.rol = inspektor VA resurs.filial = subyekt.filial VA amal = ko‘rish VA muhit.vaqt 09:00–18:00 oralig‘ida bo‘lsa»</i>. Amalda ko‘pincha gibrid ishlatiladi: RBAC asosiy huquqni beradi, ABAC esa uni kontekst bilan toraytiradi.</p>
+
+  <div class="w-py" data-title="RBAC + ABAC: kirish qarori" data-desc="Kodni ishga tushiring, keyin so‘rovlarni o‘zgartirib ko‘ring: boshqa filial, kechki soat, katta summa.">
+  <script type="text/plain" class="kod">
+ROL_HUQUQ = {
+    "operator":   {"ariza.yaratish", "ariza.korish"},
+    "inspektor":  {"ariza.korish", "xulosa.yozish"},
+    "risk_menejer": {"ariza.korish", "ariza.tasdiqlash"},
+    "auditor":    {"jurnal.oqish"},
+}
+FOYDALANUVCHI = {
+    "aziz":   {"rollar": ["operator"], "filial": "Andijon"},
+    "malika": {"rollar": ["risk_menejer"], "filial": "Andijon", "limit": 50_000_000},
+    "bobur":  {"rollar": ["inspektor"], "filial": "Namangan"},
+}
+
+def ruxsat(user, amal, resurs, soat):
+    u = FOYDALANUVCHI[user]
+    huquqlar = set().union(*(ROL_HUQUQ[r] for r in u["rollar"]))
+    if amal not in huquqlar:                       # RBAC
+        return "RAD: rolida bu huquq yo‘q"
+    if resurs["filial"] != u["filial"]:            # ABAC: atribut
+        return "RAD: boshqa filial arizasi"
+    if not 9 <= soat < 18:                         # ABAC: muhit
+        return "RAD: ish vaqtidan tashqari"
+    if amal == "ariza.tasdiqlash" and resurs["summa"] > u.get("limit", 0):
+        return "RAD: summa tasdiqlash limitidan katta"
+    if amal == "ariza.tasdiqlash" and resurs["muallif"] == user:
+        return "RAD: SoD — o‘z arizasini tasdiqlay olmaydi"
+    return "RUXSAT"
+
+ariza = {"filial": "Andijon", "summa": 30_000_000, "muallif": "aziz"}
+print("aziz   tasdiqlash:", ruxsat("aziz", "ariza.tasdiqlash", ariza, 10))
+print("malika tasdiqlash:", ruxsat("malika", "ariza.tasdiqlash", ariza, 10))
+print("malika 19:30 da :", ruxsat("malika", "ariza.tasdiqlash", ariza, 19))
+print("bobur  ko‘rish   :", ruxsat("bobur", "ariza.korish", ariza, 11))
+katta = dict(ariza, summa=80_000_000)
+print("malika 80 mln    :", ruxsat("malika", "ariza.tasdiqlash", katta, 11))
+  </script></div>
+
+  <h3>Uchta oltin tamoyil</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Eng kam imtiyoz</h4><p><b>Least privilege:</b> har kimga faqat vazifasi uchun zarur minimal huquq, zarur muddatga. Admin huquqi — kundalik ish uchun emas.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Bilish zarurati</h4><p><b>Need-to-know:</b> huquq bo‘lsa ham, ma’lumot faqat vazifa talab qilganda ko‘rsatiladi. Call-center operatori karta raqamini to‘liq emas, <code>8600 **** **** 1234</code> ko‘rinishida ko‘radi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Vazifalarni ajratish</h4><p><b>SoD / 4 ko‘z:</b> «yaratish» va «tasdiqlash», «yetkazib beruvchi qo‘shish» va «unga to‘lash», «tranzaksiya» va «uni audit qilish» — turli odamlarda.</p></div>
+  </div>
+  <div class="callout def"><span class="ct">SoD turlari</span><p><b>Statik SoD (SSD)</b> — mos kelmaydigan rollarni bir foydalanuvchiga umuman <b>biriktirib bo‘lmaydi</b> (masalan, «to‘lov yaratuvchi» va «to‘lov tasdiqlovchi»). <b>Dinamik SoD (DSD)</b> — ikkala rol bo‘lishi mumkin, lekin <b>bitta jarayon nusxasida</b> (bitta ariza uchun) ikkalasini ishlatib bo‘lmaydi. BPMS’larda DSD odatda «oldingi vazifani bajargan foydalanuvchiga keyingi vazifani tayinlama» qoidasi bilan amalga oshiriladi.</p></div>
+
+  <h3>Huquqlarning hayot sikli: Joiner – Mover – Leaver</h3>
+  <ol class="steps">
+    <li><div class="st-title">Joiner (ishga kirish)</div><p>HR tizimidagi buyruq asosida hisob va <b>lavozimga mos</b> rollar avtomatik beriladi. «Hamkasbidagi huquqlarni nusxalash» — yomon amaliyot: ortiqcha huquqlar ham ko‘chadi.</p></li>
+    <li><div class="st-title">Mover (lavozim o‘zgarishi)</div><p>Yangi rollar beriladi va <b>eski rollar olib tashlanadi</b>. Aynan shu qadam unutilsa, «privilege creep» — huquqlarning yig‘ilib ketishi yuz beradi.</p></li>
+    <li><div class="st-title">Leaver (ishdan ketish)</div><p>Hisob shu kunning o‘zida bloklanadi, sessiyalar va tokenlar bekor qilinadi, umumiy parollar almashtiriladi.</p></li>
+    <li><div class="st-title">Muntazam qayta ko‘rib chiqish (access review)</div><p>Masalan, har chorakda bo‘lim boshlig‘i xodimlari huquqlarini tasdiqlaydi yoki olib tashlaydi. Bu jarayonning o‘zi ham BPMN’da modellashtiriladi!</p></li>
+  </ol>
+
+  <div class="w-quiz" data-title="Model va tamoyilni tanlang"><script type="application/json">
+  [{"q":"«Inspektor faqat o‘z filiali arizalarini, faqat ish vaqtida ko‘rsin» qoidasi uchun eng mos model?","o":["ABAC (yoki RBAC + ABAC)","Faqat DAC","Faqat MAC","Hech qanday model kerak emas"],"a":0,"e":"Filial va vaqt — atributlar; bunday kontekstli qoidalar ABAC bilan ifodalanadi."},
+   {"q":"Bo‘limdan bo‘limga o‘tgan xodimda eski huquqlar qolib ketishi qanday ataladi?","o":["Privilege creep (huquqlar yig‘ilishi)","Least privilege","Need-to-know","Federatsiya"],"a":0,"e":"Mover jarayonida eski rollar olib tashlanmasa, huquqlar yig‘ilib boradi."},
+   {"q":"Bir xodimga «yetkazib beruvchi qo‘shish» va «yetkazib beruvchiga to‘lov» huquqlari berilmasligi qaysi tamoyil?","o":["Vazifalarni ajratish (SoD)","Eng kam imtiyoz","Mavjudlik","Autentifikatsiya"],"a":0,"e":"Aks holda xodim soxta yetkazib beruvchi yaratib, unga pul o‘tkazishi mumkin — klassik firibgarlik sxemasi."},
+   {"q":"Dinamik SoD (DSD) nimani taqiqlaydi?","o":["Bitta jarayon nusxasida ikkala mos kelmas rolni ishlatishni","Ikki rolni umuman biriktirishni","Parolni almashtirishni","Rollar iyerarxiyasini"],"a":0,"e":"DSD — ish vaqtidagi (sessiya/jarayon nusxasi darajasidagi) cheklov."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Himoyalash usullari" data-sub="13.4-mavzu">
+  <h2>Biznes jarayonlarini himoyalash usullari</h2>
+  <p class="lead-p">Autentifikatsiya va huquqlar — «darvoza». Lekin darvozadan o‘tgan foydalanuvchi ham xato qilishi yoki suiiste’mol qilishi mumkin. Shuning uchun himoya qatlamli bo‘ladi (defense in depth): parollarni to‘g‘ri saqlash, ma’lumotlarni shifrlash, kiruvchi ma’lumotni tekshirish, limitlar, audit va monitoring.</p>
+
+  <h3>1. Parollarni saqlash: xesh + tuz + sekinlik</h3>
+  <p>Parol hech qachon ochiq holda yoki qaytariladigan shifrda saqlanmaydi. Saqlanadigani — <b>xesh</b> (bir tomonlama funksiya natijasi). Lekin oddiy SHA-256 ham yetarli emas: (1) bir xil parollar bir xil xesh beradi; (2) tayyor «rainbow» jadvallar bor; (3) GPU sekundiga juda ko‘p oddiy xesh hisoblaydi. Yechim:</p>
+  <ul>
+    <li><b>Tuz (salt)</b> — har bir foydalanuvchi uchun tasodifiy, noyob qator; xesh <code>H(tuz + parol)</code> dan olinadi. Endi bir xil parollar turli xesh beradi va rainbow jadvallar ishlamaydi. Tuz maxfiy emas — u xesh yonida saqlanadi.</li>
+    <li><b>Sekin funksiya</b> — maxsus parol xeshlash algoritmlari: <b>Argon2id</b>, <b>bcrypt</b>, <b>scrypt</b>, <b>PBKDF2</b>. Ular ataylab ko‘p iteratsiya (va Argon2/scrypt’da ko‘p xotira) talab qiladi: foydalanuvchi uchun bir necha millisekund, hujumchi uchun milliardlab urinishda — juda qimmat.</li>
+    <li><b>MD5 va SHA-1</b> — parol uchun yaroqsiz.</li>
+  </ul>
+  <div class="w-py" data-title="Tuz bilan xeshlash: ishga tushirib kuzating" data-desc="Ikki foydalanuvchining paroli bir xil — tuzsiz va tuzli xeshlarni solishtiring. Keyin tekshirish funksiyasini noto‘g‘ri parol bilan sinang.">
+  <script type="text/plain" class="kod">
+import hashlib, secrets, hmac
+
+parol = "Andijon#2026"
+# 1) Tuzsiz — XATO yondashuv
+print("SHA-256 (tuzsiz), Aziz :", hashlib.sha256(parol.encode()).hexdigest()[:24], "...")
+print("SHA-256 (tuzsiz), Malika:", hashlib.sha256(parol.encode()).hexdigest()[:24], "...  <- bir xil!")
+
+# 2) Tuz + PBKDF2 (sekin funksiya)
+def xeshla(parol, tuz=None, iter=100_000):
+    tuz = tuz or secrets.token_bytes(16)
+    h = hashlib.pbkdf2_hmac("sha256", parol.encode(), tuz, iter)
+    return tuz.hex(), h.hex()
+
+def tekshir(parol, tuz_hex, xesh_hex, iter=100_000):
+    h = hashlib.pbkdf2_hmac("sha256", parol.encode(), bytes.fromhex(tuz_hex), iter)
+    return hmac.compare_digest(h.hex(), xesh_hex)   # vaqt bo‘yicha xavfsiz taqqoslash
+
+t1, x1 = xeshla(parol)
+t2, x2 = xeshla(parol)
+print("\nAziz  : tuz", t1, "xesh", x1[:24], "...")
+print("Malika: tuz", t2, "xesh", x2[:24], "...  <- endi turlicha")
+print("\nTo‘g‘ri parol :", tekshir("Andijon#2026", t1, x1))
+print("Noto‘g‘ri parol:", tekshir("andijon#2026", t1, x1))
+  </script></div>
+  <div class="callout note"><span class="ct">Nima uchun compare_digest?</span><p>Oddiy <code>==</code> birinchi farqli belgida to‘xtaydi; javob vaqtini juda ko‘p marta o‘lchab, hujumchi nazariy jihatdan qiymatni bosqichma-bosqich taxmin qilishi mumkin (timing attack). <code>hmac.compare_digest</code> har doim bir xil vaqt sarflaydi.</p></div>
+
+  <h3>2. Audit izi: kim, nima, qachon — va o‘zgartirib bo‘lmasin</h3>
+  <p>Audit yozuvida kamida quyidagilar bo‘ladi: <b>vaqt</b> (yagona vaqt manbai bilan sinxronlangan), <b>foydalanuvchi</b>, <b>manba</b> (IP, qurilma), <b>hodisa</b> (masalan, <code>ariza.tasdiqlash</code>), <b>obyekt</b> (ariza №), <b>natija</b> (muvaffaqiyat/rad) va kerak bo‘lsa <b>eski va yangi qiymat</b>. Jurnalni administrator ham jimgina o‘zgartira olmasligi kerak. Buning oddiy, lekin kuchli usuli — <b>xesh-zanjir</b>: har bir yozuv oldingi yozuvning xeshini o‘z ichiga oladi. Bitta yozuv o‘zgartirilsa, undan keyingi barcha bog‘lanishlar buziladi.</p>
+  <div class="w-py" data-title="Xesh-zanjirli audit jurnali" data-desc="Jurnal qurilib, tekshiriladi. Keyin «firibgar» 2-yozuvdagi summani o‘zgartiradi — tekshiruv natijasiga qarang.">
+  <script type="text/plain" class="kod">
+import hashlib, json
+
+def yozuv_xeshi(yozuv, oldingi):
+    matn = json.dumps(yozuv, sort_keys=True, ensure_ascii=False) + oldingi
+    return hashlib.sha256(matn.encode()).hexdigest()
+
+jurnal, oldingi = [], "0" * 64
+hodisalar = [
+    {"vaqt": "09:01", "user": "aziz",   "hodisa": "ariza.yaratish",   "ariza": 771, "summa": 30000000},
+    {"vaqt": "10:15", "user": "bobur",  "hodisa": "xulosa.yozish",    "ariza": 771},
+    {"vaqt": "11:40", "user": "malika", "hodisa": "ariza.tasdiqlash", "ariza": 771, "summa": 30000000},
+]
+for h in hodisalar:
+    x = yozuv_xeshi(h, oldingi)
+    jurnal.append({"yozuv": h, "oldingi": oldingi, "xesh": x})
+    oldingi = x
+
+def tekshir(jurnal):
+    oldingi = "0" * 64
+    for i, j in enumerate(jurnal):
+        if j["oldingi"] != oldingi or yozuv_xeshi(j["yozuv"], oldingi) != j["xesh"]:
+            return f"BUZILGAN: {i}-yozuv"
+        oldingi = j["xesh"]
+    return "Jurnal butun"
+
+print(tekshir(jurnal))
+jurnal[2]["yozuv"]["summa"] = 300000000     # kimdir summani o‘zgartirdi
+print(tekshir(jurnal))
+  </script></div>
+  <p>Amalda jurnal alohida, faqat yozish mumkin bo‘lgan (append-only, WORM) omborga yoki markaziy SIEM tizimiga yuboriladi; zanjirning oxirgi xeshi vaqti-vaqti bilan tashqi joyga (masalan, imzolangan hisobotga) qayd etiladi.</p>
+
+  <h3>3. Boshqa himoya nazoratlari</h3>
+  <div class="table-wrap"><div class="cap">13.5-jadval. Jarayonni himoyalash usullari xaritasi</div>
+  <table><thead><tr><th>Usul</th><th>Nimani himoyalaydi</th><th>Jarayondagi misol</th></tr></thead><tbody>
+    <tr><td>Transportda shifrlash (TLS)</td><td>Maxfiylik, yaxlitlik</td><td>Mobil ilova ↔ API faqat HTTPS; servislar orasida mTLS</td></tr>
+    <tr><td>Saqlashda shifrlash</td><td>Maxfiylik</td><td>Pasport skanlari shifrlangan holda saqlanadi, kalitlar alohida (KMS/HSM)</td></tr>
+    <tr><td>Kiruvchi ma’lumotni tekshirish (validatsiya)</td><td>Yaxlitlik</td><td>Parametrlangan SQL so‘rovlar, summa &gt; 0, server tomonida qayta tekshiruv</td></tr>
+    <tr><td>Limitlar va tasdiqlash darajalari</td><td>Yaxlitlik, firibgarlikdan</td><td>10 mln gacha — 1 imzo, undan yuqori — 2 imzo</td></tr>
+    <tr><td>Maker–checker (4 ko‘z)</td><td>Yaxlitlik, hisobdorlik</td><td>Yangi yetkazib beruvchini bitta xodim kiritadi, boshqasi tasdiqlaydi</td></tr>
+    <tr><td>So‘rovlar chastotasini cheklash</td><td>Mavjudlik</td><td>Bir IP’dan daqiqasiga N tadan ortiq login — vaqtincha to‘xtatish</td></tr>
+    <tr><td>Maskalash va tokenizatsiya</td><td>Maxfiylik</td><td>Operator ekranida karta raqami <code>8600 **** **** 1234</code></td></tr>
+    <tr><td>Monitoring va anomaliya aniqlash</td><td>Hamma xususiyat</td><td>Tunda, odatdan tashqari summada tasdiq — ogohlantirish</td></tr>
+    <tr><td>Zaxira nusxa (3-2-1 qoidasi)</td><td>Mavjudlik</td><td>3 nusxa, 2 xil tashuvchida, 1 tasi boshqa joyda (ransomware’dan himoya)</td></tr>
+  </tbody></table></div>
+
+  <h3>Xavfsizlikni BPMN’da ko‘rsatish</h3>
+  <p>BPMN 2.0 standartida maxsus «xavfsizlik» elementi yo‘q, shuning uchun amalda quyidagi usullar qo‘llanadi: (1) <b>yo‘laklar</b> (lanes) — rollarni ko‘rsatadi va SoD’ni ko‘zga tashlanadigan qiladi: tasdiqlash vazifasi yaratish vazifasidan <b>boshqa yo‘lakda</b> bo‘lishi kerak; (2) <b>izohlar</b> (text annotation) — «MFA talab qilinadi», «audit yoziladi»; (3) <b>shlyuzlar</b> — limit tekshiruvi; (4) <b>chegaraviy hodisalar</b> — tasdiq muddati o‘tsa eskalatsiya; (5) ilmiy adabiyotda BPMN’ni xavfsizlik belgilari bilan kengaytirish taklif qilingan (masalan, SecBPMN kabi yondashuvlar).</p>
+
+  <div class="w-py" data-title="Mini-topshiriq: SoD nazoratchisi" data-stdin="aziz\nyaratish,tasdiqlash" data-desc="Bir qatorda foydalanuvchi nomi, ikkinchi qatorda uning huquqlari (vergul bilan) kiritiladi. Mos kelmaydigan juftliklar: (yaratish, tasdiqlash), (tolov, audit), (yetkazuvchi_qoshish, tolov). Har bir to‘qnashuv uchun «KONFLIKT: a + b» chiqaring (juftliklar ro‘yxatdagi tartibda), to‘qnashuv bo‘lmasa — «OK: aziz» kabi.">
+  <script type="text/plain" class="kod">
+user = input()
+huquqlar = set(input().split(","))
+MOS_KELMAS = [("yaratish", "tasdiqlash"), ("tolov", "audit"), ("yetkazuvchi_qoshish", "tolov")]
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nyaratish,tasdiqlash","out":"KONFLIKT: yaratish + tasdiqlash","nom":"bitta to‘qnashuv"},{"in":"malika\ntasdiqlash,audit","out":"OK: malika","nom":"to‘qnashuvsiz"},{"in":"bobur\nyetkazuvchi_qoshish,tolov,audit","out":"KONFLIKT: tolov + audit\nKONFLIKT: yetkazuvchi_qoshish + tolov","nom":"ikki to‘qnashuv"},{"in":"sardor\nkorish","out":"OK: sardor"}]</script>
+  <script type="text/plain" class="yechim">
+user = input()
+huquqlar = set(input().split(","))
+MOS_KELMAS = [("yaratish", "tasdiqlash"), ("tolov", "audit"), ("yetkazuvchi_qoshish", "tolov")]
+topildi = False
+for a, b in MOS_KELMAS:
+    if a in huquqlar and b in huquqlar:
+        print(f"KONFLIKT: {a} + {b}")
+        topildi = True
+if not topildi:
+    print(f"OK: {user}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Avtorizatsiyani faqat interfeysda (tugmani yashirib) qilish</td><td>API’ga to‘g‘ridan-to‘g‘ri so‘rov bilan «yashirin» amal bajariladi</td><td>Har bir so‘rovni <b>serverda</b> tekshirish</td></tr>
+    <tr><td>Resurs egaligini tekshirmaslik (<code>/arizalar/771</code> → <code>/arizalar/772</code>)</td><td>Boshqa mijoz arizasi ochiladi (IDOR)</td><td>«Bu ariza shu foydalanuvchiga tegishlimi?» — har safar</td></tr>
+    <tr><td>Parolni MD5/SHA-1 yoki tuzsiz xeshlash</td><td>Baza sizsa, parollar tez tiklanadi</td><td>Argon2id / bcrypt / scrypt / PBKDF2 + noyob tuz</td></tr>
+    <tr><td>JWT’ni dekodlab, imzosini tekshirmaslik</td><td>Har kim payload’ni o‘zgartirib «admin» bo‘ladi</td><td>Imzo, <code>alg</code>, <code>exp</code>, <code>aud</code>, <code>iss</code> — hammasini tekshirish</td></tr>
+    <tr><td>Umumiy (shared) hisob: «operator1» ni 5 kishi ishlatadi</td><td>Audit izi ma’nosiz — kim qilgani noma’lum</td><td>Har kimga shaxsiy hisob, MFA</td></tr>
+    <tr><td>Ishdan ketgan xodim hisobi ochiq qoladi</td><td>Sobiq xodim tizimga kiradi</td><td>Leaver jarayoni HR buyrug‘iga avtomatik bog‘langan</td></tr>
+    <tr><td>Administratorning jurnalni o‘chira olishi</td><td>Izlar yo‘qoladi</td><td>Append-only jurnal, alohida SIEM, xesh-zanjir</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>CIA: maxfiylik, yaxlitlik, mavjudlik + autentiklik va rad etib bo‘lmaslik.</li>
+    <li>AuthN — «kimsiz?» (401), AuthZ — «nima mumkin?» (403). MFA — turli toifadagi omillar.</li>
+    <li>OAuth 2.0 — ruxsatni topshirish (access token); OIDC — uning ustidagi autentifikatsiya (id_token).</li>
+    <li>JWT = header.payload.signature; base64url ≠ shifrlash; imzo, exp, aud tekshiriladi.</li>
+    <li>RBAC: foydalanuvchi → rol → huquq; ABAC: atributlar va kontekst.</li>
+    <li>Least privilege, need-to-know, SoD (4 ko‘z); Joiner–Mover–Leaver.</li>
+    <li>Parol: noyob tuz + sekin funksiya; audit: o‘zgarmas, xesh-zanjir.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Bank kredit jarayoni</b>Operator ariza yaratadi, inspektor xulosa yozadi, risk menejeri tasdiqlaydi — uch yo‘lak, uch rol, SoD.</div>
+    <div><span class="e">:ik-telefon:</span><b>Payme / Click</b>Kirish — PIN yoki biometriya, katta o‘tkazmada qo‘shimcha tasdiq, har bir amal tarixda.</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS</b>Talaba — o‘qish, o‘qituvchi — o‘z guruhiga baho, dekanat — qaydnomani yopish. Klassik RBAC.</div>
+    <div><span class="e">:ik-globus:</span><b>my.gov.uz va OneID</b>Bir marta kirib, ko‘plab xizmatlardan foydalanish — yagona identifikatsiya (SSO) g‘oyasi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"JWT payload’i shifrlangan, shuning uchun unga pasport raqamini yozish xavfsiz.","a":false,"e":"Oddiy (JWS) JWT faqat imzolangan; base64url’ni har kim dekodlaydi."},
+   {"s":"Parol + SMS-kod — ikki faktorli autentifikatsiya.","a":true,"e":"Bilim + egalik — turli toifalar. Lekin SMS eng zaif egalik omili."},
+   {"s":"Tuz maxfiy saqlanishi shart, aks holda u foydasiz.","a":false,"e":"Tuz maxfiy emas; uning vazifasi — har bir xeshni noyob qilish va tayyor jadvallarni yaroqsiz qilish."},
+   {"s":"RBAC’da huquqlar odatda foydalanuvchiga emas, rolga beriladi.","a":true,"e":"Foydalanuvchi rolga biriktiriladi va rol orqali huquq oladi."},
+   {"s":"Avtorizatsiyani foydalanuvchi interfeysida tugmani yashirish orqali amalga oshirish yetarli.","a":false,"e":"Server har bir so‘rovni mustaqil tekshirishi kerak — interfeysni chetlab o‘tish oson."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"To‘lov summasi ruxsatsiz o‘zgartirildi. CIA’ning qaysi xususiyati buzildi?","o":["Yaxlitlik","Maxfiylik","Mavjudlik","Faqat autentiklik"],"a":0,"e":"Ma’lumotning ruxsatsiz o‘zgarishi — yaxlitlik buzilishi."},
+   {"q":"Autentifikatsiya qaysi savolga javob beradi?","o":["Siz haqiqatan kimsiz?","Sizga nima ruxsat?","Ma’lumot qayerda saqlanadi?","Jarayon qancha davom etadi?"],"a":0,"e":"AuthN — shaxsni isbotlash; AuthZ — ruxsatni aniqlash."},
+   {"q":"Qaysi juftlik haqiqiy MFA hisoblanadi?","o":["Parol + TOTP ilovasidagi kod","Parol + maxfiy savol","PIN + parol","Login + parol"],"a":0,"e":"Bilim + egalik — turli toifa."},
+   {"q":"OAuth 2.0’da «state» parametri nima uchun kerak?","o":["CSRF hujumidan himoya","Tokenni shifrlash","Parolni uzatish","Foydalanuvchi ismini qaytarish"],"a":0,"e":"state so‘rov va javobni bog‘laydi; begona javob qabul qilinmaydi."},
+   {"q":"OpenID Connect OAuth 2.0 ga nima qo‘shadi?","o":["Autentifikatsiya qatlami va id_token","Ma’lumotlar bazasi","Parolni ilovaga uzatish","Shifrlangan pochta"],"a":0,"e":"OIDC «foydalanuvchi kim» degan savolga id_token orqali javob beradi."},
+   {"q":"JWT’da «exp» da’vosi nimani bildiradi?","o":["Token amal qilish muddati tugaydigan vaqt","Token egasining ismi","Imzo algoritmi","Ilova nomi"],"a":0,"e":"expiration time — Unix vaqtida."},
+   {"q":"Server «alg»: «none» bo‘lgan JWT’ni qabul qilsa, nima bo‘ladi?","o":["Har kim payload’ni o‘zgartirib, istalgan rolni olishi mumkin","Token tezroq ishlaydi","Hech narsa — bu standart holat","Token shifrlanadi"],"a":0,"e":"Imzosiz token — hech qanday kafolatsiz. Ruxsat etilgan algoritmlar serverda qat’iy belgilanadi."},
+   {"q":"«Yaratish» va «tasdiqlash» rollarini bir foydalanuvchiga umuman biriktirib bo‘lmasligi qanday ataladi?","o":["Statik SoD","Dinamik SoD","Need-to-know","DAC"],"a":0,"e":"SSD — biriktirish darajasidagi cheklov."},
+   {"q":"Parol xeshiga tuz qo‘shishning asosiy foydasi?","o":["Bir xil parollar turli xesh beradi, rainbow jadvallar ishlamaydi","Xesh qisqaroq bo‘ladi","Parolni qayta tiklash mumkin bo‘ladi","Tuz parolni shifrlaydi"],"a":0,"e":"Tuz har bir xeshni noyob qiladi."},
+   {"q":"Xesh-zanjirli audit jurnalida 2-yozuv o‘zgartirilsa nima bo‘ladi?","o":["Tekshiruv 2-yozuvda buzilishni aniqlaydi","Hech narsa sezilmaydi","Faqat 1-yozuv buziladi","Jurnal avtomatik tiklanadi"],"a":0,"e":"O‘zgargan yozuvning qayta hisoblangan xeshi saqlangan xeshga mos kelmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CIA triadasining har bir xususiyatini biznes jarayonidan misol bilan tushuntiring.</summary><p>Maxfiylik — mijoz pasporti faqat inspektorga ko‘rinadi; yaxlitlik — to‘lov rekvizitlari yo‘lda o‘zgarmaydi; mavjudlik — bron tizimi yuqori yuklamada ham ishlaydi.</p></details>
+    <details class="qa"><summary>Autentifikatsiya va avtorizatsiyaning farqi nimada? HTTP’da ular qaysi kodlar bilan ifodalanadi?</summary><p>AuthN shaxsni isbotlaydi (xato — 401), AuthZ ruxsatni tekshiradi (xato — 403).</p></details>
+    <details class="qa"><summary>Autentifikatsiya omillarining uch toifasini va har birining zaif tomonini ayting.</summary><p>Bilim (fishing, oddiy parollar), egalik (yo‘qolish, SIM swap), biometriya (almashtirib bo‘lmaslik, sizib chiqishi umrbod).</p></details>
+    <details class="qa"><summary>OAuth 2.0 Authorization Code oqimini qadamma-qadam tushuntiring.</summary><p>Ilova foydalanuvchini avtorizatsiya serveriga yo‘naltiradi → foydalanuvchi kiradi va rozilik beradi → server code qaytaradi → ilova serveri code’ni (PKCE bilan) access token’ga almashtiradi → token bilan API chaqiriladi.</p></details>
+    <details class="qa"><summary>OAuth 2.0 va OpenID Connect qanday farq qiladi?</summary><p>OAuth — avtorizatsiyani topshirish (access token); OIDC — ustiga qurilgan autentifikatsiya qatlami (id_token, foydalanuvchi ma’lumotlari).</p></details>
+    <details class="qa"><summary>JWT qanday tuzilgan va uni tekshirishda nimalarga e’tibor beriladi?</summary><p>header.payload.signature (base64url). Imzo, ruxsat etilgan alg, exp, nbf, aud, iss tekshiriladi; payload’ga maxfiy ma’lumot yozilmaydi.</p></details>
+    <details class="qa"><summary>RBAC va ABAC’ni taqqoslang. Qachon qaysi biri afzal?</summary><p>RBAC — oddiy, rollar orqali boshqariladi; ABAC — atributlar va kontekst bo‘yicha nozik qoidalar. Amalda gibrid: RBAC asos, ABAC toraytiradi.</p></details>
+    <details class="qa"><summary>Eng kam imtiyoz, need-to-know va SoD tamoyillarini misollar bilan izohlang.</summary><p>Operatorga faqat ariza yaratish; operator karta raqamining faqat oxirgi 4 raqamini ko‘radi; yaratish va tasdiqlash turli odamlarda.</p></details>
+    <details class="qa"><summary>Nima uchun parollarni oddiy SHA-256 bilan xeshlash yetarli emas?</summary><p>Tez hisoblanadi (brute force arzon), tuzsiz bo‘lsa bir xil parollar bir xil xesh beradi. Argon2id/bcrypt/scrypt/PBKDF2 + noyob tuz kerak.</p></details>
+    <details class="qa"><summary>Audit jurnalida qaysi maydonlar bo‘lishi kerak va uni o‘zgartirishdan qanday himoyalash mumkin?</summary><p>Vaqt, foydalanuvchi, manba, hodisa, obyekt, natija (eski/yangi qiymat). Append-only ombor, SIEM, xesh-zanjir, administratorning o‘chirish huquqi yo‘qligi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Elektron hujjat aylanishi biznes jarayonini loyihalash va dasturlash loyihalash»</b> (12 soat). Ushbu ma’ruza doirasida loyihangizning <b>xavfsizlik qismini</b> bajaring:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi hujjat aylanishi jarayonini BPMN’da chizing (yo‘laklar — rollar). Har bir vazifa uchun «aktiv – tahdid – nazorat» jadvalini tuzing (kamida 5 qator).</li>
+    <li>Rollar × huquqlar matritsasini tuzing va kamida 2 ta SoD qoidasini belgilang. Ularni diagrammada (yo‘laklar va izohlar bilan) ko‘rsating.</li>
+    <li>Kirish usulini asoslang: qaysi omillar, qaysi foydalanuvchilar uchun MFA majburiy, token muddati qancha.</li>
+    <li>Python’da kichik prototip yozing: tuzli parol xeshlash + RBAC tekshiruvi + xesh-zanjirli audit jurnali.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (hujjat aylanishi jarayoni)"><script type="application/json">
+  ["Universitetda buyruq loyihasini tayyorlash, kelishish va rektor imzosi (ijrochi → yurist → prorektor → rektor)",
+   "Bankda kredit shartnomasini tayyorlash va imzolash (operator → yurist → risk menejeri → filial boshqaruvchisi)",
+   "Tumanda fuqaro murojaatini qabul qilish, ijrochiga yo‘naltirish va javob yuborish",
+   "Korxonada xizmat safari buyrug‘i va avans hisobotini tasdiqlash",
+   "Do‘konlar tarmog‘ida yetkazib beruvchi bilan shartnoma va hisob-faktura kelishuvi",
+   "Klinikada bemor tibbiy kartasiga kirish va xulosa berish (maxfiylik — eng muhim talab)",
+   "HEMIS’da baho qaydnomasini yopish va o‘zgartirish arizasi (o‘qituvchi → kafedra → dekanat)",
+   "Mehmonxonada guruh bronini shartnoma asosida rasmiylashtirish va to‘lovni tasdiqlash",
+   "Logistika kompaniyasida yuk xati (waybill) va bojxona hujjatlarini tayyorlash",
+   "IT kompaniyada mijoz bilan texnik topshiriq (TZ) ni kelishish va o‘zgartirishlarni tasdiqlash",
+   "Hokimiyatda tadbirkorga yer ajratish bo‘yicha hujjatlarni ko‘rib chiqish",
+   "Sug‘urta kompaniyasida sug‘urta hodisasi bo‘yicha da’voni ko‘rib chiqish va to‘lovni tasdiqlash"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>BPMN modeli to‘g‘ri, yo‘laklar rollarni aks ettiradi, nazoratlar izohlarda ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Tahdidlar jadvali va CIA bo‘yicha tahlil to‘liq</td><td>1</td></tr>
+    <tr><td>Rollar × huquqlar matritsasi, SoD qoidalari, eng kam imtiyoz asoslangan</td><td>1</td></tr>
+    <tr><td>Python prototipi (xeshlash, RBAC, audit) ishlaydi va izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Xavfsizlik — jarayon xususiyati</b>Har bir vazifa uchun: aktiv, tahdid, nazorat. Dizayn bosqichidan boshlab.</div>
+    <div><b>CIA + hisobdorlik</b>Maxfiylik, yaxlitlik, mavjudlik, autentiklik va rad etib bo‘lmaslik.</div>
+    <div><b>AuthN ≠ AuthZ</b>Kimligingizni isbotlash va nimaga ruxsatingiz borligi — ikki alohida tekshiruv.</div>
+    <div><b>MFA</b>Turli toifadagi omillar; SMS — eng zaif, TOTP va FIDO2 — kuchliroq.</div>
+    <div><b>OAuth 2.0 / OIDC / JWT</b>Parolsiz ruxsat topshirish, id_token, imzolangan (shifrlanmagan) token.</div>
+    <div><b>RBAC + ABAC</b>Rollar asos, atributlar kontekst; least privilege va need-to-know.</div>
+    <div><b>SoD / 4 ko‘z</b>Muhim amalni bitta odam boshidan oxirigacha bajarmaydi.</div>
+    <div><b>Xesh + tuz, audit zanjiri</b>Parollar sekin funksiya bilan, jurnal o‘zgarmas va tekshiriladigan.</div>
+  </div>
+</section>

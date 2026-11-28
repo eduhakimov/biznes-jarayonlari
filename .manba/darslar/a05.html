@@ -1,0 +1,502 @@
+<!--meta
+{
+  "lead": "Muhitni o‘zlashtirdingiz — endi asosiy mahorat: <b>hayotdagi jarayonni to‘g‘ri modelga aylantirish</b>. Bugun my.gov.uz, mehmonxona va HEMIS jarayonlarining og‘zaki tavsifidan hodisa, vazifa, shlyuz va rollarni «ajratib olasiz», nomlash qoidalarini qo‘llaysiz va oddiy jarayonni boshidan oxirigacha modellashtirasiz. Python’da esa jarayonni ma’lumot sifatida ifodalab, uning yo‘llari, davomiyligi va <b>vakolatlar ajratilishini</b> tekshiruvchi dasturlar yozasiz.",
+  "goals": [
+    "jarayonning og‘zaki tavsifidan BPMN elementlarini (hodisa, vazifa, shlyuz, rol, ma’lumot) aniqlay olasiz",
+    "jarayon chegaralarini, «baxtli yo‘l»ni va muqobil yo‘llarni belgilab, oddiy jarayonni modellashtira olasiz",
+    "vazifa, hodisa va shlyuzlarni o‘zbek tilida nomlash qoidalariga rioya qila olasiz",
+    "yo‘laklar yordamida rollarni ajratib, vakolatlarni ajratish (SoD) talabini modelda ko‘rsata olasiz",
+    "jarayonni Python ma’lumot tuzilmasi sifatida ifodalab, yo‘llarni, davomiylikni va rollarni hisoblay olasiz",
+    "modellashtirishdagi tipik xatolarni topib, tuzata olasiz"
+  ],
+  "z": "Matndan modelga",
+  "pyto": "Modellashtirishdan oldin jarayon egasiga uchta savol bering: <b>1)</b> Jarayonni nima boshlaydi? <b>2)</b> Qanday natijalar bilan tugaydi? <b>3)</b> Kimlar qatnashadi? Shu uch javob — diagrammangizning skeleti."
+}
+-->
+<div class="hook"><b class="q">«Dekanatga borasiz, imzo qo‘ydirasiz, keyin buxgalteriyaga…» — buni qanday chizish kerak?</b><p>Har bir tashkilotda jarayonlar avval <b>og‘zaki</b> yashaydi: «Ariza kelsa, Gulnora opa tekshiradi, keyin rahbar imzolaydi…». Bunday tavsifda ortiqcha gaplar, yashirin qarorlar va unutilgan istisnolar ko‘p. Tahlilchining ishi — shu «suv»dan aniq model ajratib olish. Bugun aynan shu mahoratni mashq qilamiz: matndagi har bir bo‘lakni BPMN elementiga aylantiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Jarayon chegarasi","d":"Jarayonni boshlovchi hodisa (trigger) va uning natijalari (yakuniy holatlar). Chegara aniqlanmasa, model cheksiz kengayib ketadi."},
+   {"t":"Baxtli yo‘l (happy path)","d":"Hamma narsa muvaffaqiyatli bo‘lgandagi asosiy ketma-ketlik. Modellashtirish undan boshlanadi."},
+   {"t":"Muqobil yo‘l","d":"Qaror yoki istisno natijasida paydo bo‘ladigan yo‘l: rad etish, qayta ishlash, bekor qilish."},
+   {"t":"Jarayon egasi (process owner)","d":"Jarayon natijasi uchun javobgar shaxs yoki bo‘lim. Model u bilan birga tekshiriladi."},
+   {"t":"Rol","d":"Vazifani bajaruvchi lavozim yoki bo‘lim (shaxs emas): operator, buxgalter, dekan. BPMN’da — yo‘lak."},
+   {"t":"Batafsillik darajasi","d":"Modeldagi vazifalarning «maydaligi». Bitta diagrammada odatda 5–15 ta faoliyat bo‘ladi; ortiqchasi kichik jarayonga yig‘iladi."},
+   {"t":"Vakolatlarni ajratish (SoD)","d":"Segregation of Duties — bitta xodim ham kiritib, ham tasdiqlamasligi kerak degan xavfsizlik tamoyili."},
+   {"t":"Jarayon davomiyligi (cycle time)","d":"Jarayon boshlanishidan tugashigacha o‘tgan vaqt. Chiziqli jarayonda — vazifalar vaqtlari yig‘indisi (kutishlar bilan)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Biznes jarayonining og‘zaki tavsifidan BPMN elementlarini aniqlash, nomlash qoidalariga rioya qilib oddiy jarayonni rollar bilan modellashtirish va jarayon modelini dasturiy tahlil qilish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, brauzer, demo.bpmn.io yoki Camunda Modeler, Python 3 (yoki shu sahifadagi brauzer Python’i), qog‘oz va rangli qalamlar (matnni belgilash uchun, ixtiyoriy).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi modellashtirish algoritmi va nomlash qoidalarini takrorlang (10 daqiqa).</li>
+    <li>«Matndan modelga» trenajyorida ikkala hikoyani belgilang va kamida 80% aniqlikka erishing.</li>
+    <li>Namunaviy topshiriq: my.gov.uz jarayonini demo.bpmn.io’da yo‘laklar bilan chizing va .bpmn + .svg sifatida saqlang.</li>
+    <li>Python’da 6 ta mustaqil topshiriqni bajaring (avtomatik tekshiriladi), so‘ng Boss level — mini jarayon dvijoki.</li>
+    <li>Variantingiz bo‘yicha jarayonni modellashtiring va hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Variant jarayonining og‘zaki tavsifi (8–12 gap) va unda belgilangan elementlar jadvali</li>
+    <li data-pts="1">BPMN diagramma (.svg) va .bpmn fayli: hovuz, kamida 2 yo‘lak, kamida 1 XOR, 2 ta yakuniy hodisa</li>
+    <li data-pts="1">Python topshiriqlari kodi va testlar natijasi (ekran rasmi)</li>
+    <li data-pts="1">Vakolatlar ajratilishi tahlili: qaysi vazifalar turli rollarda bo‘lishi shart va nega</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Matndagi so‘zlar qaysi BPMN elementiga aylanadi?</div>
+  <table><thead><tr><th>Matnda nima bor</th><th>BPMN elementi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Jarayonni boshlovchi voqea</td><td>Boshlang‘ich hodisa</td><td>«Ariza kelib tushadi» → <b>Ariza kelib tushdi</b></td></tr>
+    <tr><td>Fe’l — kimdir nimadir qiladi</td><td>Vazifa</td><td>«operator tekshiradi» → <b>Ma’lumotlarni tekshirish</b></td></tr>
+    <tr><td>«Agar…», «…bo‘lsa», savol</td><td>XOR shlyuz + shartli oqimlar</td><td>«to‘g‘ri bo‘lsa» → <b>Ma’lumotlar to‘g‘rimi?</b> + «Ha»</td></tr>
+    <tr><td>Bajaruvchi lavozim/bo‘lim</td><td>Yo‘lak</td><td>operator, buxgalter, administrator</td></tr>
+    <tr><td>Hujjat, baza, jurnal</td><td>Ma’lumot obyekti / ombori</td><td>«Bronlar jurnali», «Sudlanganlik bazasi»</td></tr>
+    <tr><td>Natija holati</td><td>Yakuniy hodisa</td><td>«ma’lumotnoma berildi», «so‘rov yopildi»</td></tr>
+    <tr><td>Tarix, statistika, reklama</td><td>Modelga kirmaydi (kerak bo‘lsa — izoh)</td><td>«Mehmonxona 2019-yilda ochilgan»</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">O‘zbek tilida nomlash «formulasi»</span><p><b>Vazifa</b> = to‘ldiruvchi + harakat nomi (<b>-ish/-sh</b>): «Arizani tekshirish», «To‘lovni tasdiqlash». <b>Hodisa</b> = ega + o‘tgan zamon fe’li (<b>-di/-ldi</b>): «Ariza kelib tushdi», «To‘lov qabul qilindi». <b>Shlyuz</b> = savol (<b>-mi?</b>): «Xona bormi?», «Hujjatlar to‘liqmi?».</p></div>
+  <div class="w-tf" data-title="Isinish: nomlash"><script type="application/json">
+  [{"s":"«Arizani ro‘yxatga olish» — vazifa uchun to‘g‘ri nom.","a":true,"e":"To‘ldiruvchi + harakat nomi (-ish)."},
+   {"s":"«Operator» — vazifa nomi bo‘la oladi.","a":false,"e":"Bu rol — yo‘lak nomi. Vazifa nomi harakatni bildiradi."},
+   {"s":"«To‘lov qabul qilindi» — hodisa uchun mos nom.","a":true,"e":"Ega + o‘tgan zamon fe’li: nima sodir bo‘lganini aytadi."},
+   {"s":"«Tekshirish» — XOR shlyuz uchun yaxshi nom.","a":false,"e":"Shlyuz tekshirmaydi, yo‘naltiradi; nomi savol: «Hujjatlar to‘liqmi?»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Oddiy jarayonni modellashtirish" data-sub="5.1-mavzu">
+  <h2>BPMN yordamida oddiy biznes jarayonini modellashtirish</h2>
+  <p class="lead-p">Avval matndan elementlarni ajratishni mashq qilamiz, so‘ng namunaviy jarayonni to‘liq modellashtiramiz.</p>
+
+  <h3>Laboratoriya: «Matndan modelga» trenajyori</h3>
+  <p>Yuqoridagi paneldan element turini tanlang (bo‘yoq qalam kabi), keyin hikoyadagi tegishli bo‘lakni bosing. Barcha bo‘laklarni belgilagach, <b>Tekshirish</b>ni bosing. 80% va undan yuqori natijada hikoyaning tayyor BPMN modeli ochiladi.</p>
+  <div class="card" id="a05-tag">
+    <style>
+      #a05-tag .tg-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      #a05-tag .tg-tools button{padding:6px 10px;border-radius:9px;border:2px solid transparent;font:600 .82rem var(--f-body);cursor:pointer;color:var(--text)}
+      #a05-tag .tg-tools button.on{border-color:var(--text)}
+      #a05-tag .tg-story{line-height:2.1;font-size:1rem;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+      #a05-tag .fr{padding:3px 6px;border-radius:7px;cursor:pointer;border-bottom:2px dashed var(--line-2);transition:.15s}
+      #a05-tag .fr:hover{background:rgba(var(--accent-rgb),.12)}
+      #a05-tag .fr .tg{font:700 .66rem var(--f-mono);vertical-align:super;margin-left:3px}
+      #a05-tag .fr.ok{outline:2px solid var(--ok)} #a05-tag .fr.no{outline:2px solid var(--bad)}
+      #a05-tag .c-S{background:rgba(52,211,153,.22)} #a05-tag .c-T{background:rgba(96,165,250,.22)} #a05-tag .c-G{background:rgba(251,191,36,.25)} #a05-tag .c-F{background:rgba(251,146,60,.2)}
+      #a05-tag .c-E{background:rgba(251,113,133,.22)} #a05-tag .c-R{background:rgba(167,139,250,.24)} #a05-tag .c-D{background:rgba(45,212,191,.22)} #a05-tag .c-X{background:rgba(148,163,184,.22)}
+      #a05-tag .tg-out{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #a05-tag .tg-svg svg{width:100%;height:auto;display:block;margin-top:10px}
+      #a05-tag .s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+      #a05-tag .pl{fill:none;stroke:var(--text);stroke-width:1.2}
+      #a05-tag .bd{fill:var(--surface-2);stroke:var(--text);stroke-width:1.1}
+      #a05-tag .t{fill:var(--text);font:600 11px var(--f-body);text-anchor:middle}
+      #a05-tag .tm{fill:var(--muted);font:10.5px var(--f-body);text-anchor:middle}
+      #a05-tag .ln{fill:none;stroke:var(--text);stroke-width:1.4}
+    </style>
+    <div class="row" style="justify-content:space-between"><h4 style="margin:0">:ik-qalam: Hikoyani belgilang</h4><span class="seg tg-st"><button type="button" class="on" data-s="0">my.gov.uz</button><button type="button" data-s="1">Mehmonxona</button></span></div>
+    <div class="tg-tools"></div>
+    <div class="tg-story"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary tg-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm tg-show" type="button">:ik-koz: Modelni ko‘rsatish</button><button class="btn sm tg-rst" type="button">:ik-takror: Tozalash</button></div>
+    <div class="tg-out">Tur tanlang → bo‘lakni bosing. Belgilangan bo‘laklar: 0</div>
+    <div class="tg-svg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-tag'); if(!w) return;
+    var TY=[['S','Boshlang‘ich hodisa'],['T','Vazifa'],['G','Shlyuz (savol)'],['F','Oqim sharti'],['E','Yakuniy hodisa'],['R','Rol (yo‘lak)'],['D','Ma’lumot'],['X','Ortiqcha / izoh']];
+    var ST=[
+      {fr:[['Ariza my.gov.uz portali orqali kelib tushadi.','S'],['Operator','R'],['arizani ro‘yxatga oladi','T'],['va pasport ma’lumotlarini tekshiradi.','T'],['Ma’lumotlar to‘g‘rimi?','G'],['Xato bo‘lsa,','F'],['operator fuqaroga rad javobi va sababini yuboradi','T'],['— ariza rad etildi.','E'],['To‘g‘ri bo‘lsa,','F'],['Axborot markazi mutaxassisi','R'],['sudlanganlik yozuvlarini qidiradi,','T'],['«Sudlanganlik bazasi»','D'],['ma’lumotnomani elektron imzo bilan tasdiqlaydi','T'],['va fuqaroning shaxsiy kabinetiga yuboradi','T'],['— ma’lumotnoma berildi.','E'],['Bu xizmat portalda eng ko‘p so‘raladigan xizmatlardan biri.','X']],
+       lanes:['Operator','Axborot markazi'],
+       nodes:[['S',78,70,'Ariza kelib tushdi',0],['T',172,70,'Arizani ro‘yxatga olish',0],['T',294,70,'Pasportni tekshirish',0],['G',400,70,'Ma’lumotlar to‘g‘rimi?',0],['T',510,70,'Rad javobini yuborish',0],['E',620,70,'Ariza rad etildi',0],['T',470,190,'Yozuvlarni qidirish',1],['B',470,262,'Sudlanganlik bazasi',1,214],['T',600,190,'Ma’lumotnomani imzolash',1],['T',730,190,'Kabinetga yuborish',1],['E',830,190,'Ma’lumotnoma berildi',1]],
+       flows:[[[96,70],[118,70]],[[224,70],[240,70]],[[346,70],[380,70]],[[420,70],[458,70],'Yo‘q'],[[562,70],[602,70]],[[400,90],[400,190],[416,190],'Ha'],[[522,190],[546,190]],[[652,190],[676,190]],[[782,190],[812,190]]]},
+      {fr:[['Mehmondan bron so‘rovi kelib tushadi.','S'],['Administrator','R'],['xonalar bandligini tekshiradi.','T'],['Kerakli sanalarga bo‘sh xona bormi?','G'],['Bo‘sh xona bo‘lmasa,','F'],['administrator boshqa sanalarni taklif qiladi','T'],['va so‘rov yopiladi.','E'],['Bo‘sh xona bo‘lsa,','F'],['mehmondan 30% oldindan to‘lov so‘raydi.','T'],['Buxgalter','R'],['Click orqali kelgan to‘lovni tasdiqlaydi,','T'],['«Bronlar jurnali»','D'],['ga yozuv kiritadi va mehmonga tasdiq xati yuboradi','T'],['— xona bron qilindi.','E'],['Mehmonxona Registon maydoniga yaqin joylashgan va 40 ta xonasi bor.','X']],
+       lanes:['Administrator','Buxgalter'],
+       nodes:[['S',78,70,'Bron so‘rovi keldi',0],['T',172,70,'Xonalar bandligini tekshirish',0],['G',290,70,'Bo‘sh xona bormi?',0],['T',410,70,'Boshqa sanalarni taklif qilish',0],['E',520,70,'So‘rov yopildi',0],['T',410,125,'Oldindan to‘lov so‘rash',0],['T',540,225,'To‘lovni tasdiqlash',1],['B',680,280,'Bronlar jurnali',1,249],['T',680,225,'Tasdiq xatini yuborish',1],['E',800,225,'Xona bron qilindi',1]],
+       flows:[[[96,70],[118,70]],[[224,70],[270,70]],[[310,70],[358,70],'Yo‘q'],[[462,70],[502,70]],[[290,90],[290,125],[358,125],'Ha'],[[462,125],[540,125],[540,201]],[[592,225],[628,225]],[[732,225],[782,225]]]}
+    ];
+    var cur=0, tool='S', tags=[{},{}];
+    var tools=w.querySelector('.tg-tools'), story=w.querySelector('.tg-story'), out=w.querySelector('.tg-out'), box=w.querySelector('.tg-svg');
+    tools.innerHTML=TY.map(function(t){ return '<button type="button" class="c-'+t[0]+(t[0]===tool?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'; }).join('');
+    tools.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ tools.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); tool=b.dataset.t; }); });
+    function name(t){ for(var i=0;i<TY.length;i++) if(TY[i][0]===t) return TY[i][1]; return ''; }
+    function render(){
+      var s=ST[cur], tg=tags[cur];
+      story.innerHTML=s.fr.map(function(f,i){ var t=tg[i]; return '<span class="fr'+(t?' c-'+t:'')+'" data-i="'+i+'">'+f[0]+(t?'<span class="tg">'+t+'</span>':'')+'</span>'; }).join(' ');
+      story.querySelectorAll('.fr').forEach(function(sp){ sp.addEventListener('click',function(){ var i=+sp.dataset.i; if(tags[cur][i]===tool) delete tags[cur][i]; else tags[cur][i]=tool; render(); out.textContent='Belgilangan bo‘laklar: '+Object.keys(tags[cur]).length+' / '+s.fr.length; }); });
+    }
+    function diagram(s){
+      var h='<svg viewBox="0 0 880 300"><defs><marker id="a05-ar'+cur+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>';
+      h+='<rect class="pl" x="4" y="4" width="872" height="292"/><rect class="bd" x="4" y="4" width="22" height="292"/>';
+      s.lanes.forEach(function(l,i){ var y=4+i*150, hh=i?142:150; h+='<rect class="pl" x="26" y="'+y+'" width="850" height="'+hh+'"/><rect class="bd" x="26" y="'+y+'" width="20" height="'+hh+'"/><text class="tm" transform="translate(40 '+(y+hh/2)+') rotate(-90)">'+l+'</text>'; });
+      s.flows.forEach(function(f){ var pts=f.filter(function(p){return Array.isArray(p);}), lab=f.filter(function(p){return typeof p==='string';})[0];
+        h+='<polyline class="ln" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" marker-end="url(#a05-ar'+cur+')"/>'; if(lab) h+='<text class="tm" x="'+(pts[0][0]+(pts[1][0]-pts[0][0])/2+10)+'" y="'+(pts[0][1]+(pts[1][1]-pts[0][1])/2-5)+'">'+lab+'</text>'; });
+      s.nodes.forEach(function(n){ var x=n[1], y=n[2];
+        if(n[0]==='T'){ h+='<rect class="s" x="'+(x-52)+'" y="'+(y-24)+'" width="104" height="48" rx="9"/>'; var ws=n[3].split(' '), l1=[], l2=[]; ws.forEach(function(q,i){ (i<Math.ceil(ws.length/2)?l1:l2).push(q); }); h+='<text class="t" x="'+x+'" y="'+(y-2)+'">'+l1.join(' ')+'</text><text class="t" x="'+x+'" y="'+(y+12)+'">'+l2.join(' ')+'</text>'; }
+        else if(n[0]==='G'){ h+='<path class="s" d="M'+x+' '+(y-20)+'L'+(x+20)+' '+y+'L'+x+' '+(y+20)+'L'+(x-20)+' '+y+'Z"/><path d="M'+(x-7)+' '+(y-7)+'l14 14M'+(x+7)+' '+(y-7)+'l-14 14" stroke="var(--text)" stroke-width="2.4"/><text class="tm" x="'+x+'" y="'+(y-26)+'">'+n[3]+'</text>'; }
+        else if(n[0]==='B'){ h+='<path class="s" d="M'+(x-18)+' '+(y-12)+'a18 6 0 0 1 36 0v22a18 6 0 0 1-36 0z"/><path d="M'+(x-18)+' '+(y-12)+'a18 6 0 0 0 36 0" fill="none" stroke="var(--text)"/><text class="tm" x="'+(x+26)+'" y="'+(y+4)+'" style="text-anchor:start">'+n[3]+'</text><line x1="'+x+'" y1="'+(y-18)+'" x2="'+x+'" y2="'+(n[5]||y-44)+'" stroke="var(--muted)" stroke-dasharray="2 4"/>'; }
+        else { h+='<circle class="s" cx="'+x+'" cy="'+y+'" r="17"'+(n[0]==='E'?' style="stroke-width:4"':'')+'/>'; var ws2=n[3].split(' '), hc=Math.ceil(ws2.length/2); h+='<text class="tm" x="'+x+'" y="'+(y+31)+'">'+ws2.slice(0,hc).join(' ')+'</text><text class="tm" x="'+x+'" y="'+(y+43)+'">'+ws2.slice(hc).join(' ')+'</text>'; }
+      });
+      return h+'</svg>';
+    }
+    w.querySelector('.tg-chk').addEventListener('click',function(){
+      var s=ST[cur], tg=tags[cur], ok=0, wrong=[];
+      story.querySelectorAll('.fr').forEach(function(sp){ var i=+sp.dataset.i, good=tg[i]===s.fr[i][1]; sp.classList.toggle('ok',good); sp.classList.toggle('no',!good); if(good) ok++; else wrong.push('«'+s.fr[i][0]+'» → '+name(s.fr[i][1])); });
+      var pc=Math.round(ok/s.fr.length*100);
+      out.innerHTML='<b style="color:'+(pc>=80?'var(--ok)':'var(--warn)')+'">Natija: '+ok+' / '+s.fr.length+' ('+pc+'%)</b>'+(wrong.length?'<br><span style="font-size:.88rem;color:var(--text-2)">To‘g‘ri javoblar: '+wrong.join('; ')+'</span>':'')+(pc>=80?'<br>:ik-tabrik: Zo‘r! Quyida shu hikoyaning BPMN modeli.':'');
+      if(pc>=80) box.innerHTML=diagram(s);
+    });
+    w.querySelector('.tg-show').addEventListener('click',function(){ box.innerHTML=diagram(ST[cur]); out.innerHTML='Model ko‘rsatildi. Diqqat: «Oqim sharti» bo‘laklari diagrammada shlyuzdan chiquvchi oqim yorliqlari («Ha», «Yo‘q») bo‘lib qoldi, «Ortiqcha» bo‘lak esa modelga kirmadi.'; });
+    w.querySelector('.tg-rst').addEventListener('click',function(){ tags[cur]={}; box.innerHTML=''; render(); out.textContent='Tozalandi.'; });
+    w.querySelectorAll('.tg-st button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.tg-st button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); cur=+b.dataset.s; box.innerHTML=''; render(); out.textContent='Belgilangan bo‘laklar: '+Object.keys(tags[cur]).length+' / '+ST[cur].fr.length; }); });
+    render();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq. HEMIS: talabaning akademik ta’til arizasi</h3>
+  <p><b>Tavsif:</b> Talaba HEMIS orqali akademik ta’til so‘rab ariza yuboradi va tibbiy ma’lumotnomani biriktiradi. Dekanat inspektori arizani ro‘yxatga oladi va hujjatlar to‘liqligini tekshiradi. To‘liq bo‘lmasa, talabaga hujjatni to‘ldirish haqida xabar yuboriladi va ariza qaytariladi. To‘liq bo‘lsa, dekan arizani ko‘rib chiqadi va imzolaydi. Shundan so‘ng HEMIS tizimi buyruq loyihasini yaratadi va talaba holatini «akademik ta’tilda» deb o‘zgartiradi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Chegaralar</div><p>Trigger — «Ta’til arizasi kelib tushdi» (xabar boshlang‘ich hodisasi). Natijalar: «Ariza qaytarildi» va «Talaba ta’tilga chiqarildi».</p></li>
+    <li><div class="st-title">Ishtirokchilar va rollar</div><p>Hovuz «Universitet» (yo‘laklar: Dekanat inspektori, Dekan, HEMIS tizimi) va «Talaba» — alohida hovuz (qora quti).</p></li>
+    <li><div class="st-title">Baxtli yo‘l</div><p>Arizani ro‘yxatga olish → Hujjatlar to‘liqligini tekshirish → Arizani ko‘rib chiqish va imzolash → Buyruq loyihasini yaratish → Talaba holatini o‘zgartirish.</p></li>
+    <li><div class="st-title">Qaror</div><p>Tekshirishdan keyin XOR «Hujjatlar to‘liqmi?»: «Yo‘q» → «Hujjat so‘rovini yuborish» (yuborish vazifasi) → «Ariza qaytarildi».</p></li>
+    <li><div class="st-title">Vazifa turlari</div><p>Inspektor va dekan vazifalari — foydalanuvchi vazifasi; HEMIS vazifalari — xizmat vazifasi. Ma’lumot obyekti: «Tibbiy ma’lumotnoma».</p></li>
+    <li><div class="st-title">Xabarlar</div><p>Talaba hovuzidan boshlang‘ich hodisaga va «Hujjat so‘rovini yuborish»dan talaba hovuziga xabar oqimlari.</p></li>
+    <li><div class="st-title">Tekshiruv</div><p>Arizani ro‘yxatga olgan inspektor va imzolagan dekan — turli yo‘laklarda (SoD). Har bir yo‘l nomlangan yakuniy hodisa bilan tugaydi.</p></li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 900 330" role="img" aria-label="HEMIS akademik ta’til jarayoni">
+      <style>
+        .a05h-s{fill:var(--bg-2);stroke:var(--text);stroke-width:1.5}
+        .a05h-p{fill:none;stroke:var(--text);stroke-width:1.2}
+        .a05h-b{fill:var(--surface-2);stroke:var(--text);stroke-width:1.1}
+        .a05h-t{fill:var(--text);font:600 11px var(--f-body);text-anchor:middle}
+        .a05h-m{fill:var(--muted);font:10.5px var(--f-body);text-anchor:middle}
+        .a05h-l{fill:none;stroke:var(--text);stroke-width:1.4}
+      </style>
+      <defs><marker id="a05h-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker>
+      <marker id="a05h-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bg)" stroke="var(--text)"/></marker></defs>
+      <rect class="a05h-b" x="10" y="6" width="880" height="38"/><text class="a05h-t" x="450" y="30">Talaba</text>
+      <rect class="a05h-p" x="10" y="60" width="880" height="264"/><rect class="a05h-b" x="10" y="60" width="22" height="264"/><text class="a05h-t" transform="translate(25 192) rotate(-90)">Universitet</text>
+      <rect class="a05h-p" x="32" y="60" width="858" height="96"/><rect class="a05h-b" x="32" y="60" width="20" height="96"/><text class="a05h-m" transform="translate(46 108) rotate(-90)">Inspektor</text>
+      <rect class="a05h-p" x="32" y="156" width="858" height="80"/><rect class="a05h-b" x="32" y="156" width="20" height="80"/><text class="a05h-m" transform="translate(46 196) rotate(-90)">Dekan</text>
+      <rect class="a05h-p" x="32" y="236" width="858" height="88"/><rect class="a05h-b" x="32" y="236" width="20" height="88"/><text class="a05h-m" transform="translate(46 280) rotate(-90)">HEMIS</text>
+      <circle class="a05h-s" cx="80" cy="108" r="15"/><path d="M72 103h16v11h-16zM72 103l8 6 8-6" fill="none" stroke="var(--text)"/>
+      <rect class="a05h-s" x="110" y="86" width="100" height="44" rx="8"/><text class="a05h-t" x="160" y="105">Arizani</text><text class="a05h-t" x="160" y="118">ro‘yxatga olish</text>
+      <rect class="a05h-s" x="230" y="86" width="100" height="44" rx="8"/><text class="a05h-t" x="280" y="105">Hujjatlarni</text><text class="a05h-t" x="280" y="118">tekshirish</text>
+      <path class="a05h-s" d="M370 90L388 108L370 126L352 108Z"/><path d="M364 102l12 12M376 102l-12 12" stroke="var(--text)" stroke-width="2"/><text class="a05h-m" x="370" y="82">To‘liqmi?</text>
+      <rect class="a05h-s" x="420" y="86" width="100" height="44" rx="8"/><rect x="425" y="90" width="12" height="8" fill="var(--text)"/><text class="a05h-t" x="470" y="110">Hujjat so‘rovini</text><text class="a05h-t" x="470" y="122">yuborish</text>
+      <circle class="a05h-s" cx="560" cy="108" r="15" style="stroke-width:3.5"/><text class="a05h-m" x="600" y="140">Ariza qaytarildi</text>
+      <rect class="a05h-s" x="400" y="174" width="110" height="44" rx="8"/><text class="a05h-t" x="455" y="193">Arizani ko‘rib</text><text class="a05h-t" x="455" y="206">chiqish va imzolash</text>
+      <rect class="a05h-s" x="560" y="258" width="110" height="44" rx="8"/><text class="a05h-t" x="615" y="277">Buyruq loyihasini</text><text class="a05h-t" x="615" y="290">yaratish</text>
+      <rect class="a05h-s" x="700" y="258" width="110" height="44" rx="8"/><text class="a05h-t" x="755" y="277">Talaba holatini</text><text class="a05h-t" x="755" y="290">o‘zgartirish</text>
+      <circle class="a05h-s" cx="850" cy="280" r="15" style="stroke-width:3.5"/><text class="a05h-m" x="830" y="252">Ta’tilga chiqarildi</text>
+      <path d="M240 136h18l6 6v22h-24z" class="a05h-s"/><text class="a05h-m" x="292" y="160">Tibbiy ma’lumotnoma</text><line x1="252" y1="136" x2="262" y2="130" stroke="var(--muted)" stroke-dasharray="2 3"/>
+      <line class="a05h-l" x1="95" y1="108" x2="108" y2="108" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="210" y1="108" x2="228" y2="108" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="330" y1="108" x2="350" y2="108" marker-end="url(#a05h-ar)"/>
+      <line class="a05h-l" x1="388" y1="108" x2="418" y2="108" marker-end="url(#a05h-ar)"/><text class="a05h-m" x="402" y="100">Yo‘q</text><line class="a05h-l" x1="520" y1="108" x2="543" y2="108" marker-end="url(#a05h-ar)"/>
+      <path class="a05h-l" d="M370 126V196H398" marker-end="url(#a05h-ar)"/><text class="a05h-m" x="382" y="160">Ha</text>
+      <path class="a05h-l" d="M510 196H615V256" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="670" y1="280" x2="698" y2="280" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="810" y1="280" x2="833" y2="280" marker-end="url(#a05h-ar)"/>
+      <line class="a05h-l" x1="80" y1="44" x2="80" y2="91" stroke-dasharray="6 4" marker-end="url(#a05h-ho)"/><line class="a05h-l" x1="470" y1="86" x2="470" y2="46" stroke-dasharray="6 4" marker-end="url(#a05h-ho)"/>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Namunaviy model: akademik ta’til arizasi (hamkorlik diagrammasi)</figcaption>
+  </figure>
+  <div class="w-order" data-title="Modellashtirish qadamlari tartibi" data-desc="Tahlilchi yangi jarayonni modellashtirmoqda. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Jarayon egasidan og‘zaki tavsif yoki hujjatlarni yig‘ish","Trigger va yakuniy natijalarni (chegaralarni) aniqlash","Ishtirokchilar va rollarni (hovuz, yo‘laklar) belgilash","Baxtli yo‘lni vazifalar ketma-ketligi sifatida chizish","Qarorlar (shlyuzlar) va muqobil yo‘llarni qo‘shish","Ma’lumot obyektlari va xabar oqimlarini ulash","Nomlar, yakuniy hodisalar va SoD talabini tekshirish","Modelni jarayon egasi bilan birga «token yurgizib» tasdiqlash"]
+  </script></div>
+  <div class="w-match" data-title="Matn bo‘lagi → BPMN elementi"><script type="application/json">
+  [["«Har oyning 25-sanasida…»","Taymer boshlang‘ich hodisasi"],["«…buxgalter hisob-fakturani tekshiradi»","Foydalanuvchi vazifasi (yo‘lak: Buxgalter)"],["«Summa 10 mln so‘mdan oshsami?»","XOR shlyuz"],["«…tizim Click’ga so‘rov yuboradi»","Xizmat vazifasi"],["«…shartnoma arxivga tushdi»","Yakuniy hodisa"],["«Kompaniya 2015-yilda tashkil etilgan»","Modelga kirmaydi"],["«…mijozlar bazasidan ma’lumot olinadi»","Ma’lumotlar ombori"]]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Modellashtirish qarorlari"><script type="application/json">
+  [{"t":"Rol yoki vazifa?","task":"<p>Tavsifda: «Kassir to‘lovni qabul qiladi». Talaba vazifa nomini «Kassir» deb yozdi.</p>","predict":{"q":"Qanday tuzatish kerak?","o":["Hech narsa, to‘g‘ri","«Kassir» — yo‘lak, vazifa — «To‘lovni qabul qilish»","«Kassir» — hodisa","«Kassir» — ma’lumot obyekti"],"a":1},"result":"Yo‘lak: <b>Kassir</b>; vazifa: <b>To‘lovni qabul qilish</b>.","why":"Ism yoki lavozim — bajaruvchi (rol), u yo‘lak bo‘ladi. Vazifa nomi doim harakatni bildiradi.","more":"Shunda keyinchalik kassir o‘rniga «Kassa terminali» ishlasa ham, faqat yo‘lak nomi o‘zgaradi."},
+   {"t":"Bitta yoki ikkita yakun?","task":"<p>Ariza ikki xil tugaydi: «tasdiqlandi» yoki «rad etildi». Talaba ikkala yo‘lni bitta «Jarayon tugadi» yakuniy hodisasiga ulagan.</p>","predict":{"q":"Bu qanchalik to‘g‘ri?","o":["Standart xatosi — diagramma ochilmaydi","Sintaktik to‘g‘ri, lekin natijalar farqlanmaydi — ikkita nomlangan yakuniy hodisa yaxshiroq","Shart: har doim faqat bitta yakuniy hodisa bo‘lishi kerak","Faqat terminatsiya hodisasi ishlatilishi kerak"],"a":1},"result":"Ikkita yakuniy hodisa: «Ariza tasdiqlandi», «Ariza rad etildi».","why":"BPMN bir nechta yakuniy hodisaga ruxsat beradi; ular jarayon natijalarini ko‘rsatadi va monitoringda (14-ma’ruza) natijalar statistikasini olish imkonini beradi.","more":"Ko‘p yo‘lni bitta yakunga yig‘ish faqat natija haqiqatan bir xil bo‘lganda maqbul."},
+   {"t":"Qancha batafsil?","task":"<p>Operator vazifasi: «Kompyuterni yoqish», «HEMIS’ga kirish», «Login yozish», «Parol yozish», «Arizalar menyusini ochish», «Arizani topish», «Arizani ochish».</p>","predict":{"q":"Bu darajadagi vazifalar to‘g‘rimi?","o":["Ha, qancha batafsil bo‘lsa, shuncha yaxshi","Yo‘q — bular bitta «Arizani ochish» vazifasining ichki qadamlari","Ha, lekin faqat kichik jarayon ichida","Yo‘q — ular hodisa bo‘lishi kerak"],"a":1},"result":"Bitta vazifa: <b>Arizani ko‘rib chiqish</b>.","why":"Biznes jarayon modeli — interfeys qo‘llanmasi emas. Vazifa — biznes uchun ahamiyatli, mustaqil natija beradigan ish birligi.","more":"Login/parol bosqichlari xavfsizlik nuqtai nazaridan muhim bo‘lsa, ular «Autentifikatsiya» kichik jarayoniga yoki alohida xavfsizlik modeliga chiqariladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Endi jarayonni <b>ma’lumot</b> sifatida qayta ishlaymiz. BPMS dvijoklari ichida ham aynan shunday: model — ma’lumotlar tuzilmasi, dvijok esa unga qarab ishlaydi. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Element turini nomidan aniqlash" data-desc="Bir nechta element nomi kiritiladi (birinchi qatorda soni N, keyin N ta nom). Har biri uchun: «?» bilan tugasa — «Shlyuz», oxirgi so‘z «sh» bilan tugasa — «Vazifa», «di» bilan tugasa — «Hodisa», aks holda — «Noma’lum». Natija: «Nom — Tur»." data-stdin="4\nArizani tekshirish\nAriza kelib tushdi\nHujjatlar to‘liqmi?\nOperator">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    nom = input().strip()
+    # shu yerda turini aniqlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nArizani tekshirish\nAriza kelib tushdi\nHujjatlar to‘liqmi?\nOperator","out":"Arizani tekshirish — Vazifa\nAriza kelib tushdi — Hodisa\nHujjatlar to‘liqmi? — Shlyuz\nOperator — Noma’lum","nom":"aralash"},{"in":"3\nTo‘lovni qabul qilish\nTo‘lov qabul qilindi\nXona bormi?","out":"To‘lovni qabul qilish — Vazifa\nTo‘lov qabul qilindi — Hodisa\nXona bormi? — Shlyuz","nom":"to‘lov"},{"in":"2\nHisobot\nShartnomani imzolash","out":"Hisobot — Noma’lum\nShartnomani imzolash — Vazifa","nom":"noto‘g‘ri nom"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    nom = input().strip()
+    oxirgi = nom.split()[-1]
+    if nom.endswith("?"):
+        tur = "Shlyuz"
+    elif oxirgi.endswith("sh"):
+        tur = "Vazifa"
+    elif oxirgi.endswith("di"):
+        tur = "Hodisa"
+    else:
+        tur = "Noma’lum"
+    print(nom, "—", tur)
+  </script></div>
+
+  <div class="w-py" data-title="2. Jarayon davomiyligi" data-desc="Chiziqli jarayon: birinchi qatorda vazifalar soni N, keyin N qator «nom;daqiqa». Chiqaring: «Jami: X daqiqa» va «Eng uzun: nom (Y daqiqa)» (teng bo‘lsa — birinchisi)." data-stdin="4\nArizani ro‘yxatga olish;5\nHujjatlarni tekshirish;20\nArizani imzolash;15\nBuyruq yaratish;10">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nArizani ro‘yxatga olish;5\nHujjatlarni tekshirish;20\nArizani imzolash;15\nBuyruq yaratish;10","out":"Jami: 50 daqiqa\nEng uzun: Hujjatlarni tekshirish (20 daqiqa)","nom":"HEMIS"},{"in":"3\nXonani tekshirish;3\nTo‘lov so‘rash;7\nTasdiq yuborish;7","out":"Jami: 17 daqiqa\nEng uzun: To‘lov so‘rash (7 daqiqa)","nom":"teng qiymatlar"},{"in":"1\nKitobni berish;4","out":"Jami: 4 daqiqa\nEng uzun: Kitobni berish (4 daqiqa)","nom":"bitta vazifa"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+jami = 0
+eng_nom, eng_vaqt = "", -1
+for _ in range(n):
+    nom, vaqt = input().split(";")
+    vaqt = int(vaqt)
+    jami += vaqt
+    if vaqt > eng_vaqt:
+        eng_nom, eng_vaqt = nom, vaqt
+print(f"Jami: {jami} daqiqa")
+print(f"Eng uzun: {eng_nom} ({eng_vaqt} daqiqa)")
+  </script></div>
+
+  <div class="w-py" data-title="3. Token yo‘li: my.gov.uz" data-desc="my.gov.uz ma’lumotnoma jarayoni. Ikki javob kiritiladi: «Ma’lumotlar to‘g‘rimi?» (ha/yo‘q) va «Sudlanganlik yozuvi bormi?» (ha/yo‘q). Token o‘tgan vazifalar va yakunni « -> » bilan chiqaring. Yo‘llar: to‘g‘ri emas → Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi. To‘g‘ri, yozuv yo‘q → Arizani ro‘yxatga olish -> Bazadan qidirish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi. To‘g‘ri, yozuv bor → Arizani ro‘yxatga olish -> Bazadan qidirish -> Yozuvlarni ma’lumotnomaga kiritish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi." data-stdin="ha\nyo‘q">
+  <script type="text/plain" class="kod">
+togri = input().strip().lower()
+yozuv = input().strip().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"yo‘q\nyo‘q","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"ma’lumot xato"},{"in":"ha\nyo‘q","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"toza"},{"in":"Ha\nHA","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Yozuvlarni ma’lumotnomaga kiritish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"yozuv bor (katta harf)"},{"in":"yo‘q\nha","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"ikkinchi savolga yetib bormaydi"}]</script>
+  <script type="text/plain" class="yechim">
+togri = input().strip().lower()
+yozuv = input().strip().lower()
+yol = ["Arizani ro‘yxatga olish"]
+if togri != "ha":
+    yol += ["Rad javobini yuborish", "Ariza rad etildi"]
+else:
+    yol.append("Bazadan qidirish")
+    if yozuv == "ha":
+        yol.append("Yozuvlarni ma’lumotnomaga kiritish")
+    yol += ["Ma’lumotnomani imzolash", "Ma’lumotnoma berildi"]
+print(" -> ".join(yol))
+  </script></div>
+
+  <div class="w-py" data-title="4. Yo‘laklar: rollar bo‘yicha vazifalar" data-desc="Qatorlar «rol;vazifa» ko‘rinishida, oxirida «tamom». Har bir rol uchun (birinchi uchragan tartibda) vazifalar sonini chiqaring: «Rol: N ta vazifa». Oxirida «Yo‘laklar soni: K»." data-stdin="Operator;Arizani ro‘yxatga olish\nOperator;Ma’lumotlarni tekshirish\nMutaxassis;Bazadan qidirish\nMutaxassis;Ma’lumotnomani imzolash\nOperator;Rad javobini yuborish\ntamom">
+  <script type="text/plain" class="kod">
+qator = input()
+while qator != "tamom":
+    # davom ettiring
+    qator = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Operator;Arizani ro‘yxatga olish\nOperator;Ma’lumotlarni tekshirish\nMutaxassis;Bazadan qidirish\nMutaxassis;Ma’lumotnomani imzolash\nOperator;Rad javobini yuborish\ntamom","out":"Operator: 3 ta vazifa\nMutaxassis: 2 ta vazifa\nYo‘laklar soni: 2","nom":"my.gov.uz"},{"in":"Administrator;Bandlikni tekshirish\nBuxgalter;To‘lovni tasdiqlash\nAdministrator;Tasdiq xatini yuborish\nFarrosh;Xonani tayyorlash\ntamom","out":"Administrator: 2 ta vazifa\nBuxgalter: 1 ta vazifa\nFarrosh: 1 ta vazifa\nYo‘laklar soni: 3","nom":"mehmonxona"},{"in":"tamom","out":"Yo‘laklar soni: 0","nom":"bo‘sh"}]</script>
+  <script type="text/plain" class="yechim">
+rollar = {}
+qator = input()
+while qator != "tamom":
+    rol, vazifa = qator.split(";")
+    rollar[rol] = rollar.get(rol, 0) + 1
+    qator = input()
+for rol, n in rollar.items():
+    print(f"{rol}: {n} ta vazifa")
+print("Yo‘laklar soni:", len(rollar))
+  </script></div>
+
+  <div class="w-py" data-title="5. Vakolatlarni ajratish (SoD) nazorati" data-desc="Audit jurnali qatorlari «ariza_id;xodim;amal» (amal: kiritish yoki tasdiqlash), oxirida «tamom». Bitta arizani bitta xodim ham kiritib, ham tasdiqlagan bo‘lsa — «XAVF: ariza ID — xodim ham kiritdi, ham tasdiqladi» (arizalar birinchi uchragan tartibda). Buzilish bo‘lmasa — «Vakolatlar ajratilgan»." data-stdin="A1;Ali;kiritish\nA1;Vali;tasdiqlash\nA2;Gulnora;kiritish\nA2;Gulnora;tasdiqlash\ntamom">
+  <script type="text/plain" class="kod">
+qator = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"A1;Ali;kiritish\nA1;Vali;tasdiqlash\nA2;Gulnora;kiritish\nA2;Gulnora;tasdiqlash\ntamom","out":"XAVF: ariza A2 — Gulnora ham kiritdi, ham tasdiqladi","nom":"bitta buzilish"},{"in":"K7;Aziz;kiritish\nK7;Malika;tasdiqlash\nK8;Malika;kiritish\nK8;Aziz;tasdiqlash\ntamom","out":"Vakolatlar ajratilgan","nom":"toza"},{"in":"B2;Sardor;tasdiqlash\nB1;Lola;kiritish\nB2;Sardor;kiritish\nB1;Lola;tasdiqlash\ntamom","out":"XAVF: ariza B2 — Sardor ham kiritdi, ham tasdiqladi\nXAVF: ariza B1 — Lola ham kiritdi, ham tasdiqladi","nom":"ikki buzilish, tartib"}]</script>
+  <script type="text/plain" class="yechim">
+kiritgan = {}
+tasdiqlagan = {}
+tartib = []
+qator = input()
+while qator != "tamom":
+    ariza, xodim, amal = qator.split(";")
+    if ariza not in tartib:
+        tartib.append(ariza)
+    if amal == "kiritish":
+        kiritgan.setdefault(ariza, set()).add(xodim)
+    else:
+        tasdiqlagan.setdefault(ariza, set()).add(xodim)
+    qator = input()
+topildi = False
+for ariza in tartib:
+    umumiy = kiritgan.get(ariza, set()) & tasdiqlagan.get(ariza, set())
+    for xodim in sorted(umumiy):
+        print(f"XAVF: ariza {ariza} — {xodim} ham kiritdi, ham tasdiqladi")
+        topildi = True
+if not topildi:
+    print("Vakolatlar ajratilgan")
+  </script></div>
+
+  <div class="w-py" data-title="6. Model sifati: 7±2 qoidasi" data-desc="Model elementlari turlari bitta qatorda probel bilan kiritiladi (start, task, xor, and, end). Chiqaring: «Vazifalar: N», «Shlyuzlar: M», keyin tavsiya: vazifalar 9 tadan ko‘p bo‘lsa — «Tavsiya: kichik jarayonlarga bo‘ling», boshlang‘ich hodisa yo‘q yoki yakuniy hodisa yo‘q bo‘lsa — «Xato: boshlanish yoki yakun yo‘q», aks holda — «Model hajmi me’yorida» (avval xato tekshiriladi)." data-stdin="start task task xor task task end end">
+  <script type="text/plain" class="kod">
+turlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"start task task xor task task end end","out":"Vazifalar: 4\nShlyuzlar: 1\nModel hajmi me’yorida","nom":"me’yorda"},{"in":"start task task task task task task task task task task xor and and end","out":"Vazifalar: 10\nShlyuzlar: 3\nTavsiya: kichik jarayonlarga bo‘ling","nom":"katta model"},{"in":"task task xor task end","out":"Vazifalar: 3\nShlyuzlar: 1\nXato: boshlanish yoki yakun yo‘q","nom":"boshlanishsiz"},{"in":"start task task task task task task task task task task task","out":"Vazifalar: 11\nShlyuzlar: 0\nXato: boshlanish yoki yakun yo‘q","nom":"katta va yakunsiz"}]</script>
+  <script type="text/plain" class="yechim">
+turlar = input().split()
+v = turlar.count("task")
+s = turlar.count("xor") + turlar.count("and")
+print("Vazifalar:", v)
+print("Shlyuzlar:", s)
+if "start" not in turlar or "end" not in turlar:
+    print("Xato: boshlanish yoki yakun yo‘q")
+elif v > 9:
+    print("Tavsiya: kichik jarayonlarga bo‘ling")
+else:
+    print("Model hajmi me’yorida")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jarayon chegarasi aniqlanmagan, model «hamma narsani» o‘z ichiga olgan</td><td>Diagramma cheksiz kattalashadi, tushunarsiz</td><td>Bitta trigger, aniq natijalar</td></tr>
+    <tr><td>Faqat baxtli yo‘l chizilgan</td><td>Rad etish, xato, muddat o‘tishi «unutiladi» — avtomatlashtirishda tizim osilib qoladi</td><td>Har bir «agar»ga shlyuz va muqobil yo‘l</td></tr>
+    <tr><td>Yo‘lak nomida xodim ismi</td><td>Xodim almashsa — model eskiradi; huquqlar shaxsga bog‘lanadi</td><td>Rol nomi</td></tr>
+    <tr><td>Interfeys qadamlarigacha tushib ketish</td><td>Biznes ma’nosi yo‘qoladi</td><td>Vazifa = biznes natijasi beradigan ish</td></tr>
+    <tr><td>Kiritish va tasdiqlash bitta yo‘lakda</td><td>SoD buziladi — firibgarlik xavfi</td><td>Tasdiqlashni boshqa rolga</td></tr>
+    <tr><td>Ortiqcha matn (tarix, reklama) modelga tiqilgan</td><td>Diagramma «shovqinli»</td><td>Kerak bo‘lsa — matnli izoh</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: yo‘laklar hisoboti" data-desc="Dastur «rol;vazifa» qatorlarini «tamom»gacha o‘qib, har bir rol uchun vazifalar sonini chiqarishi kerak (4-topshiriq kabi, lekin «Yo‘laklar soni» qatorisiz). 3 ta xato bor." data-stdin="Kassir;To‘lovni qabul qilish\nKassir;Chek berish\nOmborchi;Mahsulotni berish\ntamom">
+  <script type="text/plain" class="kod">
+rollar = {}
+qator = input()
+while qator == "tamom":
+    rol, vazifa = qator.split(",")
+    rollar[rol] = rollar[rol] + 1
+    qator = input()
+for rol, n in rollar.items():
+    print(f"{rol}: {n} ta vazifa")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kassir;To‘lovni qabul qilish\nKassir;Chek berish\nOmborchi;Mahsulotni berish\ntamom","out":"Kassir: 2 ta vazifa\nOmborchi: 1 ta vazifa"},{"in":"Dekan;Arizani imzolash\ntamom","out":"Dekan: 1 ta vazifa"}]</script>
+  <script type="text/plain" class="yechim">
+rollar = {}
+qator = input()
+while qator != "tamom":
+    rol, vazifa = qator.split(";")
+    rollar[rol] = rollar.get(rol, 0) + 1
+    qator = input()
+for rol, n in rollar.items():
+    print(f"{rol}: {n} ta vazifa")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini jarayon dvijoki</h3>
+    <p>Jarayon modeli matn ko‘rinishida beriladi. Birinchi qator — elementlar soni N. Keyingi N qator: <code>id;tur;nom;keyingi</code>. Tur: <code>start</code>, <code>task</code>, <code>xor</code>, <code>end</code>. <code>keyingi</code> — keyingi element id’si; XOR uchun <code>idHa|idYo‘q</code>; end uchun bo‘sh. Oxirgi qatorda shlyuzlarga javoblar ketma-ketligi probel bilan (masalan, <code>ha yo‘q</code>) — token har bir XOR’ga yetganda navbatdagi javobni oladi. Token yo‘lidagi barcha elementlar nomini « -> » bilan, keyingi qatorda esa «Vazifalar: K» ni chiqaring. Bir element bir necha marta uchrasa (sikl), har safar yoziladi. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Mini dvijok" data-rows="16" data-stdin="6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha">
+    <script type="text/plain" class="kod">
+n = int(input())
+model = {}
+for _ in range(n):
+    id_, tur, nom, keyingi = input().split(";")
+    model[id_] = (tur, nom, keyingi)
+javoblar = input().split()
+# tokenni boshlang‘ich hodisadan yurgizing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Bronni tasdiqlash -> So‘rov yopildi\nVazifalar: 2","nom":"xona bor"},{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nyo‘q","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Muqobil taklif yuborish -> So‘rov yopildi\nVazifalar: 2","nom":"xona yo‘q"},{"in":"6\nb;start;Parol kiritildi;t\nt;task;Parolni tekshirish;g\ng;xor;Parol to‘g‘rimi?;ok|q\nq;task;Qayta so‘rash;t\nok;task;Tizimga kiritish;e\ne;end;Kirish bajarildi;\nyo‘q yo‘q ha","out":"Parol kiritildi -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Tizimga kiritish -> Kirish bajarildi\nVazifalar: 6","nom":"sikl: 3-urinishda"},{"in":"4\nx;start;Buyurtma keldi;y\ny;task;Buyurtmani qadoqlash;z\nz;task;Kuryerga topshirish;w\nw;end;Jo‘natildi;\n","out":"Buyurtma keldi -> Buyurtmani qadoqlash -> Kuryerga topshirish -> Jo‘natildi\nVazifalar: 2","nom":"shlyuzsiz"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+model = {}
+bosh = None
+for _ in range(n):
+    id_, tur, nom, keyingi = input().split(";")
+    model[id_] = (tur, nom, keyingi)
+    if tur == "start":
+        bosh = id_
+javoblar = input().split()
+yol = []
+vazifa = 0
+joriy = bosh
+k = 0
+while joriy:
+    tur, nom, keyingi = model[joriy]
+    yol.append(nom)
+    if tur == "task":
+        vazifa += 1
+    if tur == "end":
+        break
+    if tur == "xor":
+        ha, yoq = keyingi.split("|")
+        joriy = ha if javoblar[k].lower() == "ha" else yoq
+        k += 1
+    else:
+        joriy = keyingi
+print(" -> ".join(yol))
+print("Vazifalar:", vazifa)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Tavsifda «Agar summa 5 mln so‘mdan oshsa, rahbar tasdiqlaydi» deyilgan. Bu modelda nima bo‘ladi?","o":["XOR shlyuz «Summa 5 mln dan oshadimi?» va shartli oqimlar","Rahbar nomli vazifa","Taymer hodisasi","Ma’lumot obyekti"],"a":0,"e":"«Agar…» — qaror, ya’ni shlyuz; «rahbar tasdiqlaydi» — rahbar yo‘lagidagi vazifa."},
+   {"q":"Qaysi nom hodisa uchun eng mos?","o":["Shartnoma imzolandi","Shartnomani imzolash","Shartnoma imzolandimi?","Yurist"],"a":0,"e":"Hodisa — sodir bo‘lgan holat: ega + o‘tgan zamon fe’li."},
+   {"q":"Modellashtirishni nimadan boshlash tavsiya etiladi?","o":["Chegaralar va baxtli yo‘ldan","Barcha istisnolardan","Ranglar va shriftlardan","Ma’lumotlar bazasi sxemasidan"],"a":0,"e":"Avval trigger, natijalar va asosiy yo‘l; keyin muqobil yo‘llar."},
+   {"q":"Nima uchun yo‘laklar rol nomi bilan ataladi, shaxs nomi bilan emas?","o":["Model barqaror bo‘ladi va kirish huquqlari rolga bog‘lanadi","BPMN standartida ism yozish taqiqlangan","Ism uzun bo‘ladi","Dvijok kirill harflarini o‘qimaydi"],"a":0,"e":"Rolga asoslangan model xodim almashganda o‘zgarmaydi; RBAC ham rollar bilan ishlaydi."},
+   {"q":"SoD tamoyili bo‘yicha qaysi juftlik bitta yo‘lakda bo‘lmasligi kerak?","o":["To‘lovni kiritish va to‘lovni tasdiqlash","Arizani qabul qilish va ro‘yxatga olish","Qadoqlash va yorliq yopishtirish","Xabar yozish va xabar yuborish"],"a":0,"e":"Kiritish va tasdiqlash — klassik nazorat juftligi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Oddiy jarayonni modellashtirish algoritmi qanday qadamlardan iborat?</summary><p>Ma’lumot yig‘ish → chegaralar → ishtirokchilar va rollar → baxtli yo‘l → qarorlar va muqobil yo‘llar → ma’lumotlar va xabarlar → tekshirish → jarayon egasi bilan tasdiqlash.</p></details>
+    <details class="qa"><summary>Og‘zaki tavsifdagi qaysi so‘zlar shlyuzga ishora qiladi?</summary><p>«agar», «…bo‘lsa», «aks holda», «yoki», savol shaklidagi gaplar.</p></details>
+    <details class="qa"><summary>Vazifa, hodisa va shlyuzni o‘zbek tilida qanday nomlash kerak?</summary><p>Vazifa: to‘ldiruvchi + harakat nomi (-ish). Hodisa: ega + o‘tgan zamon fe’li (-di). Shlyuz: savol (-mi?).</p></details>
+    <details class="qa"><summary>Baxtli yo‘l nima va nima uchun undan boshlanadi?</summary><p>Hamma narsa muvaffaqiyatli bo‘lgandagi asosiy ketma-ketlik; u modelning skeletini beradi, istisnolar unga keyin qo‘shiladi.</p></details>
+    <details class="qa"><summary>Modelning batafsillik darajasi qanday tanlanadi?</summary><p>Vazifa — biznes natijasi beradigan ish birligi; bitta diagrammada 5–15 faoliyat; ichki qadamlar kichik jarayonga yig‘iladi.</p></details>
+    <details class="qa"><summary>Bir nechta yakuniy hodisa ishlatish to‘g‘rimi?</summary><p>Ha, ular turli natijalarni ko‘rsatadi va monitoringda natijalar statistikasini olishga yordam beradi.</p></details>
+    <details class="qa"><summary>Yo‘laklar va axborot xavfsizligi qanday bog‘langan?</summary><p>Yo‘lak — rol; rollarga kirish huquqlari beriladi (RBAC). Model qaysi rol qaysi vazifani bajarishini va SoD talablarini ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Jarayonni Python’da qanday ma’lumot tuzilmasi bilan ifodalash mumkin?</summary><p>Lug‘at: id → (tur, nom, keyingi id’lar). Dvijok tokenni boshlang‘ich hodisadan keyingi havolalar bo‘ylab yurgizadi, XOR’da shartga qarab tanlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Oliy ta’lim muassasasida talabalarni ro‘yxatga olish va o‘quv jarayonini boshqarish biznes jarayonini loyihalash»</b> (12 soat). Ushbu laboratoriya bo‘yicha:</p>
+  <ol class="num-list">
+    <li>Variantingizdagi OTM jarayonini og‘zaki tavsiflang (8–12 gap, ataylab 1–2 ta ortiqcha gap bilan) va undagi elementlarni rangli belgilang.</li>
+    <li>Jarayonni demo.bpmn.io’da hovuz, kamida 2 ta yo‘lak, kamida 1 ta XOR va 2 ta yakuniy hodisa bilan modellashtiring.</li>
+    <li>Modelni Boss level’dagi matn formatiga o‘girib, mini dvijokda kamida 2 ta yo‘lni yurgizing.</li>
+    <li>Qaysi vazifalarda shaxsiy ma’lumotlar (pasport, baholar) ishlatilishini va ularni qaysi rollar ko‘ra olishini jadvalda ko‘rsating.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Abituriyentni qabul komissiyasida ro‘yxatga olish","Talabani bir guruhdan boshqasiga ko‘chirish","Talabaga yotoqxonadan joy ajratish","Kontrakt to‘lovini bo‘lib to‘lash arizasi","Talabani o‘qishdan chetlashtirish (akademik qarzdorlik)","Fan bo‘yicha qayta o‘qish (yozgi semestr) ga yozilish","Talabaga ma’lumotnoma (o‘qish joyidan) berish","Diplom ishi mavzusini tasdiqlash","Talabani boshqa OTMdan ko‘chirib olish (perevod)","Stipendiya tayinlash","Ishlab chiqarish amaliyotiga yo‘llanma berish","Bitiruvchiga diplom va ilovani topshirish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tavsifdan elementlar to‘g‘ri ajratilgan, nomlash qoidalariga rioya qilingan</td><td>2</td></tr>
+    <tr><td>Model to‘liq: chegaralar, yo‘laklar, shlyuz, yakuniy hodisalar</td><td>1</td></tr>
+    <tr><td>Mini dvijokda yo‘llar sinovdan o‘tkazilgan</td><td>1</td></tr>
+    <tr><td>Shaxsiy ma’lumotlar va rollar tahlili berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Matndan modelga</b>Voqea → hodisa, harakat → vazifa, «agar» → shlyuz, lavozim → yo‘lak, hujjat → ma’lumot.</div>
+    <div><b>Chegaralar</b>Bitta trigger, nomlangan natijalar — model hajmini nazorat qiladi.</div>
+    <div><b>Baxtli yo‘l + istisnolar</b>Avval asosiy oqim, keyin har bir «agar» uchun muqobil yo‘l.</div>
+    <div><b>Nomlash</b>-ish (vazifa), -di (hodisa), -mi? (shlyuz).</div>
+    <div><b>Rollar va SoD</b>Yo‘laklar — rollar; kiritish va tasdiqlash turli yo‘laklarda.</div>
+    <div><b>Model — ma’lumot</b>Jarayonni lug‘at sifatida ifodalab, yo‘l, davomiylik va rollarni dastur bilan tahlil qilish mumkin.</div>
+  </div>
+</section>

@@ -1,0 +1,707 @@
+<!--meta
+{
+  "lead": "Express24’da taom buyurtma qilganingizda bir emas, o‘nlab tizim gaplashadi: restoran paneli, Payme yoki Click to‘lov shlyuzi, kuryerlar xizmati, xarita, SMS-provayder. Ularni bir-biriga API’lar bog‘laydi, ichkarida esa jarayon ko‘pincha mustaqil mikroxizmatlarga bo‘lingan. Bu darsda API shartnomasi qanday tuzilishini, REST qoidalarini, mikroxizmatlar arxitekturasining kuchli va zaif tomonlarini hamda bir nechta tizimni bitta ishonchli biznes jarayoniga birlashtirish usullarini (xabar brokeri, saga, idempotentlik) o‘rganasiz.",
+  "goals": [
+    "API tushunchasini va uning biznes jarayonlarini integratsiyalashdagi o‘rnini real misollar (to‘lov, davlat xizmatlari, marketpleys) bilan tushuntira olasiz",
+    "REST tamoyillari, HTTP metodlari semantikasi (xavfsiz, idempotent) va status kodlarini to‘g‘ri qo‘llay olasiz",
+    "REST, SOAP, GraphQL va gRPC web-xizmatlarini taqqoslab, vazifaga mosini tanlay olasiz",
+    "monolit va mikroxizmatlar arxitekturalarini afzallik va kamchiliklari bo‘yicha solishtira olasiz",
+    "sinxron va asinxron integratsiya, xabar brokeri, API gateway va saga naqshlarini farqlay olasiz",
+    "idempotentlik kaliti, qayta urinish, kompensatsiya kabi ishonchlilik mexanizmlarini dasturda qo‘llay olasiz",
+    "API xavfsizligini (API kalit, token, HTTPS, rate limit, obyekt darajasidagi ruxsat) ta’minlash talablarini sanab bera olasiz"
+  ],
+  "z": "Tizimlar o‘zaro gaplashadi",
+  "pyto": "API — bu ikki dastur o‘rtasidagi <b>shartnoma</b>. Shartnomada nima yozilgan bo‘lsa, ikkala tomon shunga amal qiladi: qaysi manzil, qaysi metod, qanday JSON, qaysi status kodi. Shartnomani buzgan tomon — xato qilgan tomon."
+}
+-->
+<style>
+  .m12-svg text{font-family:var(--f-body);fill:var(--text)}
+  .m12-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+  .m12-svg .ac{fill:rgba(var(--accent-rgb),.12);stroke:var(--accent);stroke-width:2}
+  .m12-svg .or{fill:rgba(251,146,60,.13);stroke:var(--accent-2);stroke-width:2}
+  .m12-svg .ln{stroke:var(--text-2);stroke-width:1.6;fill:none}
+  .m12-svg .mu{fill:var(--muted);font-size:11px}
+  .m12-svg .sm{font-size:12px}
+  .m12-svg .b{font-weight:700}
+</style>
+
+<div class="hook"><b class="q">Ilova sizning kartangizdan pulni qanday yechadi, agar uning kartalar bazasiga kirishi yo‘q bo‘lsa?</b><p>Onlayn do‘kon bank bazasiga ulanmaydi va ulanmasligi kerak. U faqat to‘lov tizimiga <b>«shu buyurtma uchun shuncha summani to‘lash so‘rovini yarat»</b> deb aniq shakldagi xabar yuboradi va javob kutadi. Bu xabarning shakli, manzili, qoidalari va xatolari oldindan kelishilgan — bu <b>API</b>. Butun zamonaviy raqamli iqtisodiyot shunday shartnomalar ustiga qurilgan.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"API (Application Programming Interface)","d":"Dasturlar o‘zaro qanday murojaat qilishini belgilovchi shartnoma: manzillar, metodlar, ma’lumot formati, xatolar."},
+   {"t":"REST","d":"Representational State Transfer — resurslar, URI, HTTP metodlari va holatsizlikka asoslangan arxitektura uslubi (R. Fielding, 2000)."},
+   {"t":"Resurs (resource)","d":"API orqali boshqariladigan obyekt: buyurtma, to‘lov, talaba. Manzili — URI: <code>/api/v1/orders/1042</code>."},
+   {"t":"Idempotentlik","d":"Bir xil so‘rovni bir yoki ko‘p marta yuborish server holatiga bir xil ta’sir qilishi. PUT va DELETE — idempotent, POST — yo‘q."},
+   {"t":"Web-xizmat (web service)","d":"Tarmoq orqali standart protokollar (HTTP, SOAP, gRPC) bilan funksiya taqdim etuvchi dasturiy komponent."},
+   {"t":"Mikroxizmat (microservice)","d":"Bitta biznes imkoniyatiga javob beruvchi, mustaqil ishga tushiriladigan va o‘z ma’lumotlariga ega kichik xizmat."},
+   {"t":"Monolit","d":"Barcha modullari bitta dastur sifatida yig‘ilib, birga ishga tushiriladigan ilova."},
+   {"t":"API gateway","d":"Mijozlar uchun yagona kirish nuqtasi: marshrutlash, autentifikatsiya, rate limit, jurnallash."},
+   {"t":"Xabar brokeri (message broker)","d":"Xizmatlar o‘rtasida xabarlarni navbat orqali asinxron yetkazuvchi tizim: RabbitMQ, Apache Kafka."},
+   {"t":"Saga","d":"Bir nechta xizmatdagi lokal tranzaksiyalar ketma-ketligi; biror qadam muvaffaqiyatsiz bo‘lsa, oldingilari kompensatsiya amallari bilan bekor qilinadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="API tushunchasi" data-sub="12.1-mavzu">
+  <h2>API tushunchasi va uning biznes jarayonlaridagi o‘rni</h2>
+  <p class="lead-p">Restoranda siz oshxonaga kirmaysiz — menyudan tanlaysiz va ofitsiantga aytasiz. <b>Menyu — API hujjati</b> (nima so‘rash mumkin), <b>ofitsiant — API</b> (so‘rovni yetkazadi va natijani olib keladi), <b>oshxona — tizimning ichki qismi</b> (u qanday ishlashini bilish shart emas).</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>API (dasturiy interfeys)</strong> — bir dastur boshqa dasturning funksiyalari va ma’lumotlaridan foydalanishi uchun belgilangan qoidalar to‘plami: qanday so‘rov yuboriladi, qanday javob qaytadi, xatolar qanday bildiriladi. Ichki tuzilma yashiriladi (inkapsulyatsiya), faqat shartnoma ochiq bo‘ladi.</p></div>
+
+  <h3>API turlari</h3>
+  <div class="table-wrap"><div class="cap">12.1-jadval. API’lar kimga ochiqligi bo‘yicha</div>
+  <table><thead><tr><th>Tur</th><th>Kim foydalanadi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Ichki (private)</td><td>Bir kompaniya ichidagi tizimlar</td><td>Do‘kon sayti ↔ ombor tizimi</td></tr>
+    <tr><td>Hamkorlar uchun (partner)</td><td>Shartnoma tuzgan tashkilotlar</td><td>Sotuvchi kabinetidan marketpleysga mahsulot va qoldiqlarni yuklash; to‘lov tizimining merchant API’si</td></tr>
+    <tr><td>Ochiq (public)</td><td>Istalgan dasturchi (ro‘yxatdan o‘tib)</td><td>Telegram Bot API, xarita va ob-havo API’lari</td></tr>
+    <tr><td>Davlat (interoperabellik)</td><td>Idoralar o‘rtasida</td><td>Davlat xizmatlari portali ariza uchun boshqa idoralar bazasidan ma’lumotni so‘raydi — fuqarodan ma’lumotnoma talab qilinmaydi</td></tr>
+  </tbody></table></div>
+
+  <h3>API biznes jarayonida nima beradi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Qo‘lda ishni yo‘qotadi</h4><p>Ma’lumot bir tizimdan boshqasiga Excel orqali emas, avtomatik o‘tadi. Xatolar va kechikishlar kamayadi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Tayyor imkoniyatlar</h4><p>To‘lovni, SMS’ni, xaritani o‘zingiz yaratmaysiz — mutaxassis kompaniya API’sidan foydalanasiz.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Yangi kanallar</h4><p>Bitta backend API’sini sayt ham, mobil ilova ham, Telegram bot ham, hamkor ham ishlatadi.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Ekotizim</h4><p>Marketpleys sotuvchilarga API ochadi — ular o‘z omborlarini ulaydi va platforma o‘sadi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Almashtirish erkinligi</h4><p>Shartnoma bir xil qolsa, ichki tizimni yangisiga almashtirish mumkin — mijozlar sezmaydi.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Nazorat</h4><p>Har bir chaqiruv kim tomonidan, qachon qilingani qayd etiladi — audit va hisob-kitob uchun.</p></div>
+  </div>
+
+  <h3>Real misol: onlayn to‘lov API orqali</h3>
+  <p>O‘zbekistondagi to‘lov tizimlari do‘konlarga merchant API taqdim etadi. Masalan, Payme’ning merchant integratsiyasi JSON-RPC 2.0 uslubidagi chaqiruvlarga asoslanadi: to‘lov tizimi do‘kon serveriga <code>CheckPerformTransaction</code> («bu buyurtmani to‘lash mumkinmi?»), <code>CreateTransaction</code>, <code>PerformTransaction</code> kabi so‘rovlar yuboradi. Click esa ikki bosqichli (Prepare va Complete) so‘rovlarni imzo bilan yuboradi. Detallari har xil, lekin mantiq bir: <b>buyurtma jarayonidagi «To‘lov» xizmat vazifasi tashqi tizimga API orqali topshiriladi</b>.</p>
+  <figure class="fig">
+    <svg class="m12-svg" viewBox="0 0 700 220" role="img" aria-label="Do‘kon, to‘lov tizimi va bank o‘rtasidagi API almashinuvi">
+      <defs><marker id="m12-ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-2)"/></marker></defs>
+      <rect x="10" y="60" width="130" height="90" rx="12" class="ac"/><text x="75" y="98" text-anchor="middle" class="b">Mijoz</text><text x="75" y="116" text-anchor="middle" class="mu">brauzer / ilova</text>
+      <rect x="200" y="60" width="140" height="90" rx="12" class="or"/><text x="270" y="98" text-anchor="middle" class="b">Do‘kon serveri</text><text x="270" y="116" text-anchor="middle" class="mu">buyurtmalar bazasi</text>
+      <rect x="400" y="60" width="140" height="90" rx="12" class="ac"/><text x="470" y="98" text-anchor="middle" class="b">To‘lov tizimi</text><text x="470" y="116" text-anchor="middle" class="mu">merchant API</text>
+      <rect x="590" y="60" width="100" height="90" rx="12" class="bx"/><text x="640" y="98" text-anchor="middle" class="b">Bank</text><text x="640" y="116" text-anchor="middle" class="mu">karta, hisob</text>
+      <path class="ln" d="M140,85H200" marker-end="url(#m12-ar1)"/><text x="170" y="78" text-anchor="middle" class="mu">1. buyurtma</text>
+      <path class="ln" d="M200,130H140" marker-end="url(#m12-ar1)"/><text x="170" y="146" text-anchor="middle" class="mu">2. to‘lov sahifasi</text>
+      <path class="ln" d="M140,185 C260,215 380,215 400,150" marker-end="url(#m12-ar1)"/><text x="270" y="212" text-anchor="middle" class="mu">3. mijoz karta ma’lumotini faqat to‘lov tizimiga kiritadi</text>
+      <path class="ln" d="M540,105H590" marker-end="url(#m12-ar1)"/><path class="ln" d="M590,125H540" marker-end="url(#m12-ar1)"/><text x="565" y="98" text-anchor="middle" class="mu">4</text>
+      <path class="ln" d="M400,85H340" marker-end="url(#m12-ar1)"/><text x="370" y="50" text-anchor="middle" class="mu">5. API: «to‘lash</text><text x="370" y="62" text-anchor="middle" class="mu">mumkinmi? / bajarildi»</text>
+      <path class="ln" d="M340,130H400" marker-end="url(#m12-ar1)"/><text x="370" y="146" text-anchor="middle" class="mu">6. javob</text>
+      <text x="350" y="22" text-anchor="middle" class="sm b">Do‘kon karta raqamini hech qachon ko‘rmaydi — faqat to‘lov natijasini API orqali oladi</text>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> To‘lov integratsiyasi: karta ma’lumotlari faqat to‘lov tizimida, do‘kon esa API orqali «to‘landi» degan tasdiqni oladi. Bu ham qulaylik, ham xavfsizlik (karta ma’lumotlarini saqlash talablari do‘konga tushmaydi).</figcaption>
+  </figure>
+
+  <h3>API shartnomasi qanday hujjatlashtiriladi?</h3>
+  <p>Jiddiy API’lar mashina o‘qiy oladigan spetsifikatsiya bilan tavsiflanadi. REST uchun eng keng tarqalgani — <b>OpenAPI</b> (avvalgi nomi Swagger): YAML/JSON faylda har bir manzil, metod, parametr, so‘rov va javob sxemasi yoziladi. Undan avtomatik hujjat sahifasi, mijoz kodi va testlar yaratiladi.</p>
+  <pre class="code"><span class="code-cap">openapi.yaml (parcha)</span><span class="tk">paths:</span>
+  <span class="ts">/api/v1/orders/{id}:</span>
+    <span class="tk">get:</span>
+      summary: Buyurtmani olish
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      <span class="tk">responses:</span>
+        <span class="tn">"200"</span>: { description: Buyurtma topildi }
+        <span class="tn">"401"</span>: { description: API kalit yo‘q yoki yaroqsiz }
+        <span class="tn">"404"</span>: { description: Bunday buyurtma yo‘q }</pre>
+
+  <div class="callout warn"><span class="ct">Xavfsizlik nuqtai nazaridan</span><p>API — tizimga ochilgan eshik. OWASP tashkilotining API xavfsizligi bo‘yicha TOP-10 ro‘yxatida (2023) birinchi o‘rinda <b>obyekt darajasidagi avtorizatsiyaning buzilishi</b> (BOLA) turadi: <code>/orders/1043</code> ni so‘ragan mijoz shu buyurtmaning egasimi — tekshirilmasa, istalgan buyurtmani o‘qish mumkin. Har bir API chaqiruvi: kim chaqirdi (autentifikatsiya) va bunga haqqi bormi (avtorizatsiya) — ikkalasini ham tekshiradi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 12.1-mavzu"><script type="application/json">
+  [{"s":"API ichki tuzilmani yashiradi va faqat kelishilgan shartnomani ochadi.","a":true,"e":"Bu inkapsulyatsiya: shartnoma o‘zgarmasa, ichki tizimni almashtirish mumkin."},
+   {"s":"Onlayn do‘kon to‘lovni qabul qilish uchun mijozning karta raqamini o‘z bazasida saqlashi shart.","a":false,"e":"To‘lov tizimi integratsiyasida karta ma’lumotlari to‘lov tizimida qoladi, do‘kon faqat natijani oladi."},
+   {"s":"OpenAPI — REST API’ni mashina o‘qiy oladigan shaklda tavsiflash standarti.","a":true,"e":"Undan hujjat, mijoz kodi va testlar avtomatik yaratiladi."},
+   {"s":"Agar foydalanuvchi tizimga kirgan bo‘lsa, unga istalgan ID bo‘yicha buyurtmani qaytarish mumkin.","a":false,"e":"Bu BOLA zaifligi. Har bir obyekt uchun egalik/ruxsat tekshiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="REST va web-xizmatlar" data-sub="12.2-mavzu">
+  <h2>REST API va web-xizmatlar</h2>
+  <p class="lead-p">REST — protokol emas, <b>arxitektura uslubi</b>. Uni Roy Fielding 2000-yilda dissertatsiyasida web’ning o‘zi nega bunchalik yaxshi masshtablanishini tushuntirish uchun ta’riflagan. REST’ga amal qiluvchi API — RESTful API.</p>
+
+  <h3>REST cheklovlari (constraints)</h3>
+  <div class="table-wrap"><div class="cap">12.2-jadval. REST’ning olti cheklovi</div>
+  <table><thead><tr><th>Cheklov</th><th>Mazmuni</th><th>Biznes uchun foydasi</th></tr></thead><tbody>
+    <tr><td>Mijoz–server</td><td>Interfeys va ma’lumotlarni saqlash ajratilgan</td><td>Frontend va backend mustaqil rivojlanadi</td></tr>
+    <tr><td>Holatsizlik (stateless)</td><td>Har bir so‘rov o‘zini tushunish uchun kerakli hamma narsani (token ham) olib keladi</td><td>Istalgan server nusxasi so‘rovga javob bera oladi → oson masshtablash</td></tr>
+    <tr><td>Keshlash (cacheable)</td><td>Javob keshlanishi mumkin yoki yo‘qligini o‘zi bildiradi</td><td>Katalog kabi ma’lumotlar uchun yuklama keskin kamayadi</td></tr>
+    <tr><td>Yagona interfeys (uniform interface)</td><td>Resurslar URI bilan aniqlanadi, standart metodlar, o‘z-o‘zini tavsiflovchi xabarlar</td><td>Har qanday dasturchi API’ni tez tushunadi</td></tr>
+    <tr><td>Qatlamli tizim (layered)</td><td>Mijoz oraliq qatlamlarni (proxy, gateway, kesh) bilmaydi</td><td>Xavfsizlik va balanslash qatlamlarini qo‘shish oson</td></tr>
+    <tr><td>Talab bo‘yicha kod (ixtiyoriy)</td><td>Server mijozga bajariladigan kod yuborishi mumkin</td><td>Web’da — JavaScript</td></tr>
+  </tbody></table></div>
+
+  <h3>Resurslar va URI dizayni</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Yaxshi</h4><pre class="code" style="margin:0">GET    /api/v1/orders?status=tolandi
+POST   /api/v1/orders
+GET    /api/v1/orders/1042
+PATCH  /api/v1/orders/1042
+GET    /api/v1/orders/1042/items
+DELETE /api/v1/cart/items/7</pre><p style="margin:6px 0 0">Ot (resurs) URI’da, fe’l (amal) — metodda. Ko‘plik shakli, ierarxiya, versiya.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Yomon</h4><pre class="code" style="margin:0">GET  /api/getAllOrders
+POST /api/createOrder
+GET  /api/deleteOrder?id=1042
+POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Fe’llar URI’da, GET bilan o‘chirish (xavfli!), har bir amal uchun alohida manzil.</p></div>
+  </div>
+
+  <h3>HTTP metodlari semantikasi</h3>
+  <p>HTTP standarti (RFC 9110) metodlarning ma’nosini aniq belgilaydi. <b>Xavfsiz (safe)</b> metod server holatini o‘zgartirmaydi; <b>idempotent</b> metodni takrorlash natijaviy holatni o‘zgartirmaydi. Bu tarmoq uzilganda so‘rovni xavfsiz qayta yuborish mumkinmi, degan savolga javob beradi.</p>
+  <div class="table-wrap"><div class="cap">12.3-jadval. Metodlar xususiyatlari</div>
+  <table><thead><tr><th>Metod</th><th>Ma’nosi</th><th>Xavfsiz</th><th>Idempotent</th><th>Tipik javob</th></tr></thead><tbody>
+    <tr><td><code>GET</code></td><td>Resursni o‘qish</td><td>✓</td><td>✓</td><td>200, 304, 404</td></tr>
+    <tr><td><code>HEAD</code></td><td>GET kabi, faqat sarlavhalar</td><td>✓</td><td>✓</td><td>200</td></tr>
+    <tr><td><code>POST</code></td><td>Yangi resurs yaratish yoki ishlov berish</td><td>✕</td><td>✕</td><td>201 + Location, 202, 422</td></tr>
+    <tr><td><code>PUT</code></td><td>Resursni to‘liq almashtirish (yoki berilgan URI’da yaratish)</td><td>✕</td><td>✓</td><td>200, 204, 201</td></tr>
+    <tr><td><code>PATCH</code></td><td>Qisman o‘zgartirish (RFC 5789)</td><td>✕</td><td>kafolatlanmaydi</td><td>200, 409</td></tr>
+    <tr><td><code>DELETE</code></td><td>Resursni o‘chirish</td><td>✕</td><td>✓</td><td>204, 404</td></tr>
+    <tr><td><code>OPTIONS</code></td><td>Qaysi metodlar mumkinligini so‘rash (CORS)</td><td>✓</td><td>✓</td><td>204 + Allow</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Nozik nuqta</span><p>DELETE idempotent: ikkinchi marta yuborilganda javob <code>404</code> bo‘lishi mumkin, lekin <b>server holati</b> bir xil — buyurtma o‘chirilgan. Idempotentlik javob kodi haqida emas, natijaviy holat haqida.</p></div>
+
+  <h3>Status kodlari: API xatolar tili</h3>
+  <div class="table-wrap"><div class="cap">12.4-jadval. Biznes API’larida eng ko‘p ishlatiladigan kodlar</div>
+  <table><thead><tr><th>Kod</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><code>200 OK</code></td><td>Muvaffaqiyatli o‘qish yoki o‘zgartirish, javobda resurs</td></tr>
+    <tr><td><code>201 Created</code></td><td>Yangi resurs yaratildi; <code>Location</code> sarlavhasida manzili</td></tr>
+    <tr><td><code>202 Accepted</code></td><td>So‘rov qabul qilindi, lekin ishlov keyin (fon vazifasi) — masalan, katta hisobot tayyorlash</td></tr>
+    <tr><td><code>204 No Content</code></td><td>Bajarildi, tana yo‘q (DELETE)</td></tr>
+    <tr><td><code>400 Bad Request</code></td><td>So‘rov buzilgan: noto‘g‘ri JSON, noto‘g‘ri parametr turi</td></tr>
+    <tr><td><code>401 Unauthorized</code></td><td>Autentifikatsiya yo‘q yoki yaroqsiz (kalit/token)</td></tr>
+    <tr><td><code>403 Forbidden</code></td><td>Kimligi ma’lum, lekin bu amalga ruxsat yo‘q</td></tr>
+    <tr><td><code>404 Not Found</code></td><td>Resurs yo‘q</td></tr>
+    <tr><td><code>405 Method Not Allowed</code></td><td>Resurs bu metodni qo‘llamaydi; <code>Allow</code> sarlavhasi ruxsat etilganlarini aytadi</td></tr>
+    <tr><td><code>409 Conflict</code></td><td>Resursning joriy holatiga zid (to‘lanmagan buyurtmani jo‘natish)</td></tr>
+    <tr><td><code>422 Unprocessable Content</code></td><td>JSON to‘g‘ri, lekin ma’lumot biznes qoidalariga zid</td></tr>
+    <tr><td><code>429 Too Many Requests</code></td><td>Chastota cheklovi oshdi; <code>Retry-After</code> — qancha kutish kerak</td></tr>
+    <tr><td><code>500</code> / <code>502</code> / <code>503</code> / <code>504</code></td><td>Server xatosi / yuqori oqimdagi xizmatdan noto‘g‘ri javob / xizmat vaqtincha yo‘q / yuqori oqim javob bermadi (timeout)</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: REST API konsoli</h3>
+  <p>Quyida brauzer ichida ishlaydigan <b>soxta backend</b> — buyurtmalar API’si (<code>/api/v1/orders</code>). Metodni, yo‘lni, API kalitni va JSON tanani tanlab, so‘rov yuboring. Tayyor ssenariylar tugmalari bilan boshlang, so‘ng o‘zingiz «buzib» ko‘ring: kalitsiz so‘rov, faqat o‘qish kaliti bilan yozish, noto‘g‘ri JSON, mavjud bo‘lmagan buyurtma, ruxsat etilmagan holat o‘tishi, 30 soniyada 15 tadan ortiq so‘rov.</p>
+  <div class="card" id="m12-api">
+    <style>
+      #m12-api .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+      #m12-api select,#m12-api input,#m12-api textarea{font:600 .86rem var(--f-mono);background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px}
+      #m12-api input.p{flex:1;min-width:200px}
+      #m12-api textarea{width:100%;box-sizing:border-box;min-height:74px;resize:vertical}
+      #m12-api .pre{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
+      #m12-api .pre button{font-size:.76rem;padding:3px 9px}
+      #m12-api .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+      @media (max-width:700px){#m12-api .g{grid-template-columns:1fr}}
+      #m12-api pre.code{margin:0;white-space:pre-wrap;word-break:break-word;font-size:.78rem;min-height:140px;max-height:300px;overflow:auto}
+      #m12-api .pill{display:inline-block;padding:2px 10px;border-radius:99px;font:700 .82rem var(--f-mono);margin-left:6px}
+      #m12-api .s2{background:rgba(52,211,153,.18);color:var(--ok)} #m12-api .s3{background:rgba(96,165,250,.18);color:var(--info)}
+      #m12-api .s4{background:rgba(251,191,36,.22);color:var(--warn)} #m12-api .s5{background:rgba(251,113,133,.2);color:var(--bad)}
+      #m12-api .his{margin-top:8px;font:.78rem/1.6 var(--f-mono);color:var(--text-2);max-height:120px;overflow:auto}
+      #m12-api .lim{font:.8rem var(--f-mono);color:var(--muted)}
+      #m12-api .exp{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: REST API konsoli — buyurtmalar xizmati</h4>
+    <div class="pre"></div>
+    <div class="r">
+      <select class="m" aria-label="Metod"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+      <input class="p" value="/api/v1/orders" aria-label="Yo‘l">
+      <select class="k" aria-label="API kalit"><option value="full">X-API-Key: demo_full (o‘qish+yozish)</option><option value="read">X-API-Key: demo_read (faqat o‘qish)</option><option value="">kalitsiz</option></select>
+    </div>
+    <textarea class="b" aria-label="JSON tana" placeholder="JSON tana (POST, PUT, PATCH uchun)"></textarea>
+    <div class="r" style="margin-top:6px"><button class="btn sm primary go" type="button">▶ Yuborish</button><button class="btn sm rs" type="button">Bazani tiklash</button><span class="lim"></span></div>
+    <div class="g">
+      <div><b>So‘rov</b><pre class="code rq"></pre></div>
+      <div><b>Javob</b><span class="pill"></span><pre class="code rp"></pre></div>
+    </div>
+    <div class="exp"></div>
+    <div class="his"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-api'); if(!w) return;
+    var Q=function(s){return w.querySelector(s);};
+    var db, nid, hits=[], LIM=15, WIN=30000;
+    var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
+    function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Chang yutgich",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
+    var PRE=[
+      ["Ro‘yxat","GET","/api/v1/orders","full",""],
+      ["Filtr: to‘langanlar","GET","/api/v1/orders?status=tolandi","full",""],
+      ["Bittasini olish","GET","/api/v1/orders/1001","full",""],
+      ["Yaratish","POST","/api/v1/orders","full",'{"mijoz":"Sardor","mahsulot":"Galaxy A35","soni":1}'],
+      ["Validatsiya xatosi","POST","/api/v1/orders","full",'{"mijoz":"","mahsulot":"Galaxy A35","soni":0}'],
+      ["Buzilgan JSON","POST","/api/v1/orders","full",'{"mijoz":"Sardor", soni:1'],
+      ["To‘lash (PATCH)","PATCH","/api/v1/orders/1001","full",'{"status":"tolandi"}'],
+      ["Taqiqlangan o‘tish","PATCH","/api/v1/orders/1003","full",'{"status":"bekor"}'],
+      ["To‘liq almashtirish (PUT)","PUT","/api/v1/orders/1004","full",'{"mijoz":"Bekzod","mahsulot":"Galaxy A35","soni":3,"status":"yangi"}'],
+      ["O‘chirish","DELETE","/api/v1/orders/1004","full",""],
+      ["Kalitsiz","GET","/api/v1/orders","",""],
+      ["O‘qish kaliti bilan yozish","POST","/api/v1/orders","read",'{"mijoz":"Nilufar","mahsulot":"JBL Tune 520","soni":1}'],
+      ["Ruxsatsiz metod","DELETE","/api/v1/orders","full",""],
+      ["Yo‘q buyurtma","GET","/api/v1/orders/9999","full",""]
+    ];
+    var EXP={200:"200 OK — so‘rov bajarildi, javobda resurs (yoki ro‘yxat).",201:"201 Created — yangi resurs yaratildi. Location sarlavhasida uning manzili. Endi shu manzilni GET qilib ko‘ring.",204:"204 No Content — bajarildi, tana yo‘q. DELETE’ni yana bir marta yuboring: endi 404 keladi, lekin server holati o‘zgarmaydi — bu idempotentlik.",
+      400:"400 Bad Request — so‘rovning o‘zi buzilgan (JSON sintaksisi). Server uni o‘qiy olmadi.",401:"401 Unauthorized — kalit yo‘q. Server kimligingizni bilmaydi. WWW-Authenticate sarlavhasiga qarang.",403:"403 Forbidden — kalit tanildi, lekin uning huquqi (scope) faqat o‘qish. Eng kam imtiyoz tamoyili ishladi.",
+      404:"404 Not Found — bunday resurs yo‘q.",405:"405 Method Not Allowed — bu manzil bu metodni qo‘llamaydi. Allow sarlavhasida ruxsat etilganlar.",409:"409 Conflict — so‘rov resursning joriy holatiga zid (holatlar mashinasi qoidasi).",422:"422 Unprocessable Content — JSON to‘g‘ri, lekin qiymatlar biznes qoidalariga zid. Xatolar ro‘yxati qaytdi.",
+      429:"429 Too Many Requests — chastota cheklovi (30 soniyada 15 ta). Retry-After sarlavhasi necha soniya kutishni aytadi. Bu bot va DoS hujumlaridan himoya."};
+    function J(o){return JSON.stringify(o,null,2);}
+    function res(code,body,h){ return {code:code,body:body,h:h||{}}; }
+    var TXT={200:"OK",201:"Created",204:"No Content",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",409:"Conflict",422:"Unprocessable Content",429:"Too Many Requests"};
+    function handle(m,path,key,body){
+      if(!key) return res(401,{xato:"API kalit talab qilinadi"},{"WWW-Authenticate":'ApiKey realm="orders"'});
+      var now=Date.now(); hits=hits.filter(function(t){return now-t<WIN;});
+      if(hits.length>=LIM){ return res(429,{xato:"So‘rovlar juda ko‘p"},{"Retry-After":String(Math.ceil((WIN-(now-hits[0]))/1000))}); }
+      hits.push(now);
+      var u=path.split('?'), p=u[0].replace(/\/+$/,''), qs={}; (u[1]||'').split('&').forEach(function(kv){ if(kv){ var a=kv.split('='); qs[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||''); } });
+      var mc=p==='/api/v1/orders', mi=p.match(/^\/api\/v1\/orders\/(\d+)$/);
+      if(!mc&&!mi) return res(404,{xato:"Bunday manzil yo‘q: "+p});
+      var write=m!=='GET';
+      if(mc){
+        if(m==='GET'){ var l=Object.keys(db).map(function(k){return db[k];}); if(qs.status) l=l.filter(function(o){return o.status===qs.status;}); return res(200,{jami:l.length,buyurtmalar:l}); }
+        if(m!=='POST') return res(405,{xato:"Bu manzil uchun "+m+" ruxsat etilmagan"},{"Allow":"GET, POST"});
+      } else if(m==='POST') return res(405,{xato:"Bu manzil uchun POST ruxsat etilmagan"},{"Allow":"GET, PUT, PATCH, DELETE"});
+      if(write&&key==='read') return res(403,{xato:"Bu kalitning huquqi: faqat o‘qish (orders:read)"});
+      var d=null; if(m==='POST'||m==='PUT'||m==='PATCH'){ try{ d=JSON.parse(body||''); if(typeof d!=='object'||d===null||Array.isArray(d)) throw 0; }catch(e){ return res(400,{xato:"Tana yaroqli JSON obyekt emas"}); } }
+      function val(o,full){ var x=[]; if(full||'mijoz' in o){ if(typeof o.mijoz!=='string'||!o.mijoz.trim()) x.push("mijoz: bo‘sh bo‘lmasin"); }
+        if(full||'mahsulot' in o){ if(typeof o.mahsulot!=='string'||!o.mahsulot.trim()) x.push("mahsulot: bo‘sh bo‘lmasin"); }
+        if(full||'soni' in o){ if(!(Number.isInteger(o.soni)&&o.soni>=1&&o.soni<=10)) x.push("soni: 1–10 oralig‘idagi butun son"); }
+        if('status' in o && !(o.status in OK)) x.push("status: noma’lum qiymat"); return x; }
+      if(mc){ var e=val(d,true); if(e.length) return res(422,{xatolar:e}); var o={id:nid++,mijoz:d.mijoz,mahsulot:d.mahsulot,soni:d.soni,status:"yangi"}; db[o.id]=o; return res(201,o,{"Location":"/api/v1/orders/"+o.id}); }
+      var id=+mi[1], cur=db[id]; if(!cur) return res(404,{xato:"Buyurtma #"+id+" topilmadi"});
+      if(m==='GET') return res(200,cur,{"ETag":'"'+id+'-'+cur.status+'-'+cur.soni+'"'});
+      if(m==='DELETE'){ if(cur.status!=='yangi'&&cur.status!=='bekor') return res(409,{xato:"Faqat «yangi» yoki «bekor» buyurtmani o‘chirish mumkin (joriy: "+cur.status+")"}); delete db[id]; return res(204,null); }
+      var full=m==='PUT', er=val(d,full); if(full&&!('status' in d)) er.push("status: PUT’da barcha maydonlar majburiy");
+      if(er.length) return res(422,{xatolar:er});
+      if('status' in d && d.status!==cur.status && OK[cur.status].indexOf(d.status)<0) return res(409,{xato:"«"+cur.status+"» → «"+d.status+"» o‘tishi taqiqlangan",ruxsat:OK[cur.status]});
+      if(('soni' in d||'mahsulot' in d) && (d.soni!==undefined&&d.soni!==cur.soni || d.mahsulot!==undefined&&d.mahsulot!==cur.mahsulot) && cur.status!=='yangi') return res(409,{xato:"To‘lovdan keyin buyurtma tarkibini o‘zgartirib bo‘lmaydi"});
+      if(full){ db[id]={id:id,mijoz:d.mijoz,mahsulot:d.mahsulot,soni:d.soni,status:d.status}; }
+      else { ['mijoz','mahsulot','soni','status'].forEach(function(k){ if(k in d) cur[k]=d[k]; }); }
+      return res(200,db[id]);
+    }
+    function lim(){ var now=Date.now(); var n=hits.filter(function(t){return now-t<WIN;}).length; Q('.lim').textContent='Chastota limiti: '+n+' / '+LIM+' (30 s)'; }
+    function send(){
+      var m=Q('.m').value, p=Q('.p').value.trim()||'/', k=Q('.k').value, b=Q('.b').value.trim(), hasB=(m==='POST'||m==='PUT'||m==='PATCH');
+      var rq=m+' '+p+' HTTP/1.1\nHost: api.shop.example.uz\n'+(k?'X-API-Key: demo_'+k+'\n':'')+'Accept: application/json'+(hasB?'\nContent-Type: application/json\n\n'+b:'');
+      Q('.rq').textContent=rq;
+      var r=handle(m,p,k,hasB?b:null), h=r.h; var lines='HTTP/1.1 '+r.code+' '+TXT[r.code]+'\n';
+      if(r.body!==null) h['Content-Type']='application/json';
+      Object.keys(h).forEach(function(x){lines+=x+': '+h[x]+'\n';});
+      lines+='\n'+(r.body!==null?J(r.body):'(tana yo‘q)');
+      Q('.rp').textContent=lines; var pl=Q('.pill'); pl.className='pill s'+String(r.code)[0]; pl.textContent=r.code+' '+TXT[r.code];
+      Q('.exp').textContent=EXP[r.code]||'';
+      var hi=document.createElement('div'); hi.textContent=new Date().toLocaleTimeString()+'  '+m+' '+p+'  →  '+r.code; Q('.his').insertBefore(hi,Q('.his').firstChild); lim();
+    }
+    PRE.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x[0]; b.addEventListener('click',function(){ Q('.m').value=x[1]; Q('.p').value=x[2]; Q('.k').value=x[3]; Q('.b').value=x[4]; send(); }); Q('.pre').appendChild(b); });
+    Q('.go').addEventListener('click',send);
+    Q('.rs').addEventListener('click',function(){ reset(); hits=[]; lim(); Q('.his').textContent=''; Q('.exp').textContent='Baza dastlabki holatga qaytarildi: 1001 (yangi), 1002 (tolandi), 1003 (yolda), 1004 (yangi).'; });
+    reset(); lim(); Q('.rq').textContent='Ssenariy tugmasini bosing yoki so‘rovni o‘zingiz tuzing.'; Q('.rp').textContent='';
+  })();
+  </script>
+
+  <h3>Web-xizmatlar: REST yagona emas</h3>
+  <div class="table-wrap"><div class="cap">12.5-jadval. Web-xizmat texnologiyalari taqqoslamasi</div>
+  <table><thead><tr><th></th><th>SOAP</th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr></thead><tbody>
+    <tr><td>Asosi</td><td>XML konvert, WSDL shartnoma</td><td>HTTP resurslar va metodlar</td><td>Bitta manzil, mijoz kerakli maydonlarni so‘rov tilida tanlaydi</td><td>HTTP/2, Protocol Buffers (ikkilik format)</td></tr>
+    <tr><td>Format</td><td>XML</td><td>Odatda JSON</td><td>JSON</td><td>Protobuf</td></tr>
+    <tr><td>Kuchli tomoni</td><td>Qat’iy shartnoma, WS-Security kabi korporativ standartlar</td><td>Sodda, keshlanadi, hamma joyda qo‘llab-quvvatlanadi</td><td>Ortiqcha yoki yetishmaydigan ma’lumot muammosi yo‘q</td><td>Juda tez, qat’iy tiplash, oqimlar</td></tr>
+    <tr><td>Qayerda</td><td>Bank, davlat va eski korporativ tizimlar</td><td>Ochiq va hamkor API’lar, web va mobil</td><td>Murakkab interfeysli mobil va web ilovalar</td><td>Mikroxizmatlar orasidagi ichki aloqa</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Vaziyat va status kodi"><script type="application/json">
+  [["Yangi buyurtma yaratildi","201 Created"],["Buyurtma o‘chirildi, javob tanasi yo‘q","204 No Content"],["API kalit yuborilmagan","401 Unauthorized"],["Faqat o‘qish huquqli kalit bilan POST","403 Forbidden"],["Yetkazilgan buyurtmani «to‘landi»ga qaytarish","409 Conflict"],["soni = -3 yuborildi","422 Unprocessable Content"],["Minutiga 1000 ta so‘rov","429 Too Many Requests"],["Katta hisobot fon rejimida tayyorlanadi","202 Accepted"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mikroxizmatlar arxitekturasi" data-sub="12.3-mavzu">
+  <h2>Mikroservislar arxitekturasi va uning xususiyatlari</h2>
+  <p class="lead-p">Kichik do‘kon bitta dastur bilan yashashi mumkin. Lekin kunlik millionlab buyurtmali marketpleysda katalog, savat, to‘lov, ombor, yetkazish va tavsiyalarni turli jamoalar ishlab chiqadi, ular turli yuklama ostida ishlaydi va turlicha tez o‘zgaradi. Shunda tizim <b>mustaqil xizmatlarga</b> bo‘linadi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Mikroxizmatlar (mikroservislar) arxitekturasi</strong> — ilovani har biri bitta biznes imkoniyatini bajaradigan, alohida jarayonda ishlaydigan, o‘z ma’lumotlariga ega va boshqalar bilan faqat tarmoq orqali (API yoki xabarlar) aloqa qiladigan kichik, mustaqil joylashtiriladigan xizmatlar to‘plami sifatida qurish usuli.</p></div>
+
+  <h3>Asosiy xususiyatlar</h3>
+  <div class="table-wrap"><div class="cap">12.6-jadval. Mikroxizmatlarning xususiyatlari</div>
+  <table><thead><tr><th>Xususiyat</th><th>Mazmuni</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Biznes imkoniyati atrofida</td><td>Xizmat chegarasi — biznes sohasi (DDD’dagi bounded context), texnik qatlam emas</td><td>«To‘lov xizmati», «Ombor xizmati» — «DB xizmati» emas</td></tr>
+    <tr><td>Mustaqil joylashtirish</td><td>Bitta xizmat boshqalarni to‘xtatmasdan yangilanadi</td><td>Bildirishnoma xizmatining yangi versiyasi kun o‘rtasida chiqadi</td></tr>
+    <tr><td>Har biriga o‘z bazasi</td><td>Boshqa xizmat bazasiga to‘g‘ridan-to‘g‘ri SQL yo‘q — faqat API</td><td>Ombor qoldig‘ini to‘lov xizmati faqat API orqali so‘raydi</td></tr>
+    <tr><td>Markazlashmagan boshqaruv</td><td>Har bir jamoa o‘z texnologiyasini tanlay oladi</td><td>Tavsiyalar — Python, to‘lov — Java</td></tr>
+    <tr><td>Nosozlikka chidamlilik</td><td>Bitta xizmat yiqilsa, tizimning qolgani ishlashi kerak</td><td>Tavsiyalar ishlamasa, katalog «mashhur mahsulotlar»ni ko‘rsatadi</td></tr>
+    <tr><td>Avtomatlashtirilgan infratuzilma</td><td>Konteynerlar, CI/CD, orkestratsiya</td><td>Docker, Kubernetes</td></tr>
+    <tr><td>Kuzatuvchanlik</td><td>Taqsimlangan jurnallar, metrikalar, so‘rov izlari (tracing)</td><td>Bitta buyurtma 6 xizmatdan qanday o‘tganini bitta trace ID bo‘yicha ko‘rish</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: monolit va mikroxizmatlar stress ostida</h3>
+  <p>Chapda — monolit do‘kon, o‘ngda — o‘sha funksiyalar mikroxizmatlarga bo‘lingan. Hodisalarni ishga tushiring va ikki arxitektura qanday javob berishini, nechta funksiya ishlab turganini va resurs sarfini solishtiring.</p>
+  <div class="card" id="m12-mono">
+    <style>
+      #m12-mono .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m12-mono .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m12-mono .two{grid-template-columns:1fr}}
+      #m12-mono .pan{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2)}
+      #m12-mono .pan h5{margin:0 0 8px;font:700 .95rem var(--f-display)}
+      #m12-mono .mono{border:2px solid var(--accent);border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative;transition:all .3s}
+      #m12-mono .mono.down{border-color:var(--bad);background:rgba(251,113,133,.08)}
+      #m12-mono .mono.dep{border-style:dashed;opacity:.55}
+      #m12-mono .mic{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      #m12-mono .t{border:1.5px solid var(--line-2);border-radius:9px;padding:6px 8px;font-size:.82rem;background:var(--surface);transition:all .3s}
+      #m12-mono .mic .t{border-color:var(--accent)}
+      #m12-mono .t.down{border-color:var(--bad);background:rgba(251,113,133,.12)}
+      #m12-mono .t.dep{border-style:dashed;opacity:.55}
+      #m12-mono .t.hot{border-color:var(--accent-2);background:rgba(251,146,60,.12)}
+      #m12-mono .t small{display:block;color:var(--muted);font-size:.72rem}
+      #m12-mono .db{font-size:.7rem;color:var(--text-2)}
+      #m12-mono .rep{font:700 .72rem var(--f-mono);color:var(--accent-2)}
+      #m12-mono .met{margin-top:8px;font-size:.86rem}
+      #m12-mono .met b{font-family:var(--f-mono)}
+      #m12-mono .bar{height:8px;border-radius:5px;background:var(--line);margin:3px 0 6px;overflow:hidden}
+      #m12-mono .bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+      #m12-mono .bar.b2 i{background:var(--accent-2)}
+      #m12-mono .msg{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: Monolit va mikroxizmatlar</h4>
+    <div class="btns">
+      <button class="btn sm" type="button" data-a="crash">To‘lov modulida xato</button>
+      <button class="btn sm" type="button" data-a="load">Black Friday: katalogga 4 barobar yuk</button>
+      <button class="btn sm" type="button" data-a="dep">Bildirishnoma yangi versiyasi</button>
+      <button class="btn sm primary" type="button" data-a="reset">Normal holat</button>
+    </div>
+    <div class="two">
+      <div class="pan"><h5>Monolit</h5><div class="mono"></div><div class="met m1"></div></div>
+      <div class="pan"><h5>Mikroxizmatlar</h5><div class="mic"></div><div class="met m2"></div></div>
+    </div>
+    <div class="msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-mono'); if(!w) return;
+    var M=[["kat","Katalog"],["sav","Savat"],["tol","To‘lov"],["omb","Ombor"],["bil","Bildirishnoma"]];
+    var st={crash:false,load:false,dep:false}, tm=null;
+    var TXT={reset:"Normal holat: ikkala arxitektura ham 5 ta funksiyani bajarmoqda. Monolit — bitta jarayon va bitta umumiy baza; mikroxizmatlar — 5 ta jarayon, har birining o‘z bazasi. E’tibor bering: mikroxizmatlarda tarmoq chaqiruvlari va operatsion murakkablik ancha yuqori.",
+      crash:"To‘lov kodidagi xato (masalan, xotira to‘lib qolishi) monolitda butun jarayonni yiqitadi: katalog ham, savat ham 503. Mikroxizmatlarda faqat to‘lov ishlamaydi; qolganlari ishlaydi, savat esa «To‘lov vaqtincha mavjud emas, birozdan keyin urinib ko‘ring» deb muloyim xabar beradi (graceful degradation, circuit breaker).",
+      load:"Katalogga yuklama 4 barobar oshdi. Monolitni faqat butunligicha nusxalash mumkin: 4 nusxa × 5 modul = 20 birlik resurs. Mikroxizmatlarda faqat katalog 4 nusxaga ko‘paytiriladi: 4 + 4 = 8 birlik.",
+      dep:"Bildirishnoma moduli yangilanmoqda. Monolitda butun ilova qayta yig‘ilib, qayta ishga tushiriladi — barcha funksiyalar xavf ostida va yangilanish oynasi kerak. Mikroxizmatlarda faqat bitta xizmat almashtiriladi (yangi versiya bosqichma-bosqich chiqariladi), qolganlari ishlashda davom etadi."};
+    function draw(a){
+      var mono=w.querySelector('.mono'), mic=w.querySelector('.mic'); mono.innerHTML=''; mic.innerHTML='';
+      mono.className='mono'+(st.crash?' down':'')+(st.dep?' dep':'');
+      M.forEach(function(m){ var t=document.createElement('div'); t.className='t'+(st.load&&m[0]==='kat'?' hot':'');
+        t.textContent=m[1]; var s=document.createElement('small'); s.textContent=st.crash?'503 — ishlamaydi':(st.dep?'qayta ishga tushmoqda…':'ishlamoqda'); t.appendChild(s); mono.appendChild(t); });
+      var dbm=document.createElement('div'); dbm.className='db'; dbm.style.gridColumn='1 / -1'; dbm.textContent='Umumiy baza · '+(st.load?'×4 nusxa (butun ilova)':'×1 nusxa'); mono.appendChild(dbm);
+      M.forEach(function(m){ var t=document.createElement('div'); var down=st.crash&&m[0]==='tol', dep=st.dep&&m[0]==='bil', hot=st.load&&m[0]==='kat';
+        t.className='t'+(down?' down':'')+(dep?' dep':'')+(hot?' hot':'');
+        t.textContent=m[1]+' '; var r=document.createElement('span'); r.className='rep'; r.textContent=hot?'×4':'×1'; t.appendChild(r);
+        var s=document.createElement('small'); s.textContent=down?'503 — xizmat ishlamaydi':(dep?'v2 ga almashtirilmoqda…':(st.crash&&m[0]==='sav'?'ishlamoqda (to‘lov — keyinroq)':'ishlamoqda')); t.appendChild(s);
+        var d=document.createElement('div'); d.className='db'; d.textContent='o‘z bazasi'; t.appendChild(d); mic.appendChild(t); });
+      var f1=(st.crash||st.dep)?0:5, f2=5-(st.crash?1:0)-(st.dep?1:0), r1=st.load?20:5, r2=st.load?8:5;
+      w.querySelector('.m1').innerHTML='Ishlayotgan funksiyalar: <b>'+f1+'/5</b><div class="bar"><i style="width:'+(f1*20)+'%"></i></div>Resurs: <b>'+r1+' birlik</b><div class="bar b2"><i style="width:'+(r1*5)+'%"></i></div>Operatsion murakkablik: <b>past</b><div class="bar"><i style="width:25%"></i></div>';
+      w.querySelector('.m2').innerHTML='Ishlayotgan funksiyalar: <b>'+f2+'/5</b><div class="bar"><i style="width:'+(f2*20)+'%"></i></div>Resurs: <b>'+r2+' birlik</b><div class="bar b2"><i style="width:'+(r2*5)+'%"></i></div>Operatsion murakkablik: <b>yuqori</b><div class="bar"><i style="width:85%"></i></div>';
+      w.querySelector('.msg').textContent=TXT[a||'reset'];
+    }
+    w.querySelector('.btns').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var a=b.dataset.a; clearTimeout(tm);
+      if(a==='reset'){ st={crash:false,load:false,dep:false}; }
+      else if(a==='dep'){ st.dep=true; tm=setTimeout(function(){ st.dep=false; draw('reset'); w.querySelector('.msg').textContent='Yangilanish tugadi. Monolitda bu vaqt ichida hamma funksiya to‘xtab turdi, mikroxizmatlarda — faqat bildirishnomalar.'; },3500); }
+      else { st[a]=true; }
+      draw(a); });
+    draw('reset');
+  })();
+  </script>
+
+  <h3>Monolit yomon degani emas</h3>
+  <div class="table-wrap"><div class="cap">12.7-jadval. Qaysi biri qachon?</div>
+  <table><thead><tr><th>Mezon</th><th>Monolit</th><th>Mikroxizmatlar</th></tr></thead><tbody>
+    <tr><td>Boshlash tezligi</td><td>Tez: bitta loyiha, bitta baza</td><td>Sekin: infratuzilma, CI/CD, monitoring kerak</td></tr>
+    <tr><td>Jamoa hajmi</td><td>Kichik va o‘rta jamoa</td><td>Ko‘p mustaqil jamoalar</td></tr>
+    <tr><td>Tranzaksiyalar</td><td>Bitta baza — oddiy ACID tranzaksiya</td><td>Taqsimlangan: saga, yakuniy moslik (eventual consistency)</td></tr>
+    <tr><td>Masshtablash</td><td>Faqat butunligicha</td><td>Har bir xizmat alohida</td></tr>
+    <tr><td>Nosozlik ta’siri</td><td>Bitta xato hammasini to‘xtatishi mumkin</td><td>Izolyatsiya qilingan (to‘g‘ri loyihalansa)</td></tr>
+    <tr><td>Kechikish</td><td>Modullar orasida funksiya chaqiruvi (nanosoniyalar)</td><td>Tarmoq chaqiruvi (millisoniyalar), tarmoq xatolari</td></tr>
+    <tr><td>Xavfsizlik</td><td>Bitta perimetr</td><td>Ko‘p xizmatlar orasidagi trafikni ham himoyalash kerak (mTLS, xizmat tokenlari)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Konvey qonuni</span><p>Melvin Konvey 1968-yilda ta’kidlaganidek, tizim tuzilishi uni yaratgan tashkilotning kommunikatsiya tuzilmasini takrorlaydi. Mikroxizmatlar ko‘pincha <b>texnik emas, tashkiliy</b> qaror: har bir jamoa o‘z xizmatiga to‘liq egalik qiladi. Ko‘p loyihalar to‘g‘ri modullarga bo‘lingan «modulli monolit» bilan boshlab, zarurat paydo bo‘lgandagina xizmatlarni ajratadi.</p></div>
+</section>
+
+<section class="sec" data-toc="Integratsiya naqshlari" data-sub="12.4-mavzu">
+  <h2>API va mikroxizmatlar orqali tizimlarni integratsiyalash</h2>
+  <p class="lead-p">Bitta buyurtma jarayoni endi bir nechta xizmat va tashqi tizimdan o‘tadi. Integratsiyaning asosiy savoli: <b>xizmatlar bir-birini kutishi kerakmi?</b> Va biror qadam yiqilsa, butun jarayon qanday izchil holatda qoladi?</p>
+
+  <h3>Sinxron va asinxron aloqa</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Sinxron (so‘rov–javob)</h4><p style="margin:0">Xizmat REST yoki gRPC orqali boshqasini chaqiradi va javobni <b>kutadi</b>. Oddiy, darhol natija. Lekin zanjirdagi har bir xizmat ishlashi kerak: 5 xizmat har biri 99,9% ishlasa, zanjir taxminan 99,5% ishlaydi (0,999<sup>5</sup>). Kechikishlar ham qo‘shiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">Asinxron (xabarlar)</h4><p style="margin:0">Xizmat <b>hodisani</b> («BuyurtmaYaratildi») xabar brokeriga e’lon qiladi va ishini davom ettiradi. Qiziqqan xizmatlar o‘z navbatidan o‘qiydi. Qabul qiluvchi vaqtincha ishlamasa, xabar navbatda kutadi. Bog‘liqlik kam, lekin natija «keyinroq» va tizim murakkabroq.</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg class="m12-svg" viewBox="0 0 700 250" role="img" aria-label="API gateway va xabar brokeri bilan mikroxizmatlar arxitekturasi">
+      <defs><marker id="m12-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-2)"/></marker></defs>
+      <rect x="10" y="20" width="110" height="44" rx="9" class="bx"/><text x="65" y="47" text-anchor="middle" class="sm">Web / mobil</text>
+      <rect x="10" y="80" width="110" height="44" rx="9" class="bx"/><text x="65" y="107" text-anchor="middle" class="sm">Hamkor tizimi</text>
+      <rect x="160" y="40" width="110" height="64" rx="10" class="or"/><text x="215" y="68" text-anchor="middle" class="b sm">API gateway</text><text x="215" y="86" text-anchor="middle" class="mu">auth, rate limit</text>
+      <path class="ln" d="M120,42H160" marker-end="url(#m12-ar2)"/><path class="ln" d="M120,102H160" marker-end="url(#m12-ar2)"/>
+      <rect x="310" y="10" width="120" height="40" rx="9" class="ac"/><text x="370" y="35" text-anchor="middle" class="sm">Buyurtma xizmati</text>
+      <rect x="310" y="60" width="120" height="40" rx="9" class="ac"/><text x="370" y="85" text-anchor="middle" class="sm">Katalog xizmati</text>
+      <rect x="310" y="110" width="120" height="40" rx="9" class="ac"/><text x="370" y="135" text-anchor="middle" class="sm">Foydalanuvchi xizm.</text>
+      <path class="ln" d="M270,60L310,32" marker-end="url(#m12-ar2)"/><path class="ln" d="M270,72H310" marker-end="url(#m12-ar2)"/><path class="ln" d="M270,86L310,128" marker-end="url(#m12-ar2)"/>
+      <rect x="250" y="185" width="420" height="44" rx="10" class="bx" style="stroke:var(--accent-2);stroke-dasharray:6 4"/><text x="460" y="212" text-anchor="middle" class="b sm">Xabar brokeri (RabbitMQ / Kafka): hodisalar navbatlari</text>
+      <path class="ln" d="M370,50 C470,90 470,150 460,185" marker-end="url(#m12-ar2)"/><text x="485" y="120" class="mu">BuyurtmaYaratildi</text>
+      <rect x="560" y="10" width="120" height="40" rx="9" class="ac"/><text x="620" y="35" text-anchor="middle" class="sm">To‘lov xizmati</text>
+      <rect x="560" y="60" width="120" height="40" rx="9" class="ac"/><text x="620" y="85" text-anchor="middle" class="sm">Ombor xizmati</text>
+      <rect x="560" y="110" width="120" height="40" rx="9" class="ac"/><text x="620" y="135" text-anchor="middle" class="sm">Bildirishnoma</text>
+      <path class="ln" d="M600,185V150" marker-end="url(#m12-ar2)"/><path class="ln" d="M640,185 C700,150 700,70 680,80" marker-end="url(#m12-ar2)"/><path class="ln" d="M660,185 C710,120 700,30 680,30" marker-end="url(#m12-ar2)"/>
+    </svg>
+    <figcaption><b>12.2-rasm.</b> Tashqi mijozlar faqat API gateway orqali kiradi; tezkor javob kerak bo‘lgan chaqiruvlar sinxron, jarayonning keyingi qadamlari esa broker orqali hodisalar bilan asinxron bajariladi.</figcaption>
+  </figure>
+
+  <h3>Integratsiya naqshlari (patterns)</h3>
+  <div class="table-wrap"><div class="cap">12.8-jadval. Asosiy naqshlar</div>
+  <table><thead><tr><th>Naqsh</th><th>Mazmuni</th><th>Biznes misoli</th></tr></thead><tbody>
+    <tr><td>API gateway</td><td>Yagona kirish nuqtasi: marshrut, autentifikatsiya, rate limit, jurnallash</td><td>Mobil ilova 10 ta xizmatni emas, bitta manzilni biladi</td></tr>
+    <tr><td>Nuqtadan-nuqtaga navbat</td><td>Xabarni bitta iste’molchi oladi</td><td>«Chek chop etish» vazifalari printer xizmatiga</td></tr>
+    <tr><td>Nashr–obuna (pub/sub)</td><td>Bitta hodisani ko‘p obunachilar oladi</td><td>«BuyurtmaTo‘landi» → ombor, bildirishnoma, analitika</td></tr>
+    <tr><td>Webhook</td><td>Tashqi tizim hodisa bo‘lganda sizning URL’ingizga POST yuboradi</td><td>To‘lov tizimi «to‘lov bajarildi» deb do‘kon serveriga xabar beradi</td></tr>
+    <tr><td>Saga</td><td>Bir necha xizmatdagi lokal tranzaksiyalar zanjiri + kompensatsiyalar</td><td>Buyurtma → to‘lov → ombor → yetkazish; ombor yo‘q bo‘lsa — pul qaytariladi</td></tr>
+    <tr><td>Idempotentlik kaliti</td><td>Har bir yozuvchi so‘rovga noyob kalit; takror kelsa — oldingi natija qaytadi</td><td>Tarmoq uzilib qayta yuborilgan to‘lov ikki marta yechilmaydi</td></tr>
+    <tr><td>Qayta urinish + kutish</td><td>Vaqtinchalik xatoda eksponensial oshib boruvchi pauza bilan qayta urinish</td><td>503 → 1 s, 2 s, 4 s kutib qayta</td></tr>
+    <tr><td>Circuit breaker</td><td>Ko‘p xato qilayotgan xizmatga chaqiruvlarni vaqtincha to‘xtatish</td><td>Tavsiyalar xizmati yiqilsa — darhol zaxira javob</td></tr>
+    <tr><td>Outbox</td><td>Hodisa bazadagi tranzaksiya bilan birga «outbox» jadvaliga yoziladi, keyin brokerga yuboriladi</td><td>«Buyurtma saqlandi, lekin hodisa yo‘qoldi» holati bo‘lmaydi</td></tr>
+  </tbody></table></div>
+
+  <h3>Saga: taqsimlangan tranzaksiya o‘rniga</h3>
+  <p>Monolitda buyurtma, to‘lov va ombor bitta baza tranzaksiyasida bo‘lardi: xato bo‘lsa — <code>ROLLBACK</code>. Mikroxizmatlarda har bir xizmatning o‘z bazasi bor, umumiy ROLLBACK yo‘q. Saga (H. Garcia-Molina va K. Salem, 1987) g‘oyasi: har bir qadam o‘z lokal tranzaksiyasini bajaradi va unga <b>kompensatsiya amali</b> bog‘lanadi. Biror qadam muvaffaqiyatsiz bo‘lsa, bajarilgan qadamlarning kompensatsiyalari <b>teskari tartibda</b> ishga tushadi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Orkestratsiya</h4><p style="margin:0">Markaziy koordinator (orkestrator) har bir xizmatga nima qilishni aytadi va natijaga qarab keyingi qadamni tanlaydi. Jarayon bitta joyda ko‘rinadi — BPMN dvigateli aynan shunday ishlaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0">Xoreografiya</h4><p style="margin:0">Markaz yo‘q: har bir xizmat hodisaga reaksiya qiladi va yangi hodisa e’lon qiladi. Bog‘liqlik kam, lekin jarayonni butunligicha ko‘rish qiyinroq.</p></div>
+  </div>
+
+  <p>Simulyatorda <b>orkestrlangan saga</b>ni ishga tushiring. Qaysi qadamda xato bo‘lishini tanlang va kompensatsiyalar qanday teskari tartibda bajarilishini kuzating. «Tarmoq uzilishi» belgisini qo‘ysangiz, to‘lov xizmatining birinchi javobi yo‘qoladi va orkestrator o‘sha <b>idempotentlik kaliti</b> bilan qayta urinadi.</p>
+  <div class="card" id="m12-saga">
+    <style>
+      #m12-saga .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m12-saga select{font:600 .86rem var(--f-body);background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #m12-saga .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      @media (max-width:700px){#m12-saga .steps{grid-template-columns:1fr 1fr}}
+      #m12-saga .s{border:2px solid var(--line-2);border-radius:12px;padding:8px;font-size:.84rem;background:var(--surface);transition:all .3s;min-height:92px}
+      #m12-saga .s b{display:block;font-family:var(--f-display)}
+      #m12-saga .s small{display:block;color:var(--muted)}
+      #m12-saga .s .tag{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:99px;font:700 .72rem var(--f-mono);background:var(--surface-2)}
+      #m12-saga .s.run{border-color:var(--info)} #m12-saga .s.run .tag{color:var(--info)}
+      #m12-saga .s.ok{border-color:var(--ok)} #m12-saga .s.ok .tag{color:var(--ok)}
+      #m12-saga .s.fail{border-color:var(--bad)} #m12-saga .s.fail .tag{color:var(--bad)}
+      #m12-saga .s.comp{border-color:var(--warn);border-style:dashed} #m12-saga .s.comp .tag{color:var(--warn)}
+      #m12-saga .lg{margin-top:10px;max-height:220px;overflow:auto;background:var(--code-bg);color:#D6E2F0;border-radius:10px;padding:8px 10px;font:.78rem/1.55 var(--f-mono)}
+      #m12-saga .lg .ok{color:#34D399} #m12-saga .lg .no{color:#FB7185} #m12-saga .lg .cp{color:#FBBF24} #m12-saga .lg .rt{color:#93C5FD}
+      #m12-saga .res{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-aralash: Saga orkestratori: buyurtma → to‘lov → ombor → yetkazish</h4>
+    <div class="r">
+      <label>Xato qayerda: <select class="f"><option value="-1">xatosiz</option><option value="1">To‘lov rad etildi (mablag‘ yetarli emas)</option><option value="2">Omborda mahsulot qolmagan</option><option value="3">Kuryer topilmadi</option></select></label>
+      <label><input type="checkbox" class="net"> Tarmoq uzilishi (to‘lov javobi yo‘qoladi)</label>
+      <button class="btn sm primary go" type="button">▶ Sagani ishga tushirish</button>
+    </div>
+    <div class="steps"></div>
+    <div class="lg"></div>
+    <div class="res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-saga'); if(!w) return;
+    var ST=[["Buyurtma xizmati","Buyurtma yaratish (PENDING)","Buyurtmani bekor qilish (CANCELLED)"],["To‘lov xizmati","Kartadan 2 899 000 so‘m yechish","Pulni qaytarish (refund)"],["Ombor xizmati","1 dona Redmi Note 13 ni band qilish","Bandni bekor qilish"],["Yetkazish xizmati","Kuryer tayinlash","—"]];
+    var busy=false;
+    function el(i){ return w.querySelectorAll('.s')[i]; }
+    function set(i,c,t){ var e=el(i); e.className='s '+c; e.querySelector('.tag').textContent=t; }
+    function draw(){ var box=w.querySelector('.steps'); box.innerHTML=''; ST.forEach(function(s,i){ var d=document.createElement('div'); d.className='s';
+      var b=document.createElement('b'); b.textContent=(i+1)+'. '+s[0]; var sm=document.createElement('small'); sm.textContent=s[1]; var tg=document.createElement('span'); tg.className='tag'; tg.textContent='kutmoqda';
+      d.appendChild(b); d.appendChild(sm); d.appendChild(tg); box.appendChild(d); }); }
+    function log(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; var l=w.querySelector('.lg'); l.appendChild(d); l.scrollTop=l.scrollHeight; }
+    function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+    w.querySelector('.go').addEventListener('click',function(){
+      if(busy) return; busy=true; draw(); w.querySelector('.lg').innerHTML=''; w.querySelector('.res').textContent='';
+      var fail=+w.querySelector('.f').value, net=w.querySelector('.net').checked, done=[], key='idem-'+Math.random().toString(16).slice(2,10);
+      var seq=Promise.resolve(), stop=false;
+      ST.forEach(function(s,i){ seq=seq.then(function(){ if(stop) return;
+        set(i,'run','bajarilmoqda…'); log('→ '+s[0]+': '+s[1]+(i===1?'  [Idempotency-Key: '+key+']':''));
+        return wait(800).then(function(){
+          if(i===1&&net){ log('  ✗ javob kelmadi (timeout 3 s). Natija noma’lum: pul yechildimi?','no'); log('  → qayta urinish #1 (1 s kutib), o‘sha kalit bilan: '+key,'rt'); return wait(900).then(function(){ log('  ← To‘lov xizmati: bu kalit bilan to‘lov allaqachon bajarilgan — oldingi natija qaytarildi (ikkinchi marta yechilmadi)','rt'); }); }
+        }).then(function(){
+          if(i===fail){ set(i,'fail','xato'); log('  ✗ '+s[0]+': '+['','to‘lov rad etildi (402: mablag‘ yetarli emas)','omborda qoldiq 0','30 daqiqa ichida bo‘sh kuryer topilmadi'][i],'no'); stop=true; return; }
+          set(i,'ok','bajarildi'); done.push(i); log('  ✓ '+s[0]+': lokal tranzaksiya COMMIT','ok');
+        }); }); });
+      seq.then(function(){
+        if(!stop){ log('✓ Saga muvaffaqiyatli yakunlandi. Buyurtma holati: CONFIRMED','ok'); w.querySelector('.res').textContent='Barcha 4 qadam bajarildi. Har bir xizmat o‘z bazasida COMMIT qildi; umumiy taqsimlangan tranzaksiya kerak bo‘lmadi.'+(net?' Tarmoq uzilishiga qaramay to‘lov bir marta yechildi — idempotentlik kaliti tufayli.':''); busy=false; return; }
+        log('— Kompensatsiya boshlanadi (teskari tartibda) —','cp');
+        var c=Promise.resolve(); done.slice().reverse().forEach(function(i){ c=c.then(function(){ set(i,'comp','kompensatsiya…'); log('← '+ST[i][0]+': '+ST[i][2],'cp'); return wait(700).then(function(){ set(i,'comp','bekor qilindi'); }); }); });
+        return c.then(function(){ log('Saga yakunlandi: buyurtma CANCELLED, tizim izchil holatda.','cp');
+          w.querySelector('.res').textContent='Bajarilgan '+done.length+' ta qadam teskari tartibda kompensatsiya qilindi: '+(done.slice().reverse().map(function(i){return ST[i][2];}).join(' → ')||'—')+'. Mijozga sabab bilan xabar yuboriladi. E’tibor bering: kompensatsiya — «hech narsa bo‘lmagandek» emas, balki yangi biznes amali (masalan, refund alohida tranzaksiya sifatida hisobotda ko‘rinadi).'; busy=false; });
+      });
+    });
+    draw(); w.querySelector('.res').textContent='Xato joyini tanlang va sagani ishga tushiring.';
+  })();
+  </script>
+
+  <h3>Idempotentlik kalitini dasturlash</h3>
+  <p>To‘lov API’lari ko‘pincha <code>Idempotency-Key</code> sarlavhasini qabul qiladi: server kalit bo‘yicha birinchi natijani saqlaydi va takroriy so‘rovga xuddi shu natijani qaytaradi. Agar o‘sha kalit <b>boshqa</b> ma’lumot bilan kelsa — bu mijoz xatosi.</p>
+  <div class="w-py" data-title="Idempotent to‘lov xizmati" data-desc="Birinchi qatorda so‘rovlar soni n, keyin n qatorda «kalit summa». Har biri uchun: yangi kalit — «201 yechildi: SUMMA»; o‘sha kalit va o‘sha summa — «200 takroriy: SUMMA» (pul qayta yechilmaydi); o‘sha kalit, boshqa summa — «422 kalit boshqa so‘rovda ishlatilgan». Oxirida «Jami yechildi: X»." data-stdin="4\nk1 50000\nk2 120000\nk1 50000\nk2 99000">
+  <script type="text/plain" class="kod">
+n = int(input())
+saqlangan = {}   # kalit -> summa
+jami = 0
+for _ in range(n):
+    kalit, summa = input().split()
+    summa = int(summa)
+    # mantiqni yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nk1 50000\nk2 120000\nk1 50000\nk2 99000","out":"201 yechildi: 50000\n201 yechildi: 120000\n200 takroriy: 50000\n422 kalit boshqa so‘rovda ishlatilgan\nJami yechildi: 170000","nom":"aralash"},{"in":"3\na 1000\na 1000\na 1000","out":"201 yechildi: 1000\n200 takroriy: 1000\n200 takroriy: 1000\nJami yechildi: 1000","nom":"uch marta takror"},{"in":"2\nx 5\ny 5","out":"201 yechildi: 5\n201 yechildi: 5\nJami yechildi: 10","nom":"turli kalitlar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+saqlangan = {}
+jami = 0
+for _ in range(n):
+    kalit, summa = input().split()
+    summa = int(summa)
+    if kalit not in saqlangan:
+        saqlangan[kalit] = summa
+        jami += summa
+        print("201 yechildi:", summa)
+    elif saqlangan[kalit] == summa:
+        print("200 takroriy:", summa)
+    else:
+        print("422 kalit boshqa so‘rovda ishlatilgan")
+print("Jami yechildi:", jami)
+  </script></div>
+
+  <h3>JSON bilan ishlash: integratsiyada kelgan ma’lumotni qayta ishlash</h3>
+  <p>Integratsiyaning katta qismi — boshqa tizimdan kelgan JSON’ni o‘qish va o‘z biznes qoidangizga moslash. Masalan, marketpleys kun oxirida buyurtmalar ro‘yxatini JSON’da beradi, siz esa holatlar bo‘yicha hisobot tuzasiz.</p>
+  <div class="w-py" data-title="Kunlik hisobot: JSON’dan holatlar statistikasi" data-desc="Bir qatorda JSON massiv kiritiladi: [{&quot;id&quot;:…,&quot;status&quot;:…,&quot;summa&quot;:…}, …]. Holatlarni alifbo tartibida «holat: soni» ko‘rinishida chiqaring, so‘ng «Tushum: X» — faqat «tolandi» va «yetkazildi» holatidagilar summasi." data-stdin='[{"id":1,"status":"tolandi","summa":50000},{"id":2,"status":"bekor","summa":30000},{"id":3,"status":"yetkazildi","summa":70000},{"id":4,"status":"tolandi","summa":10000}]'>
+  <script type="text/plain" class="kod">
+import json
+buyurtmalar = json.loads(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"[{\"id\":1,\"status\":\"tolandi\",\"summa\":50000},{\"id\":2,\"status\":\"bekor\",\"summa\":30000},{\"id\":3,\"status\":\"yetkazildi\",\"summa\":70000},{\"id\":4,\"status\":\"tolandi\",\"summa\":10000}]","out":"bekor: 1\ntolandi: 2\nyetkazildi: 1\nTushum: 130000","nom":"namuna"},{"in":"[{\"id\":7,\"status\":\"yangi\",\"summa\":9000}]","out":"yangi: 1\nTushum: 0","nom":"tushumsiz"},{"in":"[]","out":"Tushum: 0","nom":"bo‘sh ro‘yxat"}]</script>
+  <script type="text/plain" class="yechim">
+import json
+buyurtmalar = json.loads(input())
+sanoq = {}
+tushum = 0
+for b in buyurtmalar:
+    sanoq[b["status"]] = sanoq.get(b["status"], 0) + 1
+    if b["status"] in ("tolandi", "yetkazildi"):
+        tushum += b["summa"]
+for holat in sorted(sanoq):
+    print(f"{holat}: {sanoq[holat]}")
+print("Tushum:", tushum)
+  </script></div>
+
+  <h3>Integratsiya xavfsizligi</h3>
+  <div class="table-wrap"><div class="cap">12.9-jadval. API va xizmatlar o‘rtasidagi aloqani himoyalash</div>
+  <table><thead><tr><th>Mexanizm</th><th>Nimani hal qiladi</th><th>Eslatma</th></tr></thead><tbody>
+    <tr><td>HTTPS (TLS)</td><td>Tinglash va o‘zgartirishdan himoya</td><td>Ichki tarmoqda ham; xizmatlar orasida — mTLS (ikki tomonlama sertifikat)</td></tr>
+    <tr><td>API kalit</td><td>Qaysi <b>ilova</b> chaqirayotganini aniqlash</td><td>Foydalanuvchini emas, ilovani aniqlaydi; kodda va git’da saqlanmaydi, muntazam almashtiriladi</td></tr>
+    <tr><td>OAuth 2.0 tokenlari (masalan, JWT)</td><td>Foydalanuvchi nomidan cheklangan huquq (scope) va muddat bilan kirish</td><td><code>orders:read</code> kabi eng kam kerakli huquq</td></tr>
+    <tr><td>Webhook imzosi (HMAC)</td><td>Webhook haqiqatan ham to‘lov tizimidan kelganini tekshirish</td><td>Imzosiz webhook’ga ishonib «to‘landi» qilish — jiddiy zaiflik</td></tr>
+    <tr><td>Rate limit</td><td>Bot, parol tanlash va DoS hujumlarini cheklash</td><td>429 + <code>Retry-After</code></td></tr>
+    <tr><td>Obyekt darajasidagi ruxsat</td><td>BOLA/IDOR: begona resursga murojaat</td><td>Har bir so‘rovda egalikni tekshirish</td></tr>
+    <tr><td>Validatsiya va sxema</td><td>Kutilmagan maydonlar, turlar, hajm</td><td>OpenAPI/JSON Schema bo‘yicha qat’iy tekshiruv</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>URI’da fe’llar: <code>/getOrders</code>, <code>/deleteOrder</code></td><td>API tartibsiz, har amal uchun yangi manzil</td><td>Resurs — ot, amal — HTTP metodi</td></tr>
+    <tr><td>Har qanday xatoga <code>200 OK</code> va <code>{"error": …}</code></td><td>Mijozlar, keshlar va monitoring xatoni ko‘rmaydi</td><td>To‘g‘ri status kodi + tushunarli tana</td></tr>
+    <tr><td>POST’ni idempotentlik kalitisiz qayta yuborish</td><td>Ikki buyurtma, ikki marta pul yechilishi</td><td><code>Idempotency-Key</code> yoki tabiiy noyob kalit</td></tr>
+    <tr><td>Xizmatlar bir-birining bazasiga to‘g‘ridan-to‘g‘ri ulanadi</td><td>«Taqsimlangan monolit»: bitta sxema o‘zgarishi hammasini buzadi</td><td>Har xizmat — o‘z bazasi, aloqa faqat API/hodisalar orqali</td></tr>
+    <tr><td>Timeout’siz sinxron zanjir</td><td>Bitta sekin xizmat butun zanjirni osiltiradi</td><td>Timeout, qayta urinish, circuit breaker, zaxira javob</td></tr>
+    <tr><td>Kichik loyihani darhol 15 ta mikroxizmatga bo‘lish</td><td>Murakkablik foydadan ko‘p</td><td>Modulli monolitdan boshlab, kerak bo‘lganda ajratish</td></tr>
+    <tr><td>API kalitni frontend kodiga yozish</td><td>Har kim brauzerda ko‘rib, o‘g‘irlaydi</td><td>Maxfiy kalit — faqat serverda; mijozga qisqa muddatli token</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>API — dasturlar o‘rtasidagi shartnoma; ichki qism yashirin, faqat interfeys ochiq.</li>
+    <li>REST: resurslar (URI) + standart metodlar + holatsizlik + keshlash.</li>
+    <li>GET, HEAD — xavfsiz; GET, PUT, DELETE — idempotent; POST — ikkalasi ham emas.</li>
+    <li>201 + Location, 204, 400, 401, 403, 404, 405 + Allow, 409, 422, 429 + Retry-After.</li>
+    <li>Mikroxizmat: bitta biznes imkoniyati, o‘z bazasi, mustaqil joylashtirish. Narxi — murakkablik.</li>
+    <li>Integratsiya: gateway, broker (pub/sub), webhook, saga + kompensatsiya, idempotentlik, qayta urinish.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b>Do‘kon to‘lov tizimi bilan merchant API orqali gaplashadi; karta ma’lumoti do‘konga umuman kelmaydi.</div>
+    <div><span class="e">:ik-mashina:</span><b>Express24</b>Buyurtma, restoran, to‘lov va kuryer — alohida tizimlar; ularni API va hodisalar bog‘laydi.</div>
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>Ariza uchun kerakli ma’lumot boshqa idoralardan API orqali olinadi — fuqaro ma’lumotnoma tashib yurmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"PATCH metodi HTTP standarti bo‘yicha har doim idempotent.","a":false,"e":"PATCH idempotentligi kafolatlanmaydi (masalan, «soni ni 1 ga oshir» kabi patch)."},
+   {"s":"405 javobida server <code>Allow</code> sarlavhasi bilan ruxsat etilgan metodlarni ko‘rsatishi kerak.","a":true,"e":"RFC 9110 bo‘yicha 405 javobi Allow sarlavhasini o‘z ichiga oladi."},
+   {"s":"Mikroxizmatlarda har bir xizmat boshqa xizmatlar bazasidan SQL orqali to‘g‘ridan-to‘g‘ri o‘qishi tavsiya etiladi.","a":false,"e":"Bu bog‘liqlikni oshiradi. Har bir xizmatning ma’lumoti faqat uning API’si orqali."},
+   {"s":"Saga’da kompensatsiyalar bajarilgan qadamlarga teskari tartibda ishga tushadi.","a":true,"e":"Oxirgi bajarilgan qadamdan boshlab orqaga qaytiladi."},
+   {"s":"API kalit foydalanuvchini aniqlash uchun ideal vosita.","a":false,"e":"API kalit odatda ilovani (mijoz dasturini) aniqlaydi. Foydalanuvchi uchun — OAuth 2.0 tokenlari, sessiyalar."}]
+  </script></div>
+  <div class="w-match" data-title="Naqsh va muammo"><script type="application/json">
+  [["Idempotentlik kaliti","Qayta yuborilgan to‘lov ikki marta yechilmaydi"],["Circuit breaker","Yiqilgan xizmatga chaqiruvlar vaqtincha to‘xtatiladi"],["API gateway","Barcha mijozlar uchun yagona kirish va autentifikatsiya"],["Pub/sub","Bitta hodisani ko‘p xizmat oladi"],["Saga","Bir necha xizmatda izchillik kompensatsiya bilan saqlanadi"],["Webhook","Tashqi tizim hodisani sizning URL’ingizga yuboradi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"API’ning eng to‘g‘ri ta’rifi qaysi?","o":["Dasturlar o‘zaro qanday murojaat qilishini belgilovchi shartnoma","Ma’lumotlar bazasi turi","Dasturlash tili","Web-sahifa dizayni"],"a":0,"e":"API — interfeys shartnomasi: so‘rovlar, javoblar, xatolar."},
+   {"q":"REST tamoyillariga mos URI qaysi?","o":["GET /api/v1/orders/1042","GET /api/getOrderById?id=1042","POST /api/deleteOrder","GET /api/order/update"],"a":0,"e":"URI resursni (ot) ko‘rsatadi, amal metod orqali."},
+   {"q":"Qaysi metod xavfsiz (safe) hisoblanadi?","o":["GET","POST","PATCH","DELETE"],"a":0,"e":"GET server holatini o‘zgartirmasligi kerak."},
+   {"q":"Qaysi metod idempotent EMAS?","o":["POST","PUT","DELETE","GET"],"a":0,"e":"Har bir POST yangi resurs yaratishi mumkin."},
+   {"q":"Faqat o‘qish huquqiga ega kalit bilan buyurtma yaratishga urinish. To‘g‘ri javob?","o":["403 Forbidden","401 Unauthorized","404 Not Found","201 Created"],"a":0,"e":"Kalit tanildi (autentifikatsiya bor), lekin huquq yo‘q — 403."},
+   {"q":"To‘g‘ri JSON tuzilmasida soni = -5 kelsa, qaysi kod mantiqan to‘g‘ri?","o":["422 Unprocessable Content","400 Bad Request","500 Internal Server Error","409 Conflict"],"a":0,"e":"Sintaksis to‘g‘ri, lekin qiymat biznes qoidasiga zid — 422 (ko‘p API’lar 400 ham qaytaradi, lekin 422 aniqroq)."},
+   {"q":"Mikroxizmatlarning asosiy xususiyati qaysi?","o":["Har bir xizmat mustaqil joylashtiriladi va o‘z ma’lumotlariga ega","Barcha xizmatlar bitta umumiy bazaga yozadi","Hamma kod bitta faylda","Faqat bitta dasturlash tili ishlatiladi"],"a":0,"e":"Mustaqillik va ma’lumotlar egaligi — asosiy farq."},
+   {"q":"Mikroxizmatlarda bir necha xizmatni qamrab olgan biznes tranzaksiyasi qanday ta’minlanadi?","o":["Saga va kompensatsiya amallari bilan","Bitta global ROLLBACK bilan","Faqat qo‘lda tuzatish bilan","Ta’minlab bo‘lmaydi"],"a":0,"e":"Saga — lokal tranzaksiyalar zanjiri, xatoda teskari tartibda kompensatsiya."},
+   {"q":"«BuyurtmaTo‘landi» hodisasini ombor, bildirishnoma va analitika xizmatlari olishi kerak. Qaysi naqsh mos?","o":["Nashr–obuna (pub/sub)","Nuqtadan-nuqtaga navbat","Sinxron REST zanjiri","FTP orqali fayl"],"a":0,"e":"Bitta hodisa — ko‘p obunachi."},
+   {"q":"To‘lov tizimidan kelgan webhook haqiqiyligini qanday tekshirish kerak?","o":["Maxfiy kalit bilan hisoblangan imzoni (HMAC) tekshirish","IP manzilni e’tiborsiz qoldirish","Faqat tana mavjudligini tekshirish","Webhook’ni brauzerda ochish"],"a":0,"e":"Imzo xabar to‘lov tizimidan kelgani va o‘zgartirilmaganini tasdiqlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>API nima va u biznes jarayonlarida qanday rol o‘ynaydi?</summary><p>Dasturlar o‘rtasidagi shartnoma. Jarayonning xizmat vazifalarini tashqi va ichki tizimlarga avtomatik topshirish (to‘lov, ombor, SMS), qo‘lda ma’lumot ko‘chirishni yo‘qotish, yangi kanallar va hamkorlarni ulash imkonini beradi.</p></details>
+    <details class="qa"><summary>API turlarini (ichki, hamkor, ochiq, davlat) misollar bilan ayting.</summary><p>Ichki — do‘kon ↔ ombor tizimi; hamkor — sotuvchilar uchun marketpleys API’si, to‘lov tizimining merchant API’si; ochiq — Telegram Bot API; davlat — idoralararo ma’lumot almashish.</p></details>
+    <details class="qa"><summary>REST’ning olti cheklovini sanang.</summary><p>Mijoz–server, holatsizlik, keshlash, yagona interfeys, qatlamli tizim, talab bo‘yicha kod (ixtiyoriy).</p></details>
+    <details class="qa"><summary>Xavfsiz va idempotent metodlar farqi nimada? Misollar.</summary><p>Xavfsiz — holatni o‘zgartirmaydi (GET, HEAD, OPTIONS). Idempotent — takrorlash natijaviy holatni o‘zgartirmaydi (GET, PUT, DELETE). POST — ikkalasi ham emas, PATCH idempotentligi kafolatlanmaydi.</p></details>
+    <details class="qa"><summary>401 va 403 kodlarining farqi nimada?</summary><p>401 — autentifikatsiya yo‘q yoki yaroqsiz (kimligingiz noma’lum); 403 — kimligingiz ma’lum, lekin bu amalga ruxsat yo‘q.</p></details>
+    <details class="qa"><summary>SOAP, REST, GraphQL va gRPC qachon ishlatiladi?</summary><p>SOAP — qat’iy shartnomali korporativ/bank/davlat tizimlari; REST — ochiq va hamkor API’lar, web va mobil; GraphQL — murakkab interfeys kerakli maydonlarni o‘zi tanlaganda; gRPC — mikroxizmatlar orasidagi tez ichki aloqa.</p></details>
+    <details class="qa"><summary>Mikroxizmatlar arxitekturasining xususiyatlari va kamchiliklari qanday?</summary><p>Xususiyatlar: biznes imkoniyati atrofida, mustaqil joylashtirish, har biriga o‘z bazasi, markazlashmagan boshqaruv, nosozlikka chidamlilik, avtomatlashtirilgan infratuzilma, kuzatuvchanlik. Kamchiliklar: tarmoq kechikishi va xatolari, taqsimlangan tranzaksiyalar, operatsion murakkablik.</p></details>
+    <details class="qa"><summary>Sinxron va asinxron integratsiyani taqqoslang.</summary><p>Sinxron — javob kutiladi, oddiy, lekin zanjirdagi har bir xizmat ishlashi va tez bo‘lishi kerak. Asinxron — hodisa brokerga yuboriladi, xizmatlar bog‘liqligi kam, qabul qiluvchi ishlamasa xabar navbatda kutadi, lekin natija keyinroq va tizim murakkabroq.</p></details>
+    <details class="qa"><summary>Saga naqshi qanday ishlaydi? Orkestratsiya va xoreografiya farqi?</summary><p>Har qadam lokal tranzaksiya + kompensatsiya amali; xatoda bajarilganlar teskari tartibda kompensatsiya qilinadi. Orkestratsiyada markaziy koordinator boshqaradi, xoreografiyada xizmatlar hodisalarga mustaqil reaksiya qiladi.</p></details>
+    <details class="qa"><summary>Idempotentlik kaliti qanday muammoni hal qiladi?</summary><p>Tarmoq uzilib, mijoz javobni olmasa va so‘rovni qayta yuborsa, server kalit bo‘yicha birinchi natijani qaytaradi — amal (masalan, pul yechish) ikki marta bajarilmaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Biznes jarayonlarini ma’lumotlar bazasi va REST API bilan integratsiyalash loyihalash»</b> (12 soat). Ushbu ma’ruza doirasida loyihaning API va integratsiya qismini loyihalang.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jarayon uchun resurslar ro‘yxatini va REST endpoint’lar jadvalini tuzing (metod, URI, tavsif, muvaffaqiyat va xato status kodlari) — kamida 8 ta endpoint.</li>
+    <li>Asosiy resurs uchun OpenAPI (YAML) spetsifikatsiyasining bir qismini yozing: kamida 3 ta endpoint, so‘rov va javob sxemalari bilan.</li>
+    <li>Jarayonni xizmatlarga ajrating (3–5 ta) va qaysi aloqa sinxron (REST), qaysisi asinxron (hodisa) bo‘lishini asoslang; arxitektura sxemasini chizing.</li>
+    <li>Kamida 3 qadamli saga loyihalang: har bir qadam va uning kompensatsiyasi, xato ssenariylari jadvali.</li>
+    <li>API xavfsizligi rejasini yozing: autentifikatsiya usuli, huquqlar (scope), rate limit, webhook imzosi, idempotentlik.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (integratsiya ssenariysi)"><script type="application/json">
+  ["Internet-do‘kon: buyurtma → to‘lov tizimi → ombor → kuryer xizmati.","Taom yetkazish: mijoz ilovasi → restoran paneli → to‘lov → kuryer; restoran rad etsa — kompensatsiya.","Mehmonxona bron qilish: xona band qilish → oldindan to‘lov → CRM ga mijoz qo‘shish → tasdiq xati.","Universitet: abituriyent arizasi → to‘lov-kontrakt → HEMIS’da talaba yaratish → kutubxona kartasi.","Aviachipta: o‘rindiq band qilish → to‘lov → chipta chiqarish → SMS; vaqt tugasa bandni bekor qilish.","Bank krediti: ariza → kredit tarixini tekshirish (tashqi API) → qaror → shartnoma → mablag‘ o‘tkazish.","Dorixona: retsept tekshiruvi (tibbiyot tizimi API) → buyurtma → to‘lov → kuryer.","Kinoteatr: seans o‘rni band qilish (10 daqiqa) → to‘lov → QR-chipta; to‘lanmasa avtomatik bo‘shatish.","Avtosalon: avtomobil bron → bank to‘lovi → davlat ro‘yxatiga olish uchun ariza → topshirish sanasi.","Logistika: yuk buyurtmasi → ombordan chiqarish → transport tayinlash → bojxona deklaratsiyasi API.","Onlayn kurs platformasi: ro‘yxatdan o‘tish → to‘lov → kursga kirish huquqi → sertifikat yaratish.","Sug‘urta: polis arizasi → avtomobil ma’lumotlarini tekshirish (API) → to‘lov → elektron polis."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>REST endpoint’lar jadvali: URI dizayni, metodlar va status kodlari to‘g‘ri</td><td>1</td></tr>
+    <tr><td>OpenAPI parchasi sintaktik va mantiqan to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Xizmatlarga ajratish va sinxron/asinxron tanlov asoslangan, sxema bor</td><td>1</td></tr>
+    <tr><td>Saga: qadamlar, kompensatsiyalar va xato ssenariylari to‘liq</td><td>1</td></tr>
+    <tr><td>Xavfsizlik rejasi (auth, scope, rate limit, imzo, idempotentlik)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>API — shartnoma</b>Ichki tuzilma yashirin; manzil, metod, format va xatolar kelishilgan.</div>
+    <div><b>REST</b>Resurslar URI’da, amallar metodlarda; holatsiz, keshlanadigan, qatlamli.</div>
+    <div><b>Metod semantikasi</b>GET xavfsiz; GET/PUT/DELETE idempotent; POST — yo‘q. Qayta urinish shunga bog‘liq.</div>
+    <div><b>Status kodlari</b>201, 204, 400, 401, 403, 404, 405, 409, 422, 429, 5xx — har birining aniq ma’nosi bor.</div>
+    <div><b>Web-xizmatlar</b>SOAP, REST, GraphQL, gRPC — vazifaga qarab tanlanadi.</div>
+    <div><b>Mikroxizmatlar</b>Mustaqillik va masshtablash evaziga murakkablik; har biriga o‘z bazasi.</div>
+    <div><b>Integratsiya</b>Gateway, broker, webhook, saga, idempotentlik, qayta urinish, circuit breaker.</div>
+    <div><b>Xavfsizlik</b>HTTPS/mTLS, kalit va token, scope, HMAC imzo, rate limit, obyekt darajasidagi ruxsat.</div>
+  </div>
+</section>
