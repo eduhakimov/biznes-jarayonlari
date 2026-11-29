@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 11. Programming Business Processes Based on Web Technologies — Business Process Design and Programming</title>
+<meta name="description" content="On Uzum Market you press “Place order” — in under a second your browser sends a request to the server, the server checks the data, writes it to the database, creates a task for the warehouse and replies “Order No. 1042 accepted”. In this lesson you will learn where each step of a business process “lives” in a web application,">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html">
+<meta name="theme-color" content="#F6F8FB">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('bj26:theme')||'light')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «BPMN studiyasi — jarayon xaritasi va kanban doska» mavzusi */
+:root{--accent:#2DD4BF;--accent-2:#FB923C;--accent-rgb:45,212,191;--bg:#0C1418;--bg-2:#121D23;--text:#ECF4F6;--text-2:#AFC2C8;--muted:#768C93;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Outfit","Segoe UI",system-ui,sans-serif;--f-body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"JetBrains Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#0F766E;--accent-2:#EA580C;--accent-rgb:15,118,110;--bg:#F6F8FB;--bg-2:#EAF0F4;--text:#122028;--text-2:#3E5560;--muted:#71858F;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:linear-gradient(rgba(15,118,110,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(15,118,110,.045) 1px,transparent 1px) 0 0/28px 28px;background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+.pyto:before{content:""!important;flex:0 0 30px;width:30px;height:30px;margin-top:2px;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h5v4H3zM16 4l3 3-3 3-3-3zM16 14h5v5h-5zM8 8h5M16 10v4M8 8v9h8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h5v4H3zM16 4l3 3-3 3-3-3zM16 14h5v5h-5zM8 8h5M16 10v4M8 8v9h8'/%3E%3C/svg%3E") center/contain no-repeat}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html">
+</head>
+<body data-prog="bjld">
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "bjld", "title": "Programming Business Processes Based on Web Technologies", "lead": "On Uzum Market you press “Place order” — in under a second your browser sends a request to the server, the server checks the data, writes it to the database, creates a task for the warehouse and replies “Order No. 1042 accepted”. In this lesson you will learn where each step of a business process “lives” in a web application, how data is exchanged between client and server, and how to automate a process through the web.", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain why web technologies have become the main platform for automating business processes", "you can map BPMN process elements (user task, service task, data store) to web application components", "you can tell apart the frontend, backend, database, web server and API layers of a web application", "you can read and analyze an HTTP request and response (method, URL, headers, body, status code)", "you can send data from the browser to the server with fetch() and JSON and handle the response correctly", "you can design an order process as a state machine and automate it in a web application", "you can apply the basic security requirements of a web application (HTTPS, server-side validation, XSS protection)"], "plan": ["Web Technologies and Business Processes", "Main Components of a Web Application", "Data Exchange Between Server and Client", "Automating Business Processes Through a Web Application"], "file": "11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
+  <span class="crumb">/ Lecture / Lecture 11</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Mastery: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Lecture · BPMN · automation</span>
+  <h1>Programming Business Processes Based on Web Technologies</h1>
+  <p class="lead">On Uzum Market you press “Place order” — in under a second your browser sends a request to the server, the server checks the data, writes it to the database, creates a task for the warehouse and replies “Order No. 1042 accepted”. In this lesson you will learn where each step of a business process “lives” in a web application, how data is exchanged between client and server, and how to automate a process through the web.</p>
+  <div class="meta">
+    <span class="chip">:ik-kitob: <b>Lecture 11</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
+    <span class="chip">⚡ Every click is an HTTP request</span>
+  </div>
+  <div class="num">11</div>
+</header>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain why web technologies have become the main platform for automating business processes</li><li>you can map BPMN process elements (user task, service task, data store) to web application components</li><li>you can tell apart the frontend, backend, database, web server and API layers of a web application</li><li>you can read and analyze an HTTP request and response (method, URL, headers, body, status code)</li><li>you can send data from the browser to the server with fetch() and JSON and handle the response correctly</li><li>you can design an order process as a state machine and automate it in a web application</li><li>you can apply the basic security requirements of a web application (HTTPS, server-side validation, XSS protection)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Web Technologies and Business Processes</li><li>Main Components of a Web Application</li><li>Data Exchange Between Server and Client</li><li>Automating Business Processes Through a Web Application</li></ol></div></div><div class="pyto"><p>Whenever you look at a web application, ask yourself three questions: where is the data <b>entered</b> (frontend), where is it <b>checked</b> (backend) and where is it <b>stored</b> (database). If you open F12 → the Network tab in your browser, you will hear the “inner voice” of the process.</p></div></section>
+<style>
+  .m11-svg text{font-family:var(--f-body);fill:var(--text)}
+  .m11-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+  .m11-svg .ac{fill:rgba(var(--accent-rgb),.12);stroke:var(--accent);stroke-width:2}
+  .m11-svg .or{fill:rgba(251,146,60,.13);stroke:var(--accent-2);stroke-width:2}
+  .m11-svg .ln{stroke:var(--text-2);stroke-width:1.6;fill:none}
+  .m11-svg .lane{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+  .m11-svg .mu{fill:var(--muted);font-size:11px}
+  .m11-svg .sm{font-size:12px}
+  .m11-svg .b{font-weight:700}
+</style>
+
+<div class="hook"><b class="q">Why is it no longer necessary to visit an office for an application on my.gov.uz?</b><p>A few years ago, to get a certificate you had to stand in line, fill in paper forms and wait for a signature. Today the same business process — application → check → decision → result — lives inside a <b>web application</b>: the form is filled in the browser, the check is performed automatically on the server, and you follow the status from your phone. The process did not change — the “environment” that runs it did. In this lesson we step inside that environment.</p></div>
+
+<section class="sec" data-toc="Key terms" data-sub="Glossary">
+  <h2>Key terms</h2>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
+  <div class="w-flip" data-title="10 key terms"><script type="application/json">
+  [
+   {"t":"Web application","d":"A program that runs through a browser and needs no installation. Logic and data are on the server, the interface is in the browser."},
+   {"t":"Client / Frontend","d":"The part the user sees: HTML (structure), CSS (appearance), JavaScript (behavior). It runs in the browser."},
+   {"t":"Server / Backend","d":"The part where business rules, validation, permissions and writing to the database are executed: Python (Flask, Django), Node.js, Java, PHP."},
+   {"t":"HTTP","d":"HyperText Transfer Protocol — the “request → response” protocol between client and server. It is stateless: every request is separate."},
+   {"t":"HTTPS","d":"HTTP over TLS encryption. Passwords, card numbers and personal data are transmitted only over HTTPS."},
+   {"t":"URL","d":"The address of a resource: <code>https://shop.example.uz:443/api/orders?status=yangi</code> — scheme, host, port, path, query parameters."},
+   {"t":"Status code","d":"The result of a response: 2xx — success, 3xx — redirection, 4xx — client error, 5xx — server error."},
+   {"t":"JSON","d":"JavaScript Object Notation — a text format for exchanging data: <code>{\"id\":1042,\"status\":\"yangi\"}</code>."},
+   {"t":"fetch()","d":"A JS function that sends an HTTP request in the browser without reloading the page (the modern form of AJAX). It returns a Promise."},
+   {"t":"State machine","d":"A set of object states and the allowed transitions between them: new → paid → on the way → delivered."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Web and business processes" data-sub="Topic 11.1">
+  <h2>Web Technologies and Business Processes</h2>
+  <p class="lead-p">A business process is a sequence of tasks and decisions. Web technologies link the participants of this sequence (customer, operator, warehouse worker, courier, manager), wherever they are, to <b>one data space</b>.</p>
+
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>business process based on web technologies</strong> is a process whose human steps are carried out through an interface in the browser, whose automatic steps are carried out by a program on the server, whose data is stored in a centralized database, and which is connected through the HTTP protocol.</p></div>
+
+  <h3>From paper to the web: what changes?</h3>
+  <div class="table-wrap"><div class="cap">Table 11.1. One process — two environments (using obtaining a certificate as an example)</div>
+  <table><thead><tr><th>Aspect</th><th>Paper and queues</th><th>Web application</th></tr></thead><tbody>
+    <tr><td>Submitting an application</td><td>Go to the office, fill in the form by hand</td><td>Fill in the form from anywhere, 24/7</td></tr>
+    <tr><td>Checking the data</td><td>Through an employee’s eyes, high chance of error</td><td>Automatic validation in the form and on the server, comparison with other databases (API)</td></tr>
+    <tr><td>Knowing the status</td><td>Phone or visit again</td><td>Status in a personal account, SMS / Telegram notification</td></tr>
+    <tr><td>Process control</td><td>A log book</td><td>The time and performer of every step are recorded in the database (audit trail)</td></tr>
+    <tr><td>Result</td><td>A stamped paper</td><td>An electronic document, verified with a QR code</td></tr>
+    <tr><td>Analysis</td><td>Counting by hand</td><td>Dashboard: average completion time, bottlenecks, share of rejected</td></tr>
+  </tbody></table></div>
+
+  <h3>Why the web specifically?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>No installation needed</h4><p>The user only needs a browser. A new employee is up and running in 5 minutes.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Centralized updates</h4><p>If a business rule changes (for example, the discount percentage), it is changed once on the server — and applies to everyone immediately.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Any device</h4><p>Computer, phone, tablet — the same application (responsive design).</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Integration</h4><p>HTTP and JSON are the “common language” of systems: payment, SMS, warehouse and tax systems connect through APIs.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Observability</h4><p>Every request is written to a log: who did what, and when. This is raw material for both audit and process analysis.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Scaling</h4><p>If the load grows, the number of servers can be increased — the user does not notice.</p></div>
+  </div>
+
+  <h3>Where do BPMN elements “live” in a web application?</h3>
+  <p>The BPMN model you drew in earlier lectures is the blueprint of a web application. Every notation element has a specific “home” in the program:</p>
+  <div class="table-wrap"><div class="cap">Table 11.2. BPMN → web application mapping table</div>
+  <table><thead><tr><th>BPMN element</th><th>How it appears in the web application</th><th>Example (Express24)</th></tr></thead><tbody>
+    <tr><td>Start event</td><td>Form submission → <code>POST</code> request; a webhook from an external system</td><td>The customer pressed “Place order”</td></tr>
+    <tr><td>User task</td><td>A form or button on a role-specific page</td><td>The restaurant operator presses “Accepted”</td></tr>
+    <tr><td>Service task</td><td>A backend function or an external API call</td><td>Charging money through the payment system, calculating the price</td></tr>
+    <tr><td>Exclusive gateway (XOR gateway)</td><td>A business rule <code>if / else</code> on the server</td><td>Amount ≥ 150 000 soum → free delivery</td></tr>
+    <tr><td>Data store</td><td>A database table</td><td><code>orders</code>, <code>restaurants</code>, <code>couriers</code></td></tr>
+    <tr><td>Message event</td><td>An SMS, e-mail, push, Telegram bot message, webhook</td><td>“Courier on the way” notification</td></tr>
+    <tr><td>Timer event</td><td>A scheduled background task (cron, queue)</td><td>If not accepted within 10 minutes — redirect the order to another restaurant</td></tr>
+    <tr><td>Lane</td><td>A user role: a separate page and permissions</td><td>Customer app, restaurant panel, courier app</td></tr>
+  </tbody></table></div>
+
+  <figure class="fig">
+    <svg class="m11-svg" viewBox="0 0 700 300" role="img" aria-label="Express24 order process lanes and web application layers">
+      <defs><marker id="m11-ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--text-2)"/></marker></defs>
+      <rect class="lane" x="10" y="10" width="560" height="88" rx="6"/><rect class="lane" x="10" y="104" width="560" height="88" rx="6"/><rect class="lane" x="10" y="198" width="560" height="88" rx="6"/>
+      <text x="22" y="30" class="mu b">CUSTOMER</text><text x="22" y="124" class="mu b">SYSTEM (server)</text><text x="22" y="218" class="mu b">RESTAURANT / COURIER</text>
+      <circle cx="50" cy="60" r="13" class="bx" style="stroke:var(--ok);stroke-width:2.5"/>
+      <rect x="85" y="38" width="110" height="44" rx="9" class="ac"/><text x="140" y="65" text-anchor="middle" class="sm">Choose a dish</text>
+      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">Place</text><text x="275" y="73" text-anchor="middle" class="sm">order (form)</text>
+      <rect x="215" y="128" width="120" height="44" rx="9" class="or"/><text x="275" y="148" text-anchor="middle" class="sm">Validation +</text><text x="275" y="163" text-anchor="middle" class="sm">price calc.</text>
+      <rect x="355" y="128" width="100" height="44" rx="9" class="or"/><text x="405" y="148" text-anchor="middle" class="sm">Payment</text><text x="405" y="163" text-anchor="middle" class="sm">(API)</text>
+      <rect x="355" y="222" width="100" height="44" rx="9" class="ac"/><text x="405" y="242" text-anchor="middle" class="sm">Prepare</text><text x="405" y="257" text-anchor="middle" class="sm">(user task)</text>
+      <rect x="470" y="222" width="90" height="44" rx="9" class="ac"/><text x="515" y="249" text-anchor="middle" class="sm">Deliver</text>
+      <circle cx="515" cy="60" r="13" class="bx" style="stroke:var(--bad);stroke-width:4"/>
+      <path class="ln" d="M63,60H85" marker-end="url(#m11-ar1)"/><path class="ln" d="M195,60H215" marker-end="url(#m11-ar1)"/>
+      <path class="ln" d="M275,82V128" marker-end="url(#m11-ar1)"/><path class="ln" d="M335,150H355" marker-end="url(#m11-ar1)"/>
+      <path class="ln" d="M405,172V222" marker-end="url(#m11-ar1)"/><path class="ln" d="M455,244H470" marker-end="url(#m11-ar1)"/>
+      <path class="ln" d="M515,222V73" marker-end="url(#m11-ar1)"/>
+      <rect x="585" y="18" width="105" height="72" rx="8" class="bx"/><text x="637" y="45" text-anchor="middle" class="sm b">Frontend</text><text x="637" y="63" text-anchor="middle" class="mu">customer app</text><text x="637" y="78" text-anchor="middle" class="mu">HTML/CSS/JS</text>
+      <rect x="585" y="112" width="105" height="72" rx="8" class="bx"/><text x="637" y="139" text-anchor="middle" class="sm b">Backend + API</text><text x="637" y="157" text-anchor="middle" class="mu">business rules</text><text x="637" y="172" text-anchor="middle" class="mu">database, integration</text>
+      <rect x="585" y="206" width="105" height="72" rx="8" class="bx"/><text x="637" y="233" text-anchor="middle" class="sm b">Role panel</text><text x="637" y="251" text-anchor="middle" class="mu">restaurant / courier</text><text x="637" y="266" text-anchor="middle" class="mu">web or mobile</text>
+    </svg>
+    <figcaption><b>Fig. 11.1.</b> BPMN lanes map directly onto web application layers: the customer lane — frontend, the system lane — backend and API, the performers’ lane — panels designed for roles.</figcaption>
+  </figure>
+
+  <div class="callout info"><span class="ct">Did you know?</span><p>The HEMIS system at your university is also a web application: a dean’s office employee, a teacher and a student enter one database with different roles. Between the teacher entering a grade (user task) and it appearing in the student’s account there is no paper at all — this is an automated business process based on the web.</p></div>
+
+  <div class="w-tf" data-title="Quick check: topic 11.1"><script type="application/json">
+  [{"s":"A user task in BPMN usually takes the form of a form or a confirmation button in a web application.","a":true,"e":"A user task is work done by a person; on the web it is a form or button on a role-specific page."},
+   {"s":"To change a business rule in a web application, every user must reinstall the program.","a":false,"e":"The rule lives on the server — it is changed once and applies to everyone immediately."},
+   {"s":"An exclusive gateway (XOR) is often written in code as an <code>if / else</code> condition.","a":true,"e":"Each outgoing flow of the gateway is one branch of the condition."},
+   {"s":"A timer event cannot be implemented in a web application.","a":false,"e":"Scheduled background tasks (cron, a delayed task in a queue) are exactly for this."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Web application components" data-sub="Topic 11.2">
+  <h2>Main Components of a Web Application</h2>
+  <p class="lead-p">Imagine a web application as a restaurant: the <b>dining hall</b> — frontend (where the customer looks), the <b>kitchen</b> — backend (the main work happens here), the <b>storeroom</b> — the database, the <b>waiter</b> — HTTP requests and the API, the <b>doorman</b> — the web server (HTTPS, load balancing).</p>
+
+  <figure class="fig">
+    <svg class="m11-svg" viewBox="0 0 700 230" role="img" aria-label="Three-tier architecture of a web application">
+      <defs><marker id="m11-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker></defs>
+      <rect x="10" y="40" width="140" height="150" rx="12" class="ac"/>
+      <text x="80" y="66" text-anchor="middle" class="b">Browser</text><text x="80" y="84" text-anchor="middle" class="mu">(client)</text>
+      <rect x="25" y="96" width="110" height="24" rx="5" class="bx"/><text x="80" y="113" text-anchor="middle" class="sm">HTML — structure</text>
+      <rect x="25" y="126" width="110" height="24" rx="5" class="bx"/><text x="80" y="143" text-anchor="middle" class="sm">CSS — appearance</text>
+      <rect x="25" y="156" width="110" height="24" rx="5" class="bx"/><text x="80" y="173" text-anchor="middle" class="sm">JS — logic</text>
+      <rect x="200" y="70" width="110" height="90" rx="12" class="bx"/><text x="255" y="100" text-anchor="middle" class="b">Web server</text><text x="255" y="118" text-anchor="middle" class="mu">Nginx</text><text x="255" y="134" text-anchor="middle" class="mu">HTTPS, static</text><text x="255" y="148" text-anchor="middle" class="mu">files, balancing</text>
+      <rect x="360" y="40" width="160" height="150" rx="12" class="or"/>
+      <text x="440" y="66" text-anchor="middle" class="b">Application server</text><text x="440" y="84" text-anchor="middle" class="mu">(backend)</text>
+      <text x="440" y="110" text-anchor="middle" class="sm">routes (API)</text><text x="440" y="130" text-anchor="middle" class="sm">business rules</text><text x="440" y="150" text-anchor="middle" class="sm">authentication</text><text x="440" y="170" text-anchor="middle" class="sm">Flask / Django</text>
+      <path d="M580,60 a45,12 0 0 1 90,0 v100 a45,12 0 0 1 -90,0z" class="bx"/><path d="M580,60 a45,12 0 0 0 90,0" class="ln"/>
+      <text x="625" y="110" text-anchor="middle" class="b">Database</text><text x="625" y="128" text-anchor="middle" class="mu">PostgreSQL</text>
+      <path class="ln" style="stroke:var(--accent)" d="M150,105H200" marker-end="url(#m11-ar2)"/><path class="ln" style="stroke:var(--accent)" d="M200,125H150" marker-end="url(#m11-ar2)"/>
+      <path class="ln" style="stroke:var(--accent)" d="M310,105H360" marker-end="url(#m11-ar2)"/><path class="ln" style="stroke:var(--accent)" d="M360,125H310" marker-end="url(#m11-ar2)"/>
+      <path class="ln" style="stroke:var(--accent)" d="M520,105H580" marker-end="url(#m11-ar2)"/><path class="ln" style="stroke:var(--accent)" d="M580,125H520" marker-end="url(#m11-ar2)"/>
+      <text x="175" y="30" text-anchor="middle" class="mu">HTTPS</text><text x="335" y="30" text-anchor="middle" class="mu">HTTP (internal)</text><text x="550" y="30" text-anchor="middle" class="mu">SQL</text>
+      <text x="350" y="218" text-anchor="middle" class="mu">Presentation layer → Business logic layer → Data layer (three-tier architecture)</text>
+    </svg>
+    <figcaption><b>Fig. 11.2.</b> A classic three-tier web application. A user never connects to the database directly — all requests pass through the rules and permissions in the backend.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">Table 11.3. Web application components and their role in a business process</div>
+  <table><thead><tr><th>Component</th><th>Purpose</th><th>Technologies</th><th>Role in the process</th></tr></thead><tbody>
+    <tr><td><b>Frontend</b></td><td>Entering data, showing the result, convenient checks</td><td>HTML, CSS, JavaScript; React, Vue</td><td>The interface of user tasks</td></tr>
+    <tr><td><b>Web server / reverse proxy</b></td><td>Accepting HTTPS, static files, distributing requests among servers, limits</td><td>Nginx, Apache, Caddy</td><td>The entry point and the first line of defense</td></tr>
+    <tr><td><b>Backend (application server)</b></td><td>Routing, validation, business rules, permissions</td><td>Python (Flask, Django, FastAPI), Node.js, Java (Spring), PHP (Laravel)</td><td>Service tasks and gateways</td></tr>
+    <tr><td><b>Database</b></td><td>Reliable storage of state, transactions</td><td>PostgreSQL, MySQL; Redis for caching</td><td>Data store, process state</td></tr>
+    <tr><td><b>API</b></td><td>A contract with the frontend and external systems</td><td>REST + JSON, GraphQL</td><td>Integration points</td></tr>
+    <tr><td><b>Background tasks and queues</b></td><td>Long-running or delayed work</td><td>Celery, RQ, RabbitMQ, cron</td><td>Timer and message events</td></tr>
+    <tr><td><b>External services</b></td><td>Payment, SMS, maps, tax receipt</td><td>Payme, Click, SMS-shlyuz, Telegram Bot API</td><td>Message exchange with the pools of other organizations</td></tr>
+  </tbody></table></div>
+
+  <h3>Frontend: three languages — three tasks</h3>
+  <p>In the editor below is one page — a product order card. The <b>HTML</b> tab holds the structure, <b>CSS</b> the appearance, <b>JS</b> the logic (calculating the total and determining whether delivery is free). Change the quantity or price and watch how the logic works; then change a color in CSS.</p>
+  <div class="w-web" data-title="Three layers on one page" data-height="230">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <h3>Redmi Note 13</h3>
+  <p>Narx: <b id="narx">2899000</b> so‘m</p>
+  <label>Soni: <input id="soni" type="number" value="1" min="1" max="10"></label>
+  <p class="jami">Jami: <span id="jami">—</span></p>
+  <p id="yetkazish"></p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta{border:2px solid #0F766E;border-radius:14px;padding:12px 16px;max-width:340px}
+.karta h3{margin:0 0 6px;color:#0F766E}
+.jami{font-size:1.2rem;font-weight:700}
+#yetkazish{color:#EA580C}
+  </script>
+  <script type="text/plain" class="js">
+// Biznes qoidasi: 3 000 000 so‘mdan yuqori buyurtmada yetkazish bepul
+const narx = Number(document.getElementById("narx").textContent);
+const soniEl = document.getElementById("soni");
+function hisobla() {
+  const soni = Number(soniEl.value);
+  const jami = narx * soni;
+  document.getElementById("jami").textContent = jami.toLocaleString("ru-RU") + " so‘m";
+  document.getElementById("yetkazish").textContent =
+    jami > 3000000 ? "Yetkazish bepul!" : "Yetkazish: 25 000 so‘m";
+}
+soniEl.addEventListener("input", hisobla);
+hisobla();
+  </script></div>
+  <div class="callout warn"><span class="ct">Attention: this rule is for display only</span><p>A user can modify the JS in the browser (F12 → Console). So the price, the discount and the “free delivery” rule <b>must be recalculated on the server</b>. The calculation in the browser is just convenience (UX); the calculation on the server is the truth.</p></div>
+
+  <h3>Backend: where business rules live</h3>
+  <p>Below is a backend fragment written in Python’s lightweight Flask framework. It accepts, checks and saves an order. Every line is one step of the process:</p>
+  <pre class="code"><span class="code-cap">app.py — Flask backend (parcha)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+
+app = Flask(__name__)
+NARXLAR = {<span class="tn">1</span>: <span class="tn">2899000</span>, <span class="tn">2</span>: <span class="tn">1950000</span>}      <span class="tc"># in a real project — from the database</span>
+BUYURTMALAR = {}
+
+<span class="tb">@app.post</span>(<span class="ts">"/api/orders"</span>)                    <span class="tc"># Start event: a POST request</span>
+<span class="tk">def</span> <span class="tb">buyurtma_yarat</span>():
+    d = request.get_json(silent=<span class="tk">True</span>) <span class="tk">or</span> {}
+    xatolar = []                                <span class="tc"># Service task: validation</span>
+    <span class="tk">if not</span> d.get(<span class="ts">"ism"</span>):
+        xatolar.append(<span class="ts">"Ism kiritilmagan"</span>)
+    <span class="tk">if</span> d.get(<span class="ts">"mahsulot"</span>) <span class="tk">not in</span> NARXLAR:
+        xatolar.append(<span class="ts">"Mahsulot topilmadi"</span>)
+    <span class="tk">if not</span> <span class="tn">1</span> &lt;= <span class="tb">int</span>(d.get(<span class="ts">"soni"</span>, <span class="tn">0</span>)) &lt;= <span class="tn">10</span>:
+        xatolar.append(<span class="ts">"Soni 1–10 oralig‘ida bo‘lsin"</span>)
+    <span class="tk">if</span> xatolar:                                 <span class="tc"># Gateway: are there errors?</span>
+        <span class="tk">return</span> jsonify(xatolar=xatolar), <span class="tn">422</span>
+    jami = NARXLAR[d[<span class="ts">"mahsulot"</span>]] * <span class="tb">int</span>(d[<span class="ts">"soni"</span>])   <span class="tc"># the price is calculated on the SERVER</span>
+    oid = <span class="tn">1001</span> + <span class="tb">len</span>(BUYURTMALAR)
+    BUYURTMALAR[oid] = {<span class="ts">"id"</span>: oid, <span class="ts">"status"</span>: <span class="ts">"yangi"</span>, <span class="ts">"jami"</span>: jami}   <span class="tc"># Data store</span>
+    <span class="tk">return</span> jsonify(BUYURTMALAR[oid]), <span class="tn">201</span>, {<span class="ts">"Location"</span>: <span class="ts">f"/api/orders/{oid}"</span>}</pre>
+
+  <h3>Two architectures: MPA and SPA</h3>
+  <div class="table-wrap"><div class="cap">Table 11.4. Multi-page and single-page applications</div>
+  <table><thead><tr><th></th><th>MPA (Multi-Page Application)</th><th>SPA (Single-Page Application)</th></tr></thead><tbody>
+    <tr><td>How it works</td><td>On every click the server returns a new HTML page</td><td>Loaded once, then JS requests only JSON data (fetch)</td></tr>
+    <tr><td>Server response</td><td>Ready HTML (server-side rendering)</td><td>JSON (API)</td></tr>
+    <tr><td>Advantage</td><td>Simple, search-engine friendly</td><td>A fast, “live” interface; a mobile app can use the same API</td></tr>
+    <tr><td>Disadvantage</td><td>The page reloads completely on every click</td><td>A more complex frontend, a heavier first load</td></tr>
+    <tr><td>Example</td><td>Pages of classic government portals</td><td>An online store’s cart, an operator panel</td></tr>
+  </tbody></table></div>
+
+  <div class="w-match" data-title="Component and its purpose"><script type="application/json">
+  [["Frontend (HTML/CSS/JS)","Showing the form and the result to the user"],["Web server (Nginx)","Accepting HTTPS and distributing requests"],["Backend (Flask)","Performing validation and business rules"],["Database","Reliably storing the order status"],["Background tasks (queue)","Sending a reminder after 10 minutes"],["External API (Payme, Click)","Accepting payment from the customer’s card"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Client–server exchange" data-sub="Topic 11.3">
+  <h2>Data Exchange Between Server and Client</h2>
+  <p class="lead-p">Every action on the web is a <b>request and response</b> pair. The client asks, the server answers; the server does not “speak” to the client first on its own (separate technologies such as WebSocket exist for that). HTTP is stateless: the server does not “remember” the previous request, so every request brings everything needed with it (for example, a token).</p>
+
+  <h3>Anatomy of an HTTP request and response</h3>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">request</span><span class="tk">POST</span> /api/orders HTTP/1.1
+Host: shop.example.uz
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOi…
+Content-Length: 37
+
+{<span class="ts">"ism"</span>:<span class="ts">"Aziza"</span>,<span class="ts">"mahsulot"</span>:<span class="tn">1</span>,<span class="ts">"soni"</span>:<span class="tn">2</span>}</pre>
+    <pre class="code"><span class="code-cap">response</span>HTTP/1.1 <span class="tn">201</span> Created
+Content-Type: application/json
+Location: /api/orders/1042
+Date: Thu, 26 Nov 2026 09:15:02 GMT
+
+{<span class="ts">"id"</span>:<span class="tn">1042</span>,<span class="ts">"status"</span>:<span class="ts">"yangi"</span>,<span class="ts">"jami"</span>:<span class="tn">5798000</span>}</pre>
+  </div>
+  <div class="table-wrap"><div class="cap">Table 11.5. Parts of an HTTP message</div>
+  <table><thead><tr><th>Part</th><th>In the request</th><th>In the response</th></tr></thead><tbody>
+    <tr><td>Start line</td><td>Method + path + version: <code>POST /api/orders HTTP/1.1</code></td><td>Version + status code + reason: <code>HTTP/1.1 201 Created</code></td></tr>
+    <tr><td>Headers</td><td><code>Host</code>, <code>Content-Type</code>, <code>Authorization</code>, <code>Accept</code>, <code>Cookie</code></td><td><code>Content-Type</code>, <code>Location</code>, <code>Set-Cookie</code>, <code>Cache-Control</code></td></tr>
+    <tr><td>Blank line</td><td colspan="2">Marks the end of the headers</td></tr>
+    <tr><td>Body</td><td>The data being sent (in POST/PUT/PATCH)</td><td>The result: JSON, HTML, a file</td></tr>
+  </tbody></table></div>
+
+  <h3>Methods and status codes: a first look</h3>
+  <p>The method tells the server <b>what to do</b>, and the status code tells <b>what happened</b>. We will look at the semantics of methods (safety, idempotency) in depth in the next lecture.</p>
+  <div class="grid c2">
+    <div class="table-wrap"><table><thead><tr><th>Method</th><th>Business meaning</th></tr></thead><tbody>
+      <tr><td><code>GET</code></td><td>Read: a catalog, an order status</td></tr>
+      <tr><td><code>POST</code></td><td>Create: a new order, an application</td></tr>
+      <tr><td><code>PUT</code> / <code>PATCH</code></td><td>Modify: fully / partially (for example, only the status)</td></tr>
+      <tr><td><code>DELETE</code></td><td>Delete: remove an item from the cart</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><code>200 OK</code> · <code>201 Created</code></td><td>Done · a new resource was created</td></tr>
+      <tr><td><code>304 Not Modified</code></td><td>The cached copy is still fresh</td></tr>
+      <tr><td><code>400</code> · <code>401</code> · <code>403</code> · <code>404</code></td><td>Bad request · you are not identified · no permission · not found</td></tr>
+      <tr><td><code>422</code> · <code>429</code></td><td>The data violates a rule · too many requests</td></tr>
+      <tr><td><code>500</code> · <code>503</code></td><td>Internal server error · the service is temporarily unavailable</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <h3>Simulator: the journey of a request</h3>
+  <p>Choose a scenario and press <b>▶ Send</b>. Watch how the packet travels from the browser to the server, from the server to the database and back, what happens at each step, and the raw HTTP text. Each scenario is one situation in a business process.</p>
+  <div class="card" id="m11-http">
+    <style>
+      #m11-http .m11-sc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+      #m11-http .m11-sc button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m11-http svg{width:100%;height:auto;display:block}
+      #m11-http svg text{font-family:var(--f-body);fill:var(--text)}
+      #m11-http .nd{fill:var(--surface);stroke:var(--line-2);stroke-width:2;transition:stroke .2s,fill .2s}
+      #m11-http .nd.hot{stroke:var(--accent);fill:rgba(var(--accent-rgb),.15)}
+      #m11-http .wire{stroke:var(--line-2);stroke-width:2;stroke-dasharray:5 5}
+      #m11-http .m11-pk{fill:var(--accent-2)}
+      #m11-http .m11-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:700px){#m11-http .m11-g{grid-template-columns:1fr}}
+      #m11-http pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:.8rem;min-height:120px}
+      #m11-http ol.m11-log{margin:8px 0 0;padding-left:22px;font-size:.92rem}
+      #m11-http ol.m11-log li{margin:3px 0}
+      #m11-http ol.m11-log li.cur{color:var(--accent);font-weight:600}
+      #m11-http .m11-st{display:inline-block;padding:2px 10px;border-radius:99px;font:700 .85rem var(--f-mono);margin-left:6px}
+      #m11-http .s2{background:rgba(52,211,153,.18);color:var(--ok)} #m11-http .s3{background:rgba(96,165,250,.18);color:var(--info)}
+      #m11-http .s4{background:rgba(251,191,36,.2);color:var(--warn)} #m11-http .s5{background:rgba(251,113,133,.2);color:var(--bad)}
+      #m11-http .m11-sum{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: The HTTP journey: browser ↔ server ↔ database</h4>
+    <div class="m11-sc"></div>
+    <svg viewBox="0 0 640 130" aria-label="Request animation">
+      <line class="wire" x1="90" y1="62" x2="320" y2="62"/><line class="wire" x1="320" y1="62" x2="550" y2="62"/>
+      <rect class="nd" data-n="0" x="30" y="30" width="120" height="64" rx="12"/><text x="90" y="58" text-anchor="middle" font-weight="700">Browser</text><text x="90" y="78" text-anchor="middle" font-size="11" style="fill:var(--muted)">client, JS</text>
+      <rect class="nd" data-n="1" x="260" y="30" width="120" height="64" rx="12"/><text x="320" y="58" text-anchor="middle" font-weight="700">Server</text><text x="320" y="78" text-anchor="middle" font-size="11" style="fill:var(--muted)">Flask backend</text>
+      <rect class="nd" data-n="2" x="490" y="30" width="120" height="64" rx="12"/><text x="550" y="58" text-anchor="middle" font-weight="700">Database</text><text x="550" y="78" text-anchor="middle" font-size="11" style="fill:var(--muted)">PostgreSQL</text>
+      <circle class="m11-pk" cx="90" cy="62" r="9" opacity="0"/>
+      <text class="m11-pl" x="90" y="118" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--accent-2)"></text>
+    </svg>
+    <div class="row" style="margin:6px 0"><button class="btn sm primary m11-go" type="button">▶ Send</button> <span class="m11-t" style="font-family:var(--f-mono);font-size:.9rem;color:var(--muted)"></span></div>
+    <div class="m11-g">
+      <div><b>Request</b><pre class="code m11-req"></pre></div>
+      <div><b>Response</b><span class="m11-st"></span><pre class="code m11-res"></pre></div>
+    </div>
+    <ol class="m11-log"></ol>
+    <div class="m11-sum"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-http'); if(!w) return;
+    var S={
+      katalog:{t:"Viewing the catalog",code:200,
+        req:"GET /api/products?kategoriya=telefon HTTP/1.1\nHost: shop.example.uz\nAccept: application/json",
+        res:"HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: max-age=60\nETag: \"v7\"\n\n[{\"id\":1,\"nom\":\"Redmi Note 13\",\"narx\":2899000},\n {\"id\":2,\"nom\":\"Galaxy A35\",\"narx\":3990000}, …]",
+        hops:[[0,1,"GET","The browser sends a GET request over an HTTPS connection. There is no body — only the URL and headers.",35],[1,2,"SELECT","The server runs SQL: SELECT id, nom, narx FROM mahsulot WHERE kategoriya = 'telefon'.",4],[2,1,"12 rows","The database returns the result.",9],[1,0,"200 + JSON","The server turns the rows into JSON and adds an ETag (a version marker).",40]],
+        sum:"The browser takes the JSON and draws product cards with JS. The page did not reload — this is fetch (AJAX)."},
+      buyurtma:{t:"Placing an order",code:201,
+        req:"POST /api/orders HTTP/1.1\nHost: shop.example.uz\nContent-Type: application/json\nAuthorization: Bearer eyJhbGciOi…\n\n{\"ism\":\"Aziza\",\"mahsulot\":1,\"soni\":2}",
+        res:"HTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/orders/1042\n\n{\"id\":1042,\"status\":\"yangi\",\"jami\":5798000}",
+        hops:[[0,1,"POST + JSON","The browser sends the form data as JSON in the body, the token in the header.",38],[1,1,"validatsiya","The server checks the token, validates the fields and calculates the price itself (it does not trust the price from the browser).",3],[1,2,"INSERT","BEGIN; INSERT INTO orders …; INSERT INTO order_items …; COMMIT — one transaction.",12],[2,1,"id = 1042","The database returns the identifier of the new record.",6],[1,0,"201 Created","The server responds with 201 and the address of the new resource (Location).",41]],
+        sum:"The start event of the process happened: an order with the status “new” appeared in the database. Now the background tasks (SMS, a message to the warehouse) start."},
+      xato:{t:"An invalid form",code:422,
+        req:"POST /api/orders HTTP/1.1\nHost: shop.example.uz\nContent-Type: application/json\n\n{\"ism\":\"\",\"mahsulot\":1,\"soni\":0}",
+        res:"HTTP/1.1 422 Unprocessable Content\nContent-Type: application/json\n\n{\"xatolar\":[\"Ism kiritilmagan\",\n  \"Soni 1–10 oralig‘ida bo‘lsin\"]}",
+        hops:[[0,1,"POST","Someone bypassed the browser check (for example, with curl) and sent invalid data.",36],[1,1,"validation ✗","The server check found errors. Nothing is written to the database.",2],[1,0,"422","The server returns a list of errors — the frontend shows them next to the fields.",37]],
+        sum:"Server-side validation is a mandatory line of defense. The database was protected from “dirty” data, and the request never even reached the database."},
+      token:{t:"Request without a token",code:401,
+        req:"GET /api/orders/1042 HTTP/1.1\nHost: shop.example.uz\nAccept: application/json",
+        res:"HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\nContent-Type: application/json\n\n{\"xato\":\"Avval tizimga kiring\"}",
+        hops:[[0,1,"GET","The browser asks for the order status, but there is no Authorization header (the session expired).",35],[1,1,"auth ✗","The server could not identify the user.",1],[1,0,"401","401 Unauthorized + WWW-Authenticate: “prove who you are”.",36]],
+        sum:"401 — “I don’t know you” (no authentication). If the user is known but requests someone else’s order — 403 Forbidden or 404 is returned."},
+      kesh:{t:"Cache (304)",code:304,
+        req:"GET /api/products?kategoriya=telefon HTTP/1.1\nHost: shop.example.uz\nIf-None-Match: \"v7\"",
+        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(tana yo‘q)",
+        hops:[[0,1,"GET + ETag","The browser has the \"v7\" copy of the catalog. It asks the server: “has it changed?”",30],[1,1,"version = v7","The server compares the current version — unchanged. There is no need to touch the database (the version is in the cache).",1],[1,0,"304","An empty response: “use your copy”.",30]],
+        sum:"Traffic and server load were saved: the JSON was not sent again. Very useful for frequently read, rarely changed data such as a catalog."},
+      ishlamas:{t:"The database is down",code:503,
+        req:"POST /api/orders HTTP/1.1\nHost: shop.example.uz\nContent-Type: application/json\n\n{\"ism\":\"Jasur\",\"mahsulot\":2,\"soni\":1}",
+        res:"HTTP/1.1 503 Service Unavailable\nRetry-After: 30\nContent-Type: application/json\n\n{\"xato\":\"Xizmat vaqtincha ishlamayapti\"}",
+        hops:[[0,1,"POST","The order reached the server.",37],[1,2,"INSERT …","The server tries to connect to the database…",0],[2,1,"timeout ✗","The database did not respond within 5 seconds (the connection dropped).",5000],[1,0,"503","The server responds with 503 and Retry-After: 30.",36]],
+        sum:"The user is told “try again in 30 seconds”. Importantly: so that the order is not created twice, the same idempotency key is sent on retry (Lecture 12)."}
+    };
+    var X=[90,320,550], sc=w.querySelector('.m11-sc'), pk=w.querySelector('.m11-pk'), pl=w.querySelector('.m11-pl'),
+        lg=w.querySelector('.m11-log'), rq=w.querySelector('.m11-req'), rs=w.querySelector('.m11-res'), st=w.querySelector('.m11-st'),
+        sm=w.querySelector('.m11-sum'), tt=w.querySelector('.m11-t'), cur='katalog', busy=false;
+    Object.keys(S).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=S[k].t;b.dataset.k=k;sc.appendChild(b);});
+    function nodes(i){[].forEach.call(w.querySelectorAll('.nd'),function(n){n.classList.toggle('hot',+n.getAttribute('data-n')===i);});}
+    function sel(k){ if(busy) return; cur=k; [].forEach.call(sc.children,function(b){b.classList.toggle('on',b.dataset.k===k);});
+      rq.textContent=S[k].req; rs.textContent='(no response yet)'; st.textContent=''; st.className='m11-st'; lg.innerHTML=''; sm.textContent='Press the ▶ Send button.'; tt.textContent=''; pk.setAttribute('opacity',0); pl.textContent=''; nodes(-1); }
+    sc.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) sel(b.dataset.k);});
+    function anim(a,b,lab){ return new Promise(function(res){ pl.textContent=lab; pk.setAttribute('opacity',1);
+      if(a===b){ pk.setAttribute('cx',X[a]); pl.setAttribute('x',X[a]); nodes(a); setTimeout(res,750); return; }
+      var t0=null, d=1000; function f(ts){ if(!t0) t0=ts; var p=Math.min(1,(ts-t0)/d), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, x=X[a]+(X[b]-X[a])*e;
+        pk.setAttribute('cx',x); pl.setAttribute('x',x); if(p<1) requestAnimationFrame(f); else { nodes(b); res(); } } nodes(a); requestAnimationFrame(f); }); }
+    w.querySelector('.m11-go').addEventListener('click',function(){
+      if(busy) return; busy=true; var s=S[cur], tot=0, i=0; lg.innerHTML=''; rs.textContent='(waiting…)'; st.textContent=''; sm.textContent='';
+      (function next(){
+        if(i>=s.hops.length){ rs.textContent=s.res; var c=String(s.code)[0]; st.className='m11-st s'+c; st.textContent=s.code;
+          sm.textContent=s.sum; tt.textContent='Total time ≈'+tot+' ms'; busy=false; return; }
+        var h=s.hops[i]; [].forEach.call(lg.children,function(li){li.classList.remove('cur');});
+        var li=document.createElement('li'); li.className='cur'; li.textContent=h[3]+'  ('+h[4]+' ms)'; lg.appendChild(li); tot+=h[4]; tt.textContent='≈ '+tot+' ms';
+        anim(h[0],h[1],h[2]).then(function(){ i++; next(); });
+      })();
+    });
+    sel('katalog');
+  })();
+  </script>
+
+  <h3>Data formats</h3>
+  <div class="table-wrap"><div class="cap">Table 11.6. Body formats — declared with the <code>Content-Type</code> header</div>
+  <table><thead><tr><th>Content-Type</th><th>Appearance</th><th>When</th></tr></thead><tbody>
+    <tr><td><code>application/json</code></td><td><code>{"soni":2,"mahsulot":1}</code></td><td>API, fetch requests — today’s standard</td></tr>
+    <tr><td><code>application/x-www-form-urlencoded</code></td><td><code>soni=2&amp;mahsulot=1</code></td><td>When a simple HTML form (without JS) is submitted</td></tr>
+    <tr><td><code>multipart/form-data</code></td><td>Several parts, with files</td><td>Uploading a passport copy, a picture, a PDF</td></tr>
+    <tr><td><code>application/xml</code> / <code>text/xml</code></td><td><code>&lt;order&gt;&lt;soni&gt;2&lt;/soni&gt;&lt;/order&gt;</code></td><td>Old corporate and SOAP services</td></tr>
+  </tbody></table></div>
+
+  <h3>fetch(): exchange without refreshing the page</h3>
+  <p>In a modern web application, the browser talks to the server with <code>fetch()</code>. The most important subtle point: <b>fetch throws an error only on a network failure (no internet, DNS not found)</b>; even if the server returns 404 or 500, the promise completes successfully. So always check <code>res.ok</code> (status 200–299).</p>
+  <pre class="code"><span class="code-cap">sending an order — the correct pattern</span><span class="tk">async function</span> <span class="tb">yubor</span>(buyurtma) {
+  <span class="tk">const</span> res = <span class="tk">await</span> <span class="tb">fetch</span>(<span class="ts">"/api/orders"</span>, {
+    method: <span class="ts">"POST"</span>,
+    headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span> },
+    body: JSON.<span class="tb">stringify</span>(buyurtma)            <span class="tc">// object → JSON text</span>
+  });
+  <span class="tk">const</span> data = <span class="tk">await</span> res.<span class="tb">json</span>();              <span class="tc">// JSON text → object</span>
+  <span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> <span class="tb">Error</span>(data.xatolar?.<span class="tb">join</span>(<span class="ts">", "</span>) || res.status);
+  <span class="tk">return</span> data;                                  <span class="tc">// {id: 1042, status: "yangi", ...}</span>
+}</pre>
+  <p>In the editor below a <b>mock server</b> runs instead of a real server: it replaces <code>fetch</code> and returns the catalog after “thinking” for 0.4 seconds. Press the buttons on the page, then change the category in the JS or request the <code>/api/xato</code> address to see how to catch a 500 error.</p>
+  <div class="w-web" data-title="fetch: getting the catalog from the server" data-height="260">
+  <script type="text/plain" class="html">
+<button id="tel">Telefonlar</button>
+<button id="quloq">Quloqchinlar</button>
+<button id="buz">Buzilgan so‘rov</button>
+<p id="holat">Kategoriyani tanlang</p>
+<ul id="royxat"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ===== Soxta server (o‘quv maqsadida). Haqiqiy loyihada bu Flask backend bo‘ladi =====
+const KATALOG = [
+  {id: 1, nom: "Redmi Note 13", narx: 2899000, kat: "telefon"},
+  {id: 2, nom: "Galaxy A35", narx: 3990000, kat: "telefon"},
+  {id: 3, nom: "AirPods 3", narx: 1950000, kat: "quloqchin"},
+  {id: 4, nom: "JBL Tune 520", narx: 590000, kat: "quloqchin"}
+];
+window.fetch = function (url) {
+  return new Promise(function (ok) {
+    setTimeout(function () {
+      const u = new URL(url, "https://shop.example.uz");
+      if (u.pathname === "/api/products") {
+        const k = u.searchParams.get("kat");
+        ok(new Response(JSON.stringify(KATALOG.filter(p => p.kat === k)), {status: 200, headers: {"Content-Type": "application/json"}}));
+      } else {
+        ok(new Response(JSON.stringify({xato: "Server ichki xatosi"}), {status: 500, headers: {"Content-Type": "application/json"}}));
+      }
+    }, 400);
+  });
+};
+// ===== Mijoz kodi =====
+async function yukla(manzil) {
+  const holat = document.getElementById("holat");
+  const ul = document.getElementById("royxat");
+  holat.textContent = "Yuklanmoqda…";
+  ul.innerHTML = "";
+  try {
+    const res = await fetch(manzil);
+    const data = await res.json();
+    if (!res.ok) throw new Error(res.status + " — " + data.xato);
+    holat.textContent = "Topildi: " + data.length + " ta mahsulot";
+    for (const p of data) {
+      const li = document.createElement("li");
+      li.textContent = p.nom + " — " + p.narx.toLocaleString("ru-RU") + " so‘m";
+      ul.appendChild(li);
+    }
+  } catch (e) {
+    holat.textContent = "Xato: " + e.message;
+  }
+}
+document.getElementById("tel").onclick = () => yukla("/api/products?kat=telefon");
+document.getElementById("quloq").onclick = () => yukla("/api/products?kat=quloqchin");
+document.getElementById("buz").onclick = () => yukla("/api/xato");
+  </script></div>
+
+  <h3>Stateless HTTP and “remembering who you are”</h3>
+  <p>Because HTTP is stateless, the server must identify the user again on every request. There are two main ways:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Session + cookie</h4><p style="margin:0">After login the server sends <code>Set-Cookie: sid=…; HttpOnly; Secure; SameSite=Lax</code>, and the browser adds it to every request automatically. The session data is on the server. Convenient for classic websites. <code>HttpOnly</code> — JS cannot read the cookie (it cannot be stolen via XSS), <code>Secure</code> — only over HTTPS.</p></div>
+    <div class="card"><h4 style="margin-top:0">Token (for example, JWT)</h4><p style="margin:0">The server issues a signed token, and the client sends it in the <code>Authorization: Bearer …</code> header. The server checks the signature. Convenient for mobile apps and APIs. If a token is stolen, it works until it expires — so it is made short-lived.</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">Security</span><p>If a password, a session cookie or a token passes over unencrypted HTTP, an attacker on the same Wi-Fi network can intercept it. That is why business applications use <b>HTTPS only</b>, HTTP requests are redirected to HTTPS (301/308), and the browser is told “come to this site only over HTTPS” through the <code>Strict-Transport-Security</code> (HSTS) header.</p></div>
+
+  <div class="w-quiz" data-title="Do you know the status codes?"><script type="application/json">
+  [{"q":"A new order was created successfully. Which status code should the server return?","o":["201 Created","200 OK","204 No Content","302 Found"],"a":0,"e":"201 — a new resource was created; usually its address is given in the Location header."},
+   {"q":"A user is logged in but wants to open someone else’s order. Which response is correct?","o":["403 Forbidden (or 404, to hide its existence)","401 Unauthorized","500 Internal Server Error","200 OK"],"a":0,"e":"Their identity is known (authenticated) but they have no permission — 403. Sometimes 404 is returned so as not to reveal that the resource exists."},
+   {"q":"What does fetch() do when the server returns 500?","o":["The promise completes successfully, res.ok === false","It rejects automatically","It reloads the page","It resends the request automatically"],"a":0,"e":"fetch rejects only on a network-level problem. You check the status yourself via res.ok or res.status."},
+   {"q":"What does the <code>Content-Type: application/json</code> header mean?","o":["That the body is in JSON format","That the response may be cached","That the user is logged in","That the request is encrypted"],"a":0,"e":"Content-Type is the format of the body. The server knows how to read it from this."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Automating through the web" data-sub="Topic 11.4">
+  <h2>Automating Business Processes Through a Web Application</h2>
+  <p class="lead-p">A form and a database are not yet automation — they are “electronic paper”. Real automation begins when the process <b>rules</b> (validation, price, state transitions), <b>reactions</b> (if the state changes — a task or message to someone) and <b>integrations</b> (payment, warehouse, courier) are moved into the program.</p>
+
+  <h3>Levels of automation</h3>
+  <ol class="steps">
+    <li><div class="st-title">1. Digitization</div><p>The paper form becomes a web form, the log becomes a database table. The person still makes all the decisions.</p></li>
+    <li><div class="st-title">2. Coding the rules</div><p>Validation, price and discount, limits are calculated automatically on the server. Human error decreases.</p></li>
+    <li><div class="st-title">3. Process engine</div><p>The order moves according to a <b>state machine</b>: a wrong transition (shipping an unpaid order) is technically impossible.</p></li>
+    <li><div class="st-title">4. Event-driven reactions</div><p>A state change is a trigger: “paid” → a task to the warehouse; “on the way” → an SMS to the customer; “cancelled” → a refund.</p></li>
+    <li><div class="st-title">5. Integration and monitoring</div><p>Automatic exchange with external APIs, measuring the time of every step and seeing bottlenecks on a dashboard.</p></li>
+  </ol>
+
+  <h3>Three layers of validation</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">1. In the browser (UX)</h4><p style="margin:0"><code>required</code>, <code>pattern</code>, JS checks. It gives quick feedback, but is <b>easily bypassed</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">2. On the server (mandatory)</h4><p style="margin:0">Every request is checked again: type, range, existence, permission. The price and total are calculated only here.</p></div>
+    <div class="card"><h4 style="margin-top:0">3. In the database (the last line)</h4><p style="margin:0"><code>NOT NULL</code>, <code>CHECK (soni &gt; 0)</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code> — even if the application has a bug, “dirty” data is not written.</p></div>
+  </div>
+
+  <h3>An order is a state machine</h3>
+  <p>The order life cycle is the “shadow on the data side” of the BPMN process. Every state transition is either allowed or forbidden. The server rejects a forbidden transition with <code>409 Conflict</code>.</p>
+  <div class="table-wrap"><div class="cap">Table 11.7. Allowed transitions and automatic reactions</div>
+  <table><thead><tr><th>Current state</th><th>Event</th><th>New state</th><th>Automatic reaction (trigger)</th></tr></thead><tbody>
+    <tr><td>new</td><td>payment confirmed</td><td>paid</td><td>An electronic receipt to the customer, a “pick” task to the warehouse</td></tr>
+    <tr><td>paid</td><td>the warehouse worker started picking</td><td>being picked</td><td>The product stock is reserved</td></tr>
+    <tr><td>being picked</td><td>handed to the courier</td><td>on the way</td><td>The courier’s name and phone number to the customer</td></tr>
+    <tr><td>on the way</td><td>the customer received it</td><td>delivered</td><td>A rating request, an income entry for accounting</td></tr>
+    <tr><td>new, paid</td><td>cancellation</td><td>cancelled</td><td>If paid — a refund through the payment system</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulator: an order kanban board</h3>
+  <p>This is a warehouse operator’s web panel. On each card choose a new state and press <b>PATCH</b>: the panel sends <code>PATCH /api/orders/{id}</code> to the server. The server checks the state machine rules: for an allowed transition <code>200 OK</code> and an automatic reaction, for a forbidden one <code>409 Conflict</code>. For example, try moving an unpaid order straight to “on the way”.</p>
+  <div class="card" id="m11-kb">
+    <style>
+      #m11-kb .kb{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px}
+      #m11-kb .col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:150px}
+      #m11-kb .col h5{margin:0 0 6px;font:700 .8rem var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:var(--text-2)}
+      #m11-kb .col h5 span{float:right;color:var(--accent)}
+      #m11-kb .crd{background:var(--surface);border:1px solid var(--line-2);border-left:4px solid var(--accent);border-radius:9px;padding:6px 8px;margin-bottom:6px;font-size:.82rem;transition:transform .25s}
+      #m11-kb .crd.flash{transform:scale(1.04);border-left-color:var(--accent-2)}
+      #m11-kb .crd.bad{border-left-color:var(--bad)}
+      #m11-kb .crd b{font-family:var(--f-mono)}
+      #m11-kb .crd select{width:100%;margin:5px 0 4px;font-size:.78rem;padding:2px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:6px}
+      #m11-kb .crd button{width:100%;padding:2px 6px;font-size:.76rem}
+      #m11-kb .lg{margin-top:10px;max-height:190px;overflow:auto;background:var(--code-bg);color:#D6E2F0;border-radius:10px;padding:8px 10px;font:.78rem/1.5 var(--f-mono)}
+      #m11-kb .lg .ok{color:#34D399} #m11-kb .lg .no{color:#FB7185} #m11-kb .lg .tr{color:#FDBA74}
+      #m11-kb .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0;font-size:.9rem}
+      #m11-kb .kpi b{color:var(--accent);font-family:var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: Operator panel: orders kanban</h4>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm primary m11-new" type="button">+ New order (POST)</button> <button class="btn sm m11-rst" type="button">Start over</button></div>
+    <div class="kb"></div>
+    <div class="kpi"><span>Automatic reactions: <b class="k1">0</b></span><span>Rejected transitions (409): <b class="k2">0</b></span><span>Delivered: <b class="k3">0</b></span></div>
+    <div class="lg" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-kb'); if(!w) return;
+    var COLS=[["yangi","New"],["tolandi","Paid"],["yigilmoqda","Being picked"],["yolda","On the way"],["yetkazildi","Yetkazildi"],["bekor","Cancelled"]];
+    var NOM={}; COLS.forEach(function(c){NOM[c[0]]=c[1];});
+    var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
+    var TRIG={tolandi:"An electronic receipt was sent to the customer; a “pick” task was created for the warehouse",
+      yigilmoqda:"The stock was reserved; a task appeared on the warehouse worker’s tablet",
+      yolda:"A courier was assigned; SMS to the customer: the courier’s name and phone number",
+      yetkazildi:"A rating request to the customer; an income entry for accounting",
+      bekor:"The order is cancelled; if paid — a refund request to the payment system (refund)"};
+    var ISM=["Aziza","Jasur","Madina","Sardor","Dilnoza","Bekzod","Nilufar","Otabek"], MAH=["Redmi Note 13","AirPods 3","Microwave oven","Vacuum cleaner","Galaxy A35","Electric kettle"];
+    var ord, nid, k1, k2, prev={};
+    function init(){ ord=[{id:1041,m:"Aziza",p:"Redmi Note 13",s:"yangi"},{id:1042,m:"Jasur",p:"AirPods 3",s:"tolandi"},{id:1043,m:"Madina",p:"Microwave oven",s:"yigilmoqda"},{id:1044,m:"Sardor",p:"Vacuum cleaner",s:"yolda"}]; nid=1045; k1=0; k2=0; w.querySelector('.lg').innerHTML=''; log('Panel loaded: GET /api/orders → 200 OK (4 orders)','ok'); draw(); }
+    function log(t,c){ var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; var l=w.querySelector('.lg'); l.appendChild(d); l.scrollTop=l.scrollHeight; }
+    function draw(flash,bad){ var kb=w.querySelector('.kb'); kb.innerHTML='';
+      COLS.forEach(function(c){ var col=document.createElement('div'); col.className='col'; var list=ord.filter(function(o){return o.s===c[0];});
+        var h=document.createElement('h5'); h.textContent=c[1]; var sp=document.createElement('span'); sp.textContent=list.length; h.appendChild(sp); col.appendChild(h);
+        list.forEach(function(o){ var d=document.createElement('div'); d.className='crd'+(o.id===flash?' flash':'')+(o.id===bad?' bad':'');
+          var t=document.createElement('div'); t.innerHTML='<b>#'+o.id+'</b> '; t.appendChild(document.createTextNode(o.m+' — '+o.p)); d.appendChild(t);
+          if(OK[o.s].length){ var se=document.createElement('select'); se.setAttribute('aria-label','New state');
+            COLS.forEach(function(cc){ if(cc[0]!==o.s){ var op=document.createElement('option'); op.value=cc[0]; op.textContent='→ '+cc[1]; se.appendChild(op);} });
+            var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent='PATCH'; b.dataset.id=o.id; d.appendChild(se); d.appendChild(b);
+          } else { var f=document.createElement('div'); f.style.cssText='color:var(--muted);font-size:.75rem;margin-top:4px'; f.textContent='Final state'; d.appendChild(f); }
+          col.appendChild(d); });
+        kb.appendChild(col); });
+      w.querySelector('.k1').textContent=k1; w.querySelector('.k2').textContent=k2; w.querySelector('.k3').textContent=ord.filter(function(o){return o.s==='yetkazildi';}).length;
+      if(flash||bad) setTimeout(function(){ [].forEach.call(w.querySelectorAll('.crd.flash,.crd.bad'),function(x){x.classList.remove('flash');x.classList.remove('bad');}); },700);
+    }
+    w.querySelector('.kb').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+      var id=+b.dataset.id, o=ord.filter(function(x){return x.id===id;})[0], yangi=b.parentNode.querySelector('select').value;
+      log('PATCH /api/orders/'+id+'  {"status":"'+yangi+'"}');
+      if(OK[o.s].indexOf(yangi)>=0){ var eski=o.s; o.s=yangi; k1++; log('← 200 OK  «'+NOM[eski]+'» → «'+NOM[yangi]+'»','ok'); log('   trigger: '+TRIG[yangi]+(yangi==='bekor'&&eski==='yangi'?' (this order is unpaid — no refund needed)':''),'tr'); draw(id); }
+      else { k2++; log('← 409 Conflict  «'+NOM[o.s]+'» → «'+NOM[yangi]+'» transition is forbidden. Allowed:'+OK[o.s].map(function(x){return NOM[x];}).join(', '),'no'); draw(null,id); }
+    });
+    w.querySelector('.m11-new').addEventListener('click',function(){ var o={id:nid++,m:ISM[Math.floor(Math.random()*ISM.length)],p:MAH[Math.floor(Math.random()*MAH.length)],s:"yangi"}; ord.push(o);
+      log('POST /api/orders  {"ism":"'+o.m+'","mahsulot":"'+o.p+'"}'); log('← 201 Created  Location: /api/orders/'+o.id,'ok'); log('   trigger: SMS to the customer “Your order has been accepted”; a payment link was created','tr'); k1++; draw(o.id); });
+    w.querySelector('.m11-rst').addEventListener('click',init);
+    init();
+  })();
+  </script>
+
+  <p>Now write the same rule yourself as a backend developer. This function will be the heart of the <code>PATCH</code> route on the server.</p>
+  <div class="w-py" id="py-1" data-title="State machine: the transition function" data-desc="On the first line the current state is entered (yangi, tolandi, yigilmoqda, yolda, yetkazildi, bekor), on the second the event (tolov, yigish, jonatish, topshirish, bekor). If it is allowed, print “200 OK: new_state”; otherwise print “409 Conflict”." data-stdin="yangi\ntolov">
+  <script type="text/plain" class="kod">
+holat = input()
+hodisa = input()
+# (joriy holat, hodisa) -> yangi holat
+OTISHLAR = {
+    ("yangi", "tolov"): "tolandi",
+    # qolganlarini qo‘shing
+}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"to‘lov"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"to‘langanni bekor qilish"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"to‘lanmaganni jo‘natish"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"yo‘ldagini bekor qilish"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"yakuniy holat"}]</script>
+  <script type="text/plain" class="yechim">
+holat = input()
+hodisa = input()
+OTISHLAR = {
+    ("yangi", "tolov"): "tolandi",
+    ("tolandi", "yigish"): "yigilmoqda",
+    ("yigilmoqda", "jonatish"): "yolda",
+    ("yolda", "topshirish"): "yetkazildi",
+    ("yangi", "bekor"): "bekor",
+    ("tolandi", "bekor"): "bekor",
+}
+yangi = OTISHLAR.get((holat, hodisa))
+if yangi:
+    print("200 OK:", yangi)
+else:
+    print("409 Conflict")
+  </script></div>
+
+  <h3>Web process security: minimum requirements</h3>
+  <div class="table-wrap"><div class="cap">Table 11.8. Typical threats in the order process and protection</div>
+  <table><thead><tr><th>Threat</th><th>How it appears in the process</th><th>Protection</th></tr></thead><tbody>
+    <tr><td>Data forgery</td><td>Changing the price to 1 soum in the browser</td><td>The price and total are calculated only on the server, from the value in the database</td></tr>
+    <tr><td>XSS (Cross-Site Scripting)</td><td>Writing <code>&lt;script&gt;</code> in a comment field and running it in the operator panel</td><td>Output user text with <code>textContent</code>, automatic escaping in templates, CSP</td></tr>
+    <tr><td>IDOR (access to someone else’s object)</td><td>Viewing someone else’s order by changing <code>/api/orders/1043</code></td><td>A check on every request: “does this order belong to this user?”</td></tr>
+    <tr><td>CSRF</td><td>Another site sends a request to cancel an order on the user’s behalf</td><td><code>SameSite</code> cookie, a CSRF token, state-changing operations only via POST/PATCH/DELETE</td></tr>
+    <tr><td>Duplicate submission</td><td>The button is pressed twice and two orders are created</td><td>Disable the button + an idempotency key</td></tr>
+    <tr><td>Bot attack</td><td>Thousands of fake orders through the form</td><td>Limit the request rate (rate limit → 429), CAPTCHA</td></tr>
+  </tbody></table></div>
+
+  <div class="boss">
+    <h3>Mini-task: order form → validation → status page</h3>
+    <p>A mock server is ready in the JS tab (do not touch it). You write two functions: <code>tekshir(d)</code> — returns an array of errors (an empty name; a phone that is not <code>+998</code> plus 9 digits; no product selected; a quantity not in the range 1–10 — one error for each), <code>korsat(javob)</code> — writes the text “Order No. {id} accepted. Status: {status}” into <code>#holat</code> using <b>textContent</b>. When the form is submitted: if there are errors — <code>li</code> items go into <code>#xatolar</code> and no request is sent; if there are none — JSON (the quantity as a <code>number</code>) is sent to <b>POST /api/orders</b> and the response is displayed with <code>korsat</code>. <span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="Order form" data-height="300" data-rows="14">
+    <script type="text/plain" class="html">
+<form id="f">
+  <p><label>Ism <input id="ism"></label></p>
+  <p><label>Telefon <input id="tel" placeholder="+998901234567"></label></p>
+  <p><label>Mahsulot
+    <select id="mahsulot">
+      <option value="">— tanlang —</option>
+      <option value="1">Redmi Note 13 — 2 899 000</option>
+      <option value="2">AirPods 3 — 1 950 000</option>
+    </select></label></p>
+  <p><label>Soni <input id="soni" type="number" value="1"></label></p>
+  <button>Buyurtma berish</button>
+</form>
+<ul id="xatolar" style="color:#c00"></ul>
+<p id="holat" style="font-weight:bold"></p>
+    </script>
+    <script type="text/plain" class="js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET", body: opt.body, headers: opt.headers || {}});
+  const d = JSON.parse(opt.body || "{}");
+  const narx = {"1": 2899000, "2": 1950000}[String(d.mahsulot)] || 0;
+  const javob = {id: 1042, status: "yangi", jami: narx * d.soni};
+  return Promise.resolve(new Response(JSON.stringify(javob), {status: 201, headers: {"Content-Type": "application/json"}}));
+};
+// ===== Sizning kodingiz =====
+function tekshir(d) {
+  const xatolar = [];
+  // shu yerga 4 ta tekshiruv
+  return xatolar;
+}
+
+function korsat(javob) {
+  // #holat ga matn yozing (textContent!)
+}
+
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  // 1) formadan d obyektini yig‘ing
+  // 2) tekshir(d) → xato bo‘lsa #xatolar ga li lar, return
+  // 3) fetch("/api/orders", {method: "POST", headers: ..., body: ...}) → res.json() → korsat
+});
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return typeof window.tekshir==='function' && typeof window.korsat==='function'","nom":"the tekshir(d) and korsat(javob) functions exist"},
+      {"js":"return window.tekshir({ism:'Aziz',tel:'+998901234567',mahsulot:'1',soni:2}).length===0","nom":"A valid order → no errors"},
+      {"js":"return window.tekshir({ism:'',tel:'+998901234567',mahsulot:'1',soni:1}).length===1 && window.tekshir({ism:'Aziz',tel:'+998901234567',mahsulot:'',soni:1}).length===1","nom":"An empty name or an unselected product → 1 error"},
+      {"js":"var t=window.tekshir; return t({ism:'Aziz',tel:'901234567',mahsulot:'1',soni:1}).length===1 && t({ism:'Aziz',tel:'+99890123456a',mahsulot:'1',soni:1}).length===1 && t({ism:'Aziz',tel:'+9989012345678',mahsulot:'1',soni:1}).length===1","nom":"Phone: exactly +998 and 9 digits"},
+      {"js":"var t=window.tekshir; return t({ism:'Aziz',tel:'+998901234567',mahsulot:'1',soni:0}).length===1 && t({ism:'Aziz',tel:'+998901234567',mahsulot:'1',soni:11}).length===1 && t({ism:'Aziz',tel:'+998901234567',mahsulot:'1',soni:10}).length===0","nom":"Quantity 1–10 (boundaries: 0, 10, 11)"},
+      {"js":"var d=document; var n=window.__log.length; d.getElementById('ism').value=''; d.getElementById('tel').value='+998901234567'; d.getElementById('mahsulot').value='1'; d.getElementById('soni').value='1'; d.getElementById('f').dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return d.querySelectorAll('#xatolar li').length>=1 && window.__log.length===n","nom":"Form with errors: li items in #xatolar, no request is sent"},
+      {"js":"var d=document; d.getElementById('ism').value='Aziz'; d.getElementById('tel').value='+998901234567'; d.getElementById('mahsulot').value='2'; d.getElementById('soni').value='3'; d.getElementById('f').dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var x=window.__log[window.__log.length-1]; if(!x||x.method!=='POST'||x.url!=='/api/orders') return false; var b=JSON.parse(x.body); var h=JSON.stringify(x.headers).toLowerCase(); return b.soni===3 && h.indexOf('application/json')>=0","nom":"A valid form: POST /api/orders, JSON, Content-Type, the quantity is a number"},
+      {"js":"window.korsat({id:1042,status:'yangi',jami:5798000}); var t=document.getElementById('holat').textContent; return t.indexOf('1042')>=0 && t.indexOf('yangi')>=0","nom":"korsat(): No. 1042 and the status are shown"},
+      {"js":"window.korsat({id:7,status:'<b>x</b>',jami:1}); var h=document.getElementById('holat'); return h.querySelector('b')===null && h.textContent.indexOf('<b>x</b>')>=0","nom":"XSS protection: an HTML tag is not executed (textContent)"}
+    ]</script>
+    <script type="text/plain" class="yechim-js">
+// ===== Soxta server: tegmang =====
+window.__log = [];
+window.fetch = function (url, opt) {
+  opt = opt || {};
+  window.__log.push({url: url, method: opt.method || "GET", body: opt.body, headers: opt.headers || {}});
+  const d = JSON.parse(opt.body || "{}");
+  const narx = {"1": 2899000, "2": 1950000}[String(d.mahsulot)] || 0;
+  const javob = {id: 1042, status: "yangi", jami: narx * d.soni};
+  return Promise.resolve(new Response(JSON.stringify(javob), {status: 201, headers: {"Content-Type": "application/json"}}));
+};
+// ===== Yechim =====
+function tekshir(d) {
+  const xatolar = [];
+  if (!d.ism || !d.ism.trim()) xatolar.push("Ism kiritilmagan");
+  if (!/^\+998\d{9}$/.test(d.tel)) xatolar.push("Telefon formati: +998XXXXXXXXX");
+  if (!d.mahsulot) xatolar.push("Mahsulot tanlanmagan");
+  if (!(Number.isInteger(d.soni) && d.soni >= 1 && d.soni <= 10)) xatolar.push("Soni 1–10 oralig‘ida bo‘lsin");
+  return xatolar;
+}
+
+function korsat(javob) {
+  document.getElementById("holat").textContent =
+    "Buyurtma №" + javob.id + " qabul qilindi. Holati: " + javob.status;
+}
+
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const d = {
+    ism: document.getElementById("ism").value,
+    tel: document.getElementById("tel").value.trim(),
+    mahsulot: document.getElementById("mahsulot").value,
+    soni: Number(document.getElementById("soni").value)
+  };
+  const ul = document.getElementById("xatolar");
+  ul.innerHTML = "";
+  const xatolar = tekshir(d);
+  if (xatolar.length) {
+    xatolar.forEach(function (x) { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); });
+    return;
+  }
+  fetch("/api/orders", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)})
+    .then(function (res) { return res.json(); })
+    .then(korsat);
+});
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Common mistakes" data-sub="Warning">
+  <h2>Common mistakes</h2>
+  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
+    <tr><td>Validation only in the browser</td><td>With curl or Postman any data reaches the database</td><td>Always re-check on the server; the browser check is only convenience</td></tr>
+    <tr><td>The price is accepted from the browser</td><td>The user changes the price and “buys” cheaply</td><td>Only <code>mahsulot_id</code> and <code>soni</code> from the client; the price from the database</td></tr>
+    <tr><td><code>res.ok</code> is not checked</td><td>A 404/500 response is shown as “success”</td><td><code>if (!res.ok) throw …</code></td></tr>
+    <tr><td>User text is output with <code>innerHTML</code></td><td>XSS: a foreign script runs in the operator panel</td><td><code>textContent</code> or an escaping template</td></tr>
+    <tr><td>Data is changed with <code>GET /delete?id=5</code></td><td>If the link is prefetched or opened by a cache/bot — the data is deleted; CSRF is easy</td><td>Changing state — POST / PATCH / DELETE</td></tr>
+    <tr><td><code>Content-Type</code> is not sent</td><td>The server does not read the body as JSON (415 in Flask or <code>None</code>)</td><td><code>headers: {"Content-Type": "application/json"}</code></td></tr>
+    <tr><td>“Place order” is pressed twice</td><td>Two orders, money is charged twice</td><td>Disable the button during the request + an idempotency key</td></tr>
+    <tr><td>The state is changed to any value</td><td>An unpaid order is shipped</td><td>A state machine and 409 Conflict</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Reinforcement" data-sub="Exercises">
+  <h2>Reinforcement</h2>
+  <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
+    <li>BPMN → web: user task = form, service task = backend function, gateway = <code>if</code>, data store = table, lane = role.</li>
+    <li>Web application: frontend (HTML/CSS/JS) → web server (HTTPS) → backend (rules) → database.</li>
+    <li>HTTP: request (method, URL, headers, body) → response (status, headers, body). Stateless.</li>
+    <li>2xx — done, 4xx — the client’s fault, 5xx — the server’s fault. In fetch, check <code>res.ok</code>.</li>
+    <li>Automation = rules + a state machine + triggers + integration.</li>
+    <li>Security: HTTPS, server validation, the price on the server, <code>textContent</code>, an ownership check.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>The cart — frontend, “Checkout” — POST, the status on the “My orders” page — the state machine.</div>
+    <div><span class="e">:ik-bino:</span><b>my.gov.uz</b>The application form, the inter-agency check (API) and the status in the personal account — a web-based government process.</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS</b>Roles (student, teacher, dean’s office) — BPMN lanes; entering a grade — a user task.</div>
+  </div>
+  <div class="w-tf" data-title="True or false?"><script type="application/json">
+  [{"s":"HTTP is a stateless protocol, so cookies or tokens are used to identify the user.","a":true,"e":"Every request brings a session ID or token with it."},
+   {"s":"The 422 status code indicates an unexpected error inside the server.","a":false,"e":"422 — the request structure is correct, but the data violates a rule (a validation error). A server error is 5xx."},
+   {"s":"If the browser has the <code>required</code> attribute, there is no need to check on the server.","a":false,"e":"A request can be sent bypassing the browser. Server validation is mandatory."},
+   {"s":"A 304 Not Modified response has no body — the client uses the cached copy.","a":true,"e":"This saves traffic and server resources."},
+   {"s":"It is recommended to use a GET request to change an order’s status.","a":false,"e":"GET is a safe method — it must not change state. Use PATCH or POST."}]
+  </script></div>
+  <div class="w-order" data-title="The life path of an order request" data-desc="Put in order the steps from pressing “Place order” until the response is shown."><script type="application/json">
+  ["The browser checks the data in the form with JS","fetch() sends a POST request with a JSON body","The web server accepts HTTPS and passes the request to the backend","The backend checks the token and the data and calculates the price","The database writes the order in a transaction","The backend returns 201 Created and a JSON response","The browser displays the response on the page with textContent"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Final test" data-sub="Review">
+  <h2>Final test</h2>
+  <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
+  [{"q":"What does a “service task” in BPMN usually correspond to in a web application?","o":["A backend function or an external API call","HTML formaga","to CSS styling","A browser tab"],"a":0,"e":"A service task is an automatic step performed without a person: server code or an API."},
+   {"q":"In a three-tier architecture, in which layer should the business rules be?","o":["In the business logic layer (backend)","In the presentation layer (browser)","Only in the database","In the web server configuration"],"a":0,"e":"The rules are in the backend — there a user cannot change them and they are the same for all clients."},
+   {"q":"Which is the start line of an HTTP request?","o":["POST /api/orders HTTP/1.1","HTTP/1.1 201 Created","Content-Type: application/json","{\"soni\":2}"],"a":0,"e":"The request line: method, path, protocol version. “HTTP/1.1 201 Created” is a response line."},
+   {"q":"A client who is not logged in requested their personal orders. Which code fits?","o":["401 Unauthorized","403 Forbidden","404 Not Found","409 Conflict"],"a":0,"e":"401 — no or invalid authentication. 403 — the identity is known, but there is no permission."},
+   {"q":"Which header is important when sending JSON to the server?","o":["Content-Type: application/json","Accept-Language: uz","Cache-Control: no-store","Location: /api"],"a":0,"e":"The server knows in which format to read the body from Content-Type."},
+   {"q":"When <code>fetch(url)</code> gets a 404 from the server…","o":["it resolves successfully, res.ok = false","it rejects","it returns undefined","it redirects the page to a 404 page"],"a":0,"e":"HTTP error codes are not a “network error” for fetch."},
+   {"q":"If a request comes in to move an unpaid order to “on the way”, what is the right thing for the server to do?","o":["Reject it with 409 Conflict","Perform it with 200 OK","Return 500","Ignore the request"],"a":0,"e":"The state contradicts the resource’s current state — 409 Conflict; the state machine forbids this."},
+   {"q":"What is the safe way to display a user’s text from a comment field in the operator panel?","o":["element.textContent = text","element.innerHTML = text","document.write(matn)","eval(matn)"],"a":0,"e":"textContent does not interpret the text as HTML — XSS is impossible."},
+   {"q":"Which attribute protects against stealing the session cookie via JS?","o":["HttpOnly","Max-Age","Path","Domain"],"a":0,"e":"An HttpOnly cookie is not visible through document.cookie; Secure sends it only over HTTPS."},
+   {"q":"In automation through a web application, “state change → send an SMS” belongs to which level?","o":["Event-driven reactions (trigger)","Raqamlashtirish","Validation only","Design"],"a":0,"e":"A state change as an event triggers an automatic action — this is the program form of the BPMN message event."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Review questions" data-sub="Q&A">
+  <h2>Review questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Why have web technologies become the main platform for automating business processes?</summary><p>No installation is required, rules are updated centrally on the server, it works on any device, it integrates easily with other systems through HTTP/JSON, every action is written to a log, and it scales when the load grows.</p></details>
+    <details class="qa"><summary>Which parts of a web application do BPMN elements correspond to?</summary><p>Start event — form submission (POST) or a webhook; user task — a form on a role-specific page; service task — a backend function or an API; gateway — an <code>if/else</code> rule; data store — a database table; message event — SMS/e-mail/webhook; timer — a background task; lane — a user role.</p></details>
+    <details class="qa"><summary>List the main components of a web application and state their purpose.</summary><p>Frontend — the interface; web server/reverse proxy — HTTPS, static files, load distribution; backend — routes, validation, business rules, permissions; database — storing state; API — the contract; background tasks and queues; external services (payment, SMS).</p></details>
+    <details class="qa"><summary>What is the difference between MPA and SPA?</summary><p>In an MPA, on every click the server returns a ready HTML page; an SPA loads once and then exchanges only JSON data through fetch. An SPA is faster and shares one API with a mobile app; an MPA is simpler.</p></details>
+    <details class="qa"><summary>What parts do an HTTP request and response consist of?</summary><p>Request: start line (method, path, version), headers, a blank line, body. Response: status line (version, status code, reason), headers, a blank line, body.</p></details>
+    <details class="qa"><summary>Explain the classes of status codes with examples.</summary><p>2xx success (200, 201, 204), 3xx redirection and cache (301, 304), 4xx client error (400, 401, 403, 404, 409, 422, 429), 5xx server error (500, 502, 503).</p></details>
+    <details class="qa"><summary>If HTTP is stateless, how does the server recognize the user?</summary><p>Through a session cookie (a session on the server side, the browser sends the cookie automatically) or a token (for example, JWT, in the <code>Authorization: Bearer</code> header).</p></details>
+    <details class="qa"><summary>Why must validation also be performed on the server?</summary><p>The browser check can be bypassed with DevTools, curl or Postman. The server is a trusted environment; it protects the database from wrong and malicious data.</p></details>
+    <details class="qa"><summary>What is the benefit of designing an order as a state machine?</summary><p>Allowed transitions are defined exactly, a wrong transition (409) becomes technically impossible, an automatic reaction (trigger) is attached to every transition, and monitoring the process becomes easier.</p></details>
+    <details class="qa"><summary>Name 3 security threats in the order process and their protection.</summary><p>Price forgery — the price on the server; XSS — <code>textContent</code>, escaping, CSP; IDOR — an ownership check; CSRF — a SameSite cookie and a CSRF token; bot attack — rate limit (429).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Independent work" data-sub="Assignment">
+  <h2>Independent work</h2>
+  <p>The independent study topic in the course syllabus: <b>“Designing the automation of the business process of receiving and processing orders at a trading company”</b> (12 hours). Within this lecture, prepare the web part of the project.</p>
+  <ol class="num-list">
+    <li>Draw a BPMN diagram of the order process for the company of your variant (at least 3 lanes) and build a “BPMN → web application” mapping table like Table 11.2.</li>
+    <li>Design the order state machine: states, allowed transitions and the automatic reaction on each transition (in the form of Table 11.7).</li>
+    <li>Write a raw HTTP request and response example (with status codes, including one error case) for at least 4 API requests (GET, POST, PATCH…).</li>
+    <li>Create the order form in HTML/CSS/JS: browser validation + sending via fetch (even with a mock server).</li>
+    <li>For your process, write at least 4 security threats and protective measures, like Table 11.8.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual assignment (company)"><script type="application/json">
+  ["Flower shop: online ordering, choosing the delivery time (at least 2 hours later), a “being prepared” status.","Pharmacy chain: pharmacist approval for prescription drugs (an extra user task) and pickup from a branch.","Bookstore: pre-order (the book is not out yet) — a “waiting” status and an automatic message when it comes out.","Building materials: wholesale orders, those above 50 million soum go through manager approval.","Auto parts: compatibility check by VIN code, if it does not match — a “clarification” status.","Home appliances: installment payment (bank approval — an external API), if rejected the order is cancelled.","Furniture workshop: made-to-measure order, a 30% prepayment, an “in production” status.","Bakery: daily wholesale orders from shops; after 18:00 they move to the next day (timer).","Clothing store: with an exchange of size and a return (14 days) process.","Stationery: payment against an invoice for schools, accountant approval.","Café (takeaway): a kitchen screen, a Telegram bot message to the customer when “ready”.","Phone accessories: automatic order from the supplier if out of stock in the warehouse (integration)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
+  <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
+    <tr><td>The BPMN diagram is correct, the lanes and the “BPMN → web” mapping table are complete</td><td>1</td></tr>
+    <tr><td>State machine: all states, transitions and triggers are logically correct</td><td>1</td></tr>
+    <tr><td>The HTTP request/response examples are correct (methods, status codes, headers)</td><td>1</td></tr>
+    <tr><td>A working form: validation + fetch, the result and errors are shown</td><td>1</td></tr>
+    <tr><td>Security threats and protective measures are justified</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Summary" data-sub="Wrap-up">
+  <h2>Summary</h2>
+  <div class="takeaways">
+    <div><b>The web — the process environment</b>Participants work in one data space, wherever they are.</div>
+    <div><b>BPMN → code</b>User task — form, service task — backend, gateway — if, data store — table, lane — role.</div>
+    <div><b>Three layers</b>Frontend → backend → database; rules and price — only in the backend.</div>
+    <div><b>HTTP</b>Request: method, URL, headers, body. Response: status, headers, body. Stateless.</div>
+    <div><b>Status codes</b>2xx done, 3xx redirection/cache, 4xx client error, 5xx server error.</div>
+    <div><b>fetch + JSON</b>Exchange without reloading the page; do not forget to check <code>res.ok</code>.</div>
+    <div><b>State machine</b>Allowed transitions + triggers = real automation; a wrong transition — 409.</div>
+    <div><b>Security</b>HTTPS, server validation, textContent, an ownership check, rate limit.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Your lesson results</h2>
+  <p style="color:var(--text-2);margin:0">Your results are saved in this browser. Read all the sections and complete the exercises and assignments.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><small>← Previous lesson</small><b>Lecture 10. Using Databases in Programming Business Processes</b></a><a class="next" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>Next lesson →</small><b>Lecture 12. Integrating Business Processes Using APIs and Microservices</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the syllabus of the course “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'bj26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'bj26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('bj26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('bj26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Test your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b> ':'<b>Incorrect.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Result':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'Good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic through once more.':'Reread the topic and take the test again.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of '+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Try again</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'Incorrect')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Again'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Pick from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put in the correct order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the right order, then click “Check”.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Great job.':'<b>'+got+' / '+data.length+'</b> items are in the right place. Rearrange the ones marked in red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>Streak: <b>'+streak+'</b></span><span>Best: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Keyboard shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Click the dots to explore');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Pick a dot</b><p>Click the numbered dots on the image — what each element does will appear here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual assignment','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g., 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' — as the list repeats, this number matches variant '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Done'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' pts'):(n+' / '+items.length+' done'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' pts</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Continue';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time’s up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall exercise score</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>practical steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks for this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Collapse all':'Expand all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — complete it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: My observations and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Done')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Predicting first makes learning more effective. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Done'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>
