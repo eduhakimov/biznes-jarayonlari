@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Организовать процесс заказа интернет-магазина на основе микросервисов: разделить процесс на сервисы, развернуть их с помощью Docker Compose, реализовать событийное взаимодействие через брокер сообщений и компенсации саги, а также обеспечить и проверить отказоустойчивость системы с помощью идемпотентности, circuit breaker и health-check.</p></div>
@@ -722,7 +722,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Рис. 17.1.</b> Хореография: центрального управляющего нет, каждый сервис реагирует на событие и публикует новое. Зелёный — прямой путь, красный пунктир — цепочка компенсации.</figcaption>
   </figure>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Сервис оплаты может отправлять SQL-запрос в базу склада, чтобы узнать остаток.","a":false,"e":"База каждого сервиса принадлежит только ему. Нужные данные получают через API или событие."},
    {"s":"При доставке «как минимум один раз» одно сообщение может прийти потребителю дважды.","a":true,"e":"Например, если потребитель упал, не успев отправить ack. Поэтому потребитель должен быть идемпотентным."},
    {"s":"В хореографии процессом саги управляет центральный оркестратор.","a":false,"e":"Это оркестрация. В хореографии сервисы лишь независимо реагируют на события."},
@@ -878,7 +878,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># остан�
       <button class="btn sm rs" type="button">Заново</button>
     </div>
     <div class="sv"></div>
-    <table><thead><tr><th>Заказ</th><th>Состояние</th><th>Оплата</th><th>Склад</th><th>Доставка</th></tr></thead><tbody class="ob"></tbody></table>
+    <table><thead><tr><th>Заказ</th><th>Статус</th><th>Оплата</th><th>Склад</th><th>Доставка</th></tr></thead><tbody class="ob"></tbody></table>
     <div class="dlq"></div>
     <div class="lg" aria-live="polite"></div>
   </div>
@@ -1313,7 +1313,7 @@ for oid in sorted(holat, key=int):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 16. Интеграция бизнес-процессов с помощью REST API</b></a><a class="next" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>Следующее занятие →</small><b>Лабораторная работа 18. Управление пользователями и правами в бизнес-процессах</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

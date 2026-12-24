@@ -615,7 +615,7 @@ code{color:var(--accent)}
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
-  <span class="crumb">/ 讲座 / 第11讲</span>
+  <span class="crumb">/ 讲座 / 讲座 11</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -635,10 +635,10 @@ code{color:var(--accent)}
   <h1>基于Web技术对业务流程编程</h1>
   <p class="lead">在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>第11讲</b></span>
+    <span class="chip">:ik-kitob: <b>讲座 11</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每一次点击都是一次 HTTP 请求</span>
+    <span class="chip">⚡ 每次点击都是一个HTTP请求</span>
   </div>
   <div class="num">11</div>
 </header>
@@ -660,7 +660,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回忆一下术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"Web 应用","d":"通过浏览器运行、无需安装的程序。逻辑和数据在服务器上，界面在浏览器里。"},
    {"t":"客户端 / 前端","d":"用户看到的部分：HTML（结构）、CSS（外观）、JavaScript（行为）。在浏览器中执行。"},
@@ -786,7 +786,7 @@ code{color:var(--accent)}
     <tr><td><b>数据库</b></td><td>可靠地保存状态、事务</td><td>PostgreSQL、MySQL；用于缓存的 Redis</td><td>数据存储、流程状态</td></tr>
     <tr><td><b>API</b></td><td>与前端和外部系统的契约 (contract)</td><td>REST + JSON, GraphQL</td><td>集成点</td></tr>
     <tr><td><b>后台任务与队列</b></td><td>耗时或延迟执行的工作</td><td>Celery, RQ, RabbitMQ, cron</td><td>定时器事件和消息事件</td></tr>
-    <tr><td><b>外部服务</b></td><td>支付、短信、地图、税务小票</td><td>Payme, Click, SMS-shlyuz, Telegram Bot API</td><td>与其他组织的池交换消息</td></tr>
+    <tr><td><b>外部服务</b></td><td>支付、短信、地图、税务小票</td><td>Payme、Click、短信网关、Telegram Bot API</td><td>与其他组织的池交换消息</td></tr>
   </tbody></table></div>
 
   <h3>前端：三种语言——三项任务</h3>
@@ -825,7 +825,7 @@ hisobla();
 
   <h3>后端：业务规则所在之处</h3>
   <p>下面是用 Python 轻量级框架 Flask 写成的后端片段。它接收、检查并保存订单。每一行都是流程中的一步：</p>
-  <pre class="code"><span class="code-cap">app.py — Flask backend (parcha)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+  <pre class="code"><span class="code-cap">app.py — Flask 后端（节选）</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
 
 app = Flask(__name__)
 NARXLAR = {<span class="tn">1</span>: <span class="tn">2899000</span>, <span class="tn">2</span>: <span class="tn">1950000</span>}      <span class="tc"># 实际项目中——来自数据库</span>
@@ -850,7 +850,7 @@ BUYURTMALAR = {}
 
   <h3>两种架构：MPA 与 SPA</h3>
   <div class="table-wrap"><div class="cap">表 11.4. 多页应用与单页应用</div>
-  <table><thead><tr><th></th><th>MPA (Multi-Page Application)</th><th>SPA (Single-Page Application)</th></tr></thead><tbody>
+  <table><thead><tr><th></th><th>MPA（多页应用，Multi-Page Application）</th><th>SPA（单页应用，Single-Page Application）</th></tr></thead><tbody>
     <tr><td>工作方式</td><td>每次点击，服务器返回新的 HTML 页面</td><td>只加载一次，之后 JS 只请求 JSON 数据 (fetch)</td></tr>
     <tr><td>服务器响应</td><td>现成的 HTML (server-side rendering)</td><td>JSON (API)</td></tr>
     <tr><td>优点</td><td>简单，对搜索引擎友好</td><td>快速、“有生命力”的界面，同一个 API 也能供移动应用使用</td></tr>
@@ -869,14 +869,14 @@ BUYURTMALAR = {}
 
   <h3>HTTP 请求与响应的结构</h3>
   <div class="grid c2">
-    <pre class="code"><span class="code-cap">请求 (request)</span><span class="tk">POST</span> /api/orders HTTP/1.1
+    <pre class="code"><span class="code-cap">请求（request）</span><span class="tk">POST</span> /api/orders HTTP/1.1
 Host: shop.example.uz
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOi…
 Content-Length: 37
 
 {<span class="ts">"ism"</span>:<span class="ts">"Aziza"</span>,<span class="ts">"mahsulot"</span>:<span class="tn">1</span>,<span class="ts">"soni"</span>:<span class="tn">2</span>}</pre>
-    <pre class="code"><span class="code-cap">响应 (response)</span>HTTP/1.1 <span class="tn">201</span> Created
+    <pre class="code"><span class="code-cap">响应（response）</span>HTTP/1.1 <span class="tn">201</span> Created
 Content-Type: application/json
 Location: /api/orders/1042
 Date: Thu, 26 Nov 2026 09:15:02 GMT
@@ -1127,11 +1127,11 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>订单的生命周期是 BPMN 流程在数据一侧的“影子”。每一次状态转换要么允许，要么禁止。服务器用 <code>409 Conflict</code> 拒绝被禁止的转换。</p>
   <div class="table-wrap"><div class="cap">表 11.7. 允许的转换与自动反应</div>
   <table><thead><tr><th>当前状态</th><th>事件</th><th>新状态</th><th>自动反应（触发器）</th></tr></thead><tbody>
-    <tr><td>新建</td><td>付款已确认</td><td>已付款</td><td>给客户发电子小票，给仓库派“拣货”任务</td></tr>
+    <tr><td>yangi</td><td>付款已确认</td><td>已付款</td><td>给客户发电子小票，给仓库派“拣货”任务</td></tr>
     <tr><td>已付款</td><td>仓库管理员开始拣货</td><td>拣货中</td><td>预留商品库存</td></tr>
-    <tr><td>拣货中</td><td>已交给快递员</td><td>在途</td><td>把快递员的姓名和电话发给客户</td></tr>
-    <tr><td>在途</td><td>客户已收货</td><td>已送达</td><td>评价请求、给会计的收入记录</td></tr>
-    <tr><td>新建、已付款</td><td>取消</td><td>已取消</td><td>如果已付款——通过支付系统退款</td></tr>
+    <tr><td>拣货中</td><td>已交给快递员</td><td>运输中</td><td>把快递员的姓名和电话发给客户</td></tr>
+    <tr><td>运输中</td><td>客户已收货</td><td>已送达</td><td>评价请求、给会计的收入记录</td></tr>
+    <tr><td>新建、已付款</td><td>取消</td><td>取消</td><td>如果已付款——通过支付系统退款</td></tr>
   </tbody></table></div>
 
   <h3>模拟器：订单看板</h3>
@@ -1233,9 +1233,9 @@ else:
 
   <h3>Web 流程的安全：最低要求</h3>
   <div class="table-wrap"><div class="cap">表 11.8. 订单流程中的典型威胁与防护</div>
-  <table><thead><tr><th>威胁</th><th>在流程中的表现</th><th>防护</th></tr></thead><tbody>
+  <table><thead><tr><th>威胁</th><th>在流程中的表现</th><th>保护</th></tr></thead><tbody>
     <tr><td>数据伪造</td><td>在浏览器中把价格改成 1 苏姆</td><td>价格和总额只在服务器上，按数据库中的值计算</td></tr>
-    <tr><td>XSS (Cross-Site Scripting)</td><td>在备注字段中写入 <code>&lt;script&gt;</code>，并在客服面板中运行</td><td>用 <code>textContent</code> 输出用户文本，模板中自动转义，CSP</td></tr>
+    <tr><td>XSS（跨站脚本，Cross-Site Scripting）</td><td>在备注字段中写入 <code>&lt;script&gt;</code>，并在客服面板中运行</td><td>用 <code>textContent</code> 输出用户文本，模板中自动转义，CSP</td></tr>
     <tr><td>IDOR（访问他人的对象）</td><td>通过修改 <code>/api/orders/1043</code> 查看他人的订单</td><td>每个请求都检查：“这个订单属于这个用户吗？”</td></tr>
     <tr><td>CSRF</td><td>另一个网站以用户的名义发送取消订单的请求</td><td><code>SameSite</code> cookie、CSRF 令牌，改变状态的操作只用 POST/PATCH/DELETE</td></tr>
     <tr><td>重复提交</td><td>按钮被点了两次，创建了两个订单</td><td>禁用按钮 + 幂等键</td></tr>
@@ -1244,7 +1244,7 @@ else:
 
   <div class="boss">
     <h3>小任务：订单表单 → 验证 → 状态页面</h3>
-    <p>JS 标签页里已经准备好了模拟服务器（不要动它）。你要写两个函数：<code>tekshir(d)</code>——返回错误数组（姓名为空；电话不是 <code>+998</code> 加 9 位数字；未选择商品；数量不在 1–10 范围内——每种情况各一个错误），<code>korsat(javob)</code>——用 <b>textContent</b> 把文本“订单 №{id} 已受理。状态：{status}”写入 <code>#holat</code>。提交表单时：如果有错误——把 <code>li</code> 放入 <code>#xatolar</code>，不发送请求；如果没有错误——向 <b>POST /api/orders</b> 发送 JSON（数量为<code>数字</code>类型），并用 <code>korsat</code> 显示响应。<span class="xp">+40 XP</span></p>
+    <p>JS 标签页里已经准备好了模拟服务器（不要动它）。你要写两个函数：<code>tekshir(d)</code>——返回错误数组（姓名为空；电话不是 <code>+998</code> 加 9 位数字；未选择商品；数量不在 1–10 范围内——每种情况各一个错误），<code>korsat(javob)</code>——用 <b>textContent</b> 把文本“订单 №{id} 已受理。状态：{status}”写入 <code>#holat</code>。提交表单时：如果有错误——把 <code>#xatolar</code> 放入 <code>li</code>，不发送请求；如果没有错误——向 <b>POST /api/orders</b> 发送 JSON（数量为<code>POST /api/orders</code>类型），并用 <code>korsat</code> 显示响应。<span class="xp">+40 XP</span></p>
     <div class="w-web" data-title="订单表单" data-height="300" data-rows="14">
     <script type="text/plain" class="html">
 <form id="f">
@@ -1392,8 +1392,8 @@ document.getElementById("f").addEventListener("submit", function (e) {
   </script></div>
 </section>
 
-<section class="sec" data-toc="结业测试" data-sub="检测">
-  <h2>结业测试</h2>
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
   <div class="w-quiz" data-title="第11讲结业测试"><script type="application/json">
   [{"q":"BPMN 中的“服务任务” (service task) 在 Web 应用中通常对应什么？","o":["后端函数或外部 API 调用","HTML formaga","到 CSS 样式","浏览器标签页"],"a":0,"e":"Service task 是无需人参与的自动步骤：服务器代码或 API。"},
    {"q":"在三层架构中，业务规则应当放在哪一层？","o":["业务逻辑层（后端）","表现层（浏览器）","只放在数据库中","Web 服务器配置中"],"a":0,"e":"规则放在后端——用户在那里无法修改，并且对所有客户端都一致。"},
@@ -1470,7 +1470,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><small>← 上一课</small><b>讲座 10. 在业务流程编程中使用数据库</b></a><a class="next" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>下一课 →</small><b>讲座 12. 借助API和微服务集成业务流程</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲 (BJLD2606) · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

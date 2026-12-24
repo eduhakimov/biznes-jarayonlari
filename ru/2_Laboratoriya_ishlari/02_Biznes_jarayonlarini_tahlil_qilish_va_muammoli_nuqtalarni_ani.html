@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 2</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Найди узкое место, потом исправляй</span>
+    <span class="chip">⚡ Найди узкое место, потом исправь</span>
   </div>
   <div class="num">02</div>
 </header>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>Ожидание (из журнала)</td><td>начало операции − окончание предыдущей операции</td><td>09:10 → 09:40 = 30 мин</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Важно</span><p>Даже при загрузке меньше 1 ожидание может быть большим. По теории очередей при ρ = 0,9 ожидание в несколько раз больше, чем при ρ = 0,5 (в простейшей модели с одним сотрудником среднее ожидание в очереди равно ρ/(1−ρ) времени обслуживания: при 0,5 — 1 раз, при 0,9 — 9 раз). Поэтому держать сотрудников «занятыми» на 100% — это не эффективность, а рецепт бесконечной очереди.</p></div>
-  <div class="w-tf" data-title="Разминка: 4 суждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"На этапе с ρ = 1,2 очередь со временем растёт.","a":true,"e":"Этап не успевает за входящим потоком."},
    {"s":"Добавление сотрудников на этап, не являющийся узким местом, заметно повышает пропускную способность процесса.","a":false,"e":"Пропускную способность определяет самый медленный этап."},
    {"s":"В очереди 100 заказов, в день приходит 50 — среднее время цикла 2 дня.","a":true,"e":"Литтл: CT = 100 / 50 = 2."},
@@ -706,7 +706,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Анализ и проблемы" data-sub="Лабораторная 2">
+<section class="sec" data-toc="Анализ и проблемы" data-sub="Лабораторная работа 2">
   <h2>Анализ бизнес-процессов и выявление проблемных точек</h2>
   <p class="lead-p">Три образцовых задания: симуляция очередей (узкое место), анализ журнала событий (время и переделки) и анализ Парето (приоритет причин).</p>
 
@@ -833,7 +833,7 @@ for f, v in kutish.items():
       #a02-par .a02-o{font-size:.9rem;margin-top:6px}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Диаграмма Парето</h4>
-    <div class="row"><span>Порог:</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="порог"><b class="a02-tv">80%</b></div>
+    <div class="row"><span>Порог:</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="граница"><b class="a02-tv">80%</b></div>
     <svg viewBox="0 0 720 260" role="img" aria-label="Диаграмма Парето"><g class="a02-g"></g></svg>
     <div class="a02-o"></div>
   </div>
@@ -877,8 +877,8 @@ for f, v in kutish.items():
   </script></div>
 </section>
 
-<section class="sec" data-toc="Задания для самостоятельной работы" data-sub="Практика">
-  <h2>Задания для самостоятельной работы</h2>
+<section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
+  <h2>Самостоятельные задания</h2>
   <p class="lead-p">7 заданий: расчёты (Python), анализ журнала (Python и SQL) и контроль безопасности. Пишите <code>input()</code> без текста приглашения.</p>
 
   <div class="w-py" id="py-2" data-title="1. Закон Литтла: сколько лежат заявки?" data-desc="В первой строке число заявок в день λ (может быть дробным), во второй — число открытых заявок в системе WIP. Выведите «Sikl vaqti: X kun» (время цикла: X дней; 1 знак после запятой). В следующей строке: если CT больше 5 дней — «Me’yordan oshgan» (выше нормы), иначе «Me’yorda» (в норме)." data-stdin="40\n240">
@@ -1050,7 +1050,7 @@ ORDER BY a.holat;
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: мини process mining и аудит</h3>
-    <p>Вводится журнал событий: в первой строке <code>n</code>, затем <code>случай;операция;начало;окончание;сотрудник</code> (время — целые минуты, строки могут идти не по порядку). Программа должна вывести:</p>
+    <p>Вводится журнал событий: в первой строке <code>n</code>, затем <code>holat;faoliyat;boshlanish;tugash;xodim</code> (время — целые минуты, строки могут идти не по порядку). Программа должна вывести:</p>
     <ol class="num-list">
       <li><code>Holatlar: k</code> (случаи: k)</li>
       <li><code>O‘rtacha sikl vaqti: X daq</code> (среднее время цикла: X мин) — CT случая = последнее окончание − первое начало (1 знак после запятой);</li>
@@ -1168,7 +1168,7 @@ print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 1. Выявление бизнес-процессов и построение карты основных процессов</b></a><a class="next" href="03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><small>Следующее занятие →</small><b>Лабораторная работа 3. Моделирование бизнес-процессов с помощью UML-диаграмм</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

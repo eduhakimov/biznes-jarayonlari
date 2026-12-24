@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Procedure" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p style="margin:0">To build the skill of integrating the order process with external systems (a warehouse service, a payment system, a partner) via REST API: designing an API contract, routing, pagination and caching, verifying a webhook signature, programming retries and protection against concurrent edits, and testing the API with Postman tests.</p></div>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td><code>POST /webhooks/payment</code></td><td>Payment system message (with HMAC signature)</td><td>204</td><td>400, 401 (wrong signature)</td></tr>
     <tr><td><code>GET /api/v1/orders/{id}/items</code></td><td>Order contents (nested resource)</td><td>200</td><td>404</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"In <code>/orders/1042</code>, 1042 is a path parameter and <code>?page=2</code> is a query parameter.","a":true,"e":"A path parameter identifies the resource; a query parameter carries filters and settings."},
    {"s":"A webhook is a request that you send to an external system.","a":false,"e":"The opposite: the external system sends it to your server."},
    {"s":"A <code>304 Not Modified</code> response has no body.","a":true,"e":"The client uses its cached copy."},
@@ -754,7 +754,7 @@ BUYURTMALAR = {<span class="tn">1042</span>: {<span class="ts">"id"</span>: <spa
     <span class="tk">return</span> <span class="ts">""</span>, <span class="tn">204</span></pre></li>
     <li><div class="st-title">List for the partner: filter, sort, pagination, ETag</div><p>The accounting system asks for "paid orders" every 10 minutes. Sending the whole database each time is wasteful — with pagination and ETag, a 304 is returned for an unchanged page. You will try this yourself in the simulator below.</p></li>
     <li><div class="st-title">Postman: collection, environment and tests</div><p>The collection has a request for each endpoint; the environment (<i>environment</i>) has the variables <code>{{baseUrl}}</code>, <code>{{apiKey}}</code>, <code>{{orderId}}</code>. A check is written in the <b>Tests</b> section of each request (in newer versions <b>Scripts → Post-response</b>):</p>
-    <pre class="code"><span class="code-cap">Postman — POST /api/v1/orders testi</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
+    <pre class="code"><span class="code-cap">Postman — test of POST /api/v1/orders</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
   pm.response.to.have.<span class="tb">status</span>(<span class="tn">201</span>);
 });
 pm.<span class="tb">test</span>(<span class="ts">"Location sarlavhasi bor"</span>, <span class="tk">function</span> () {
@@ -790,9 +790,9 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Request builder — <code>GET /api/v1/orders</code></h4>
     <div class="ctl">
-      <label>status <select class="st"><option value="">(all)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option>bekor</option></select></label>
+      <label>status <select class="st"><option value="">(all)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">cancel</option></select></label>
       <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
-      <label>sort <select class="so"><option>-sana</option><option>sana</option><option>-summa</option><option>summa</option></select></label>
+      <label>sort <select class="so"><option>-sana</option><option value="sana">date</option><option>-summa</option><option value="summa">amount</option></select></label>
       <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
       <label>page <input class="pg" type="number" value="1" min="1"></label>
     </div>
@@ -1207,7 +1207,7 @@ window.api = api;
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>requests.get(url)</code> — without a timeout</td><td>If the external service hangs, your worker hangs forever too</td><td>Always <code>timeout=(connect, read)</code></td></tr>
+    <tr><td><code>requests.get(url)</code> — without a timeout</td><td>If the external service hangs, your worker hangs forever too</td><td>Always <code>timeout=(ulanish, o‘qish)</code></td></tr>
     <tr><td>Not verifying the webhook signature</td><td>Anyone can send a "paid" message and get the goods for free</td><td>HMAC + <code>compare_digest</code> + comparing the amount with the database</td></tr>
     <tr><td>Computing the signature over re-assembled JSON</td><td>Genuine messages are rejected too</td><td>Raw body: <code>request.get_data()</code></td></tr>
     <tr><td>Endless retries on any error</td><td>You "DoS" the partner's server yourself and get blocked</td><td>Only transient errors, a limit, exponential backoff, Retry-After</td></tr>
@@ -1397,7 +1397,7 @@ for _ in range(n):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><small>← Previous lesson</small><b>Lab work 15. Implementing a Business Process Through a Web Application</b></a><a class="next" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>Next lesson →</small><b>Lab work 17. Organizing Business Processes Based on Microservices</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus "Business Process Design and Programming" (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

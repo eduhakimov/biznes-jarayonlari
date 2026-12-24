@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验课 18。业务流程中的用户与权限管理 — 业务流程设计与编程</title>
+<title>实验课 18. 业务流程中的用户与权限管理 — 业务流程设计与编程</title>
 <meta name="description" content="今天你是银行贷款流程的访问权限架构师。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD 违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最后 ">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html">
@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>实验课 18</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 合适的权限 — 给合适的人</span>
+    <span class="chip">⚡ 合适的权限给合适的人</span>
   </div>
   <div class="num">18</div>
 </header>
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"权限（permission）","d":"对对象执行的操作：<code>ariza.tasdiqlash</code>、<code>tolov.otkazish</code>。通常按“对象.操作”的形式命名。"},
    {"t":"角色（role）","d":"与职位或职责对应的权限集合：“信贷检查员”“出纳员”。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="关于本实验" data-sub="引言">
+<section class="sec" data-toc="关于本实验" data-sub="导论">
   <h2>关于本实验</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>为业务流程（银行贷款申请）设计基于角色的访问控制模型，在关系数据库和 Python 中实现它，并培养自动检查最小权限和职责分离（SoD）要求是否得到满足的能力。</p></div>
@@ -688,16 +688,16 @@ code{color:var(--accent)}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 18.1。在关系数据库中表示 RBAC</div>
-  <table><thead><tr><th>表</th><th>内容</th><th>键</th></tr></thead><tbody>
+  <table><thead><tr><th>表格</th><th>内容</th><th>键</th></tr></thead><tbody>
     <tr><td><code>users</code></td><td>用户：登录名、姓名、部门、启用/停用</td><td>PK id</td></tr>
     <tr><td><code>roles</code></td><td>角色列表</td><td>PK id</td></tr>
-    <tr><td><code>permissions</code></td><td>权限：<code>对象.操作</code> 代码</td><td>PK id</td></tr>
+    <tr><td><code>permissions</code></td><td>权限：<code>obyekt.amal</code> 代码</td><td>PK id</td></tr>
     <tr><td><code>user_roles</code></td><td>用户 ↔ 角色（多对多）</td><td>PK (user_id, role_id)</td></tr>
     <tr><td><code>role_permissions</code></td><td>角色 ↔ 权限（多对多）</td><td>PK (role_id, perm_id)</td></tr>
     <tr><td><code>sod_rules</code></td><td>不应同时拥有的权限对</td><td>(perm_a, perm_b)</td></tr>
   </tbody></table></div>
   <div class="callout def"><span class="ct">注意</span><p><b>有效权限</b> = 用户所有角色的权限之并集（+ 按层级继承）。SoD 始终在<b>有效权限</b>层面检查：两个各自“无害”的角色合在一起也可能产生冲突。<b>静态 SoD</b>在授予时检查，<b>动态 SoD</b>在流程实例（针对同一份申请）中检查。</p></div>
-  <div class="w-tf" data-title="热身：4 个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"即使两个角色各自都不违反 SoD，它们同时赋予同一用户时也可能产生冲突。","a":true,"e":"例如 A 角色有“创建”，B 角色有“审批”— 合在一起就是冲突。"},
    {"s":"user_roles 表表示用户与角色之间的多对多关系。","a":true,"e":"一个用户可以有多个角色，一个角色可以有多个用户。"},
    {"s":"删除离职员工的账户总是比停用它更好。","a":false,"e":"通常是停用账户并收回其角色：审计日志中的关联必须保留。"},
@@ -827,7 +827,7 @@ ORDER BY u.login;
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主任务" data-sub="练习">
+<section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
   <p class="lead-p">10 个任务：1–6 为 SQL（使用示例中的数据库），7–10 为 Python。Python 任务中请不带提示文字地编写 <code>input()</code>。每个任务都用“检查”按钮测试。</p>
 
@@ -1086,7 +1086,7 @@ for login in tartib:
         print(f"{login}: ortiqcha huquq yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="10. ABAC 规则：查看文档" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="输入：角色、用户所在分行、申请所在分行、小时（0–23）、操作（korish 或 eksport）。规则依次为：若角色为 auditor — 在任何分行和时间都仅允许 «korish» 为 RUXSAT（«eksport» — «RAD: eksport taqiqlangan»）；对于 inspektor，若分行不相同 — «RAD: boshqa filial»；若小时不在 9–17（到 17:59，即 9 ≤ 小时 ≤ 17）— «RAD: ish vaqtidan tashqari»；eksport — «RAD: eksport taqiqlangan»；否则为 «RUXSAT»。其他角色 — «RAD: rol mos emas»。">
+  <div class="w-py" id="py-4" data-title="10. ABAC 规则：查看文档" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="输入：角色、用户所在分支机构、申请所属分支机构、小时（0–23）、操作（korish或eksport）。按顺序应用规则：角色为auditor时，任何分支和时间都只允许«korish»，输出«RUXSAT»（«eksport»则输出«RAD: eksport taqiqlangan»）；对于inspektor，分支机构不一致时输出«RAD: boshqa filial»；不在9–17时（到17:59为止，即9 ≤ 小时 ≤ 17）输出«RAD: ish vaqtidan tashqari»；导出操作输出«RAD: eksport taqiqlangan»；否则输出«RUXSAT»。其他角色输出«RAD: rol mos emas»。">
   <script type="text/plain" class="kod">
 rol = input()
 f_user = input()
@@ -1175,7 +1175,7 @@ if not bor:
     <p>对于贷款流程，一个函数应检查所有规则。第一行为命令数 k，随后是 k 条命令。命令：<span class="xp">+60 XP</span></p>
     <ul>
       <li><code>ROL login rol</code> — 给用户授予角色。静态 SoD：<code>operator</code> 和 <code>risk</code> 不能并存 — 若并存输出 «XATO: SoD operator-risk»，否则输出 «OK»。</li>
-      <li><code>AMAL login amal ariza_id [summa]</code> — 执行操作。操作及所需角色：<code>yaratish</code> — operator（给出金额并记入申请）、<code>xulosa</code> — inspektor、<code>tasdiqlash</code> — risk。检查顺序：(1) 没有角色 → «RAD: rol»；(2) 除 yaratish 以外的操作中申请不存在 → «RAD: ariza topilmadi»；(3) <b>动态 SoD</b>：创建过该申请或为其撰写过意见的用户不能审批它 → «RAD: SoD»；(4) 审批时金额大于 50000000 且申请中没有意见 → «RAD: xulosa kerak»；否则输出 «OK»，并把该操作记入申请。</li>
+      <li><code>AMAL login amal ariza_id [summa]</code>——执行操作。操作及所需角色：<code>yaratish</code>——operator（给出金额并记入申请），<code>xulosa</code>——inspektor，<code>tasdiqlash</code>——risk。检查顺序：(1) 没有角色 → «RAD: rol»；(2) 创建以外的操作且申请不存在 → «RAD: ariza topilmadi»；(3) <b>动态SoD</b>：创建过该申请或为其写过意见的用户不能批准它 → «RAD: SoD»；(4) 批准时金额大于50000000且申请没有意见 → «RAD: xulosa kerak»；否则输出«OK»，并将该操作记入申请。</li>
     </ul>
     <div class="w-py" id="py-6" data-title="访问控制引擎" data-rows="22" data-stdin="7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1">
     <script type="text/plain" class="kod">
@@ -1229,7 +1229,7 @@ for _ in range(k):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 道题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"查找孤儿账户的正确 SQL 结构是？","o":["LEFT JOIN user_roles … WHERE ur.user_id IS NULL","INNER JOIN user_roles","CROSS JOIN roles","UNION ALL"],"a":0,"e":"LEFT JOIN 也会保留没有匹配角色的用户；NULL 表示没有角色。"},
    {"q":"如何确定用户的有效权限？","o":["其所有角色（及继承）的权限之并集","只有第一个角色的权限","各角色权限的交集","只有直接授予的权限"],"a":0,"e":"并集（union）— 每个角色都带来额外的能力。"},
    {"q":"对于离职员工，最正确的做法是？","o":["停用账户、收回角色、撤销会话","什么都不做","只修改密码","把账户交给其他员工"],"a":0,"e":"Leaver 流程 — 当天完成。"},
@@ -1305,8 +1305,8 @@ for _ in range(k):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>← 上一课</small><b>实验课 17。基于微服务组织业务流程</b></a><a class="next" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>下一课 →</small><b>实验课 19。保障业务流程安全与身份认证</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>← 上一课</small><b>实验课 17. 基于微服务组织业务流程</b></a><a class="next" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>下一课 →</small><b>实验课 19. 保障业务流程安全与认证</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

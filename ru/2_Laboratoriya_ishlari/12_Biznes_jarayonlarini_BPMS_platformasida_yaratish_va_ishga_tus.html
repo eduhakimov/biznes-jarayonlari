@@ -708,7 +708,7 @@ code{color:var(--accent)}
         .a12h-l{stroke:var(--accent-2);stroke-width:2;fill:none}
       </style>
       <defs><marker id="a12h-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
-      <rect class="a12h-b" x="10" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="80" y="52" text-anchor="middle">Создана</text><text class="a12h-s" x="80" y="68" text-anchor="middle">guruh: moliya</text>
+      <rect class="a12h-b" x="10" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="80" y="52" text-anchor="middle">Создана</text><text class="a12h-s" x="80" y="68" text-anchor="middle">группа: финансы</text>
       <rect class="a12h-b" x="190" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="260" y="52" text-anchor="middle">Взята (claim)</text><text class="a12h-s" x="260" y="68" text-anchor="middle">ответственный: kamol</text>
       <rect class="a12h-b" x="370" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="440" y="52" text-anchor="middle">Форма заполнена</text><text class="a12h-s" x="440" y="68" text-anchor="middle">tolov = tushdi</text>
       <rect class="a12h-b" x="550" y="30" width="120" height="50" rx="10"/><text class="a12h-t" x="610" y="52" text-anchor="middle">Завершена</text><text class="a12h-s" x="610" y="68" text-anchor="middle">complete</text>
@@ -1124,7 +1124,7 @@ print(" -> ".join(yol))
 print("Shlyuzlar:", shlyuz)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="6. Фильтр Tasklist и SoD" data-desc="Ввод: имя пользователя. Выведите задачи, относящиеся к его группам, в порядке списка в виде «T1 Hujjatlarni tekshirish (ARZ-11)». Если задача — «Yakuniy tasdiq» и документы по этой заявке проверял именно этот пользователь, добавьте в конце « - SoD: mumkin emas». В конце выведите «Jami: n ta». Если пользователя нет в GURUH — выведите только «Foydalanuvchi topilmadi»." data-stdin="dilshod">
+  <div class="w-py" id="py-2" data-title="6. Фильтр Tasklist и SoD" data-desc="Ввод: имя пользователя. Выведите задачи, относящиеся к его группам, в порядке списка в виде «T1 Hujjatlarni tekshirish (ARZ-11)». Если задача — «Yakuniy tasdiq» и документы в этой заявке проверял именно этот пользователь, добавьте в конце « - SoD: mumkin emas». В конце «Jami: n ta». Если пользователя нет в GURUH — только «Foydalanuvchi topilmadi»." data-stdin="dilshod">
   <script type="text/plain" class="kod">
 GURUH = {"dilshod": ["kredit"], "malika": ["kredit"], "nigora": ["risk"], "kamol": ["moliya"]}
 VAZIFALAR = [
@@ -1191,8 +1191,8 @@ else:
     <h3>Boss level: аудитор «четырёх глаз»</h3>
     <p>Отдел внутреннего аудита банка передал вам журнал, выгруженный из истории Cockpit. В первой строке число записей <code>n</code>, затем в каждой строке: <code>заявка задача пользователь</code> (задача: <code>hujjat</code>, <code>risk</code> или <code>tasdiq</code>). Записи идут в хронологическом порядке. Для каждой записи <code>tasdiq</code> проверьте: <span class="xp">+70 XP</span></p>
     <ul>
-      <li>если по этой заявке ранее не было <code>hujjat</code> — <code>OGOH: ARZ-… tekshiruvsiz tasdiqlangan (пользователь)</code> (ПРЕДУПРЕЖДЕНИЕ: утверждено без проверки);</li>
-      <li>если <code>hujjat</code> тоже выполнил именно этот пользователь — <code>BUZILISH: ARZ-… (пользователь)</code> (НАРУШЕНИЕ).</li>
+      <li>если по этой заявке ранее не было <code>hujjat</code> — <code>OGOH: ARZ-… tekshiruvsiz tasdiqlangan (foydalanuvchi)</code> (ПРЕДУПРЕЖДЕНИЕ: утверждено без проверки);</li>
+      <li>если <code>hujjat</code> тоже выполнил именно этот пользователь — <code>BUZILISH: ARZ-… (foydalanuvchi)</code> (НАРУШЕНИЕ).</li>
     </ul>
     <p>В конце: <code>Arizalar: k ta, buzilishlar: m, ogohlantirishlar: p</code> (k — число различных заявок).</p>
     <div class="w-py" id="py-3" data-title="Аудитор SoD" data-stdin="6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod" data-rows="16">
@@ -1303,7 +1303,7 @@ print(f"Arizalar: {len(arizalar)} ta, buzilishlar: {buz}, ogohlantirishlar: {ogo
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 11. Программирование бизнес-процесса: условия и повторяющиеся операции</b></a><a class="next" href="13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><small>Следующее занятие →</small><b>Лабораторная работа 13. Проектирование базы данных и её интеграция с бизнес-процессом</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе рабочей программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

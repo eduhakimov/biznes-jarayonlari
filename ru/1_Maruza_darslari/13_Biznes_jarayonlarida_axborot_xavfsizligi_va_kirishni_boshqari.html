@@ -802,7 +802,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Внимание</span><p>Пароль + секретный вопрос — это <b>не MFA</b>: оба относятся к категории «знание». Для MFA факторы обязательно должны быть <b>из разных категорий</b>. Пароль + SMS-код — двухфакторная (2FA), но SMS считается самым слабым фактором владения; по возможности лучше приложение TOTP или ключ FIDO2 (passkey).</p></div>
 
   <h3>Одноразовые пароли: как работает TOTP?</h3>
-  <p>6-значный код в приложениях вроде Google Authenticator вычисляется алгоритмом <b>TOTP</b> (Time-based One-Time Password, RFC 6238). Сервер и приложение при регистрации (через QR-код) делят общий <b>секретный ключ</b>. Затем обе стороны независимо: берут номер шага <code>T = (Unix-время) // 30</code>, вычисляют <code>HMAC-SHA1(ключ, T)</code> и «вырезают» из него 6 цифр. Ключ по сети повторно не передаётся — поэтому код устаревает за 30 секунд, и перехватить его почти бесполезно.</p>
+  <p>6-значный код в приложениях вроде Google Authenticator вычисляется алгоритмом <b>TOTP</b> (Time-based One-Time Password, RFC 6238). Сервер и приложение при регистрации (через QR-код) делят общий <b>секретный ключ</b>. Затем обе стороны независимо: берут номер шага <code>T = (Unix vaqt) // 30</code>, вычисляют <code>HMAC-SHA1(kalit, T)</code> и «вырезают» из него 6 цифр. Ключ по сети повторно не передаётся — поэтому код устаревает за 30 секунд, и перехватить его почти бесполезно.</p>
 
   <h3>Симулятор: процесс входа + 2FA</h3>
   <p>В этом симуляторе процесс входа показан как последовательность задач BPMN. Сначала войдите правильно (тестовая учётная запись: <code>aziz</code> / <code>Andijon#2026</code>), затем испытайте сценарии «Злоумышленник» и посмотрите журнал аудита.</p>
@@ -952,7 +952,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-qidiruv: Декодер JWT</h4>
     <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" data-s="0">Образец 1: обычный токен</button><button class="btn sm" type="button" data-s="1">Образец 2: alg = none</button><button class="btn sm" type="button" data-s="2">Образец 3: срок истёк</button></div>
     <textarea class="m13j-in" spellcheck="false" aria-label="JWT"></textarea>
-    <div class="row" style="font-size:.88rem">Время симуляции: <b class="m13j-t"></b> <input type="range" class="m13j-r" min="0" max="30" value="5" aria-label="мин."> <span>(минуты после 28.11.2026, 08:00 UTC)</span></div>
+    <div class="row" style="font-size:.88rem">Время симуляции: <b class="m13j-t"></b> <input type="range" class="m13j-r" min="0" max="30" value="5" aria-label="минута"> <span>(минуты после 28.11.2026, 08:00 UTC)</span></div>
     <div class="m13j-col"></div>
     <div class="m13j-g"><div><b>Header</b><pre class="m13j-h"></pre></div><div><b>Payload</b><pre class="m13j-p"></pre></div></div>
     <div class="m13j-w"></div>
@@ -1013,7 +1013,7 @@ code{color:var(--accent)}
   <figure class="fig">
     <svg viewBox="0 0 700 200" role="img" aria-label="Модель RBAC">
       <g font-size="13">
-        <rect x="20" y="70" width="140" height="60" rx="12" class="svg-surface svg-stroke"/><text x="90" y="97" text-anchor="middle" class="svg-text" font-weight="700">Пользователи</text><text x="90" y="116" text-anchor="middle" class="svg-muted" font-size="11">Aziz, Malika, Bobur</text>
+        <rect x="20" y="70" width="140" height="60" rx="12" class="svg-surface svg-stroke"/><text x="90" y="97" text-anchor="middle" class="svg-text" font-weight="700">Пользователи</text><text x="90" y="116" text-anchor="middle" class="svg-muted" font-size="11">Азиз, Малика, Бобур</text>
         <rect x="280" y="70" width="140" height="60" rx="12" class="svg-surface" style="stroke:var(--accent);stroke-width:2"/><text x="350" y="97" text-anchor="middle" class="svg-text" font-weight="700">Роли</text><text x="350" y="116" text-anchor="middle" class="svg-muted" font-size="11">оператор, инспектор, аудитор</text>
         <rect x="540" y="70" width="140" height="60" rx="12" class="svg-surface svg-stroke"/><text x="610" y="97" text-anchor="middle" class="svg-text" font-weight="700">Права</text><text x="610" y="116" text-anchor="middle" class="svg-muted" font-size="11">действие + объект</text>
         <path d="M160 100 H278" style="stroke:var(--accent);stroke-width:2;fill:none"/><text x="219" y="92" text-anchor="middle" class="svg-muted" font-size="11">UA (M:N)</text>
@@ -1097,7 +1097,7 @@ print("malika 80 mln    :", ruxsat("malika", "ariza.tasdiqlash", katta, 11))
   <h3>1. Хранение паролей: хеш + соль + медленность</h3>
   <p>Пароль никогда не хранится в открытом виде или в обратимом шифре. Хранится <b>хеш</b> (результат односторонней функции). Но и простого SHA-256 недостаточно: (1) одинаковые пароли дают одинаковые хеши; (2) есть готовые «радужные» таблицы; (3) GPU вычисляет огромное число простых хешей в секунду. Решение:</p>
   <ul>
-    <li><b>Соль (salt)</b> — случайная уникальная строка для каждого пользователя; хеш берётся от <code>H(соль + пароль)</code>. Теперь одинаковые пароли дают разные хеши, а радужные таблицы не работают. Соль не секретна — она хранится рядом с хешем.</li>
+    <li><b>Соль (salt)</b> — случайная уникальная строка для каждого пользователя; хеш берётся от <code>H(tuz + parol)</code>. Теперь одинаковые пароли дают разные хеши, а радужные таблицы не работают. Соль не секретна — она хранится рядом с хешем.</li>
     <li><b>Медленная функция</b> — специальные алгоритмы хеширования паролей: <b>Argon2id</b>, <b>bcrypt</b>, <b>scrypt</b>, <b>PBKDF2</b>. Они намеренно требуют много итераций (а Argon2/scrypt — и много памяти): для пользователя это несколько миллисекунд, а для злоумышленника при миллиардах попыток — очень дорого.</li>
     <li><b>MD5 и SHA-1</b> — непригодны для паролей.</li>
   </ul>
@@ -1166,7 +1166,7 @@ print(tekshir(jurnal))
 
   <h3>3. Другие защитные меры</h3>
   <div class="table-wrap"><div class="cap">Таблица 13.5. Карта способов защиты процесса</div>
-  <table><thead><tr><th>Способ</th><th>Что защищает</th><th>Пример в процессе</th></tr></thead><tbody>
+  <table><thead><tr><th>Метод</th><th>Что защищает</th><th>Пример в процессе</th></tr></thead><tbody>
     <tr><td>Шифрование при передаче (TLS)</td><td>Конфиденциальность, целостность</td><td>Мобильное приложение ↔ API только по HTTPS; между сервисами — mTLS</td></tr>
     <tr><td>Шифрование при хранении</td><td>Конфиденциальность</td><td>Сканы паспортов хранятся в зашифрованном виде, ключи — отдельно (KMS/HSM)</td></tr>
     <tr><td>Проверка входящих данных (валидация)</td><td>Целостность</td><td>Параметризованные SQL-запросы, сумма &gt; 0, повторная проверка на стороне сервера</td></tr>
@@ -1329,7 +1329,7 @@ if not topildi:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>← Предыдущее занятие</small><b>Лекция 12. Интеграция бизнес-процессов с помощью API и микросервисов</b></a><a class="next" href="14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><small>Следующее занятие →</small><b>Лекция 14. Мониторинг, анализ и оптимизация бизнес-процессов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

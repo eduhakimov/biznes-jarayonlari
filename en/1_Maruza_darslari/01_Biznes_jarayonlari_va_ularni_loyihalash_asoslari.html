@@ -912,7 +912,7 @@ for b in buyurtmalar:
       <div class="m01-col" data-c="0"><h5>Unsorted</h5></div>
       <div class="m01-col" data-c="1"><h5>Core</h5></div>
       <div class="m01-col" data-c="2"><h5>Support</h5></div>
-      <div class="m01-col" data-c="3"><h5>Management</h5></div>
+      <div class="m01-col" data-c="3"><h5>Control</h5></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary m01-chk" type="button">:ik-tekshir: Check</button><button class="btn sm m01-rs" type="button">:ik-takror: Reset</button></div>
     <div class="m01-res"></div>
@@ -1101,7 +1101,7 @@ for b in buyurtmalar:
   <p>A process model is often stored in a system as a simple list: each element is <code>(turi, nomi)</code> (type, name). Let the program count how many events, tasks and gateways there are.</p>
   <div class="boss">
     <h3>Mini-task: element counter</h3>
-    <p>The first line gives the number of elements <code>n</code>, then <code>n</code> lines follow, each with the type of an element: <code>hodisa</code> (event), <code>vazifa</code> (task) or <code>shlyuz</code> (gateway). The program must print exactly in this form: <code>Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1</code>. On the next line — if the number of events is less than 2 (no start and end) print <code>Model to‘liq emas</code> (model is incomplete), otherwise <code>Model tayyor</code> (model is ready). <span class="xp">+30 XP</span></p>
+    <p>The first line contains the number of elements <code>n</code>; each of the next <code>n</code> lines gives the type of one element: <code>hodisa</code>, <code>vazifa</code> or <code>shlyuz</code>. The program must print exactly in this form: <code>Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1</code>. On the next line: if there are fewer than 2 events (no start and end), <code>Model to‘liq emas</code>, otherwise <code>Model tayyor</code>. <span class="xp">+30 XP</span></p>
     <div class="w-py" id="py-2" data-title="Element counter" data-stdin="6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1164,14 +1164,14 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Control">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 1"><script type="application/json">
   [{"q":"What is the main purpose of a business process?","o":["To create a valuable result for the customer","To keep department staff busy","To increase the number of documents","To sell an information system"],"a":0,"e":"A process exists to bring benefit to the customer (external or internal)."},
    {"q":"Which element of a process is “Order placed”?","o":["Start event","Task","Decision point","Business rule"],"a":0,"e":"An event that starts the process and has no duration — an event."},
    {"q":"Which element is “Does the amount exceed 10 million soums?”","o":["Decision point (gateway)","Event","Business object","Ijrochi"],"a":0,"e":"The place where a path is chosen."},
    {"q":"The specific order No. 4512 is a…","o":["process instance","process model","process architecture","SIPOC table"],"a":0,"e":"One specific execution of a model."},
-   {"q":"Which type does the “Teaching students” process belong to at a university?","o":["Core","Support","Management","Tasniflanmaydi"],"a":0,"e":"A university’s value proposition is the educational service."},
+   {"q":"Which type does the “Teaching students” process belong to at a university?","o":["Core","Support","Control","Tasniflanmaydi"],"a":0,"e":"A university’s value proposition is the educational service."},
    {"q":"What does the letter “C” in SIPOC stand for?","o":["Customers","Control","Cost","Channel"],"a":0,"e":"Suppliers, Inputs, Process, Outputs, Customers."},
    {"q":"Which dimension is not part of the devil’s quadrangle?","o":["Confidentiality","Time","Quality","Moslashuvchanlik"],"a":0,"e":"The four dimensions: time, cost, quality, flexibility."},
    {"q":"At which stage of the BPM lifecycle is the AS-IS model created?","o":["Discovery","Monitoring","Implementation","Redesign"],"a":0,"e":"Discovery — documenting the current process."},
@@ -1240,7 +1240,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><span class="ph"></span><a class="next" href="02_Biznes_jarayonlarini_tahlil_qilish_va_modellashtirish.html"><small>Next lesson →</small><b>Lecture 2. Analyzing and Modeling Business Processes</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course program “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

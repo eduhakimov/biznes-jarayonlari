@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык переноса шлюзов и повторяющихся частей BPMN-модели бизнес-процесса в операторы условий и циклов языка Python, программирования бизнес-правил в правильном порядке и тестирования программы по всем ветвям.</p></div>
@@ -695,12 +695,12 @@ code{color:var(--accent)}
     <tr><td>Исключающий шлюз (X), 3+ выходов</td><td><code>if … elif … else</code></td><td>Скоринг: автоодобрение / риск-менеджер / отказ</td></tr>
     <tr><td>Поток «по умолчанию» (default flow)</td><td>последний <code>else</code></td><td>Все остальные случаи — ручной разбор</td></tr>
     <tr><td>Включающий шлюз (O)</td><td>несколько независимых <code>if</code></td><td>Может быть отправлено и SMS, и e-mail</td></tr>
-    <tr><td>Задача с маркером цикла (↻)</td><td><code>while условие:</code></td><td>Запрашивать, пока документ не будет полным</td></tr>
-    <tr><td>Многоэкземплярная задача (|||)</td><td><code>for элемент in коллекция:</code></td><td>Проверка остатка по каждой строке заказа</td></tr>
+    <tr><td>Задача с маркером цикла (↻)</td><td><code>while shart:</code></td><td>Запрашивать, пока документ не будет полным</td></tr>
+    <tr><td>Многоэкземплярная задача (|||)</td><td><code>for element in to‘plam:</code></td><td>Проверка остатка по каждой строке заказа</td></tr>
     <tr><td>Граничное событие ошибки + повторная попытка</td><td><code>while urinish &lt; 3:</code> + <code>break</code></td><td>Если платёжный шлюз не отвечает — 3 раза</td></tr>
     <tr><td>Таймер (срок)</td><td><code>if</code>, сравнивающий время</td><td>Если превышает 8 часов — эскалация</td></tr>
   </tbody></table></div>
-  <pre class="code"><span class="code-cap">shartlar tartibi — oltin qoida</span><span class="tc"># 1) VALIDATSIYA: noto‘g‘ri ma’lumot</span>
+  <pre class="code"><span class="code-cap">порядок условий — золотое правило</span><span class="tc"># 1) VALIDATSIYA: noto‘g‘ri ma’lumot</span>
 <span class="tk">if</span> summa &lt;= <span class="tn">0</span>:
     natija = <span class="ts">"Xato"</span>
 <span class="tc"># 2) TAQIQLOVCHI qoidalar (stop-faktorlar): qora ro‘yxat, muddati o‘tgan qarz</span>
@@ -1120,7 +1120,7 @@ print("To‘lov:", summa, "so‘m")
   <div class="boss">
     <h3>Boss level: конечный автомат заказа — небольшой движок процессов</h3>
     <p>Заказ начинается в состоянии <code>new</code>. Затем события вводятся построчно и заканчиваются <code>end</code>. Разрешённые переходы: <code>pay</code>: new → paid; <code>pack</code>: paid → packed; <code>ship</code>: packed → shipped; <code>deliver</code>: shipped → delivered; <code>cancel</code>: new или paid → cancelled. <span class="xp">+60 XP</span></p>
-    <p>Для каждого события: если разрешено — <code>старое -&gt; новое</code>; иначе — <code>RAD: событие (holat: текущее)</code>. Неизвестное событие — тоже RAD. В конце: <code>Yakuniy holat: X</code> и <code>Rad etilgan: k ta</code>.</p>
+    <p>Для каждого события: если разрешено — <code>eski -&gt; yangi</code>; иначе — <code>RAD: hodisa (holat: joriy)</code>. Неизвестное событие — тоже RAD. В конце: <code>Yakuniy holat: X</code> и <code>Rad etilgan: k ta</code>.</p>
     <p><b>Подсказка:</b> храните переходы в словаре: <code>{("pay","new"): "paid", …}</code>. Тогда для добавления нового правила вы меняете не код, а только таблицу — именно так работает движок BPMS: модель (таблица) и движок (цикл) разделены.</p>
     <div class="w-py" id="py-13" data-title="Конечный автомат" data-stdin="pay\nship\npack\nship\ncancel\ndeliver\nend" data-rows="16">
     <script type="text/plain" class="kod">
@@ -1237,7 +1237,7 @@ print(f"Rad etilgan: {rad} ta")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 10. Создание блок-схемы и алгоритма бизнес-процесса</b></a><a class="next" href="12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><small>Следующее занятие →</small><b>Лабораторная работа 12. Создание и запуск бизнес-процессов на платформе BPMS</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 19</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Храните не пароль, а доказательство</span>
+    <span class="chip">⚡ Храни не пароль, а доказательство</span>
   </div>
   <div class="num">19</div>
 </header>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
    {"t":"Xesh-funksiya","d":"Односторонняя функция, вычисляющая «отпечаток» фиксированной длины от данных любой длины: SHA-256."},
    {"t":"Соль (salt)","d":"Уникальная случайная строка для каждого пароля. Хранится открыто рядом с хешем, превращает одинаковые пароли в разные хеши."},
    {"t":"PBKDF2","d":"Password-Based Key Derivation Function 2: многократно повторяет HMAC, намеренно замедляя хеширование пароля."},
-   {"t":"HMAC","d":"Хеш с ключом: <code>HMAC(ключ, сообщение)</code>. Не зная ключа, правильное значение вычислить невозможно. Основа JWT HS256 и TOTP."},
-   {"t":"TOTP","d":"Одноразовый пароль на основе времени (RFC 6238): 6 цифр из <code>HMAC-SHA1(ключ, время//30)</code>."},
+   {"t":"HMAC","d":"Хеш с ключом: <code>HMAC(kalit, xabar)</code>. Не зная ключа, правильное значение вычислить невозможно. Основа JWT HS256 и TOTP."},
+   {"t":"TOTP","d":"Одноразовый пароль на основе времени (RFC 6238): 6 цифр из <code>HMAC-SHA1(kalit, vaqt//30)</code>."},
    {"t":"Brute force","d":"Подбор пароля перебором множества вариантов. Онлайн — через форму входа, офлайн — по утёкшим хешам."},
    {"t":"Credential stuffing","d":"Атака массового перебора пар логин/пароль, утёкших с другого сайта."},
    {"t":"Сравнение, безопасное по времени","d":"<code>hmac.compare_digest</code> — затрачивает одинаковое время независимо от того, где результаты различаются."}
@@ -1030,7 +1030,7 @@ print(natija)
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>Создание соли или токена с помощью модуля <code>random</code></td><td>Предсказуемые значения</td><td><code>secrets.token_bytes</code>, <code>secrets.token_urlsafe</code></td></tr>
     <tr><td>Сравнение хеша через <code>==</code></td><td>Теоретическая timing-атака</td><td><code>hmac.compare_digest</code></td></tr>
-    <tr><td>Не сохранять число итераций</td><td>Потом нельзя увеличить параметр</td><td>Формат <code>алгоритм$iter$соль$хеш</code></td></tr>
+    <tr><td>Не сохранять число итераций</td><td>Потом нельзя увеличить параметр</td><td>Формат <code>algoritm$iter$tuz$xesh</code></td></tr>
     <tr><td>«Нет такого логина» вместо «Неверный логин или пароль»</td><td>Выявление списка пользователей (enumeration)</td><td>Одинаковое общее сообщение</td></tr>
     <tr><td>Разрешение повторно использовать код TOTP</td><td>Перехваченный код снова работает в этом же окне</td><td>Запоминать использованный шаг T</td></tr>
     <tr><td>Брать alg для JWT из header токена</td><td>Атака alg: none или подмена алгоритма</td><td>Ожидаемый алгоритм жёстко задаётся на сервере</td></tr>
@@ -1069,7 +1069,7 @@ else:
     <p>Небольшой сервис аутентификации для интернет-магазина. В первой строке число команд k, затем k команд: <span class="xp">+70 XP</span></p>
     <ul>
       <li><code>REG login parol</code> — регистрация. Если логин занят — «XATO: login band»; если пароль короче 10 символов или в нём нет цифры — «XATO: zaif parol»; иначе сохраните пароль со <b>случайной 16-байтовой солью</b> (<code>secrets</code>) и PBKDF2-SHA256 (1000 итераций) и выведите «OK».</li>
-      <li><code>LOGIN login parol vaqt</code> — вход. Логина нет или пароль неверен — «XATO: login yoki parol» (одинаковое сообщение!). После 3 ошибок подряд учётная запись блокируется на 60 секунд: во время блокировки любая попытка — «BLOK» (пароль не проверяется). Верный пароль — «OK», счётчик ошибок обнуляется. После окончания блокировки счётчик тоже обнуляется.</li>
+      <li><code>LOGIN login parol vaqt</code> — вход. Логина нет или пароль неверный — «XATO: login yoki parol» (одно и то же сообщение!). После 3 ошибок подряд учётная запись блокируется на 60 секунд: во время блокировки любая попытка — «BLOK» (пароль не проверяется). Верный пароль — «OK», счётчик ошибок обнуляется. После окончания блокировки счётчик тоже обнуляется.</li>
       <li><code>PASS login eski yangi</code> — смена пароля: старый пароль неверен — «XATO: login yoki parol»; новый пароль слабый — «XATO: zaif parol»; новый пароль совпадает со старым — «XATO: eski parol»; иначе сохраните с новой солью и выведите «OK».</li>
       <li><code>CHECK</code> — проверьте, что среди всех сохранённых записей нет ни одного открытого пароля, и выведите «Ochiq parol yo‘q» (то есть хранятся только соль и хеш).</li>
     </ul>
@@ -1230,8 +1230,8 @@ for _ in range(k):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 18. Управление пользователями и правами в бизнес-процессах</b></a><a class="next" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>Следующее занятие →</small><b>Лабораторная работа 20. Мониторинг бизнес-процессов и определение показателей эффективности</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 18. Управление пользователями и правами в бизнес-процессах</b></a><a class="next" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>Следующее занятие →</small><b>Лабораторная работа 20. Мониторинг бизнес-процессов и выявление показателей эффективности</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

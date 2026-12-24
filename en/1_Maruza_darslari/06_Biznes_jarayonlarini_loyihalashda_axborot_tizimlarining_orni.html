@@ -755,7 +755,7 @@ code{color:var(--accent)}
       <path class="ds" d="M300 100h44v6c0 4-44 4-44 0zM300 106v32c0 4 44 4 44 0v-32"/><text class="sm" x="292" y="154">Orders DB</text>
       <rect class="tk" x="190" y="180" width="110" height="44" rx="8"/><text class="tx" x="200" y="198">Payment</text><text class="tx" x="200" y="214">capture</text>
       <polygon class="gw" points="370,202 390,182 410,202 390,222"/><text class="tx" x="384" y="207">×</text><text class="sm" x="372" y="236">went through?</text>
-      <rect class="tk" x="440" y="260" width="110" height="44" rx="8"/><text class="tx" x="450" y="278">Reserve and</text><text class="tx" x="450" y="294">pick</text>
+      <rect class="tk" x="440" y="260" width="110" height="44" rx="8"/><text class="tx" x="450" y="278">Reserve and</text><text class="tx" x="450" y="294">collection</text>
       <rect class="tk" x="440" y="100" width="110" height="44" rx="8"/><text class="tx" x="450" y="118">Cancel,</text><text class="tx" x="450" y="134">notify</text>
       <rect class="tk" x="600" y="260" width="100" height="44" rx="8"/><text class="tx" x="610" y="278">Hand over</text><text class="tx" x="610" y="294">to the courier</text>
       <circle class="ee" cx="725" cy="48" r="12"/><text class="sm" x="690" y="74">delivered</text>
@@ -807,7 +807,7 @@ code{color:var(--accent)}
   <h3>The four elements of a DFD</h3>
   <div class="table-wrap"><div class="cap">Table 6.4. DFD elements (Gane–Sarson and Yourdon–DeMarco notations)</div>
   <table><thead><tr><th>Element</th><th>Symbol</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
-    <tr><td>External entity</td><td>A rectangle</td><td>A source or recipient outside the system boundary</td><td>Customer, Payme, Tax Committee</td></tr>
+    <tr><td>External entity</td><td>Rectangle</td><td>A source or recipient outside the system boundary</td><td>Customer, Payme, Tax Committee</td></tr>
     <tr><td>Process</td><td>A rounded-corner rectangle (G–S) or a circle (Y–DM)</td><td>Turns incoming data into outgoing data</td><td>1.0 Accept the order</td></tr>
     <tr><td>Data store</td><td>An open rectangle / two parallel lines</td><td>Data that is kept</td><td>D1 Orders, D2 Products</td></tr>
     <tr><td>Data flow</td><td>A named arrow</td><td>A packet of data in motion</td><td>“order details”, “payment confirmation”</td></tr>
@@ -1025,7 +1025,7 @@ print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
 
   <h3>Levels of automation</h3>
   <div class="table-wrap"><div class="cap">Table 6.6. Levels of automation using a bank loan application as an example</div>
-  <table><thead><tr><th>Level</th><th>What it looks like</th><th>Application time (approximate)</th></tr></thead><tbody>
+  <table><thead><tr><th>Degree</th><th>What it looks like</th><th>Application time (approximate)</th></tr></thead><tbody>
     <tr><td>0. Manual</td><td>A paper application, an employee requests the credit history by phone</td><td>several days</td></tr>
     <tr><td>1. Recording</td><td>The application is entered in the system, but all checks are manual</td><td>1–2 days</td></tr>
     <tr><td>2. Partial automation</td><td>The system requests the credit history automatically and calculates the scoring; the manager makes the decision</td><td>several hours</td></tr>
@@ -1043,7 +1043,7 @@ print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
 
   <h3>Automation and security: three rules</h3>
   <ol class="steps">
-    <li><div class="st-title">Segregation of Duties</div><p>The employee who created an application must not be able to approve it themselves. In a manual process this is a matter of "conscience", in a system it is a <b>code-level rule</b>: <code>if creator == approver: reject</code>. Automation strengthens control — if you do not forget to design it.</p></li>
+    <li><div class="st-title">Segregation of Duties</div><p>The employee who created an application must not be able to approve it themselves. In a manual process this is a matter of "conscience", in a system it is a <b>code-level rule</b>: <code>if yaratuvchi == tasdiqlovchi: rad</code>. Automation strengthens control — if you do not forget to design it.</p></li>
     <li><div class="st-title">Make every automatic decision traceable</div><p>If the system rejected an application, the audit log must record which rule it ran with, and with which input values. If the customer complains or an inspector asks — the answer is ready.</p></li>
     <li><div class="st-title">Service accounts — with minimal rights</div><p>The service account that performs an automatic task (a bot, an integration user) should have access only to the tables and operations it needs. An integration account with “admin on everything” is an attacker's dream.</p></li>
   </ol>
@@ -1123,7 +1123,7 @@ else:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
   [{"q":"Which of these is NOT part of an information system's classic composition?","o":["Raqobatchilar","People","Protseduralar","Data"],"a":0,"e":"IS composition: hardware, software, data, procedures and people."},
@@ -1212,7 +1212,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><small>← Previous lesson</small><b>Lecture 5. BPMN Diagrams: Events, Tasks, Gateways and Flows</b></a><a class="next" href="07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><small>Next lesson →</small><b>Lecture 7. Principles of Business Process Automation</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus «Business Process Design and Programming» (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

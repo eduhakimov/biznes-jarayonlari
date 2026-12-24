@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 17. Organizing business processes with microservices — Designing and Programming Business Processes</title>
+<title>Lab work 17. Organizing Business Processes Based on Microservices — Business Process Design and Programming</title>
 <meta name="description" content="Today, instead of one big application, we build a shop made of five small services: orders, payments, inventory, delivery and notifications. They do not call each other directly but “talk” through events via a message broker (RabbitMQ). With Docker Compose you start everything with one command, ">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html">
@@ -611,10 +611,10 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "Organizing business processes with microservices", "lead": "Today, instead of one big application, we build a shop made of five small services: orders, payments, inventory, delivery and notifications. They do not call each other directly but “talk” through events via a message broker (RabbitMQ). With Docker Compose you start everything with one command, in the broker simulator you “switch off” services and send duplicate and “poison” messages to watch saga compensations, and then you program routing, an idempotent consumer, a circuit breaker and saga logic in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to split a business process into microservices by bounded contexts and define who owns each service’s data", "you will be able to write a Dockerfile and docker-compose.yml and run services, a broker and an API gateway in one environment", "you will be able to apply the concepts of a topic exchange, queue, binding, ack/nack and DLQ in practice", "you will be able to design and program a choreography-based saga and its compensating actions", "you will be able to implement an idempotent consumer, a circuit breaker and health-check mechanisms", "you will be able to test the fault tolerance of a microservice system and analyze the results"], "plan": ["Organizing business processes with microservices"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "Organizing Business Processes Based on Microservices", "lead": "Today, instead of one big application, we build a shop made of five small services: orders, payments, inventory, delivery and notifications. They do not call each other directly but “talk” through events via a message broker (RabbitMQ). With Docker Compose you start everything with one command, in the broker simulator you “switch off” services and send duplicate and “poison” messages to watch saga compensations, and then you program routing, an idempotent consumer, a circuit breaker and saga logic in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to split a business process into microservices by bounded contexts and define who owns each service’s data", "you will be able to write a Dockerfile and docker-compose.yml and run services, a broker and an API gateway in one environment", "you will be able to apply the concepts of a topic exchange, queue, binding, ack/nack and DLQ in practice", "you will be able to design and program a choreography-based saga and its compensating actions", "you will be able to implement an idempotent consumer, a circuit breaker and health-check mechanisms", "you will be able to test the fault tolerance of a microservice system and analyze the results"], "plan": ["Organizing Business Processes Based on Microservices"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Designing and Programming Business Processes</span></a>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
   <span class="crumb">/ Lab work / Lab work 17</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -632,17 +632,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · BPMN · automation</span>
-  <h1>Organizing business processes with microservices</h1>
+  <h1>Organizing Business Processes Based on Microservices</h1>
   <p class="lead">Today, instead of one big application, we build a shop made of five small services: orders, payments, inventory, delivery and notifications. They do not call each other directly but “talk” through events via a message broker (RabbitMQ). With Docker Compose you start everything with one command, in the broker simulator you “switch off” services and send duplicate and “poison” messages to watch saga compensations, and then you program routing, an idempotent consumer, a circuit breaker and saga logic in Python.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 17</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Small services, big process</span>
+    <span class="chip">⚡ Small services, one big process</span>
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to split a business process into microservices by bounded contexts and define who owns each service’s data</li><li>you will be able to write a Dockerfile and docker-compose.yml and run services, a broker and an API gateway in one environment</li><li>you will be able to apply the concepts of a topic exchange, queue, binding, ack/nack and DLQ in practice</li><li>you will be able to design and program a choreography-based saga and its compensating actions</li><li>you will be able to implement an idempotent consumer, a circuit breaker and health-check mechanisms</li><li>you will be able to test the fault tolerance of a microservice system and analyze the results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organizing business processes with microservices</li></ol></div></div><div class="pyto"><p>In microservices the most important question is not “how should it be?” but <b>“what happens when a service goes down?”</b>. Until you have written an answer to this question for every service, the architecture is not ready.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to split a business process into microservices by bounded contexts and define who owns each service’s data</li><li>you will be able to write a Dockerfile and docker-compose.yml and run services, a broker and an API gateway in one environment</li><li>you will be able to apply the concepts of a topic exchange, queue, binding, ack/nack and DLQ in practice</li><li>you will be able to design and program a choreography-based saga and its compensating actions</li><li>you will be able to implement an idempotent consumer, a circuit breaker and health-check mechanisms</li><li>you will be able to test the fault tolerance of a microservice system and analyze the results</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organizing Business Processes Based on Microservices</li></ol></div></div><div class="pyto"><p>In microservices the most important question is not “how should it be?” but <b>“what happens when a service goes down?”</b>. Until you have written an answer to this question for every service, the architecture is not ready.</p></div></section>
 <div class="hook"><b class="q">The payment service went down for 3 minutes. Where are the 800 orders placed during that time?</b><p>In a monolith they are lost, or customers see an error page. In a properly built microservice system the orders are accepted, the “OrderCreated” events wait safely in the broker’s queue, and as soon as the payment service restarts it processes them one by one. The customer just sees the message “payment is being confirmed” a little longer. Today we build and test exactly such a system.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Laboratory">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">To organize the order process of an online shop on the basis of microservices: split the process into services, deploy them with Docker Compose, implement event-driven communication through a message broker and saga compensations, and ensure and test the system’s fault tolerance using idempotency, a circuit breaker and health-checks.</p></div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>Service boundaries are drawn by <b>business capabilities</b>, not by technical layers. Each service owns its data, and others reach it only through an API or events.</p>
   <div class="table-wrap"><div class="cap">Table 17.1. Service map of the online shop</div>
   <table><thead><tr><th>Service</th><th>Responsibility</th><th>Own data</th><th>Publishes</th><th>Consumes</th></tr></thead><tbody>
@@ -722,7 +722,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Fig. 17.1.</b> Choreography: there is no central controller; each service reacts to an event and announces a new one. Green is the forward path, the red dashed line is the compensation chain.</figcaption>
   </figure>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"The payment service may send an SQL query to the inventory database to find out the stock level.","a":false,"e":"Each service’s database belongs only to it. The data it needs is obtained through an API or an event."},
    {"s":"With “at-least-once” delivery, the broker may deliver one message to a consumer twice.","a":true,"e":"For example, if the consumer crashes before it manages to send the ack. That is why the consumer must be idempotent."},
    {"s":"In choreography, the saga process is run by a central orchestrator.","a":false,"e":"That is orchestration. In choreography, services simply react to events independently."},
@@ -731,7 +731,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="A process based on microservices" data-sub="Topic 17.1">
-  <h2>Organizing business processes with microservices</h2>
+  <h2>Organizing Business Processes Based on Microservices</h2>
   <p class="lead-p">The sample project is the “Bozor24” online shop. Five services, RabbitMQ and an Nginx gateway in a single Compose file. First the infrastructure, then the events, and finally the fault tests.</p>
 
   <h3>Sample task. The “Bozor24” microservices</h3>
@@ -757,7 +757,7 @@ code{color:var(--accent)}
 <span class="tk">EXPOSE</span> 5000
 <span class="tk">CMD</span> [<span class="ts">"gunicorn"</span>, <span class="ts">"-b"</span>, <span class="ts">"0.0.0.0:5000"</span>, <span class="ts">"app:app"</span>]</pre></li>
     <li><div class="st-title">Compose: services, broker, gateway</div><p>Only the gateway (8080) is exposed outside; services find each other by name on the internal network (<code>http://order:5000</code>, <code>rabbitmq:5672</code>). Services start only once the broker is “healthy”.</p>
-    <pre class="code"><span class="code-cap">docker-compose.yml (qisqartirilgan)</span><span class="tk">services:</span>
+    <pre class="code"><span class="code-cap">docker-compose.yml (shortened)</span><span class="tk">services:</span>
   <span class="tb">gateway:</span>
     image: nginx:1.27-alpine
     ports: [<span class="ts">"8080:80"</span>]
@@ -871,14 +871,14 @@ C:\bozor24&gt; docker compose down                <span class="tc"># stop (volum
     </style>
     <h4 style="margin-top:0">:ik-tarmoq: RabbitMQ simulator — exchange “dokon” (topic)</h4>
     <div class="ctl">
-      <label>Error in this order: <select class="fl"><option value="none">none</option><option value="pay">payment is declined</option><option value="inv">out of stock</option><option value="del">no courier found</option></select></label>
+      <label>Error in this order: <select class="fl"><option value="none">no</option><option value="pay">payment is declined</option><option value="inv">out of stock</option><option value="del">no courier found</option></select></label>
       <button class="btn sm primary nw" type="button">+ New order</button>
       <button class="btn sm ps" type="button">Poison message</button>
       <label><input type="checkbox" class="dup"> Duplicate delivery (at-least-once)</label>
       <button class="btn sm rs" type="button">Reset</button>
     </div>
     <div class="sv"></div>
-    <table><thead><tr><th>Order</th><th>State</th><th>Payment</th><th>Inventory</th><th>Delivery</th></tr></thead><tbody class="ob"></tbody></table>
+    <table><thead><tr><th>Order</th><th>Status</th><th>Payment</th><th>Inventory</th><th>Delivery</th></tr></thead><tbody class="ob"></tbody></table>
     <div class="dlq"></div>
     <div class="lg" aria-live="polite"></div>
   </div>
@@ -1312,8 +1312,8 @@ for oid in sorted(holat, key=int):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>← Previous lesson</small><b>Lab work 16. Integrating business processes using a REST API</b></a><a class="next" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>Next lesson →</small><b>Lab work 18. Managing users and permissions in business processes</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Designing and Programming Business Processes” curriculum (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>← Previous lesson</small><b>Lab work 16. Integrating Business Processes Using REST API</b></a><a class="next" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>Next lesson →</small><b>Lab work 18. Managing Users and Permissions in Business Processes</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

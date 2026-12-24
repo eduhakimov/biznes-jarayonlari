@@ -699,7 +699,7 @@ code{color:var(--accent)}
       <path class="m10d-l" d="M212,60 L262,60" marker-end="url(#m10d-ar)"/>
       <rect class="m10d-b" x="264" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="329" y="58" text-anchor="middle">Accept</text><text class="m10d-t" x="329" y="73" text-anchor="middle">payment</text>
       <path class="m10d-l" d="M394,60 L444,60" marker-end="url(#m10d-ar)"/>
-      <rect class="m10d-b" x="446" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="511" y="58" text-anchor="middle">Warehouse</text><text class="m10d-t" x="511" y="73" text-anchor="middle">picking</text>
+      <rect class="m10d-b" x="446" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="511" y="58" text-anchor="middle">Warehouse</text><text class="m10d-t" x="511" y="73" text-anchor="middle">collection</text>
       <path class="m10d-l" d="M576,60 L622,60" marker-end="url(#m10d-ar)"/>
       <circle cx="640" cy="60" r="16" class="m10d-b" style="stroke-width:4"/>
       <path class="m10d-c" d="M180,118 l26,0 l10,10 l0,36 l-36,0 z"/><text class="m10d-s" x="198" y="188" text-anchor="middle">Order (object)</text>
@@ -780,7 +780,7 @@ code{color:var(--accent)}
     <tr><td>4. Status is a restricted list</td><td><code>CHECK(status IN ('new','paid',…))</code></td><td>wrong values like “payed” or “Paid ” cannot get in</td></tr>
     <tr><td>5. Status transitions are protected</td><td><code>UPDATE … WHERE id=? AND status='paid'</code></td><td>a delivered order cannot be made “paid” again</td></tr>
     <tr><td>6. Money is an integer</td><td>in soum or tiyin, <code>INTEGER</code>, not REAL</td><td>floating-point rounding errors</td></tr>
-    <tr><td>7. Timestamps and audit</td><td><code>created_at</code>, <code>updated_at</code>, alohida <code>audit_log</code></td><td>SLA, process mining, investigation</td></tr>
+    <tr><td>7. Timestamps and audit</td><td><code>created_at</code>, <code>updated_at</code>, a separate <code>audit_log</code></td><td>SLA, process mining, investigation</td></tr>
     <tr><td>8. Least privilege and PII protection</td><td>roles, column-level restrictions, encryption, masking</td><td>reduce the risk of data leakage</td></tr>
   </tbody></table></div>
 
@@ -1151,7 +1151,7 @@ print("Xavfli natija:", con.execute(sorov).fetchall())
 xavfsiz = con.execute("SELECT name, phone FROM customers WHERE name = ?", (qidiruv,)).fetchall()
 print("Xavfsiz natija:", xavfsiz)
   </script></div>
-  <div class="callout bad"><span class="ct">Rule</span><p>Do not concatenate <b>any</b> value that comes from a user into SQL text (f-string, <code>+</code>, <code>format</code>). Only parameters (<code>?</code>, <code>:name</code>). In addition: let the application connect to the database as a user with the fewest privileges — so that even if injection happens, it cannot <code>DROP TABLE</code>.</p></div>
+  <div class="callout bad"><span class="ct">Rule</span><p>Do not concatenate <b>any</b> value that comes from a user into SQL text (f-string, <code>+</code>, <code>format</code>). Only parameters (<code>?</code>, <code>:nom</code>). In addition: let the application connect to the database as a user with the fewest privileges — so that even if injection happens, it cannot <code>DROP TABLE</code>.</p></div>
 
   <div class="w-order" data-title="The correct order of the payment service task"><script type="application/json">
   ["Start the transaction (BEGIN)","Read the order by id with a parameterized query","Check that the status is 'new' and the amount matches","Insert a record into the payments table","Set the status to 'paid' with a protected UPDATE and check the number of changed rows","Insert a record into audit_log","COMMIT and return the result to the BPMS"]
@@ -1162,7 +1162,7 @@ print("Xavfsiz natija:", xavfsiz)
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>“Read — calculate in the app — write” (<code>stock = 0</code>)</td><td>Race condition: overselling</td><td>Atomic <code>UPDATE … SET stock = stock - 1 WHERE stock &gt;= 1</code></td></tr>
-    <tr><td>Writing a status transition without a condition</td><td>A delivered order becomes “paid” again</td><td><code>WHERE id = ? AND status = 'current'</code> + a rowcount check</td></tr>
+    <tr><td>Writing a status transition without a condition</td><td>A delivered order becomes “paid” again</td><td><code>WHERE id = ? AND status = 'joriy'</code> + a rowcount check</td></tr>
     <tr><td>Writing several related records without a transaction</td><td>The money is recorded, the status is not changed — double payment</td><td><code>BEGIN … COMMIT</code> / in Python <code>with con:</code></td></tr>
     <tr><td>Building SQL text by string concatenation</td><td>SQL injection, data leakage</td><td>Parameterized queries</td></tr>
     <tr><td>Storing money as REAL</td><td>0.1 + 0.2 ≠ 0.3 — calculation differences</td><td>INTEGER (soum/tiyin)</td></tr>
@@ -1177,7 +1177,7 @@ print("Xavfsiz natija:", xavfsiz)
     <li>Data categories: reference data, business data, process variables, event/audit log.</li>
     <li>CRUD matrix: step × table → permissions and gaps become visible.</li>
     <li>Design: surrogate PK, FK, a status with CHECK, INTEGER money, timestamps, append-only audit.</li>
-    <li>Status transition: <code>UPDATE … WHERE id=? AND status='current'</code>; related operations — in one transaction.</li>
+    <li>Status transition: <code>UPDATE … WHERE id=? AND status='joriy'</code>; related operations — in one transaction.</li>
     <li>Integration: service task + parameterized SQL, trigger, VIEW, outbox, event log.</li>
   </ol></div>
   <div class="hayot">
@@ -1194,7 +1194,7 @@ print("Xavfsiz natija:", xavfsiz)
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
   [{"q":"What is recommended to store about an order in a process variable?","o":["The order ID and the 1–2 values needed for the gateway","All the order’s fields and the customer’s passport","Nothing","A copy of the whole orders table"],"a":0,"e":"Business data lives in the business database; the variable holds a reference."},
@@ -1217,7 +1217,7 @@ print("Xavfsiz natija:", xavfsiz)
     <details class="qa"><summary>Why should business data not be fully copied into process variables?</summary><p>The engine database bloats, the data exists in two places and contradictions appear, and personal data spreads without control. A reference in the variable is enough.</p></details>
     <details class="qa"><summary>What is a CRUD matrix and how is it used?</summary><p>C/R/U/D is marked at the intersection of process steps and tables. From it you get gaps (a table nobody creates) and role permissions.</p></details>
     <details class="qa"><summary>List the main principles of designing a process database.</summary><p>Every entity is a table; surrogate PK; FK and NOT NULL; a status with CHECK; protected transitions; money as INTEGER; timestamps and audit; least privilege and PII protection.</p></details>
-    <details class="qa"><summary>How is a state machine (a transition table) reflected in the database?</summary><p>The status column is restricted with CHECK, each transition is executed with the <code>WHERE status = 'current'</code> condition, and the number of changed rows is checked.</p></details>
+    <details class="qa"><summary>How is a state machine (a transition table) reflected in the database?</summary><p>The status column is restricted with CHECK, each transition is executed with the <code>WHERE status = 'joriy'</code> condition, and the number of changed rows is checked.</p></details>
     <details class="qa"><summary>Explain transactions and ACID using a payment example.</summary><p>The payment record, the status change and the audit are in one transaction: all or none (A), constraints are not violated (C), parallel payments do not mix (I), saved after COMMIT (D).</p></details>
     <details class="qa"><summary>What is a race condition and how is it prevented?</summary><p>Two sessions read the same old value and “lose” each other’s result. The solution: an atomic conditional UPDATE, a row lock, a CHECK constraint, a rowcount check.</p></details>
     <details class="qa"><summary>What patterns do you know for connecting a database to a BPMS process?</summary><p>SQL via a service task, ready-made connectors, triggers, views (VIEW), an outbox table, an event log from the audit log.</p></details>
@@ -1281,7 +1281,7 @@ print("Xavfsiz natija:", xavfsiz)
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><small>← Previous lesson</small><b>Lecture 9. Business Process Management Systems (BPMS)</b></a><a class="next" href="11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><small>Next lesson →</small><b>Lecture 11. Programming Business Processes Based on Web Technologies</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the syllabus of the course “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

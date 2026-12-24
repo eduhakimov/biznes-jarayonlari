@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 1</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Map first, then the road</span>
+    <span class="chip">⚡ First the map, then the road</span>
   </div>
   <div class="num">01</div>
 </header>
@@ -670,7 +670,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p style="margin:0">To develop the skill of identifying and classifying an organization's business processes, building their process map (L0), and making a well-founded choice of the priority process for improvement.</p></div>
@@ -695,8 +695,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>Recall from Lecture 1: the BPM lifecycle begins with <b>process identification</b>. Dumas and co-authors split this stage into two parts:</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">1. Designation</h4><p style="margin:0">List the processes and show the links between them. The result is a process architecture (a map and a registry).</p></div>
@@ -706,7 +706,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>Question</th><th>Type of process found</th></tr></thead><tbody>
     <tr><td>What does the customer get from us, and what do we do for it?</td><td>Core (value chain)</td></tr>
     <tr><td>What resources do the core processes need (people, money, IT, premises)?</td><td>Support</td></tr>
-    <tr><td>Who plans, controls and manages risk?</td><td>Management</td></tr>
+    <tr><td>Who plans, controls and manages risk?</td><td>Control</td></tr>
     <tr><td>Which event starts the work, and which result ends it?</td><td>Process boundaries</td></tr>
     <tr><td>At which step is personal, financial or commercial-secret data processed?</td><td>Security-critical processes</td></tr>
   </tbody></table></div>
@@ -732,7 +732,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Figure 1.1.</b> The classic process map template: three layers, with the value chain in the middle</figcaption>
   </figure>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"On a process map, the core processes are usually drawn left to right, from customer demand to customer satisfaction.","a":true,"e":"The value chain idea: from customer to customer."},
    {"s":"\"Warehouse\" is a correct name for a process.","a":false,"e":"That is a department. The process is \"Receiving goods into the warehouse\"."},
    {"s":"When choosing priorities, only the importance of the process is taken into account.","a":false,"e":"The level of dysfunction and feasibility matter too."},
@@ -875,7 +875,7 @@ code{color:var(--accent)}
   <p class="lead-p">7 tasks in order from easy to hard. In the coding tasks, write <code>input()</code> without a prompt text and press the <b>Check</b> button.</p>
 
   <div class="w-match" data-title="1. University processes (HEMIS)" data-desc="Match each process to its type. Some types occur more than once."><script type="application/json">
-  [["Teaching and assessing students","Core"],["Admitting applicants","Core"],["Hiring teachers","Support"],["Supporting the HEMIS system and making backups","Support"],["Internal monitoring of education quality","Management"],["Approving the university development strategy","Management"]]
+  [["Teaching and assessing students","Core"],["Admitting applicants","Core"],["Hiring teachers","Support"],["Supporting the HEMIS system and making backups","Support"],["Internal monitoring of education quality","Control"],["Approving the university development strategy","Control"]]
   </script></div>
 
   <div class="w-order" data-title="2. Value chain of an online store" data-desc="Put the core processes of a marketplace like Uzum in order, from customer demand to customer satisfaction."><script type="application/json">
@@ -990,11 +990,11 @@ ORDER BY nom;
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: assembling the value chain automatically</h3>
-    <p>Every process in the registry has an input and an output. The chain of core processes starts from the input <b>"mijoz ehtiyoji"</b> (customer need); the next process is the one whose input equals the previous output. Input: the first line has <code>n</code>, then lines of <code>name|input|output</code> (in random order). Output:</p>
+    <p>Every process in the registry has an input and an output. The chain of core processes starts from the input <b>"mijoz ehtiyoji"</b> (customer need); the next process is the one whose input equals the previous output. Input: the first line has <code>n</code>, then lines of <code>nom|kirish|chiqish</code> (in random order). Output:</p>
     <ol class="num-list">
       <li>chain: process names joined with <code> -&gt; </code>;</li>
-      <li><code>Links: k</code>;</li>
-      <li><code>Outside the chain: …</code> — the processes that did not enter the chain, in input order, separated by a comma and a space; if there are none — <code>Zanjirdan tashqari: yo‘q</code>.</li>
+      <li><code>Bo‘g‘inlar: k</code>;</li>
+      <li><code>Zanjirdan tashqari: …</code> — the processes that did not enter the chain, in input order, separated by a comma and a space; if there are none — <code>Zanjirdan tashqari: yo‘q</code>.</li>
     </ol>
     <p>Assume every input belongs to only one process. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-4" data-title="Value chain assembler" data-stdin="6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi" data-rows="16">
@@ -1093,7 +1093,7 @@ print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><span class="ph"></span><a class="next" href="02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><small>Next lesson →</small><b>Lab work 2. Analyzing Business Processes and Identifying Problem Points</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the "Business Process Design and Programming" syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 13</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Сначала модель, потом таблицы</span>
+    <span class="chip">⚡ Сначала модель, потом таблица</span>
   </div>
   <div class="num">13</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык проектирования базы данных для бизнес-процесса на основе ER-моделирования и нормализации, создания реляционной схемы с ограничениями и интеграции базы с движком процессов (таблицы процесса, триггеры, VIEW, сервисные функции с транзакциями).</p></div>
@@ -708,7 +708,7 @@ code{color:var(--accent)}
     <tr><td>Таймер / SLA</td><td><code>app_types.sla_days</code> + <code>created_at</code> → запрос просроченных</td></tr>
     <tr><td>История, аудит</td><td><code>audit_log</code> (только добавление) + триггер</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Для связи M:N между пользователем и ролью нужна промежуточная таблица (user_roles).","a":true,"e":"У одного сотрудника несколько ролей, у одной роли несколько сотрудников — M:N."},
    {"s":"В SQLite внешние ключи проверяются всегда, без настройки.","a":false,"e":"Для обратной совместимости они по умолчанию выключены: в каждом соединении нужно <code>PRAGMA foreign_keys = ON</code>."},
    {"s":"Если зависимость «факультет → декан» хранится в таблице студентов, нарушается 3NF.","a":true,"e":"студент → факультет → декан — транзитивная зависимость. Декан должен быть в таблице faculties."},
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     var V=[
       function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','В одной таблице смешаны <b>4 вида фактов</b>: заявление, студент, факультет и тип заявления. Имена Aziz Valiyev, факультет ИТ и A. Karimov повторяются несколько раз; в ячейке «телефоны» два значения. Следующие кнопки покажут, к чему приводит такой дизайн.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
-        return ['<div class="a13-wide">'+T('UPDATE: изменён декан только в 1-й строке',C,r,function(i,j){ if(j===4&&r[i][3]==='Информационные технологии') return i===0?'chg':'bad'; })+'</div>','<b>Аномалия обновления.</b> На ИТ-факультет назначили нового декана, а оператор исправил только одну строку. Теперь в базе у одного факультета <b>два разных декана</b> (красные ячейки). Причина: зависимость <code>факультет → декан</code> повторяется в каждой строке заявления.']; },
+        return ['<div class="a13-wide">'+T('UPDATE: изменён декан только в 1-й строке',C,r,function(i,j){ if(j===4&&r[i][3]==='Информационные технологии') return i===0?'chg':'bad'; })+'</div>','<b>Аномалия обновления.</b> На ИТ-факультет назначили нового декана, а оператор исправил только одну строку. Теперь в базе у одного факультета <b>два разных декана</b> (красные ячейки). Причина: зависимость <code>fakultet → dekan</code> повторяется в каждой строке заявления.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'Академический отпуск','10 дней',null,null]);
         return ['<div class="a13-wide">'+T('INSERT: попытка добавить новый тип заявления',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>Аномалия вставки.</b> Мы хотим внести в систему тип «Академический отпуск, 10 дней», но такого заявления ещё никто не подавал. Нет номера заявления, студента и статуса — строку создать нельзя (или появится «мусорная» строка с NULL).']; },
       function(){ return ['<div class="a13-wide">'+T('DELETE: удалено заявление 3',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>Аномалия удаления.</b> Единственное заявление Sardor Aliyev удалили — вместе с ним пропали и единственные сведения о <b>самом студенте</b>, факультете экономики и его декане B. Saidova.']; },
@@ -779,7 +779,7 @@ code{color:var(--accent)}
           T('app_types',['id','name','sla_days'],[[1,'Справка',1],[2,'TTJ',3],[3,'Академический отпуск',10]],function(i){ if(i===2) return 'chg'; },{id:'pk'})+
           T('applications',['id','student_id','type_id','status'],[[1,1,1,'done'],[2,2,2,'review'],[3,3,1,'new'],[4,1,2,'new']],null,{id:'pk',student_id:'fk',type_id:'fk'})+
           T('student_phones',['student_id','phone'],[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']],null,{student_id:'fk'})+'</div>';
-        return [h,'<b>3NF:</b> каждый факт в одном месте. Функциональные зависимости: <code>заявление → студент, тип, статус</code>; <code>студент → имя, группа, факультет</code>; <code>факультет → декан</code>; <code>тип → срок</code>. Теперь: если сменится декан — меняется <b>1</b> ячейка; новый тип заявления (оранжевый) добавлен, не дожидаясь заявления; даже если заявление Sardor удалить, он и факультет сохранятся. Эта схема — основа следующих заданий.']; }
+        return [h,'<b>3NF:</b> каждый факт в одном месте. Функциональные зависимости: <code>заявление → студент, тип, статус</code>; <code>студент → имя, группа, факультет</code>; <code>fakultet → dekan</code>; <code>тип → срок</code>. Теперь: если сменится декан — меняется <b>1</b> ячейка; новый тип заявления (оранжевый) добавлен, не дожидаясь заявления; даже если заявление Sardor удалить, он и факультет сохранятся. Эта схема — основа следующих заданий.']; }
     ];
     var seen={};
     function show(k){ var r=V[k](); w.querySelector('.a13-view').innerHTML=r[0]; w.querySelector('.a13-note').innerHTML=r[1]; seen[k]=1;
@@ -827,7 +827,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Рис. 13.1.</b> ER-диаграмма «Заявления студентов»: сверху бизнес-слой, в синей рамке — слой процесса (tasks.candidate_role ↔ user_roles.role)</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">schema.sql (asosiy qism)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- в SQLite: при каждом подключении!</span>
+  <pre class="code"><span class="code-cap">schema.sql (основная часть)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- в SQLite: при каждом подключении!</span>
 <span class="tk">CREATE TABLE</span> applications (
   id         <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
   student_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> students(id),
@@ -1199,7 +1199,7 @@ print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
     <p>Полностью проведите процесс «Заявление студента» с базой и потоком команд. Команды идут построчно и заканчиваются словом <code>end</code>: <span class="xp">+80 XP</span></p>
     <ul>
       <li><code>start S T</code> — студент S, тип T: заявление (статус <code>new</code>) + задача «Dekanat tekshiruvi» (роль <code>dekanat</code>, состояние <code>open</code>) + аудит. Вывод: <code>ariza A: new, vazifa V (dekanat)</code>.</li>
-      <li><code>complete V LOGIN QAROR</code> — порядок проверок: задачи нет или она не открыта → <code>RAD: vazifa V topilmadi yoki yopilgan</code>; нет роли → <code>RAD: LOGIN da ROL roli yo'q</code>; LOGIN уже принимал решение по этому заявлению → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code> (эти сообщения остаются на узбекском).</li>
+      <li><code>complete V LOGIN QAROR</code> — порядок проверок: задачи нет или она не открыта → <code>RAD: vazifa V topilmadi yoki yopilgan</code>; нет роли → <code>RAD: LOGIN da ROL roli yo'q</code>; LOGIN уже принимал решение по этой заявке → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code>.</li>
       <li>Если решение не <code>tasdiq</code> → заявление <code>rejected</code>. Если деканат одобрил и тип = 2 (TTJ) → заявление <code>review</code> и новая задача «TTJ mudiri qarori» (роль <code>ttj</code>): вывод <code>ariza A: review, vazifa V2 (ttj)</code>. Прочие одобрения → <code>approved</code>. Каждое завершение — аудит.</li>
       <li>В конце по каждому заявлению: <code>A: holat</code> (по id) и <code>Audit: N</code>.</li>
     </ul>
@@ -1358,7 +1358,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 12. Создание и запуск бизнес-процессов на платформе BPMS</b></a><a class="next" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>Следующее занятие →</small><b>Лабораторная работа 14. Управление данными для бизнес-процессов с помощью SQL</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

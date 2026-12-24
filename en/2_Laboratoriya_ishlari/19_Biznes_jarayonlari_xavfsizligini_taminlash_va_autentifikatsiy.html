@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 19. Ensuring the security and authentication of business processes — Designing and Programming Business Processes</title>
+<title>Lab work 19. Ensuring Business Process Security and Authentication — Business Process Design and Programming</title>
 <meta name="description" content="Today you are building the front door of an online shop and a banking app. You will write a password-policy validator, salted PBKDF2 hashing with safe verification, brute-force protection (lockout), an RFC 6238 TOTP generator, JWT signature verification and a hash-chained audit log yourself.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html">
@@ -611,10 +611,10 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "Ensuring the security and authentication of business processes", "lead": "Today you are building the <b>front door</b> of an online shop and a banking app. You will program a password-policy validator, salted PBKDF2 hashing with safe verification, brute-force protection (lockout), an RFC 6238 <b>TOTP</b> generator, <b>JWT</b> signature verification and a hash-chained audit log yourself. The boss is a secure login service that combines all of these.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to implement a password policy (length, character categories, blacklist) as a program", "you will be able to hash passwords with a salt and PBKDF2 and verify a stored record in a timing-safe way", "you will be able to count failed attempts and write the account-lockout logic", "you will be able to compute a TOTP (RFC 6238) code with HMAC and check it against test vectors", "you will be able to write a function that verifies a JWT (HS256) signature, algorithm and expiry", "you will be able to verify the integrity of an audit log with a hash chain"], "plan": ["Ensuring the security and authentication of business processes"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "Ensuring Business Process Security and Authentication", "lead": "Today you are building the <b>front door</b> of an online shop and a banking app. You will program a password-policy validator, salted PBKDF2 hashing with safe verification, brute-force protection (lockout), an RFC 6238 <b>TOTP</b> generator, <b>JWT</b> signature verification and a hash-chained audit log yourself. The boss is a secure login service that combines all of these.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to implement a password policy (length, character categories, blacklist) as a program", "you will be able to hash passwords with a salt and PBKDF2 and verify a stored record in a timing-safe way", "you will be able to count failed attempts and write the account-lockout logic", "you will be able to compute a TOTP (RFC 6238) code with HMAC and check it against test vectors", "you will be able to write a function that verifies a JWT (HS256) signature, algorithm and expiry", "you will be able to verify the integrity of an audit log with a hash chain"], "plan": ["Ensuring Business Process Security and Authentication"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Designing and Programming Business Processes</span></a>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
   <span class="crumb">/ Lab work / Lab work 19</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -632,7 +632,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · BPMN · automation</span>
-  <h1>Ensuring the security and authentication of business processes</h1>
+  <h1>Ensuring Business Process Security and Authentication</h1>
   <p class="lead">Today you are building the <b>front door</b> of an online shop and a banking app. You will program a password-policy validator, salted PBKDF2 hashing with safe verification, brute-force protection (lockout), an RFC 6238 <b>TOTP</b> generator, <b>JWT</b> signature verification and a hash-chained audit log yourself. The boss is a secure login service that combines all of these.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 19</b></span>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to implement a password policy (length, character categories, blacklist) as a program</li><li>you will be able to hash passwords with a salt and PBKDF2 and verify a stored record in a timing-safe way</li><li>you will be able to count failed attempts and write the account-lockout logic</li><li>you will be able to compute a TOTP (RFC 6238) code with HMAC and check it against test vectors</li><li>you will be able to write a function that verifies a JWT (HS256) signature, algorithm and expiry</li><li>you will be able to verify the integrity of an audit log with a hash chain</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Ensuring the security and authentication of business processes</li></ol></div></div><div class="pyto"><p>All the code in this lab is for educational purposes. In a real system do not write cryptography yourself: use vetted libraries (argon2-cffi, bcrypt, PyJWT, pyotp). But knowing what is inside them is the job of a security specialist.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to implement a password policy (length, character categories, blacklist) as a program</li><li>you will be able to hash passwords with a salt and PBKDF2 and verify a stored record in a timing-safe way</li><li>you will be able to count failed attempts and write the account-lockout logic</li><li>you will be able to compute a TOTP (RFC 6238) code with HMAC and check it against test vectors</li><li>you will be able to write a function that verifies a JWT (HS256) signature, algorithm and expiry</li><li>you will be able to verify the integrity of an audit log with a hash chain</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Ensuring Business Process Security and Authentication</li></ol></div></div><div class="pyto"><p>All the code in this lab is for educational purposes. In a real system do not write cryptography yourself: use vetted libraries (argon2-cffi, bcrypt, PyJWT, pyotp). But knowing what is inside them is the job of a security specialist.</p></div></section>
 <div class="hook"><b class="q">If the shop’s database leaked onto the internet tomorrow, what would happen to your customers’ passwords?</b><p>If the passwords were stored in plain text, the attacker has everything. If they were hashed with plain MD5, a large share is recovered quickly, because people choose simple passwords and reuse one password in many places. If they were stored with a salt and a slow function, the attacker has to do a separate, very expensive computation for every password. One design decision — and the consequences are completely different. Today we write the right decisions in code.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -652,8 +652,8 @@ code{color:var(--accent)}
    {"t":"Xesh-funksiya","d":"A one-way function that computes a fixed-length “fingerprint” from data of any length: SHA-256."},
    {"t":"Salt","d":"A unique random string for each password. It is stored openly next to the hash and turns identical passwords into different hashes."},
    {"t":"PBKDF2","d":"Password-Based Key Derivation Function 2: repeats HMAC many times to deliberately slow down password hashing."},
-   {"t":"HMAC","d":"A keyed hash: <code>HMAC(key, message)</code>. Someone who does not know the key cannot compute the correct value. The basis of JWT HS256 and TOTP."},
-   {"t":"TOTP","d":"A time-based one-time password (RFC 6238): 6 digits from <code>HMAC-SHA1(key, time//30)</code>."},
+   {"t":"HMAC","d":"A keyed hash: <code>HMAC(kalit, xabar)</code>. Someone who does not know the key cannot compute the correct value. The basis of JWT HS256 and TOTP."},
+   {"t":"TOTP","d":"A time-based one-time password (RFC 6238): 6 digits from <code>HMAC-SHA1(kalit, vaqt//30)</code>."},
    {"t":"Brute force","d":"Finding a password by trying many options. Online — through the login form, offline — against leaked hashes."},
    {"t":"Credential stuffing","d":"A mass attack that tries login/password pairs leaked from another site."},
    {"t":"Timing-safe comparison","d":"<code>hmac.compare_digest</code> — takes the same time regardless of where the result differs."}
@@ -685,8 +685,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 19.1. Attacks and controls at the authentication step</div>
   <table><thead><tr><th>Attack</th><th>Essence</th><th>Control</th></tr></thead><tbody>
     <tr><td>Online password guessing</td><td>Many attempts at the login form</td><td>Attempt limiting, temporary lockout, CAPTCHA, MFA</td></tr>
@@ -755,16 +755,16 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Security and authentication" data-sub="Work 19.1">
-  <h2>Ensuring the security and authentication of business processes</h2>
+  <h2>Ensuring Business Process Security and Authentication</h2>
   <p class="lead-p">The subject is an online shop similar to “Uzum” and its payment process. The “Sign-in” subprocess in BPMN: login/password → check whether the account is locked → compare the hash → (gateway) is 2FA needed → TOTP check → issue a token → audit record. We write each task as a separate function.</p>
 
   <h3>Sample task. A look inside TOTP</h3>
   <ol class="steps">
     <li><div class="st-title">The shared key</div><p>At registration the server generates a random key and hands it to the phone via a QR code (usually in Base32 form). We use the RFC 6238 test key — the ASCII <code>12345678901234567890</code>.</p></li>
-    <li><div class="st-title">Time step</div><p><code>T = unix_time // 30</code> is converted to an 8-byte big-endian integer: <code>struct.pack("&gt;Q", T)</code>.</p></li>
-    <li><div class="st-title">HMAC-SHA1</div><p><code>h = HMAC-SHA1(key, T_bytes)</code> — 20 bytes.</p></li>
+    <li><div class="st-title">Time step</div><p><code>T = unix_vaqt // 30</code> is converted to an 8-byte big-endian integer: <code>struct.pack("&gt;Q", T)</code>.</p></li>
+    <li><div class="st-title">HMAC-SHA1</div><p><code>h = HMAC-SHA1(kalit, T_bayt)</code> — 20 bytes.</p></li>
     <li><div class="st-title">Dynamic truncation</div><p><code>offset = h[-1] &amp; 0x0F</code>; a 31-bit number is taken from <code>h[offset:offset+4]</code> (<code>&amp; 0x7FFFFFFF</code>).</p></li>
-    <li><div class="st-title">Digits</div><p><code>code = number % 10**6</code>, padded with leading zeros to 6 digits. The server may also accept ±1 step (clock skew).</p></li>
+    <li><div class="st-title">Digits</div><p><code>kod = son % 10**6</code>, padded with leading zeros to 6 digits. The server may also accept ±1 step (clock skew).</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="Example: the TOTP steps" data-desc="The test vector from the RFC 6238 appendix: for T = 59 seconds the 8-digit code must be 94287082. Run it and watch the intermediate values.">
   <script type="text/plain" class="kod">
@@ -831,7 +831,7 @@ print("6 xonali kod:", str(son % 10**6).zfill(6))
   <h3>Practice quizzes: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
   [{"t":"The same password, a different salt","task":"<pre class=\"code\">import hashlib\nh1 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-1\", 1000)\nh2 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-2\", 1000)\nprint(h1 == h2)</pre>","predict":{"q":"What is printed?","o":["True","False","Error","None"],"a":1},"result":"<code>False</code>","why":"The salt is part of the hash input: if the salt changes, the hash changes completely.","more":"That is why verification uses exactly the stored salt."},
-   {"t":"Number of iterations","task":"<p>The same password and salt, but hashed with 1000 and 1001 iterations.</p>","predict":{"q":"Are the hashes the same?","o":["Ha","No","Only their first bytes","Error"],"a":1},"result":"<b>No</b>","why":"The number of iterations is an algorithm parameter; that is why it is also written in the stored record (<code>pbkdf2_sha256$1000$salt$hash</code>).","more":"Storing the parameter makes it possible to raise the iterations later (migration)."},
+   {"t":"Number of iterations","task":"<p>The same password and salt, but hashed with 1000 and 1001 iterations.</p>","predict":{"q":"Are the hashes the same?","o":["Ha","No","Only their first bytes","Error"],"a":1},"result":"<b>No</b>","why":"The number of iterations is an algorithm parameter; that is why it is also written in the stored record (<code>pbkdf2_sha256$1000$tuz$xesh</code>).","more":"Storing the parameter makes it possible to raise the iterations later (migration)."},
    {"t":"Base64url and the signature","task":"<p>In the JWT payload you replaced <code>\"role\":\"inspektor\"</code> with <code>\"role\":\"admin\"</code> and sent the token without changing the signature.</p>","predict":{"q":"What does a correctly configured server do?","o":["Accepts it","Rejects it — the signature does not match","Automatically corrects the role","Refreshes the token"],"a":1},"result":"<b>Rejects it</b>","why":"The signature is computed with the key from the header and payload: if a single character changes, the signature no longer matches.","more":"Only a server that does not verify the signature, or accepts alg: none, is fooled."},
    {"t":"TOTP window","task":"<p>The phone’s clock is 40 seconds behind the server. The server accepts only the current step.</p>","predict":{"q":"Will the code be accepted?","o":["Always","Most likely not — the T step differs","Only at night","The code does not depend on time at all"],"a":1},"result":"<b>Most likely not</b>","why":"A 40 s difference is at least one 30 s step. In practice the server accepts ±1 step, and synchronizing the device clock is recommended.","more":"But making the window too wide increases the risk of code reuse."}]
   </script></div>
@@ -1028,9 +1028,9 @@ print(natija)
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>Creating a salt or token with the random module</code></td><td>Predictable values</td><td><code>secrets.token_bytes</code>, <code>secrets.token_urlsafe</code></td></tr>
+    <tr><td><code>random</code></td><td>Predictable values</td><td><code>secrets.token_bytes</code>, <code>secrets.token_urlsafe</code></td></tr>
     <tr><td>Comparing hashes with <code>==</code></td><td>A theoretical timing attack</td><td><code>hmac.compare_digest</code></td></tr>
-    <tr><td>Not storing the number of iterations</td><td>The parameter cannot be raised later</td><td>The <code>algorithm$iter$salt$hash</code> format</td></tr>
+    <tr><td>Not storing the number of iterations</td><td>The parameter cannot be raised later</td><td>The <code>algoritm$iter$tuz$xesh</code> format</td></tr>
     <tr><td>“There is no such login” instead of “Login or password is wrong”</td><td>Revealing the list of users (enumeration)</td><td>One generic message</td></tr>
     <tr><td>Allowing a TOTP code to be reused</td><td>An intercepted code works again within the same window</td><td>Remember the T step that was used</td></tr>
     <tr><td>Taking alg in a JWT from the token header</td><td>An alg: none or algorithm-switching attack</td><td>The expected algorithm is fixed strictly on the server</td></tr>
@@ -1069,8 +1069,8 @@ else:
     <p>A small authentication service for an online shop. The first line holds the number of commands k, then k commands: <span class="xp">+70 XP</span></p>
     <ul>
       <li><code>REG login parol</code> — registration. If the login is taken — “XATO: login band”; if the password is shorter than 10 characters or has no digit — “XATO: zaif parol”; otherwise store the password with a <b>random 16-byte salt</b> (<code>secrets</code>) and PBKDF2-SHA256 (1000 iterations) and print “OK”.</li>
-      <li><code>LOGIN login parol vaqt</code> — sign-in. Login does not exist or the password is wrong — “XATO: login yoki parol” (the same message!). After 3 failures in a row the account is blocked for 60 seconds: while blocked, any attempt gives “BLOK” (the password is not checked). A correct password — “OK”, and the failure count resets to zero. When the block ends, the count also resets to zero.</li>
-      <li><code>PASS login eski yangi</code> — change the password: old password wrong — “XATO: login yoki parol”; new password weak — “XATO: zaif parol”; new password the same as the old one — “XATO: eski parol”; otherwise store it with a new salt and print “OK”.</li>
+      <li><code>LOGIN login parol vaqt</code> — sign-in. If the login does not exist or the password is wrong: «XATO: login yoki parol» (the same message!). After 3 consecutive errors the account is locked for 60 seconds: while locked, any attempt gives «BLOK» (the password is not checked). A correct password gives «OK», and the error count is reset to zero. When the lock expires, the count is also reset.</li>
+      <li><code>PASS login eski yangi</code> — change the password: wrong old password gives «XATO: login yoki parol»; a weak new password gives «XATO: zaif parol»; a new password identical to the old one gives «XATO: eski parol»; otherwise save it with a new salt and print «OK».</li>
       <li><code>CHECK</code> — verify that no plain-text password is present in any stored record, and print “Ochiq parol yo‘q” (i.e. what is stored is only the salt and the hash).</li>
     </ul>
     <div class="w-py" id="py-10" data-title="A secure login service" data-rows="24" data-stdin="9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK">
@@ -1230,8 +1230,8 @@ for _ in range(k):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>← Previous lesson</small><b>Lab work 18. Managing users and permissions in business processes</b></a><a class="next" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>Next lesson →</small><b>Lab work 20. Monitoring business processes and defining performance indicators</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Designing and Programming Business Processes” curriculum (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>← Previous lesson</small><b>Lab work 18. Managing Users and Permissions in Business Processes</b></a><a class="next" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>Next lesson →</small><b>Lab work 20. Monitoring Business Processes and Identifying Efficiency Indicators</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

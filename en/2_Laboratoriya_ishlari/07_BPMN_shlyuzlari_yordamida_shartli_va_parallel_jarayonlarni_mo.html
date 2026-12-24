@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 7</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Split and merge correctly</span>
+    <span class="chip">⚡ Branch and join correctly</span>
   </div>
   <div class="num">07</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p style="margin:0">To build the skill of modeling conditional, parallel, inclusive and event-based branching with BPMN gateways, pairing gateways correctly, and checking gateway logic with scenarios and a program.</p></div>
@@ -949,7 +949,7 @@ print(f"Ketma-ket bo‘lganda: {jami} daqiqa")
 print(f"Tejaldi: {jami - eng[1]} daqiqa")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Event-based gateway: the race" data-desc="Three lines «event time» (time — minutes or «-», meaning it did not happen). The earliest event wins (if equal — the first in input order). Print «G‘olib: hodisa (T-daqiqa)» [Winner: event (T minutes)] and «Bekor qilindi: qolganlar vergul bilan» [Cancelled: the rest, comma-separated]. If none happened — «Jarayon kutmoqda» [The process is waiting]." data-stdin="tolov 12\ntaymer 15\nbekor -">
+  <div class="w-py" id="py-4" data-title="4. Event-based gateway: the race" data-desc="Three lines of «hodisa vaqt» (vaqt is a minute or «-», meaning it did not occur). The event that occurred earliest wins (if tied, the first in input order). Print «G‘olib: hodisa (T-daqiqa)» and «Bekor qilindi: » followed by the others separated by commas. If none occurred, print «Jarayon kutmoqda»." data-stdin="tolov 12\ntaymer 15\nbekor -">
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
@@ -968,7 +968,7 @@ else:
     print("Bekor qilindi:", ", ".join(qolgan))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. Gateway pair auditor" data-desc="On the first line N, then N lines «SPLIT MERGE» (XOR, AND, OR, EVENT). For each: a pair of the same type or EVENT→XOR — «To‘g‘ri» [Correct]; join is AND and split is not AND — «Deadlock xavfi» [Deadlock risk]; join is XOR and split is AND or OR — «Takroriy bajarilish xavfi» [Repeated execution risk]; everything else — «Ishlaydi, lekin mos juftlik tavsiya etiladi» [Works, but a matching pair is recommended]. Format: «XOR AND: Deadlock xavfi»." data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
+  <div class="w-py" id="py-5" data-title="5. Gateway pair auditor" data-desc="The first line contains N, then N lines of «TARMOQLASH BIRLASHTIRISH» (split and join: XOR, AND, OR, EVENT). For each: a pair of the same type, or EVENT→XOR, gives «To‘g‘ri»; if the join is AND but the split is not AND, «Deadlock xavfi»; if the join is XOR and the split is AND or OR, «Takroriy bajarilish xavfi»; all others, «Ishlaydi, lekin mos juftlik tavsiya etiladi». Format: «XOR AND: Deadlock xavfi»." data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1048,7 +1048,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: token game engine</h3>
-    <p>Process graph: on the first line N, then N lines <code>id;type;next</code> (type: start, task, xor, and, end; next separated by commas, empty for end). On the last line the choices for XOR splitting gateways: <code>G1=0 G3=1</code> (index of the outgoing flow; if there are no choices — an empty line). Rules: tokens are processed in a queue (FIFO). task — records its id and passes the token on. xor: if there are several outgoing flows — passes to the chosen path, if one (merging) — passes on without waiting. and: if several outgoing — a token to all of them; if several incoming — after tokens equal to the number of incoming have gathered, passes on one token. Print «Vazifalar: id1 -> id2 -> …» [Tasks: id1 -> id2 -> …] and the status: if all tokens finish — «Yakunlandi: K ta yakuniy hodisaga yetildi» [Completed: K end events reached]; if a token is stuck at an AND merge — «Deadlock: id (keldi a / kerak b)» [Deadlock: id (arrived a / needed b)] (the first one in document order). <span class="xp">+60 XP</span></p>
+    <p>A process graph: the first line contains N, then N lines of <code>id;tur;keyingilar</code> (tur, the type: start, task, xor, and, end; keyingilar, the successors, separated by commas, empty for end). The last line gives the choices for XOR splits: <code>G1=0 G3=1</code> (index of the outgoing flow; an empty line if there are no choices). Rules: tokens are processed in queue order (FIFO). task records its id and passes the token on. xor: with several outgoing flows, the token goes to the chosen path; with one (a join), it is passed on without waiting. and: with several outgoing flows, a token goes to each; with several incoming flows, one token is passed on once as many tokens as there are incoming flows have gathered. Print «Vazifalar: id1 -> id2 -> …» and the status: if all tokens are consumed, «Yakunlandi: K ta yakuniy hodisaga yetildi»; if a token is left stuck at an AND join, «Deadlock: id (keldi a / kerak b)» (the first in document order). <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-8" data-title="Token engine" data-rows="20" data-stdin="8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1179,7 +1179,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><small>← Previous lesson</small><b>Lab work 6. Using BPMN Events, Tasks and Sequence Flows</b></a><a class="next" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>Next lesson →</small><b>Lab work 8. Linking Business Processes with an Information System and Modeling Them</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course program «Business Process Design and Programming» (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

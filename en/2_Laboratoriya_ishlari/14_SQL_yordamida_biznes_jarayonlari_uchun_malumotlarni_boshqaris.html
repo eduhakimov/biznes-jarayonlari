@@ -638,12 +638,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 14</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ One question — one query</span>
+    <span class="chip">⚡ Every question is one query</span>
   </div>
   <div class="num">14</div>
 </header>
 <section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the logical execution order of a query (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>you can calculate process indicators (count, revenue, conversion) with GROUP BY, HAVING and aggregate functions</li><li>you can answer business questions with INNER and LEFT JOIN, subqueries and CASE</li><li>you can measure SLA and duration with date-time functions (julianday, strftime)</li><li>you can run UPDATE and transactions with a status guard</li><li>you can write audit and process mining queries with a self-join, CTE (WITH) and window functions (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing Data for Business Processes Using SQL</li></ol></div></div><div class="pyto"><p>Before writing a query, <b>sketch the result table on paper</b>: which columns, and what one row means (an order? a region? a process?). GROUP BY itself answers the question “one row = what?”.</p></div></section>
-<div class="hook"><b class="q">Your manager expects an answer in 5 minutes</b><p>The online store’s invoices, Payme/Click payments, process instances and audit log are all in one database. Exporting to Excel, filtering and counting by hand takes an hour. One correct SQL query takes a second. But the word “correct” matters: mix up <code>WHERE</code> and <code>HAVING</code> and the revenue is wrong; write <code>JOIN</code> instead of <code>LEFT JOIN</code> and the debtors “disappear”. Today we practise writing queries without such mistakes.</p></div>
+<div class="hook"><b class="q">Your manager expects an answer in 5 minutes</b><p>The online store’s invoices, Payme/Click payments, process instances and audit log are all in one database. Exporting to Excel, filtering and counting by hand takes an hour. One correct SQL query takes a second. But the word “correct” matters: mix up <code>WHERE</code> and <code>HAVING</code> and the revenue is wrong; write <code>LEFT JOIN</code> instead of <code>JOIN</code> and the debtors “disappear”. Today we practise writing queries without such mistakes.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab work">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">To build skills in querying, analysing and changing business process data with SQL: calculating process indicators, monitoring deadlines and debts, changing status safely, and writing audit and process mining queries.</p></div>
@@ -685,9 +685,9 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
-  <p>A SQL query is executed not in the order it is written but in <b>logical order</b>. So, for example, an alias from <code>SELECT</code> cannot be used in <code>WHERE</code> in standard SQL (SQLite allows it, but in many DBMSs it is an error), while in <code>ORDER BY</code> it can.</p>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
+  <p>A SQL query is executed not in the order it is written but in <b>logical order</b>. So, for example, an alias from <code>WHERE</code> cannot be used in <code>SELECT</code> in standard SQL (SQLite allows it, but in many DBMSs it is an error), while in <code>ORDER BY</code> it can.</p>
   <div class="table-wrap"><div class="cap">Table 14.1. Logical execution order of a query</div>
   <table><thead><tr><th>№</th><th>Clause</th><th>What it does</th><th>Business question example</th></tr></thead><tbody>
     <tr><td>1</td><td><code>FROM</code> / <code>JOIN</code></td><td>takes and joins the source tables</td><td>order + customer</td></tr>
@@ -708,10 +708,10 @@ code{color:var(--accent)}
     <tr><td><code>tasks</code></td><td>user tasks (check, approve)</td><td>id, instance_id, name, assignee, state, created_at, completed_at</td></tr>
     <tr><td><code>audit_log</code></td><td>log of order events</td><td>entity, entity_id, actor, action, at</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>WHERE SUM(total) &gt; 1000000</code> — is a correct statement.","a":false,"e":"An aggregate is not used in WHERE: WHERE runs before grouping. The correct way is HAVING."},
    {"s":"In a LEFT JOIN, if the right table has no matching row, the left table row stays in the result.","a":true,"e":"The columns on the right are NULL; COUNT(right.id) gives 0."},
-   {"s":"<code>COUNT(*)</code> and <code>COUNT(column)</code> always give the same result.","a":false,"e":"COUNT(column) does not count NULL values — and with LEFT JOIN this very difference matters."},
+   {"s":"<code>COUNT(*)</code> and <code>COUNT(ustun)</code> always give the same result.","a":false,"e":"COUNT(column) does not count NULL values — and with LEFT JOIN this very difference matters."},
    {"s":"In ORDER BY you can use an alias from SELECT (for example, <code>jami</code>).","a":true,"e":"ORDER BY is executed after SELECT."}]
   </script></div>
 </section>
@@ -1060,7 +1060,7 @@ ORDER BY ortacha_daqiqa DESC;
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Aggregate in WHERE</td><td>“misuse of aggregate” error</td><td>HAVING</td></tr>
-    <tr><td>INNER JOIN when looking for “missing” ones</td><td>Those who did not pay drop out of the result</td><td>LEFT JOIN + <code>COUNT(right.id)</code> or <code>IS NULL</code></td></tr>
+    <tr><td>INNER JOIN when looking for “missing” ones</td><td>Those who did not pay drop out of the result</td><td>LEFT JOIN + <code>COUNT(o‘ng.id)</code> or <code>IS NULL</code></td></tr>
     <tr><td>Calculating a percentage with integers</td><td>Always 0 or 100</td><td><code>100.0 * a / b</code></td></tr>
     <tr><td>Several related UPDATEs without a transaction</td><td>The order is cancelled, the invoice stays open</td><td><code>BEGIN … COMMIT</code></td></tr>
     <tr><td>No status condition in UPDATE</td><td>A delivered order also becomes “cancelled”</td><td><code>WHERE id = ? AND status = 'new'</code></td></tr>
@@ -1193,7 +1193,7 @@ ORDER BY tur, obyekt;
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><small>← Previous lesson</small><b>Lab work 13. Designing a Database and Integrating It with a Business Process</b></a><a class="next" href="15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><small>Next lesson →</small><b>Lab work 15. Implementing a Business Process Through a Web Application</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the syllabus of “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

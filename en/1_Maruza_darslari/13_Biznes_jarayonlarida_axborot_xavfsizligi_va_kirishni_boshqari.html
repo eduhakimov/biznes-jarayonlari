@@ -802,7 +802,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Attention</span><p>Password + security question is <b>not MFA</b>: both are from the "knowledge" category. For MFA the factors must be from <b>different categories</b>. Password + SMS code is two-factor (2FA), but SMS is the weakest possession factor; where possible, a TOTP app or a FIDO2 key (passkey) is preferable.</p></div>
 
   <h3>One-time passwords: how does TOTP work?</h3>
-  <p>The 6-digit code in apps like Google Authenticator is computed with the <b>TOTP</b> (Time-based One-Time Password, RFC 6238) algorithm. The server and the app share a <b>secret key</b> at enrollment (via a QR code). Then both sides independently: take the step number <code>T = (Unix time) // 30</code>, compute <code>HMAC-SHA1(key, T)</code> and "cut out" 6 digits from it. The key is never sent over the network again — so the code expires in 30 seconds and intercepting it is almost useless.</p>
+  <p>The 6-digit code in apps like Google Authenticator is computed with the <b>TOTP</b> (Time-based One-Time Password, RFC 6238) algorithm. The server and the app share a <b>secret key</b> at enrollment (via a QR code). Then both sides independently: take the step number <code>T = (Unix vaqt) // 30</code>, compute <code>HMAC-SHA1(kalit, T)</code> and "cut out" 6 digits from it. The key is never sent over the network again — so the code expires in 30 seconds and intercepting it is almost useless.</p>
 
   <h3>Simulator: login + 2FA process</h3>
   <p>In this simulator the sign-in process is shown as a sequence of BPMN tasks. First sign in correctly (test account: <code>aziz</code> / <code>Andijon#2026</code>), then try the "Attacker" scenarios and look at the audit log.</p>
@@ -952,7 +952,7 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-qidiruv: JWT decoder</h4>
     <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" data-s="0">Example 1: an ordinary token</button><button class="btn sm" type="button" data-s="1">Example 2: alg = none</button><button class="btn sm" type="button" data-s="2">Example 3: expired</button></div>
     <textarea class="m13j-in" spellcheck="false" aria-label="JWT"></textarea>
-    <div class="row" style="font-size:.88rem">Simulation time: <b class="m13j-t"></b> <input type="range" class="m13j-r" min="0" max="30" value="5" aria-label="minutes"> <span>(minutes after 28.11.2026, 08:00 UTC)</span></div>
+    <div class="row" style="font-size:.88rem">Simulation time: <b class="m13j-t"></b> <input type="range" class="m13j-r" min="0" max="30" value="5" aria-label="minute"> <span>(minutes after 28.11.2026, 08:00 UTC)</span></div>
     <div class="m13j-col"></div>
     <div class="m13j-g"><div><b>Header</b><pre class="m13j-h"></pre></div><div><b>Payload</b><pre class="m13j-p"></pre></div></div>
     <div class="m13j-w"></div>
@@ -1097,7 +1097,7 @@ print("malika 80 mln    :", ruxsat("malika", "ariza.tasdiqlash", katta, 11))
   <h3>1. Storing passwords: hash + salt + slowness</h3>
   <p>A password is never stored in clear text or in reversible encryption. What is stored is a <b>hash</b> (the result of a one-way function). But even plain SHA-256 is not enough: (1) identical passwords give identical hashes; (2) ready-made "rainbow" tables exist; (3) a GPU computes a huge number of plain hashes per second. The solution:</p>
   <ul>
-    <li><b>Salt</b> — a random, unique string for each user; the hash is taken from <code>H(salt + password)</code>. Now identical passwords give different hashes and rainbow tables do not work. The salt is not secret — it is stored next to the hash.</li>
+    <li><b>Salt</b> — a random, unique string for each user; the hash is taken from <code>H(tuz + parol)</code>. Now identical passwords give different hashes and rainbow tables do not work. The salt is not secret — it is stored next to the hash.</li>
     <li><b>A slow function</b> — special password hashing algorithms: <b>Argon2id</b>, <b>bcrypt</b>, <b>scrypt</b>, <b>PBKDF2</b>. They deliberately require many iterations (and, for Argon2/scrypt, a lot of memory): a few milliseconds for the user, but very expensive for an attacker making billions of attempts.</li>
     <li><b>MD5 and SHA-1</b> are unsuitable for passwords.</li>
   </ul>
@@ -1242,7 +1242,7 @@ if not topildi:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 13"><script type="application/json">
   [{"q":"A payment amount was changed without permission. Which CIA property was violated?","o":["Yaxlitlik","Confidentiality","Mavjudlik","Authenticity only"],"a":0,"e":"An unauthorized change of data is an integrity violation."},
@@ -1329,7 +1329,7 @@ if not topildi:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>← Previous lesson</small><b>Lecture 12. Integrating Business Processes Using APIs and Microservices</b></a><a class="next" href="14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><small>Next lesson →</small><b>Lecture 14. Monitoring, Analyzing and Optimizing Business Processes</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the course program "Business Process Design and Programming" (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

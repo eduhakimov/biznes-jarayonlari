@@ -615,7 +615,7 @@ code{color:var(--accent)}
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
-  <span class="crumb">/ 实验课 / 实验课16</span>
+  <span class="crumb">/ 实验课 / 实验课 16</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -635,8 +635,8 @@ code{color:var(--accent)}
   <h1>借助REST API集成业务流程</h1>
   <p class="lead">你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>实验课16</b></span>
-    <span class="chip">⏱ <b>2学时（80分钟）</b></span>
+    <span class="chip">:ik-kitob: <b>实验课 16</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 契约 + 签名 + 测试</span>
   </div>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养通过REST API把订单流程与外部系统（仓库服务、支付系统、合作伙伴）集成的能力：设计API契约、路由、分页与缓存、验证webhook签名、编程实现重试及对并发修改的保护，并用Postman测试检验API。</p></div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="理论说明" data-sub="复习">
-  <h2>理论说明</h2>
+<section class="sec" data-toc="理论提示" data-sub="复习">
+  <h2>理论提示</h2>
   <p>集成场景：<b>商店</b>接收订单，向<b>仓库服务</b>预留库存（同步REST），<b>支付系统</b>通过webhook通知支付结果（异步），<b>合作伙伴</b>（例如会计部门）分页获取订单列表。</p>
   <div class="table-wrap"><div class="cap">表16.1. 商店的API契约（节选）</div>
   <table><thead><tr><th>Endpoint</th><th>作用</th><th>成功</th><th>错误</th></tr></thead><tbody>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td><code>POST /webhooks/payment</code></td><td>支付系统消息（带HMAC签名）</td><td>204</td><td>400、401（签名错误）</td></tr>
     <tr><td><code>GET /api/v1/orders/{id}/items</code></td><td>订单内容（嵌套资源）</td><td>200</td><td>404</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"<code>/orders/1042</code> 中的1042是路径参数，<code>?page=2</code> 是查询参数。","a":true,"e":"路径参数用于确定资源，查询参数用于过滤和设置。"},
    {"s":"Webhook是你向外部系统发送的请求。","a":false,"e":"恰恰相反：是外部系统向你的服务器发送。"},
    {"s":"<code>304 Not Modified</code> 响应没有正文。","a":true,"e":"客户端使用缓存中的副本。"},
@@ -754,7 +754,7 @@ BUYURTMALAR = {<span class="tn">1042</span>: {<span class="ts">"id"</span>: <spa
     <span class="tk">return</span> <span class="ts">""</span>, <span class="tn">204</span></pre></li>
     <li><div class="st-title">合作伙伴的列表：过滤、排序、分页、ETag</div><p>会计系统每10分钟请求一次“已支付订单”。每次都发送整个数据库太浪费——有了分页和ETag，未变化的页面返回304。下面的模拟器里你可以亲自试一试。</p></li>
     <li><div class="st-title">Postman：集合、环境与测试</div><p>集合中每个endpoint都有一个请求；环境（<i>environment</i>）中有变量 <code>{{baseUrl}}</code>、<code>{{apiKey}}</code>、<code>{{orderId}}</code>。检查写在每个请求的 <b>Tests</b> 部分（新版本中是 <b>Scripts → Post-response</b>）：</p>
-    <pre class="code"><span class="code-cap">Postman — POST /api/v1/orders testi</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
+    <pre class="code"><span class="code-cap">Postman — POST /api/v1/orders 测试</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
   pm.response.to.have.<span class="tb">status</span>(<span class="tn">201</span>);
 });
 pm.<span class="tb">test</span>(<span class="ts">"Location sarlavhasi bor"</span>, <span class="tk">function</span> () {
@@ -790,9 +790,9 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: 请求构造器 — <code>GET /api/v1/orders</code></h4>
     <div class="ctl">
-      <label>status <select class="st"><option value="">（全部）</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option>bekor</option></select></label>
+      <label>status <select class="st"><option value="">（全部）</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">取消</option></select></label>
       <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
-      <label>sort <select class="so"><option>-sana</option><option>sana</option><option>-summa</option><option>summa</option></select></label>
+      <label>sort <select class="so"><option>-sana</option><option value="sana">日期</option><option>-summa</option><option value="summa">金额</option></select></label>
       <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
       <label>page <input class="pg" type="number" value="1" min="1"></label>
     </div>
@@ -910,8 +910,8 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
   </script></div>
 </section>
 
-<section class="sec" data-toc="独立任务" data-sub="练习">
-  <h2>独立任务</h2>
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
   <p class="lead-p">8个任务：6个用Python（服务器和客户端逻辑，无网络模拟），2个用JavaScript（浏览器客户端）。输出格式要与示例一致——测试会精确比较。</p>
 
   <div class="w-py" id="py-1" data-title="1. 解析请求行" data-desc="输入一条HTTP请求行：“METHOD /路径?参数 HTTP/1.1”。输出：«Metod: …»、«Yo‘l: …»，然后按参数名的字母顺序输出«nom = qiymat»（已做URL解码）。没有参数时输出«Parametrlar yo‘q»。（这些输出字符串保持乌兹别克语：Metod = 方法，Yo‘l = 路径，nom = qiymat = 名称 = 值，Parametrlar yo‘q = 没有参数。）提示：urllib.parse。" data-stdin="GET /api/v1/orders?status=tolandi&amp;limit=10&amp;page=2 HTTP/1.1">
@@ -1207,7 +1207,7 @@ window.api = api;
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>requests.get(url)</code>——不带超时</td><td>外部服务一旦挂起，你的工作线程也会永远挂起</td><td>始终使用 <code>timeout=(连接, 读取)</code></td></tr>
+    <tr><td><code>requests.get(url)</code>——不带超时</td><td>外部服务一旦挂起，你的工作线程也会永远挂起</td><td>始终使用 <code>timeout=(ulanish, o‘qish)</code></td></tr>
     <tr><td>不验证webhook签名</td><td>任何人都可以发送“已支付”消息而免费拿走商品</td><td>HMAC + <code>compare_digest</code> + 把金额与数据库核对</td></tr>
     <tr><td>按重新拼装的JSON计算签名</td><td>真实的消息也会被拒绝</td><td>原始正文：<code>request.get_data()</code></td></tr>
     <tr><td>遇到任何错误都无限重试</td><td>你自己“DoS”了合作伙伴的服务器，并被封禁</td><td>只对临时错误重试、设上限、指数退避、遵循Retry-After</td></tr>
@@ -1397,7 +1397,7 @@ for _ in range(n):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><small>← 上一课</small><b>实验课 15. 通过Web应用程序实现业务流程</b></a><a class="next" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>下一课 →</small><b>实验课 17. 基于微服务组织业务流程</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

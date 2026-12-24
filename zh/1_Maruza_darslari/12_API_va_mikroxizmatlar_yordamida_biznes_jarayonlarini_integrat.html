@@ -615,7 +615,7 @@ code{color:var(--accent)}
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
-  <span class="crumb">/ 讲座 / 第12讲</span>
+  <span class="crumb">/ 讲座 / 讲座 12</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -635,10 +635,10 @@ code{color:var(--accent)}
   <h1>借助API和微服务集成业务流程</h1>
   <p class="lead">在 Express24 上点餐时，彼此通信的不是一个而是数十个系统：餐厅面板、Payme 或 Click 支付网关、快递服务、地图、短信服务商。API 把它们相互连接起来，而内部的流程往往被拆分成独立的微服务。在本课中，你将了解 API 契约是如何构成的、REST 规则、微服务架构的优势与弱点，以及把多个系统整合成一个可靠业务流程的方法（消息代理、saga、幂等性）。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>第12讲</b></span>
+    <span class="chip">:ik-kitob: <b>讲座 12</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 系统之间相互通信</span>
+    <span class="chip">⚡ 系统之间相互对话</span>
   </div>
   <div class="num">12</div>
 </header>
@@ -659,7 +659,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回忆一下术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"API (Application Programming Interface)","d":"规定程序之间如何相互调用的契约：地址、方法、数据格式、错误。"},
    {"t":"REST","d":"Representational State Transfer——基于资源、URI、HTTP 方法和无状态的架构风格 (R. Fielding, 2000)。"},
@@ -697,7 +697,7 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">3</div><h4>新渠道</h4><p>同一个后端 API，网站、移动应用、Telegram 机器人和合作伙伴都能使用。</p></div>
     <div class="feature"><div class="ic">4</div><h4>生态系统</h4><p>电商平台向卖家开放 API——他们接入自己的仓库，平台随之成长。</p></div>
     <div class="feature"><div class="ic">5</div><h4>替换的自由</h4><p>只要契约不变，内部系统就可以换成新的——客户毫无察觉。</p></div>
-    <div class="feature"><div class="ic">6</div><h4>管控</h4><p>每次调用都有记录：由谁、何时发起——用于审计和结算。</p></div>
+    <div class="feature"><div class="ic">6</div><h4>考核</h4><p>每次调用都有记录：由谁、何时发起——用于审计和结算。</p></div>
   </div>
 
   <h3>真实例子：通过 API 在线支付</h3>
@@ -722,16 +722,16 @@ code{color:var(--accent)}
 
   <h3>API 契约如何编写成文档？</h3>
   <p>正规的 API 会用机器可读的规范来描述。对 REST 来说最普及的是 <b>OpenAPI</b>（旧名 Swagger）：在 YAML/JSON 文件中写明每个地址、方法、参数以及请求和响应的结构。由它可以自动生成文档页面、客户端代码和测试。</p>
-  <pre class="code"><span class="code-cap">openapi.yaml（片段）</span><span class="tk">paths:</span>
+  <pre class="code"><span class="code-cap">openapi.yaml（节选）</span><span class="tk">paths:</span>
   <span class="ts">/api/v1/orders/{id}:</span>
     <span class="tk">get:</span>
-      summary: 获取订单
+      summary: Buyurtmani olish
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
       <span class="tk">responses:</span>
-        <span class="tn">"200"</span>: { description: 找到订单 }
-        <span class="tn">"401"</span>: { description: API 密钥缺失或无效 }
-        <span class="tn">"404"</span>: { description: 没有这个订单 }</pre>
+        <span class="tn">"200"</span>: { description: Buyurtma topildi }
+        <span class="tn">"401"</span>: { description: API kalit yo‘q yoki yaroqsiz }
+        <span class="tn">"404"</span>: { description: Bunday buyurtma yo‘q }</pre>
 
   <div class="callout warn"><span class="ct">从安全的角度看</span><p>API 是向系统敞开的一扇门。在 OWASP 的 API 安全 TOP-10 清单（2023）中，排名第一的是<b>对象级授权失效</b> (BOLA)：请求 <code>/orders/1043</code> 的客户是不是这个订单的所有者——如果不检查，任何订单都可以被读取。每次 API 调用都要同时检查两件事：谁在调用（身份验证）以及是否有权这样做（授权）。</p></div>
 
@@ -831,7 +831,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
       <input class="p" value="/api/v1/orders" aria-label="路径">
       <select class="k" aria-label="API 密钥"><option value="full">X-API-Key: demo_full（读+写）</option><option value="read">X-API-Key: demo_read（只读）</option><option value="">无密钥</option></select>
     </div>
-    <textarea class="b" aria-label="JSON 正文" placeholder="JSON 正文（用于 POST、PUT、PATCH）"></textarea>
+    <textarea class="b" aria-label="JSON 正文" placeholder="JSON tana (POST, PUT, PATCH uchun)"></textarea>
     <div class="r" style="margin-top:6px"><button class="btn sm primary go" type="button">▶ 发送</button><button class="btn sm rs" type="button">重置数据库</button><span class="lim"></span></div>
     <div class="g">
       <div><b>请求</b><pre class="code rq"></pre></div>
@@ -1037,7 +1037,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
     <tr><td>扩展</td><td>只能整体扩展</td><td>每个服务单独扩展</td></tr>
     <tr><td>故障影响</td><td>一个错误可能让所有功能停摆</td><td>相互隔离（如果设计得当）</td></tr>
     <tr><td>延迟</td><td>模块之间的函数调用（纳秒）</td><td>网络调用（毫秒），网络错误</td></tr>
-    <tr><td>安全</td><td>一个边界</td><td>还需要保护众多服务之间的流量（mTLS、服务令牌）</td></tr>
+    <tr><td>安全性</td><td>一个边界</td><td>还需要保护众多服务之间的流量（mTLS、服务令牌）</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">康威定律</span><p>正如 Melvin Conway 在 1968 年指出的，系统的结构会复制构建它的组织的沟通结构。微服务往往是<b>组织上的而非技术上的</b>决策：每个团队完全拥有自己的服务。许多项目先从划分得当的“模块化单体”起步，只有在确有必要时才拆分出服务。</p></div>
 </section>
@@ -1266,8 +1266,8 @@ print("Tushum:", tushum)
   </script></div>
 </section>
 
-<section class="sec" data-toc="结业测试" data-sub="管控">
-  <h2>结业测试</h2>
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
   <div class="w-quiz" data-title="第12讲结业测试"><script type="application/json">
   [{"q":"下面哪个是对 API 最准确的定义？","o":["规定程序之间如何相互调用的契约","一种数据库类型","一种编程语言","网页设计"],"a":0,"e":"API 是接口契约：请求、响应、错误。"},
    {"q":"哪个 URI 符合 REST 原则？","o":["GET /api/v1/orders/1042","GET /api/getOrderById?id=1042","POST /api/deleteOrder","GET /api/order/update"],"a":0,"e":"URI 指向资源（名词），动作通过方法表达。"},
@@ -1344,7 +1344,7 @@ print("Tushum:", tushum)
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><small>← 上一课</small><b>讲座 11. 基于Web技术对业务流程编程</b></a><a class="next" href="13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><small>下一课 →</small><b>讲座 13. 业务流程中的信息安全与访问管理</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲 (BJLD2606) · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

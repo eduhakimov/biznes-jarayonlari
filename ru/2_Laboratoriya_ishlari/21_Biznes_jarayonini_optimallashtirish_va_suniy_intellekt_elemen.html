@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 21. Оптимизация бизнес-процесса и применение элементов искусственного интеллекта — Проектирование и программирование бизнес-процессов</title>
+<title>Лабораторная работа 21. Оптимизация бизнес-процессов и применение элементов искусственного интеллекта — Проектирование и программирование бизнес-процессов</title>
 <meta name="description" content="Итоговая лабораторная — мы объединяем два инструмента: Lean-оптимизацию и элементы искусственного интеллекта. Сначала вы найдёте потери в банковском кредитном процессе и рассчитаете модель TO-BE, оптимизируете распараллеливание и число сотрудников с помощью теории очередей. Затем с нуля напишете классификатор обращений Naive Bayes, построите автоматическую маршрутизацию с порогом уверенности и спрогнозируете задержку с помощью регрессии.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html">
@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "Оптимизация бизнес-процесса и применение элементов искусственного интеллекта", "lead": "Итоговая лабораторная — мы объединяем два инструмента: <b>Lean-оптимизацию</b> и <b>элементы искусственного интеллекта</b>. Сначала вы найдёте потери в банковском кредитном процессе и рассчитаете модель TO-BE, оптимизируете распараллеливание и число сотрудников с помощью теории очередей. Затем с нуля напишете классификатор обращений <b>Naive Bayes</b>, построите автоматическую маршрутизацию с порогом уверенности и спрогнозируете задержку с помощью регрессии.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете разделить шаги процесса на создающие ценность, необходимые и потери и рассчитать модель TO-BE", "вы сможете оценить сокращение времени цикла за счёт эффективности потока, распараллеливания и критического пути", "вы сможете подобрать число сотрудников под целевое время ожидания с помощью модели Erlang C (M/M/c)", "вы сможете написать на чистом Python классификатор текстовых обращений Naive Bayes", "вы сможете запрограммировать разделение на автоматическую и ручную маршрутизацию по порогу уверенности", "вы сможете построить простую модель прогноза методом наименьших квадратов"], "plan": ["Оптимизация бизнес-процесса и применение элементов искусственного интеллекта"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "Оптимизация бизнес-процессов и применение элементов искусственного интеллекта", "lead": "Итоговая лабораторная — мы объединяем два инструмента: <b>Lean-оптимизацию</b> и <b>элементы искусственного интеллекта</b>. Сначала вы найдёте потери в банковском кредитном процессе и рассчитаете модель TO-BE, оптимизируете распараллеливание и число сотрудников с помощью теории очередей. Затем с нуля напишете классификатор обращений <b>Naive Bayes</b>, построите автоматическую маршрутизацию с порогом уверенности и спрогнозируете задержку с помощью регрессии.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете разделить шаги процесса на создающие ценность, необходимые и потери и рассчитать модель TO-BE", "вы сможете оценить сокращение времени цикла за счёт эффективности потока, распараллеливания и критического пути", "вы сможете подобрать число сотрудников под целевое время ожидания с помощью модели Erlang C (M/M/c)", "вы сможете написать на чистом Python классификатор текстовых обращений Naive Bayes", "вы сможете запрограммировать разделение на автоматическую и ручную маршрутизацию по порогу уверенности", "вы сможете построить простую модель прогноза методом наименьших квадратов"], "plan": ["Оптимизация бизнес-процессов и применение элементов искусственного интеллекта"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Проектирование и программирование бизнес-процессов</span></a>
@@ -632,7 +632,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · BPMN · автоматизация</span>
-  <h1>Оптимизация бизнес-процесса и применение элементов искусственного интеллекта</h1>
+  <h1>Оптимизация бизнес-процессов и применение элементов искусственного интеллекта</h1>
   <p class="lead">Итоговая лабораторная — мы объединяем два инструмента: <b>Lean-оптимизацию</b> и <b>элементы искусственного интеллекта</b>. Сначала вы найдёте потери в банковском кредитном процессе и рассчитаете модель TO-BE, оптимизируете распараллеливание и число сотрудников с помощью теории очередей. Затем с нуля напишете классификатор обращений <b>Naive Bayes</b>, построите автоматическую маршрутизацию с порогом уверенности и спрогнозируете задержку с помощью регрессии.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лабораторная работа 21</b></span>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">21</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете разделить шаги процесса на создающие ценность, необходимые и потери и рассчитать модель TO-BE</li><li>вы сможете оценить сокращение времени цикла за счёт эффективности потока, распараллеливания и критического пути</li><li>вы сможете подобрать число сотрудников под целевое время ожидания с помощью модели Erlang C (M/M/c)</li><li>вы сможете написать на чистом Python классификатор текстовых обращений Naive Bayes</li><li>вы сможете запрограммировать разделение на автоматическую и ручную маршрутизацию по порогу уверенности</li><li>вы сможете построить простую модель прогноза методом наименьших квадратов</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Оптимизация бизнес-процесса и применение элементов искусственного интеллекта</li></ol></div></div><div class="pyto"><p>Золотой порядок: <b>устрани → упрости → автоматизируй → сделай умным</b>. Если автоматизировать процесс с потерями с помощью ИИ, вы лишь быстрее будете производить потери.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете разделить шаги процесса на создающие ценность, необходимые и потери и рассчитать модель TO-BE</li><li>вы сможете оценить сокращение времени цикла за счёт эффективности потока, распараллеливания и критического пути</li><li>вы сможете подобрать число сотрудников под целевое время ожидания с помощью модели Erlang C (M/M/c)</li><li>вы сможете написать на чистом Python классификатор текстовых обращений Naive Bayes</li><li>вы сможете запрограммировать разделение на автоматическую и ручную маршрутизацию по порогу уверенности</li><li>вы сможете построить простую модель прогноза методом наименьших квадратов</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Оптимизация бизнес-процессов и применение элементов искусственного интеллекта</li></ol></div></div><div class="pyto"><p>Золотой порядок: <b>устрани → упрости → автоматизируй → сделай умным</b>. Если автоматизировать процесс с потерями с помощью ИИ, вы лишь быстрее будете производить потери.</p></div></section>
 <div class="hook"><b class="q">Кредитная заявка рассматривается 3 дня. Сколько минут из этого инспектор делает «настоящую работу»?</b><p>Если посчитать, чаще всего меньше часа. Остальное — очередь, перенос папки в другое здание, двойной ввод одной анкеты, хождение по кабинетам за подписью. Первый шаг — не ИИ, а <b>увидеть потери</b>. Второй шаг — передать модели оставшуюся «умную» работу (понимание обращения, прогноз задержки), но если уверенность низкая — человеку. Сегодня мы сделаем и то и другое вручную.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -759,15 +759,15 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Оптимизация и ИИ" data-sub="Работа 21.1">
-  <h2>Оптимизация бизнес-процесса и применение элементов искусственного интеллекта</h2>
+  <h2>Оптимизация бизнес-процессов и применение элементов искусственного интеллекта</h2>
   <p class="lead-p">Работа состоит из двух частей. <b>Часть A</b> — классическая оптимизация: потери, распараллеливание, число сотрудников. <b>Часть B</b> — элементы ИИ: автоматическая классификация и маршрутизация текстовых обращений, поступающих в колл-центр. Сначала разберёмся с сердцем части B — Naive Bayes.</p>
 
   <h3>Образцовое задание. Как «думает» Naive Bayes?</h3>
   <ol class="steps">
     <li><div class="st-title">Обучающие данные</div><p>Для каждой категории (karta, tolov, kredit, balans) — несколько образцов сообщений. Приводим текст к нижнему регистру и разбиваем на слова (токенизация).</p></li>
-    <li><div class="st-title">Подсчёт</div><p>Для каждой категории: сколько в ней сообщений (априорная вероятность <code>P(категория)</code>) и сколько раз встретилось каждое слово.</p></li>
-    <li><div class="st-title">Вероятность слова</div><p><code>P(слово | категория) = (счётчик + 1) / (число слов в категории + размер словаря)</code> — со сглаживанием Лапласа.</p></li>
-    <li><div class="st-title">Баллы</div><p>Для нового сообщения: <code>log P(категория) + Σ log P(слово | категория)</code>. Логарифм нужен, чтобы произведение очень малых чисел не «утонуло» в нуле.</p></li>
+    <li><div class="st-title">Подсчёт</div><p>Для каждой категории: сколько в ней сообщений (априорная вероятность <code>P(toifa)</code>) и сколько раз встретилось каждое слово.</p></li>
+    <li><div class="st-title">Вероятность слова</div><p><code>P(so‘z | toifa) = (sanoq + 1) / (toifadagi so‘zlar soni + lug‘at hajmi)</code> — со сглаживанием Лапласа.</p></li>
+    <li><div class="st-title">Баллы</div><p>Для нового сообщения: <code>log P(toifa) + Σ log P(so‘z | toifa)</code>. Логарифм нужен, чтобы произведение очень малых чисел не «утонуло» в нуле.</p></li>
     <li><div class="st-title">Уверенность</div><p>Преобразование баллов в вероятности (softmax): <code>p_i = e^(b_i − max) / Σ e^(b_j − max)</code>. Наибольшее p — уверенность модели.</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="Образец: Naive Bayes изнутри" data-stdin="kartam yo‘qoldi tezda bloklang" data-desc="Попробуйте изменить сообщение: «pulim tushmadi» (мои деньги не поступили), «kredit olmoqchiman» (хочу взять кредит), «hisobimda qancha qoldi» (сколько осталось на моём счёте), «salom» (привет). Как изменятся баллы и уверенность?">
@@ -900,7 +900,7 @@ print(f"Tejaldi: {asis - tobe} daq ({(asis - tobe) / asis * 100:.1f}%)")
 print("Olib tashlandi:", ", ".join(olindi) if olindi else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3. Распараллеливание" data-stdin="5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0" data-desc="n шагов: название, время (мин), группа. Группа 0 — последовательный шаг; шаги с одним и тем же положительным номером группы образуют один параллельный блок (AND-шлюз), время блока — самый длинный шаг в нём. Выведите: «Ketma-ket: X daq» (сумма всех шагов), «Parallel bilan: Y daq», «Tejaldi: Z daq».">
+  <div class="w-py" id="py-5" data-title="3. Распараллеливание" data-stdin="5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0" data-desc="n шагов: название, время (мин), группа. Группа 0 — последовательный шаг; шаги с одинаковым положительным номером группы образуют один параллельный блок (AND-шлюз), время блока равно самому длинному шагу в нём. Выведите «Ketma-ket: X daq» (сумма всех шагов), «Parallel bilan: Y daq», «Tejaldi: Z daq».">
   <script type="text/plain" class="kod">
 n = int(input())
 # davom ettiring
@@ -1114,9 +1114,7 @@ print(max(ball, key=ball.get))
     <p>ИИ-модуль для колл-центра. Вводятся: порог, m и m сообщений (каждое в отдельной строке). По DATA из задания 5 и Naive Bayes вычислите для каждого сообщения категорию и <b>апостериорную вероятность</b> (softmax, 2 знака). Если вероятность ≥ порога — «AVTO», иначе — «OPERATOR». Формат вывода: <code>1. karta 0.87 AVTO</code>. В конце: <span class="xp">+80 XP</span></p>
     <pre class="code">Avto: 1/3 (33.3%)
 Operator yuklamasi: 2
-Toifalar: balans=0, karta=1, kredit=1, tolov=1
-
-Строки итога выводятся на узбекском — именно их ожидают тесты.</pre>
+Toifalar: balans=0, karta=1, kredit=1, tolov=1</pre>
     <p>«Toifalar» — число предсказанных категорий по всем сообщениям (и AVTO, и OPERATOR), в алфавитном порядке. При равных баллах — первая категория по алфавиту.</p>
     <div class="w-py" id="py-11" data-title="Умный центр обращений" data-rows="26" data-stdin="0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul">
     <script type="text/plain" class="kod">
@@ -1271,8 +1269,8 @@ print("Toifalar:", ", ".join(f"{t}={soni[t]}" for t in toifalar))
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 20. Мониторинг бизнес-процессов и определение показателей эффективности</b></a><span class="ph"></span></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 20. Мониторинг бизнес-процессов и выявление показателей эффективности</b></a><span class="ph"></span></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

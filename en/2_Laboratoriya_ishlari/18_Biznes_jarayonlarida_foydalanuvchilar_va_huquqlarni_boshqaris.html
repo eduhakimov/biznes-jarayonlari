@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 18. Managing users and permissions in business processes — Designing and Programming Business Processes</title>
+<title>Lab work 18. Managing Users and Permissions in Business Processes — Business Process Design and Programming</title>
 <meta name="description" content="Today you are the access-rights architect of a bank’s loan process. You will clean up a “messy” role matrix, build a user–role–permission model in SQLite, hunt for SoD violations with SQL, and program role hierarchies, ABAC rules and a least-privilege audit in Python. Finally, ">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html">
@@ -611,10 +611,10 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "Managing users and permissions in business processes", "lead": "Today you are the <b>access-rights architect</b> of a bank’s loan process. You will clean up a “messy” role matrix, build a user–role–permission model in SQLite, hunt for SoD violations with SQL, and program role hierarchies, ABAC rules and a least-privilege audit in Python. At the end — an access-control engine (the boss) that combines all the rules.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to design a roles × permissions matrix for a business process based on least-privilege and SoD requirements", "you will be able to build an RBAC model (users, roles, permissions, user_roles, role_permissions) in a relational database", "you will be able to use SQL queries to find user permissions, SoD violations and “orphan” accounts", "you will be able to program role hierarchies, ABAC rules and permission checks in Python", "you will be able to carry out Joiner–Mover–Leaver actions and access reviews"], "plan": ["Managing users and permissions in business processes"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "Managing Users and Permissions in Business Processes", "lead": "Today you are the <b>access-rights architect</b> of a bank’s loan process. You will clean up a “messy” role matrix, build a user–role–permission model in SQLite, hunt for SoD violations with SQL, and program role hierarchies, ABAC rules and a least-privilege audit in Python. At the end — an access-control engine (the boss) that combines all the rules.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to design a roles × permissions matrix for a business process based on least-privilege and SoD requirements", "you will be able to build an RBAC model (users, roles, permissions, user_roles, role_permissions) in a relational database", "you will be able to use SQL queries to find user permissions, SoD violations and “orphan” accounts", "you will be able to program role hierarchies, ABAC rules and permission checks in Python", "you will be able to carry out Joiner–Mover–Leaver actions and access reviews"], "plan": ["Managing Users and Permissions in Business Processes"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Designing and Programming Business Processes</span></a>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
   <span class="crumb">/ Lab work / Lab work 18</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -632,17 +632,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · BPMN · automation</span>
-  <h1>Managing users and permissions in business processes</h1>
+  <h1>Managing Users and Permissions in Business Processes</h1>
   <p class="lead">Today you are the <b>access-rights architect</b> of a bank’s loan process. You will clean up a “messy” role matrix, build a user–role–permission model in SQLite, hunt for SoD violations with SQL, and program role hierarchies, ABAC rules and a least-privilege audit in Python. At the end — an access-control engine (the boss) that combines all the rules.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 18</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ The right permission — to the right person</span>
+    <span class="chip">⚡ The right permission to the right person</span>
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to design a roles × permissions matrix for a business process based on least-privilege and SoD requirements</li><li>you will be able to build an RBAC model (users, roles, permissions, user_roles, role_permissions) in a relational database</li><li>you will be able to use SQL queries to find user permissions, SoD violations and “orphan” accounts</li><li>you will be able to program role hierarchies, ABAC rules and permission checks in Python</li><li>you will be able to carry out Joiner–Mover–Leaver actions and access reviews</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing users and permissions in business processes</li></ol></div></div><div class="pyto"><p>Before granting any permission, ask: <b>could an employee without this role not do their job?</b> If they could — the permission is excessive. An excessive permission is convenience today and an incident tomorrow.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to design a roles × permissions matrix for a business process based on least-privilege and SoD requirements</li><li>you will be able to build an RBAC model (users, roles, permissions, user_roles, role_permissions) in a relational database</li><li>you will be able to use SQL queries to find user permissions, SoD violations and “orphan” accounts</li><li>you will be able to program role hierarchies, ABAC rules and permission checks in Python</li><li>you will be able to carry out Joiner–Mover–Leaver actions and access reviews</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing Users and Permissions in Business Processes</li></ol></div></div><div class="pyto"><p>Before granting any permission, ask: <b>could an employee without this role not do their job?</b> If they could — the permission is excessive. An excessive permission is convenience today and an incident tomorrow.</p></div></section>
 <div class="hook"><b class="q">A cashier made a payment at night and deleted that entry from the log. How was this possible?</b><p>Very simply: someone added the right to clear the log to the Cashier role “temporarily” a year ago and then forgot. There was no “hacking” in the system — everything happened within the allowed permissions. Such cases often come not from a sophisticated attack but from <b>a messy permission matrix</b>. Today we clean up exactly that matrix and write code that controls it automatically.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -669,7 +669,7 @@ code{color:var(--accent)}
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Theory note</div><p>Review the RBAC elements and the types of SoD.</p></li>
+    <li><div class="st-title">Theory notes</div><p>Review the RBAC elements and the types of SoD.</p></li>
     <li><div class="st-title">Sample task</div><p>Build the roles matrix for the loan process step by step and clean up a “messy” matrix in the trainer.</p></li>
     <li><div class="st-title">Independent tasks 1–10</div><p>SQL and Python tasks — each must pass the Check button.</p></li>
     <li><div class="st-title">Boss: the access-control engine</div><p>Combine RBAC + hierarchy + SoD + an ABAC limit in a single program.</p></li>
@@ -685,19 +685,19 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 18.1. Representing RBAC in a relational database</div>
   <table><thead><tr><th>Table</th><th>Contents</th><th>Keys</th></tr></thead><tbody>
     <tr><td><code>users</code></td><td>Users: login, full name, department, active/inactive</td><td>PK id</td></tr>
     <tr><td><code>roles</code></td><td>The list of roles</td><td>PK id</td></tr>
-    <tr><td><code>permissions</code></td><td>Permissions: the <code>object.action</code> code</td><td>PK id</td></tr>
+    <tr><td><code>permissions</code></td><td>Permissions: the <code>obyekt.amal</code> code</td><td>PK id</td></tr>
     <tr><td><code>user_roles</code></td><td>User ↔ role (many-to-many)</td><td>PK (user_id, role_id)</td></tr>
     <tr><td><code>role_permissions</code></td><td>Role ↔ permission (many-to-many)</td><td>PK (role_id, perm_id)</td></tr>
     <tr><td><code>sod_rules</code></td><td>Pairs of permissions that must not be held together</td><td>(perm_a, perm_b)</td></tr>
   </tbody></table></div>
   <div class="callout def"><span class="ct">Note</span><p><b>Effective permissions</b> = the union of the permissions of all of a user’s roles (+ inheritance through the hierarchy). SoD is always checked at the level of <b>effective permissions</b>: two “harmless” roles can create a conflict together. <b>Static SoD</b> is checked at assignment, <b>dynamic SoD</b> — in a process instance (for a single application).</p></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Even if two roles individually do not violate SoD, together they can create a conflict for one user.","a":true,"e":"For example, role A has “create” and role B has “approve” — together they conflict."},
    {"s":"The user_roles table represents the many-to-many link between users and roles.","a":true,"e":"One user can have several roles, and one role can have many users."},
    {"s":"Deleting the account of an employee who has left is always better than deactivating it.","a":false,"e":"Usually the account is deactivated and its roles are removed: the links in the audit log must be preserved."},
@@ -706,7 +706,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Permission management" data-sub="Work 18.1">
-  <h2>Managing users and permissions in business processes</h2>
+  <h2>Managing Users and Permissions in Business Processes</h2>
   <p class="lead-p">The subject is the consumer-loan process at a bank branch. Its BPMN model has five lanes: <b>Operator</b> (enters the application), <b>Credit inspector</b> (writes the conclusion), <b>Risk manager</b> (approves), <b>Cashier</b> (transfers the funds) and <b>Auditor</b> (supervises).</p>
 
   <h3>Sample task. Designing the roles matrix</h3>
@@ -1086,7 +1086,7 @@ for login in tartib:
         print(f"{login}: ortiqcha huquq yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="10. ABAC rule: viewing a document" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="Input: role, the user’s branch, the application’s branch, hour (0–23), action (korish or eksport). Rules in order: if the role is auditor — “RUXSAT” only for “korish”, at any branch and time (for “eksport” — “RAD: eksport taqiqlangan”); for inspektor, if the branches differ — “RAD: boshqa filial”; if the hour is not 9–17 (until 17:59, i.e. 9 ≤ hour ≤ 17) — “RAD: ish vaqtidan tashqari”; eksport — “RAD: eksport taqiqlangan”; otherwise “RUXSAT”. Other roles — “RAD: rol mos emas”.">
+  <div class="w-py" id="py-4" data-title="10. ABAC rule: viewing a document" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="Input: role, the user’s branch, the application’s branch, hour (0–23), action (korish or eksport). Apply the rules in order: if the role is auditor, only «korish» is allowed, at any branch and time: «RUXSAT» («eksport» gives «RAD: eksport taqiqlangan»); for inspektor, if the branches are not equal, «RAD: boshqa filial»; if not within hours 9–17 (up to 17:59, i.e. 9 ≤ hour ≤ 17), «RAD: ish vaqtidan tashqari»; export: «RAD: eksport taqiqlangan»; otherwise «RUXSAT». Other roles: «RAD: rol mos emas».">
   <script type="text/plain" class="kod">
 rol = input()
 f_user = input()
@@ -1175,7 +1175,7 @@ if not bor:
     <p>One function must check all the rules for the loan process. The first line holds the number of commands k, then k commands. The commands: <span class="xp">+60 XP</span></p>
     <ul>
       <li><code>ROL login rol</code> — assign a role to a user. Static SoD: <code>operator</code> and <code>risk</code> cannot be together — if they would be, “XATO: SoD operator-risk”, otherwise “OK”.</li>
-      <li><code>AMAL login amal ariza_id [summa]</code> — perform an action. The actions and the roles they require: <code>yaratish</code> — operator (the amount is given and written into the application), <code>xulosa</code> — inspektor, <code>tasdiqlash</code> — risk. Order of checks: (1) no role → “RAD: rol”; (2) for any action other than yaratish the application does not exist → “RAD: ariza topilmadi”; (3) <b>dynamic SoD</b>: the user who created the application or wrote its conclusion cannot approve it → “RAD: SoD”; (4) on approval, if the amount is greater than 50000000 and the application has no conclusion → “RAD: xulosa kerak”; otherwise “OK” and the action is recorded in the application.</li>
+      <li><code>AMAL login amal ariza_id [summa]</code> — perform an action. Actions and the required roles: <code>yaratish</code> — operator (the amount is given and recorded in the application), <code>xulosa</code> — inspektor, <code>tasdiqlash</code> — risk. Order of checks: (1) role missing → «RAD: rol»; (2) for an action other than creation, the application does not exist → «RAD: ariza topilmadi»; (3) <b>dynamic SoD</b>: a user who created this application or wrote a conclusion on it cannot approve it → «RAD: SoD»; (4) on approval, if the amount is over 50000000 and the application has no conclusion → «RAD: xulosa kerak»; otherwise «OK», and the action is recorded in the application.</li>
     </ul>
     <div class="w-py" id="py-6" data-title="The access-control engine" data-rows="22" data-stdin="7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1">
     <script type="text/plain" class="kod">
@@ -1305,8 +1305,8 @@ for _ in range(k):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>← Previous lesson</small><b>Lab work 17. Organizing business processes with microservices</b></a><a class="next" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>Next lesson →</small><b>Lab work 19. Ensuring the security and authentication of business processes</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Designing and Programming Business Processes” curriculum (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>← Previous lesson</small><b>Lab work 17. Organizing Business Processes Based on Microservices</b></a><a class="next" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>Next lesson →</small><b>Lab work 19. Ensuring Business Process Security and Authentication</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

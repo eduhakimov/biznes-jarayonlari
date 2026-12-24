@@ -648,7 +648,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Сначала попробуйте вспомнить термин сами, потом нажмите на карточку, чтобы проверить.</p>
-  <div class="w-flip" data-title="10 ключевых понятий"><script type="application/json">
+  <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Algoritm","d":"Последовательность понятных исполнителю, чётких и конечных шагов для решения задачи. В бизнесе — «понятная машине» форма процесса."},
    {"t":"Блок-схема (flowchart)","d":"Графическая форма алгоритма: овал — начало/конец, прямоугольник — действие, ромб — условие, параллелограмм — ввод/вывод (ISO 5807)."},
@@ -684,7 +684,7 @@ code{color:var(--accent)}
   <h3>Один процесс — пять форм</h3>
   <p>Возьмём процесс выдачи студенту «справки с места учёбы» (через HEMIS). Правило: если студент активен и у него нет задолженности по контракту — справка формируется автоматически; если есть задолженность — направляется в бухгалтерию; если неактивен — отклоняется.</p>
   <div class="tabs">
-    <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>Студент отправляет запрос на справку.</li><li>Система проверяет статус студента. Если неактивен — «Rad etildi: talaba faol emas» («Отказано: студент неактивен»), и процесс завершается.</li><li>Проверяет задолженность по контракту. Если долг есть — запрос отправляется в бухгалтерию, и процесс завершается.</li><li>Присваивается номер справки, создаётся PDF, ставится электронная подпись.</li><li>Студенту отправляется ссылка; запись заносится в журнал.</li></ol></div>
+    <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>Студент отправляет запрос на справку.</li><li>Система проверяет статус студента. Если он не активен — «Rad etildi: talaba faol emas», и процесс завершается.</li><li>Проверяет задолженность по контракту. Если долг есть — запрос отправляется в бухгалтерию, и процесс завершается.</li><li>Присваивается номер справки, создаётся PDF, ставится электронная подпись.</li><li>Студенту отправляется ссылка; запись заносится в журнал.</li></ol></div>
     <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">псевдокод</span>ВВОД: talaba_id
 talaba ← HEMIS.olish(talaba_id)
 ЕСЛИ talaba.holat ≠ "faol" ТО
@@ -785,10 +785,10 @@ jurnal(talaba_id, natija, vaqt)
   <table><thead><tr><th>#</th><th>Зона</th><th>Сумма</th><th>Вес</th><th>Результат</th></tr></thead><tbody>
     <tr><td>1</td><td>не город и не область</td><td>—</td><td>—</td><td>Неизвестная зона</td></tr>
     <tr><td>2</td><td>—</td><td>≥ 300 000</td><td>—</td><td>0</td></tr>
-    <tr><td>3</td><td>город (shahar)</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
-    <tr><td>4</td><td>город (shahar)</td><td>&lt; 300 000</td><td>&gt; 10</td><td>25 000</td></tr>
-    <tr><td>5</td><td>область (viloyat)</td><td>&lt; 300 000</td><td>≤ 10</td><td>25 000</td></tr>
-    <tr><td>6</td><td>область (viloyat)</td><td>&lt; 300 000</td><td>&gt; 10</td><td>35 000</td></tr>
+    <tr><td>3</td><td>город</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
+    <tr><td>4</td><td>город</td><td>&lt; 300 000</td><td>&gt; 10</td><td>25 000</td></tr>
+    <tr><td>5</td><td>область</td><td>&lt; 300 000</td><td>≤ 10</td><td>25 000</td></tr>
+    <tr><td>6</td><td>область</td><td>&lt; 300 000</td><td>&gt; 10</td><td>35 000</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-1" data-title="Стоимость доставки" data-desc="Вводятся: сумма (целое), зона (shahar/viloyat — город или область), вес (кг, может быть дробным). Выведите «Yetkazish: X so‘m» или «Noma’lum zona». Каждая строка таблицы решений проверяется тестом." data-stdin="250000\nviloyat\n12">
   <script type="text/plain" class="kod">
@@ -839,7 +839,7 @@ else:
 
   <h3>Повторение: три бизнес-ситуации</h3>
   <div class="table-wrap"><div class="cap">Таблица 8.4. Типичные циклы в бизнес-процессах</div>
-  <table><thead><tr><th>Ситуация</th><th>Конструкция</th><th>Пример</th></tr></thead><tbody>
+  <table><thead><tr><th>Статус</th><th>Конструкция</th><th>Пример</th></tr></thead><tbody>
     <tr><td>Пакетная обработка (batch)</td><td><code>for buyurtma in buyurtmalar:</code></td><td>Проверка всех неоплаченных заказов ночью</td></tr>
     <tr><td>Конечная повторная попытка (retry)</td><td><code>while urinish &lt; 3 and not muvaffaqiyat:</code></td><td>Если платёжный шлюз не отвечает, повторить запрос до 3 раз</td></tr>
     <tr><td>Чтение до появления признака конца (sentinel)</td><td><code>while True: … if kod == "STOP": break</code></td><td>На кассе сканер считывает товары до нажатия кнопки «итог»</td></tr>
@@ -1072,7 +1072,7 @@ print("Yakuniy holat:", holat)
 
   <div class="boss">
     <h3>Boss level: конечный автомат заказа</h3>
-    <p>В первой строке n, затем в n строках <code>роль событие</code>. Заказ начинается в состоянии <code>YANGI</code>; переходы и роли — как в симуляторе (<code>OTISHLAR</code> выше). Для каждого события выведите: если успешно — <code>ESKI -&gt; YANGI</code>; если перехода не существует — <code>RAD: hodisa HOLAT holatida mumkin emas</code>; если роль не подходит — <code>RAD: rol uchun ruxsat yo‘q</code>. В конце — <code>Yakuniy holat: X</code>. Сначала проверяется существование перехода, затем роль. <span class="xp">+60 XP</span></p>
+    <p>В первой строке n, затем n строк вида <code>rol hodisa</code>. Заказ начинается в состоянии <code>YANGI</code>; переходы и роли — как в симуляторе (<code>OTISHLAR</code> выше). Для каждого события выведите: при успехе <code>ESKI -&gt; YANGI</code>; если перехода нет — <code>RAD: hodisa HOLAT holatida mumkin emas</code>; если роль не подходит — <code>RAD: rol uchun ruxsat yo‘q</code>. В конце: <code>Yakuniy holat: X</code>. Сначала проверяется наличие перехода, затем роль. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-6" data-title="Конечный автомат" data-stdin="4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1259,7 +1259,7 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><small>← Предыдущее занятие</small><b>Лекция 7. Принципы автоматизации бизнес-процессов</b></a><a class="next" href="09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><small>Следующее занятие →</small><b>Лекция 9. Системы управления бизнес-процессами (BPMS)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по рабочей программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

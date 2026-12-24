@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 10</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ У каждого ромба два пути</span>
+    <span class="chip">⚡ Каждый ромб — два пути</span>
   </div>
   <div class="num">10</div>
 </header>
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <div class="w-flip" data-title="8 понятий"><script type="application/json">
+  <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Блок-схема (flowchart)","d":"Графическое изображение алгоритма в виде стандартных геометрических фигур и соединяющих их стрелок. Стандарты: ISO 5807, GOST 19.701-90."},
    {"t":"Терминатор (овал)","d":"Начало и конец алгоритма: «Начало», «Конец». В каждом алгоритме одно начало."},
@@ -753,8 +753,8 @@ code{color:var(--accent)}
       <div>
         <div><div class="a10-f">
           <label>balans<input class="a10-b" value="1000000"></label>
-          <label>summa<input class="a10-s" value="250000"></label>
-          <label>kunlik sarf<input class="a10-d" value="0"></label>
+          <label>сумма<input class="a10-s" value="250000"></label>
+          <label>расход за день<input class="a10-d" value="0"></label>
           <label>SMS-коды (через запятую)<input class="a10-k" value="1111,7350"></label>
         </div></div>
         <div><div class="a10-pre">
@@ -825,7 +825,7 @@ code{color:var(--accent)}
   </script>
 
   <div class="table-wrap"><div class="cap">Таблица 10.2. Образец таблицы трассировки (заполните для отчёта)</div>
-  <table><thead><tr><th>Сценарий</th><th>balans</th><th>summa</th><th>sarf</th><th>коды</th><th>Результат</th><th>Шаги</th></tr></thead><tbody>
+  <table><thead><tr><th>Сценарий</th><th>balans</th><th>сумма</th><th>sarf</th><th>коды</th><th>Результат</th><th>Шаги</th></tr></thead><tbody>
     <tr><td>успех</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>Неверный код → Платёж прошёл. Баланс: 750 000</td><td>…</td></tr>
     <tr><td>нет средств</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
     <tr><td>лимит</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
@@ -935,7 +935,7 @@ balans, summa, sarf = <span class="tb">int</span>(<span class="tb">input</span>(
   ["Начало (овал)","urinish ← 0 (прямоугольник)","Прочитать логин и пароль (параллелограмм)","urinish ← urinish + 1 (прямоугольник)","Пароль верный? (ромб) — да: «Добро пожаловать», конец","urinish &lt; 3? (ромб) — да: «Неверный пароль», возврат к чтению","Заблокировать учётную запись на 15 минут, записать в журнал безопасности (прямоугольник)","Конец (овал)"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="2. Платёжный алгоритм из трассировщика" data-desc="Закодируйте блок-схему из примера 1 в точности. Вводятся: balans, summa, sarf, затем при необходимости SMS-коды (каждый на отдельной строке). LIMIT = 5000000, TOGRI = 7350. Вывод — как на блок-схеме: «Mablag‘ yetarli emas» (недостаточно средств), «Kunlik limit oshdi» (дневной лимит превышен), «Kod xato» (неверный код), «Karta bloklandi» (карта заблокирована), «To‘lov o‘tdi. Balans: X so‘m» (платёж прошёл. Баланс: X сум)." data-stdin="1000000\n250000\n0\n7350">
+  <div class="w-py" id="py-1" data-title="2. Платёжный алгоритм из трассировщика" data-desc="Точно запрограммируйте блок-схему из примера 1. Вводятся: баланс, сумма, расход, затем при необходимости SMS-коды (каждый в отдельной строке). LIMIT = 5000000, TOGRI = 7350. Выводы — как в блок-схеме: «Mablag‘ yetarli emas», «Kunlik limit oshdi», «Kod xato», «Karta bloklandi», «To‘lov o‘tdi. Balans: X so‘m»." data-stdin="1000000\n250000\n0\n7350">
   <script type="text/plain" class="kod">
 LIMIT = 5000000
 TOGRI = "7350"
@@ -989,7 +989,7 @@ for i in range(n):
 print("Jami buyurtmalar:", k)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. Рейсы курьера" data-desc="В 1-й строке — грузоподъёмность курьерского автомобиля (кг), во 2-й — массы пакетов (в порядке поступления). Пакеты загружаются по порядку; если следующий пакет не помещается — машина уезжает (рейс) и начинается новая загрузка. Для пакета тяжелее грузоподъёмности выведите «Paket X kg — alohida transport kerak» (Пакет X кг — нужен отдельный транспорт) и пропустите его. В конце — «Reyslar: R» (Рейсы: R)." data-stdin="20\n5 8 9 3 12 4 20">
+  <div class="w-py" id="py-3" data-title="4. Рейсы курьера" data-desc="В 1-й строке — грузоподъёмность машины курьера (кг), во 2-й — вес посылок (в порядке поступления). Посылки грузятся по порядку; если следующая не помещается, машина уезжает (рейс) и начинается новая загрузка. Для посылки тяжелее грузоподъёмности выведите «Paket X kg — alohida transport kerak» и пропустите её. В конце: «Reyslar: R»." data-stdin="20\n5 8 9 3 12 4 20">
   <script type="text/plain" class="kod">
 sigim = int(input())
 paketlar = list(map(int, input().split()))
@@ -1103,9 +1103,9 @@ print(f"Jami: {jami} dona")
     <p>Сначала нарисуйте блок-схему, затем закодируйте. Ввод: 1-я строка — попытки PIN (через пробел, учитываются только первые 3), 2-я строка — запрошенная сумма, 3-я — баланс, 4-я — количество купюр в кассетах (для номиналов 200 000, 100 000, 50 000). Верный PIN — <code>1234</code>.</p>
     <ol class="num-list">
       <li>За каждый неверный PIN выводите <code>PIN xato</code> (неверный PIN); после 3 ошибок (или когда попытки закончатся) — <code>Karta bloklandi</code> (карта заблокирована) и завершение.</li>
-      <li>Если сумма не является положительным числом, кратным 50 000, — <code>Summa 50 000 ga karrali bo‘lishi kerak</code> (сумма должна быть кратна 50 000).</li>
-      <li>Сумма больше баланса — <code>Mablag‘ yetarli emas</code> (недостаточно средств).</li>
-      <li>Купюры подбираются «жадным» способом от крупного номинала к мелкому, не превышая количество в кассете. Если выдать нельзя — <code>Bankomatda kupyura yetarli emas</code> (в банкомате недостаточно купюр). Иначе — <code>Berildi: 200000x2, 50000x1</code> (Выдано; только использованные номиналы) и <code>Balans: X</code> (Баланс: X).</li>
+      <li>Если сумма не является положительной и кратной 50 000 — <code>Summa 50 000 ga karrali bo‘lishi kerak</code>.</li>
+      <li>Если сумма больше баланса — <code>Mablag‘ yetarli emas</code>.</li>
+      <li>Купюры подбираются «жадным» способом, от крупного номинала к мелкому, не превышая их количество в кассете. Если выдать нельзя — <code>Bankomatda kupyura yetarli emas</code>. Иначе <code>Berildi: 200000x2, 50000x1</code> (только использованные номиналы) и <code>Balans: X</code>.</li>
     </ol>
     <p><span class="xp">+70 XP</span></p>
     <div class="w-py" id="py-6" data-title="Банкомат" data-stdin="1234\n450000\n1000000\n5 5 5" data-rows="18">
@@ -1227,7 +1227,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 9. Разработка алгоритма процесса для автоматизации бизнес-процессов</b></a><a class="next" href="11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><small>Следующее занятие →</small><b>Лабораторная работа 11. Программирование бизнес-процесса: условия и повторяющиеся операции</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

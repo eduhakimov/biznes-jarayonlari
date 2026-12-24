@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 18</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Нужное право — нужному человеку</span>
+    <span class="chip">⚡ Нужные права — нужному человеку</span>
   </div>
   <div class="num">18</div>
 </header>
@@ -691,13 +691,13 @@ code{color:var(--accent)}
   <table><thead><tr><th>Таблица</th><th>Содержание</th><th>Ключи</th></tr></thead><tbody>
     <tr><td><code>users</code></td><td>Пользователи: логин, ФИО, подразделение, активен/неактивен</td><td>PK id</td></tr>
     <tr><td><code>roles</code></td><td>Список ролей</td><td>PK id</td></tr>
-    <tr><td><code>permissions</code></td><td>Права: код <code>объект.действие</code></td><td>PK id</td></tr>
+    <tr><td><code>permissions</code></td><td>Права: код <code>obyekt.amal</code></td><td>PK id</td></tr>
     <tr><td><code>user_roles</code></td><td>Пользователь ↔ роль (многие ко многим)</td><td>PK (user_id, role_id)</td></tr>
     <tr><td><code>role_permissions</code></td><td>Роль ↔ право (многие ко многим)</td><td>PK (role_id, perm_id)</td></tr>
     <tr><td><code>sod_rules</code></td><td>Пары прав, которые не должны быть вместе</td><td>(perm_a, perm_b)</td></tr>
   </tbody></table></div>
   <div class="callout def"><span class="ct">Примечание</span><p><b>Эффективные права</b> — объединение прав всех ролей пользователя (+ наследование по иерархии). SoD всегда проверяется на уровне <b>эффективных прав</b>: две «безобидные» роли вместе могут создать конфликт. <b>Статический SoD</b> проверяется при назначении, <b>динамический SoD</b> — на экземпляре процесса (по одной заявке).</p></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Даже если каждая из двух ролей по отдельности не противоречит SoD, вместе у одного пользователя они могут создать конфликт.","a":true,"e":"Например, в роли A есть «создание», в роли B — «утверждение»: вместе они дают конфликт."},
    {"s":"Таблица user_roles выражает связь «многие ко многим» между пользователем и ролью.","a":true,"e":"У одного пользователя несколько ролей, у одной роли много пользователей."},
    {"s":"Удалить учётную запись уволившегося сотрудника всегда лучше, чем сделать её неактивной.","a":false,"e":"Чаще всего учётную запись деактивируют и снимают с неё роли: связи в журнале аудита должны сохраняться."},
@@ -1086,7 +1086,7 @@ for login in tartib:
         print(f"{login}: ortiqcha huquq yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="10. Правило ABAC: просмотр документа" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="Вводятся: роль, филиал пользователя, филиал заявки, час (0–23), действие (korish или eksport). Правила по порядку: если роль auditor — РАЗРЕШИТЬ только «korish» в любом филиале и в любое время («eksport» — «RAD: eksport taqiqlangan»); для inspektor, если филиалы не равны — «RAD: boshqa filial»; если час не в диапазоне 9–17 (до 17:59, то есть 9 ≤ час ≤ 17) — «RAD: ish vaqtidan tashqari»; eksport — «RAD: eksport taqiqlangan»; иначе «RUXSAT». Другие роли — «RAD: rol mos emas».">
+  <div class="w-py" id="py-4" data-title="10. Правило ABAC: просмотр документа" data-stdin="inspektor\nAndijon\nAndijon\n10\nkorish" data-desc="Вводятся: роль, филиал пользователя, филиал заявки, час (0–23), действие (korish или eksport). Правила по порядку: если роль auditor — в любом филиале и в любое время разрешён («RUXSAT») только «korish» («eksport» — «RAD: eksport taqiqlangan»); для inspektor, если филиалы не совпадают, — «RAD: boshqa filial»; если час не в пределах 9–17 (до 17:59, то есть 9 ≤ час ≤ 17) — «RAD: ish vaqtidan tashqari»; экспорт — «RAD: eksport taqiqlangan»; иначе «RUXSAT». Другие роли — «RAD: rol mos emas».">
   <script type="text/plain" class="kod">
 rol = input()
 f_user = input()
@@ -1175,7 +1175,7 @@ if not bor:
     <p>Одна функция должна проверять все правила кредитного процесса. В первой строке число команд k, затем k команд. Команды: <span class="xp">+60 XP</span></p>
     <ul>
       <li><code>ROL login rol</code> — назначить пользователю роль. Статический SoD: <code>operator</code> и <code>risk</code> не могут быть вместе — если так, «XATO: SoD operator-risk», иначе «OK».</li>
-      <li><code>AMAL login amal ariza_id [summa]</code> — выполнить действие. Действия и нужные роли: <code>yaratish</code> — operator (summa задаётся и записывается в заявку), <code>xulosa</code> — inspektor, <code>tasdiqlash</code> — risk. Порядок проверки: (1) нет роли → «RAD: rol»; (2) в действии, кроме yaratish, нет заявки → «RAD: ariza topilmadi»; (3) <b>динамический SoD</b>: пользователь, создавший эту заявку или написавший по ней заключение, не может её утвердить → «RAD: SoD»; (4) при утверждении сумма больше 50000000 и в заявке нет заключения → «RAD: xulosa kerak»; иначе «OK», и действие записывается в заявку.</li>
+      <li><code>AMAL login amal ariza_id [summa]</code> — выполнение действия. Действия и нужные роли: <code>yaratish</code> — operator (указывается сумма и записывается в заявку), <code>xulosa</code> — inspektor, <code>tasdiqlash</code> — risk. Порядок проверок: (1) нет роли → «RAD: rol»; (2) для действия, отличного от создания, заявки нет → «RAD: ariza topilmadi»; (3) <b>динамический SoD</b>: пользователь, создавший эту заявку или написавший по ней заключение, не может её утвердить → «RAD: SoD»; (4) при утверждении сумма больше 50000000 и в заявке нет заключения → «RAD: xulosa kerak»; иначе «OK», и действие записывается в заявку.</li>
     </ul>
     <div class="w-py" id="py-6" data-title="Движок управления доступом" data-rows="22" data-stdin="7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1">
     <script type="text/plain" class="kod">
@@ -1306,7 +1306,7 @@ for _ in range(k):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 17. Организация бизнес-процессов на основе микросервисов</b></a><a class="next" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>Следующее занятие →</small><b>Лабораторная работа 19. Обеспечение безопасности бизнес-процессов и аутентификация</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

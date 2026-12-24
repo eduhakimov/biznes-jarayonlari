@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验课 17。基于微服务组织业务流程 — 业务流程设计与编程</title>
+<title>实验课 17. 基于微服务组织业务流程 — 业务流程设计与编程</title>
 <meta name="description" content="今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。用 Docker Compose 一条命令即可启动全部服务，代理 ">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html">
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"容器（Docker）","d":"把应用及其依赖打包成隔离的、在任何地方运行都一致的包。每个微服务就是一个独立的容器。"},
    {"t":"Docker Compose","d":"一种工具：在一个 <code>docker-compose.yml</code> 文件中描述由多个容器组成的系统，并用 <code>docker compose up</code> 启动。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于本实验</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">基于微服务组织网上商店的订单流程：把流程拆分为服务，用 Docker Compose 部署它们，通过消息代理实现基于事件的通信和 saga 补偿，并借助幂等、circuit breaker 和 health-check 保证系统的容错能力并加以测试。</p></div>
@@ -692,8 +692,8 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 17.1。网上商店服务地图</div>
   <table><thead><tr><th>服务</th><th>职责</th><th>自有数据</th><th>发布（publish）</th><th>监听（consume）</th></tr></thead><tbody>
     <tr><td><b>订单</b>（order）</td><td>创建订单、总体状态</td><td>orders, order_items</td><td><code>order.created</code>, <code>order.confirmed</code>, <code>order.cancelled</code></td><td><code>payment.failed</code>, <code>payment.refunded</code>, <code>delivery.scheduled</code></td></tr>
-    <tr><td><b>支付</b>（payment）</td><td>扣款与退款（通过支付系统 API）</td><td>payments, refunds</td><td><code>payment.succeeded</code>, <code>payment.failed</code>, <code>payment.refunded</code></td><td><code>order.created</code>, <code>stock.failed</code>, <code>delivery.failed</code></td></tr>
-    <tr><td><b>库存</b>（inventory）</td><td>余量、预留、释放</td><td>stock, reservations</td><td><code>stock.reserved</code>, <code>stock.failed</code>, <code>stock.released</code></td><td><code>payment.succeeded</code>, <code>delivery.failed</code></td></tr>
+    <tr><td><b>支付</b>（payment）</td><td>扣款与退款（通过支付系统 API）</td><td>payments, refunds</td><td><code>payment.succeeded</code>, <code>payment.failed</code>, <code>payment.refunded</code></td><td><code>order.created</code>、<code>stock.failed</code>、<code>delivery.failed</code></td></tr>
+    <tr><td><b>库存</b>（inventory）</td><td>余量、预留、释放</td><td>stock, reservations</td><td><code>stock.reserved</code>、<code>stock.failed</code>、<code>stock.released</code></td><td><code>payment.succeeded</code>, <code>delivery.failed</code></td></tr>
     <tr><td><b>配送</b>（delivery）</td><td>指派快递员、路线</td><td>shipments, couriers</td><td><code>delivery.scheduled</code>, <code>delivery.failed</code></td><td><code>stock.reserved</code></td></tr>
     <tr><td><b>通知</b>（notification）</td><td>短信、e-mail、推送</td><td>templates, sent_log</td><td>—</td><td><code>order.*</code></td></tr>
   </tbody></table></div>
@@ -722,7 +722,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>图 17.1。</b> 编排式（choreography）：没有中央控制者，每个服务对事件作出反应并发布新事件。绿色为正向路径，红色虚线为补偿链。</figcaption>
   </figure>
-  <div class="w-tf" data-title="热身：4 个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"支付服务可以向库存数据库发送 SQL 查询来获知库存余量。","a":false,"e":"每个服务的数据库只属于它自己。所需数据通过 API 或事件获取。"},
    {"s":"代理按“至少一次”投递时，同一条消息可能会两次到达消费者。","a":true,"e":"例如，消费者还没来得及发送 ack 就崩溃了。因此消费者必须是幂等的。"},
    {"s":"在编排式（choreography）中，saga 流程由中央编排器（orchestrator）控制。","a":false,"e":"那是编排器模式（orchestration）。在 choreography 中，服务只是各自独立地对事件作出反应。"},
@@ -757,7 +757,7 @@ code{color:var(--accent)}
 <span class="tk">EXPOSE</span> 5000
 <span class="tk">CMD</span> [<span class="ts">"gunicorn"</span>, <span class="ts">"-b"</span>, <span class="ts">"0.0.0.0:5000"</span>, <span class="ts">"app:app"</span>]</pre></li>
     <li><div class="st-title">Compose：服务、代理、gateway</div><p>只有 gateway（8080）对外开放；服务在内部网络中按名称互相找到对方（<code>http://order:5000</code>、<code>rabbitmq:5672</code>）。服务只有在代理“健康”之后才会启动。</p>
-    <pre class="code"><span class="code-cap">docker-compose.yml (qisqartirilgan)</span><span class="tk">services:</span>
+    <pre class="code"><span class="code-cap">docker-compose.yml（缩略版）</span><span class="tk">services:</span>
   <span class="tb">gateway:</span>
     image: nginx:1.27-alpine
     ports: [<span class="ts">"8080:80"</span>]
@@ -818,12 +818,12 @@ server {
     <div class="callout info"><span class="ct">Outbox 模式</span><p>如果订单已写入数据库，而在发送事件之前服务崩溃了，事件就会丢失。在生产系统中，事件会先在同一个事务里写入 <code>outbox</code> 表，再由单独的进程把它发送给代理。实验中为了简单，我们直接发送。</p></div></li>
     <li><div class="st-title">接收事件（consumer）</div><p>支付服务的工作进程（worker）把自己的队列绑定到 <code>order.created</code> 键。成功时 — <b>ack</b>；无法处理时 — <b>nack</b>（<code>requeue=False</code>），消息经 dead-letter exchange 进入 DLQ。重复的消息通过 <code>message_id</code> 识别。</p>
     <pre class="code"><span class="code-cap">payment/worker.py</span><span class="tk">def</span> <span class="tb">ishlov</span>(kanal, method, props, body):
-    <span class="tk">if</span> korilganmi(props.message_id):                 <span class="tc"># 幂等消费者</span>
+    <span class="tk">if</span> korilganmi(props.message_id):                 <span class="tc"># idempotent iste’molchi</span>
         kanal.basic_ack(delivery_tag=method.delivery_tag)
         <span class="tk">return</span>
     <span class="tk">try</span>:
         d = json.loads(body)
-        ok = tolov_yech(d[<span class="ts">"order_id"</span>], d[<span class="ts">"summa"</span>])    <span class="tc"># 支付系统 API（带 timeout）</span>
+        ok = tolov_yech(d[<span class="ts">"order_id"</span>], d[<span class="ts">"summa"</span>])    <span class="tc"># to‘lov tizimi API’si (timeout bilan)</span>
         belgilab_qoy(props.message_id)
         hodisa_yubor(<span class="ts">"payment.succeeded"</span> <span class="tk">if</span> ok <span class="tk">else</span> <span class="ts">"payment.failed"</span>, d)
         kanal.basic_ack(delivery_tag=method.delivery_tag)
@@ -871,7 +871,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># 停止（�
     </style>
     <h4 style="margin-top:0">:ik-tarmoq: RabbitMQ 模拟器 — exchange “dokon”（topic）</h4>
     <div class="ctl">
-      <label>此订单中的错误： <select class="fl"><option value="none">无</option><option value="pay">支付被拒绝</option><option value="inv">库存不足</option><option value="del">找不到快递员</option></select></label>
+      <label>此订单中的错误： <select class="fl"><option value="none">否</option><option value="pay">支付被拒绝</option><option value="inv">库存不足</option><option value="del">找不到快递员</option></select></label>
       <button class="btn sm primary nw" type="button">+ 新订单</button>
       <button class="btn sm ps" type="button">毒消息</button>
       <label><input type="checkbox" class="dup"> 重复投递（at-least-once）</label>
@@ -950,7 +950,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># 停止（�
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主任务" data-sub="练习">
+<section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
   <p class="lead-p">9 个任务：拆分与部署顺序（匹配、排序），然后是用 Python 实现代理与服务逻辑。Python 代码不使用真实网络 — 只模拟逻辑；你可以把同样的函数移植到自己的服务中。</p>
 
@@ -1244,7 +1244,7 @@ for oid in sorted(holat, key=int):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 道题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"拆分为微服务时，边界依据什么划定？","o":["按业务能力（限界上下文）","按编程语言","按表名","按服务器数量"],"a":0,"e":"每个服务完整负责一种业务能力，并拥有自己的数据。"},
    {"q":"库存说“没有余量”，而款项已经扣除。在编排式 saga 中会发生什么？","o":["支付服务对 stock.failed 事件退款，并发布 payment.refunded","什么也不会发生 — 客户自己来联系","整体 ROLLBACK","订单变为 CONFIRMED"],"a":0,"e":"补偿是一个新的业务操作（refund），由事件触发。"},
    {"q":"消费者第二次收到了 message_id 相同的消息。正确的做法是？","o":["不处理，直接发送 ack","再处理一次","用 nack 退回","重启代理"],"a":0,"e":"幂等消费者会识别重复项，不会第二次生效，但会确认该消息。"},
@@ -1312,8 +1312,8 @@ for oid in sorted(holat, key=int):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>← 上一课</small><b>实验课 16。使用 REST API 集成业务流程</b></a><a class="next" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>下一课 →</small><b>实验课 18。业务流程中的用户与权限管理</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>← 上一课</small><b>实验课 16. 借助REST API集成业务流程</b></a><a class="next" href="18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><small>下一课 →</small><b>实验课 18. 业务流程中的用户与权限管理</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

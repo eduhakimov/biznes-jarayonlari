@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>实验课 5</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 从文本到模型</span>
+    <span class="chip">⚡ 从文字到模型</span>
   </div>
   <div class="num">05</div>
 </header>
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"流程边界","d":"启动流程的事件（触发器）及其结果（最终状态）。如果不定义边界，模型会无限膨胀。"},
    {"t":"顺利路径（happy path）","d":"一切顺利时的主要顺序。建模从它开始。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养根据业务流程的口头描述识别 BPMN 元素、遵守命名规则并带角色地对简单流程建模，以及用程序分析流程模型的能力。</p></div>
@@ -706,7 +706,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="对简单流程建模" data-sub="主题 5.1">
+<section class="sec" data-toc="对简单流程建模" data-sub="主题5.1">
   <h2>使用BPMN对简单业务流程建模</h2>
   <p class="lead-p">我们先练习从文本中提取元素，然后完整地对一个示范流程建模。</p>
 
@@ -828,7 +828,7 @@ code{color:var(--accent)}
       <circle class="a05h-s" cx="560" cy="108" r="15" style="stroke-width:3.5"/><text class="a05h-m" x="600" y="140">申请已退回</text>
       <rect class="a05h-s" x="400" y="174" width="110" height="44" rx="8"/><text class="a05h-t" x="455" y="193">审阅并</text><text class="a05h-t" x="455" y="206">签署申请</text>
       <rect class="a05h-s" x="560" y="258" width="110" height="44" rx="8"/><text class="a05h-t" x="615" y="277">生成命令</text><text class="a05h-t" x="615" y="290">草案</text>
-      <rect class="a05h-s" x="700" y="258" width="110" height="44" rx="8"/><text class="a05h-t" x="755" y="277">更改学生</text><text class="a05h-t" x="755" y="290">状态</text>
+      <rect class="a05h-s" x="700" y="258" width="110" height="44" rx="8"/><text class="a05h-t" x="755" y="277">更改学生</text><text class="a05h-t" x="755" y="290">转换</text>
       <circle class="a05h-s" cx="850" cy="280" r="15" style="stroke-width:3.5"/><text class="a05h-m" x="830" y="252">已休学</text>
       <path d="M240 136h18l6 6v22h-24z" class="a05h-s"/><text class="a05h-m" x="292" y="160">医疗证明</text><line x1="252" y1="136" x2="262" y2="130" stroke="var(--muted)" stroke-dasharray="2 3"/>
       <line class="a05h-l" x1="95" y1="108" x2="108" y2="108" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="210" y1="108" x2="228" y2="108" marker-end="url(#a05h-ar)"/><line class="a05h-l" x1="330" y1="108" x2="350" y2="108" marker-end="url(#a05h-ar)"/>
@@ -854,8 +854,8 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="独立任务" data-sub="练习">
-  <h2>独立任务</h2>
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
   <p class="lead-p">现在我们把流程当作<b>数据</b>来处理。BPMS 引擎内部正是如此：模型是数据结构，引擎按它运行。编写 <code>input()</code> 时不要加提示文本。</p>
 
   <div class="w-py" id="py-1" data-title="1. 根据名称判断元素类型" data-desc="输入若干元素名称（第一行是数量 N，然后是 N 个名称）。对每个名称：以“?”结尾——“Shlyuz”（网关）；最后一个词以“sh”结尾——“Vazifa”（任务）；以“di”结尾——“Hodisa”（事件）；否则——“Noma’lum”（未知）。输出：“名称 — 类型”。" data-stdin="4\nArizani tekshirish\nAriza kelib tushdi\nHujjatlar to‘liqmi?\nOperator">
@@ -970,7 +970,7 @@ if not topildi:
     print("Vakolatlar ajratilgan")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. 模型质量：7±2 规则" data-desc="模型元素类型在同一行用空格输入（start、task、xor、and、end）。输出：“Vazifalar: N”（任务：N）、“Shlyuzlar: M”（网关：M），然后给出建议：如果任务多于 9 个——“Tavsiya: kichik jarayonlarga bo‘ling”（建议：拆分为子流程）；如果没有开始事件或没有结束事件——“Xato: boshlanish yoki yakun yo‘q”（错误：缺少开始或结束）；否则——“Model hajmi me’yorida”（模型规模适中）（先检查错误）。" data-stdin="start task task xor task task end end">
+  <div class="w-py" id="py-6" data-title="6. 模型质量：7±2 规则" data-desc="在一行中输入模型元素的类型，用空格分隔（start, task, xor, and, end）。输出«Vazifalar: N»、«Shlyuzlar: M»，然后给出建议：任务超过9个时输出«Tavsiya: kichik jarayonlarga bo‘ling»；缺少开始事件或结束事件时输出«Xato: boshlanish yoki yakun yo‘q»；否则输出«Model hajmi me’yorida»（先检查错误）。" data-stdin="start task task xor task task end end">
   <script type="text/plain" class="kod">
 turlar = input().split()
   </script>
@@ -1075,7 +1075,7 @@ print("Vazifalar:", vazifa)
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"描述中说：“如果金额超过 500 万苏姆，则由领导审批。”这在模型中会怎样？","o":["XOR 网关“金额超过 500 万吗？”及条件流","名为“领导”的任务","定时器事件","数据对象"],"a":0,"e":"“如果……”是决策，即网关；“领导审批”是领导泳道中的任务。"},
    {"q":"哪个名称最适合事件？","o":["合同已签署","签署合同","合同已签署吗？","Yurist"],"a":0,"e":"事件是已经发生的状态：主语 + 过去时动词。"},
    {"q":"建议从什么开始建模？","o":["从边界和顺利路径开始","从所有例外开始","从颜色和字体开始","从数据库结构开始"],"a":0,"e":"先是触发器、结果和主路径；然后是备选路径。"},
@@ -1140,7 +1140,7 @@ print("Vazifalar:", vazifa)
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><small>← 上一课</small><b>实验课 4. 使用BPMN环境并创建业务流程</b></a><a class="next" href="06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><small>下一课 →</small><b>实验课 6. 使用BPMN事件、任务和顺序流</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

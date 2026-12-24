@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"实体（entity）","d":"需要存储数据的“事物”：学生、申请、申请类型、任务。在数据库中就是一张表。"},
    {"t":"基数（cardinality）","d":"关系类型：1:1（申请——流程实例）、1:N（学生——申请）、M:N（用户——角色）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验课">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于本实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">通过 ER 建模和规范化为业务流程设计数据库，创建带约束的关系模式，并把数据库与流程引擎集成（流程表、触发器、VIEW、带事务的服务函数），培养相应的能力。</p></div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="理论说明" data-sub="复习">
-  <h2>理论说明</h2>
+<section class="sec" data-toc="理论提示" data-sub="复习">
+  <h2>理论提示</h2>
   <p>在第 10 讲中我们学习了流程数据库的设计原则。在实验课中，我们把它们变成 7 步方法：</p>
   <ol class="num-list">
     <li><b>收集名词。</b>BPMN 和业务规则中的名词就是候选实体：学生、院系、申请、申请类型、员工、角色、任务。</li>
@@ -708,7 +708,7 @@ code{color:var(--accent)}
     <tr><td>定时器 / SLA</td><td><code>app_types.sla_days</code> + <code>created_at</code> → 查询逾期项</td></tr>
     <tr><td>历史、审计</td><td><code>audit_log</code>（仅追加）+ 触发器</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4 个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"用户和角色之间的 M:N 关系需要一张中间表（user_roles）。","a":true,"e":"一名员工有多个角色，一个角色有多名员工——M:N。"},
    {"s":"在 SQLite 中，外键始终会被检查，无需任何设置。","a":false,"e":"为了向后兼容，它默认是关闭的：每个连接都需要 <code>PRAGMA foreign_keys = ON</code>。"},
    {"s":"如果“院系 → 院长”这个依赖存放在学生表里，就违反了 3NF。","a":true,"e":"学生 → 院系 → 院长 是传递依赖。院长应当放在 faculties 表中。"},
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     var V=[
       function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','一张表里混杂了<b>4 类事实</b>：申请、学生、院系和申请类型。Aziz Valiyev、信息技术系和 A. Karimov 这些名字重复了多次；“电话”单元格里有两个值。接下来的按钮会展示这种设计会带来什么后果。']; },
       function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
-        return ['<div class="a13-wide">'+T('UPDATE：只修改了第 1 行的院长',C,r,function(i,j){ if(j===4&&r[i][3]==='信息技术') return i===0?'chg':'bad'; })+'</div>','<b>更新异常。</b>信息技术系任命了新院长，操作员只改了一行。现在数据库里同一个院系有<b>两位不同的院长</b>（红色单元格）。原因：<code>院系 → 院长</code> 这个依赖在每个申请行中都重复出现。']; },
+        return ['<div class="a13-wide">'+T('UPDATE：只修改了第 1 行的院长',C,r,function(i,j){ if(j===4&&r[i][3]==='信息技术') return i===0?'chg':'bad'; })+'</div>','<b>更新异常。</b>信息技术系任命了新院长，操作员只改了一行。现在数据库里同一个院系有<b>两位不同的院长</b>（红色单元格）。原因：<code>fakultet → dekan</code> 这个依赖在每个申请行中都重复出现。']; },
       function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'学业休学','10 天',null,null]);
         return ['<div class="a13-wide">'+T('INSERT：尝试添加新的申请类型',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>插入异常。</b>我们想把“学业休学，10 天”这个类型加入系统，但还没有人提交过这类申请。没有申请编号、学生和状态——无法创建这一行（否则会出现带 NULL 的“垃圾”行）。']; },
       function(){ return ['<div class="a13-wide">'+T('DELETE：删除了第 3 号申请',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>删除异常。</b>Sardor Aliyev 唯一的申请被删除了——随之丢失的还有关于<b>这名学生本人</b>、经济学系及其院长 B. Saidova 的唯一信息。']; },
@@ -779,7 +779,7 @@ code{color:var(--accent)}
           T('app_types',['id','name','sla_days'],[[1,'证明',1],[2,'TTJ',3],[3,'学业休学',10]],function(i){ if(i===2) return 'chg'; },{id:'pk'})+
           T('applications',['id','student_id','type_id','status'],[[1,1,1,'done'],[2,2,2,'review'],[3,3,1,'new'],[4,1,2,'new']],null,{id:'pk',student_id:'fk',type_id:'fk'})+
           T('student_phones',['student_id','phone'],[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']],null,{student_id:'fk'})+'</div>';
-        return [h,'<b>3NF：</b>每个事实只在一个地方。函数依赖：<code>申请 → 学生、类型、状态</code>；<code>学生 → 姓名、班级、院系</code>；<code>院系 → 院长</code>；<code>类型 → 期限</code>。现在：如果院长换人——只需改 <b>1</b> 个单元格；新的申请类型（橙色）无需等待申请就能添加；即使 Sardor 的申请被删除，他和院系信息也会保留。这个模式是后续任务的基础。']; }
+        return [h,'<b>3NF：</b>每个事实只在一个地方。函数依赖：<code>申请 → 学生、类型、状态</code>；<code>学生 → 姓名、班级、院系</code>；<code>fakultet → dekan</code>；<code>类型 → 期限</code>。现在：如果院长换人——只需改 <b>1</b> 个单元格；新的申请类型（橙色）无需等待申请就能添加；即使 Sardor 的申请被删除，他和院系信息也会保留。这个模式是后续任务的基础。']; }
     ];
     var seen={};
     function show(k){ var r=V[k](); w.querySelector('.a13-view').innerHTML=r[0]; w.querySelector('.a13-note').innerHTML=r[1]; seen[k]=1;
@@ -827,7 +827,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>图 13.1。</b>“学生申请”ER 图：上方是业务层，蓝色边框内是流程层（tasks.candidate_role ↔ user_roles.role）</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">schema.sql (asosiy qism)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- 在 SQLite 中：每次连接都要执行！</span>
+  <pre class="code"><span class="code-cap">schema.sql（主要部分）</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- 在 SQLite 中：每次连接都要执行！</span>
 <span class="tk">CREATE TABLE</span> applications (
   id         <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
   student_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> students(id),
@@ -925,8 +925,8 @@ for jadval in ("applications", "process_instances", "tasks", "audit_log"):
   </script></div>
 </section>
 
-<section class="sec" data-toc="独立任务" data-sub="练习">
-  <h2>独立任务</h2>
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
   <p class="lead-p">8 个任务：1–2 为模式（DDL），3–5 为集成对象（事务、触发器、VIEW），6–7 为流程查询，8 为 Python 服务函数。类型请用大写书写（<code>INTEGER</code>、<code>TEXT</code>）——检查时也会比对结构。</p>
 
   <div class="w-sql" data-title="1. app_types 表（DDL）" data-desc="创建 app_types 表：id INTEGER PRIMARY KEY，name TEXT NOT NULL UNIQUE，sla_days INTEGER NOT NULL 以及 CHECK(sla_days &gt; 0)。然后插入 3 行：(1,'Ma’lumotnoma',1)、(2,'TTJ',3)、(3,'Akademik ta’til',10)。检查会比对列结构和行数。" data-rows="7" data-tekshir="SELECT name, type, [notnull], pk, (SELECT COUNT(*) FROM app_types) FROM pragma_table_info('app_types') ORDER BY cid">
@@ -1199,7 +1199,7 @@ print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
     <p>用数据库和命令流完整地跑通“学生申请”流程。命令逐行给出，以 <code>end</code> 结束：<span class="xp">+80 XP</span></p>
     <ul>
       <li><code>start S T</code> ——学生 S，类型 T：申请（状态 <code>new</code>）+“Dekanat tekshiruvi”任务（角色 <code>dekanat</code>，状态 <code>open</code>）+ 审计。输出：<code>ariza A: new, vazifa V (dekanat)</code>。</li>
-      <li><code>complete V LOGIN QAROR</code> ——检查顺序：任务不存在或不是 open → <code>RAD: vazifa V topilmadi yoki yopilgan</code>；没有角色 → <code>RAD: LOGIN da ROL roli yo'q</code>；LOGIN 之前已对该申请作出过决定 → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code>（这些消息保持乌兹别克语）。</li>
+      <li><code>complete V LOGIN QAROR</code>——检查顺序：任务不存在或未处于打开状态 → <code>RAD: vazifa V topilmadi yoki yopilgan</code>；没有该角色 → <code>RAD: LOGIN da ROL roli yo'q</code>；LOGIN此前已在该申请中作出过决定 → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code>。</li>
       <li>如果决定不是 <code>tasdiq</code> → 申请变为 <code>rejected</code>。如果院系办公室批准且类型 = 2（TTJ）→ 申请变为 <code>review</code>，并创建新任务“TTJ mudiri qarori”（角色 <code>ttj</code>）：输出 <code>ariza A: review, vazifa V2 (ttj)</code>。其他批准 → <code>approved</code>。每次完成都要审计。</li>
       <li>最后输出每个申请：<code>A: holat</code>（按 id）和 <code>Audit: N</code>。</li>
     </ul>
@@ -1281,7 +1281,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"院长姓名存放在每个申请行中。违反了哪种范式？","o":["3NF（传递依赖）","1NF","都没有违反","不是 BCNF，只是 1NF"],"a":0,"e":"申请 → 学生 → 院系 → 院长：传递依赖。"},
    {"q":"如何保证一个申请只对应一个流程实例？","o":["在 process_instances.application_id 列上加 UNIQUE","在 applications 上加 CHECK","不建索引","用触发器每天检查"],"a":0,"e":"UNIQUE FK 就是 1:1 关系。"},
    {"q":"要让 SQLite 中的外键检查生效，需要什么？","o":["PRAGMA foreign_keys = ON","CREATE INDEX","VACUUM","ANALYZE"],"a":0,"e":"默认是关闭的。"},
@@ -1358,7 +1358,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><small>← 上一课</small><b>实验课 12. 在BPMS平台上创建并启动业务流程</b></a><a class="next" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>下一课 →</small><b>实验课 14. 使用SQL管理业务流程的数据</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

@@ -786,7 +786,7 @@ code{color:var(--accent)}
     <tr><td><b>База данных</b></td><td>Надёжное хранение состояния, транзакции</td><td>PostgreSQL, MySQL; Redis для кеша</td><td>Data store, состояние процесса</td></tr>
     <tr><td><b>API</b></td><td>Контракт с frontend и внешними системами</td><td>REST + JSON, GraphQL</td><td>Точки интеграции</td></tr>
     <tr><td><b>Фоновые задачи и очереди</b></td><td>Долгие или отложенные работы</td><td>Celery, RQ, RabbitMQ, cron</td><td>События-таймеры и события-сообщения</td></tr>
-    <tr><td><b>Внешние сервисы</b></td><td>Оплата, SMS, карты, налоговый чек</td><td>Payme, Click, SMS-shlyuz, Telegram Bot API</td><td>Обмен сообщениями с пулами других организаций</td></tr>
+    <tr><td><b>Внешние сервисы</b></td><td>Оплата, SMS, карты, налоговый чек</td><td>Payme, Click, SMS-шлюз, Telegram Bot API</td><td>Обмен сообщениями с пулами других организаций</td></tr>
   </tbody></table></div>
 
   <h3>Frontend: три языка — три задачи</h3>
@@ -825,7 +825,7 @@ hisobla();
 
   <h3>Backend: где живут бизнес-правила</h3>
   <p>Ниже — фрагмент backend, написанный на лёгком фреймворке Python Flask. Он принимает, проверяет и сохраняет заказ. Каждая строка — один шаг процесса:</p>
-  <pre class="code"><span class="code-cap">app.py — Flask backend (parcha)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+  <pre class="code"><span class="code-cap">app.py — бэкенд на Flask (фрагмент)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
 
 app = Flask(__name__)
 NARXLAR = {<span class="tn">1</span>: <span class="tn">2899000</span>, <span class="tn">2</span>: <span class="tn">1950000</span>}      <span class="tc"># в реальном проекте — из базы</span>
@@ -1127,11 +1127,11 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>Жизненный цикл заказа — «тень процесса BPMN на стороне данных». Каждый переход состояния либо разрешён, либо запрещён. Сервер отклоняет запрещённый переход ответом <code>409 Conflict</code>.</p>
   <div class="table-wrap"><div class="cap">Таблица 11.7. Допустимые переходы и автоматические реакции</div>
   <table><thead><tr><th>Текущее состояние</th><th>Событие</th><th>Новое состояние</th><th>Автоматическая реакция (триггер)</th></tr></thead><tbody>
-    <tr><td>новый</td><td>оплата подтверждена</td><td>оплачен</td><td>Клиенту — электронный чек, складу — задание «собрать»</td></tr>
+    <tr><td>yangi</td><td>оплата подтверждена</td><td>оплачен</td><td>Клиенту — электронный чек, складу — задание «собрать»</td></tr>
     <tr><td>оплачен</td><td>кладовщик начал сборку</td><td>собирается</td><td>Резервируется запас товара</td></tr>
     <tr><td>собирается</td><td>передан курьеру</td><td>в пути</td><td>Клиенту — имя и номер телефона курьера</td></tr>
     <tr><td>в пути</td><td>клиент получил</td><td>доставлен</td><td>Запрос оценки, запись о доходе для бухгалтерии</td></tr>
-    <tr><td>новый, оплачен</td><td>отмена</td><td>отменён</td><td>Если оплачен — возврат денег через платёжную систему</td></tr>
+    <tr><td>новый, оплачен</td><td>отмена</td><td>отмена</td><td>Если оплачен — возврат денег через платёжную систему</td></tr>
   </tbody></table></div>
 
   <h3>Симулятор: канбан-доска заказов</h3>
@@ -1244,7 +1244,7 @@ else:
 
   <div class="boss">
     <h3>Мини-задание: форма заказа → валидация → страница статуса</h3>
-    <p>Фиктивный сервер уже готов на вкладке JS (не трогайте его). Вы пишете две функции: <code>tekshir(d)</code> — возвращает массив ошибок (пустое имя; телефон не <code>+998</code> и 9 цифр; товар не выбран; количество не в диапазоне 1–10 — по одной ошибке на каждый случай), <code>korsat(javob)</code> — записывает в <code>#holat</code> через <b>textContent</b> текст «Заказ №{id} принят. Статус: {status}». При отправке формы: если есть ошибки — <code>li</code> попадают в <code>#xatolar</code>, запрос не отправляется; если ошибок нет — JSON (количество — типа <code>число</code>) отправляется на <b>POST /api/orders</b>, а ответ выводится через <code>korsat</code>. <span class="xp">+40 XP</span></p>
+    <p>Фиктивный сервер уже готов на вкладке JS (не трогайте его). Вы пишете две функции: <code>tekshir(d)</code> — возвращает массив ошибок (пустое имя; телефон не <code>+998</code> и 9 цифр; товар не выбран; количество не в диапазоне 1–10 — по одной ошибке на каждый случай), <code>korsat(javob)</code> — записывает в <code>#holat</code> через <b>textContent</b> текст «Заказ №{id} принят. Статус: {status}». При отправке формы: если есть ошибки — <code>#xatolar</code> попадают в <code>li</code>, запрос не отправляется; если ошибок нет — JSON (количество — типа <code>POST /api/orders</code>) отправляется на <b>POST /api/orders</b>, а ответ выводится через <code>korsat</code>. <span class="xp">+40 XP</span></p>
     <div class="w-web" data-title="Форма заказа" data-height="300" data-rows="14">
     <script type="text/plain" class="html">
 <form id="f">
@@ -1470,7 +1470,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><small>← Предыдущее занятие</small><b>Лекция 10. Использование баз данных при программировании бизнес-процессов</b></a><a class="next" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>Следующее занятие →</small><b>Лекция 12. Интеграция бизнес-процессов с помощью API и микросервисов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

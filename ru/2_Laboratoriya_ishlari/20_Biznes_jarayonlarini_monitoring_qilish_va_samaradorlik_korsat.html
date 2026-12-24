@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 20. Мониторинг бизнес-процессов и определение показателей эффективности — Проектирование и программирование бизнес-процессов</title>
+<title>Лабораторная работа 20. Мониторинг бизнес-процессов и выявление показателей эффективности — Проектирование и программирование бизнес-процессов</title>
 <meta name="description" content="Вы — «аналитик процессов» интернет-магазина. В ваших руках журнал событий заказов. Сегодня вы с помощью Python и SQL вычислите по нему время цикла, варианты, узкое место, выполнение SLA и долю переработок, настроите правила оповещений на живом дашборде BAM и в итоге одной программой выведете полный отчёт по KPI.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "Мониторинг бизнес-процессов и определение показателей эффективности", "lead": "Вы — «аналитик процессов» интернет-магазина. В ваших руках журнал событий заказов. Сегодня вы с помощью Python и SQL вычислите по нему время цикла, варианты, узкое место, выполнение SLA и долю переработок, настроите правила оповещений на живом дашборде BAM и в итоге одной программой выведете полный отчёт по KPI.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете сгруппировать журнал событий по кейсам и вычислить время цикла и средние значения", "вы сможете определять варианты процесса и случаи переработки (rework)", "вы сможете найти узкое место по времени ожидания перед операцией", "вы сможете вычислять выполнение SLA, медиану и пропускную способность на Python и SQL", "вы сможете применять закон Литтла в практических расчётах", "вы сможете обоснованно настраивать пороги оповещений на дашборде BAM"], "plan": ["Мониторинг бизнес-процессов и определение показателей эффективности"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "Мониторинг бизнес-процессов и выявление показателей эффективности", "lead": "Вы — «аналитик процессов» интернет-магазина. В ваших руках журнал событий заказов. Сегодня вы с помощью Python и SQL вычислите по нему время цикла, варианты, узкое место, выполнение SLA и долю переработок, настроите правила оповещений на живом дашборде BAM и в итоге одной программой выведете полный отчёт по KPI.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете сгруппировать журнал событий по кейсам и вычислить время цикла и средние значения", "вы сможете определять варианты процесса и случаи переработки (rework)", "вы сможете найти узкое место по времени ожидания перед операцией", "вы сможете вычислять выполнение SLA, медиану и пропускную способность на Python и SQL", "вы сможете применять закон Литтла в практических расчётах", "вы сможете обоснованно настраивать пороги оповещений на дашборде BAM"], "plan": ["Мониторинг бизнес-процессов и выявление показателей эффективности"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Проектирование и программирование бизнес-процессов</span></a>
@@ -632,7 +632,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · BPMN · автоматизация</span>
-  <h1>Мониторинг бизнес-процессов и определение показателей эффективности</h1>
+  <h1>Мониторинг бизнес-процессов и выявление показателей эффективности</h1>
   <p class="lead">Вы — «аналитик процессов» интернет-магазина. В ваших руках журнал событий заказов. Сегодня вы с помощью Python и SQL вычислите по нему время цикла, варианты, узкое место, выполнение SLA и долю переработок, настроите правила оповещений на живом дашборде BAM и в итоге одной программой выведете полный отчёт по KPI.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лабораторная работа 20</b></span>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете сгруппировать журнал событий по кейсам и вычислить время цикла и средние значения</li><li>вы сможете определять варианты процесса и случаи переработки (rework)</li><li>вы сможете найти узкое место по времени ожидания перед операцией</li><li>вы сможете вычислять выполнение SLA, медиану и пропускную способность на Python и SQL</li><li>вы сможете применять закон Литтла в практических расчётах</li><li>вы сможете обоснованно настраивать пороги оповещений на дашборде BAM</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Мониторинг бизнес-процессов и определение показателей эффективности</li></ol></div></div><div class="pyto"><p>Прежде чем вычислять любой KPI, запишите его <b>одной фразой</b>: «Выполнение SLA — отношение числа заказов, доставленных за 48 часов, ко всем доставленным». Если определение чёткое, код пишется сам.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете сгруппировать журнал событий по кейсам и вычислить время цикла и средние значения</li><li>вы сможете определять варианты процесса и случаи переработки (rework)</li><li>вы сможете найти узкое место по времени ожидания перед операцией</li><li>вы сможете вычислять выполнение SLA, медиану и пропускную способность на Python и SQL</li><li>вы сможете применять закон Литтла в практических расчётах</li><li>вы сможете обоснованно настраивать пороги оповещений на дашборде BAM</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Мониторинг бизнес-процессов и выявление показателей эффективности</li></ol></div></div><div class="pyto"><p>Прежде чем вычислять любой KPI, запишите его <b>одной фразой</b>: «Выполнение SLA — отношение числа заказов, доставленных за 48 часов, ко всем доставленным». Если определение чёткое, код пишется сам.</p></div></section>
 <div class="hook"><b class="q">В отчёте «средняя доставка — 26 часов». Почему же тогда клиенты жалуются?</b><p>Потому что среднее может врать: если 90 заказов доставлены за 20 часов, а 10 — за 80, в среднем всё равно получится 26 часов. Жалобы вызывают именно эти 10 «хвостовых» заказов. Чтобы увидеть правду, журнал нужно «допросить» с разных сторон: медиана, доля SLA, варианты, переработки, узкое место. Сегодня мы проведём именно такой допрос.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -735,7 +735,7 @@ code{color:var(--accent)}
       <label>Оповещение: если возраст кейса превышает <b class="a20-v1"></b> от SLA<input type="range" class="a20-r1" min="50" max="100" value="80"></label>
       <label>Оповещение: если очередь «Сборка» превышает <b class="a20-v2"></b> шт.<input type="range" class="a20-r2" min="5" max="60" value="25"></label>
     </div>
-    <div class="row" style="margin-top:8px"><button class="btn sm primary a20-go" type="button">:ik-ijro: Старт</button><button class="btn sm a20-cr" type="button">:ik-ogoh: Кризис: на складе не хватает сотрудников</button><span class="a20-clock" style="font-family:var(--f-mono);font-size:.85rem"></span></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a20-go" type="button">:ik-ijro: Начать</button><button class="btn sm a20-cr" type="button">:ik-ogoh: Кризис: на складе не хватает сотрудников</button><span class="a20-clock" style="font-family:var(--f-mono);font-size:.85rem"></span></div>
   </div>
   <script>
   (function(){
@@ -789,7 +789,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Мониторинг и KPI" data-sub="Работа 20.1">
-  <h2>Мониторинг бизнес-процессов и определение показателей эффективности</h2>
+  <h2>Мониторинг бизнес-процессов и выявление показателей эффективности</h2>
   <p class="lead-p">Формат журнала во всех заданиях одинаков: в первой строке число событий n, затем n строк <code>case_id,faoliyat,YYYY-MM-DD HH:MM</code>. Кейсы могут идти вперемешку, но внутри каждого кейса события упорядочены по времени.</p>
 
   <h3>Образцовое задание. Разбиение журнала на кейсы</h3>
@@ -1076,9 +1076,7 @@ O‘rtacha sikl: 29.1 soat
 SLA (48 soat): 66.7%
 Eng ko‘p variant: 2 ta | Buyurtma &gt; Tolov &gt; Yetkazish
 Rework: 50.0%
-Tor joy: Yetkazish (28.8 soat)
-
-Строки отчёта выводятся на узбекском — именно их ожидают тесты.</pre>
+Tor joy: Yetkazish (28.8 soat)</pre>
     <p>Правила: завершённый кейс — тот, у которого последняя операция «Yetkazish»; среднее время цикла и SLA — только по завершённым (в строке SLA значение SLA — целое число); варианты и rework — по всем кейсам (при равенстве вариантов — первый по алфавиту); узкое место — операция с наибольшим средним ожиданием по всем кейсам (при равенстве — по алфавиту). Если завершённых кейсов нет, в строках «O‘rtacha sikl» и «SLA» выводится «—».</p>
     <div class="w-py" id="py-9" data-title="Отчёт по KPI" data-rows="24" data-stdin="48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40">
     <script type="text/plain" class="kod">
@@ -1203,8 +1201,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 19. Обеспечение безопасности бизнес-процессов и аутентификация</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>Следующее занятие →</small><b>Лабораторная работа 21. Оптимизация бизнес-процесса и применение элементов искусственного интеллекта</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 19. Обеспечение безопасности бизнес-процессов и аутентификация</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>Следующее занятие →</small><b>Лабораторная работа 21. Оптимизация бизнес-процессов и применение элементов искусственного интеллекта</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

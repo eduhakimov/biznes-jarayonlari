@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>Порядок выполнения лабораторной работы</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Разработать алгоритм для автоматизации бизнес-процесса: получить навык постановки задачи, преобразования правил в таблицу решений и её проверки, составления псевдокода и тестовых случаев, а также реализации алгоритма на Python и подтверждения его тестами.</p></div>
@@ -688,8 +688,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Теоретическая памятка" data-sub="Повторение">
-  <h2>Теоретическая памятка</h2>
+<section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
+  <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 9.1. Этапы разработки алгоритма процесса и их результаты (из лекции 8)</div>
   <table><thead><tr><th>Этап</th><th>Результат (артефакт)</th></tr></thead><tbody>
     <tr><td>1. Постановка задачи</td><td>Таблица входов/выходов, ограничения</td></tr>
@@ -745,9 +745,9 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: Решение о скидке (DMN)</h4>
     <div class="a09-in">
-      <label>Категория <select class="a09-t"><option>oddiy</option><option>doimiy</option><option>korporativ</option></select></label>
+      <label>Категория <select class="a09-t"><option value="oddiy">обычный</option><option value="doimiy">постоянный</option><option>korporativ</option></select></label>
       <label>Ночей: <b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
-      <label>Сезон <select class="a09-m"><option>past</option><option>yuqori</option></select></label>
+      <label>Сезон <select class="a09-m"><option value="past">низкий</option><option value="yuqori">высокий</option></select></label>
       <label>Политика <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
     </div>
     <div class="table-wrap"><table><thead><tr><th>Вкл.</th><th>#</th><th>Категория</th><th>Ночей</th><th>Сезон</th><th class="o">Скидка</th></tr></thead><tbody class="a09-rows"></tbody></table></div>
@@ -782,22 +782,22 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Почему именно 18 комбинаций?</span><p>Число ночей может быть от 1 до 30, но с точки зрения таблицы существует лишь три <b>класса эквивалентности</b>: 1–2, 3–6 и 7+. Достаточно взять по одному представителю от каждого класса. Поэтому для проверки полноты хватает 3 × 3 × 2 = 18 случаев, а не 3 × 30 × 2 = 180. Та же идея применяется при выборе тестовых случаев.</p></div>
 
   <h3>Пример 3. Псевдокод и тестовые случаи</h3>
-  <pre class="code"><span class="code-cap">псевдокод: бронирование</span>ФУНКЦИЯ bron_qilish(запрос):
-    ошибки ← валидация(запрос)                 <span class="tc">// даты, гости, вместимость</span>
-    ЕСЛИ ошибки не пусты ТО ВЕРНУТЬ ошибки
-    номер ← найти_свободный_номер(запрос.тип, запрос.заезд, запрос.выезд)
-    ЕСЛИ номера нет ТО ВЕРНУТЬ "Нет свободного номера"
-    ск ← таблица_скидок(категория, ночей, сезон)   <span class="tc">// DMN, FIRST</span>
-    сумма ← цена(номер) × ночей × коэфф_сезона × (100 − ск) / 100
-    <span class="tk">НАЧАТЬ ТРАНЗАКЦИЮ</span>                            <span class="tc">// проверка и запись — одна операция!</span>
-        ЕСЛИ номер всё ещё свободен ТО бронь ← создать(номер, запрос, сумма, состояние=ПОДТВЕРЖДЕНА)
-        ИНАЧЕ ОТКАТИТЬ и ВЕРНУТЬ "Номер только что заняли"
-    <span class="tk">ЗАВЕРШИТЬ ТРАНЗАКЦИЮ</span>
-    журнал(пользователь, "бронь создана", бронь.id)
-    отправить_сообщение(гость, бронь.id)
-    ВЕРНУТЬ бронь.id</pre>
+  <pre class="code"><span class="code-cap">псевдокод: бронирование</span>FUNKSIYA bron_qilish(so‘rov):
+    xatolar ← validatsiya(so‘rov)                 <span class="tc">// sanalar, mehmonlar, sig‘im</span>
+    AGAR xatolar bo‘sh emas BO‘LSA QAYTAR xatolar
+    xona ← bosh_xona_top(so‘rov.tur, so‘rov.kirish, so‘rov.chiqish)
+    AGAR xona yo‘q BO‘LSA QAYTAR "Bo‘sh xona yo‘q"
+    ch ← chegirma_jadvali(toifa, kechalar, mavsum)   <span class="tc">// DMN, FIRST</span>
+    summa ← narx(xona) × kechalar × mavsum_koeff × (100 − ch) / 100
+    <span class="tk">TRANZAKSIYA BOSHLA</span>                            <span class="tc">// tekshiruv va yozish — bitta amal!</span>
+        AGAR xona hali ham bo‘sh BO‘LSA bron ← yarat(xona, so‘rov, summa, holat=TASDIQLANDI)
+        AKS HOLDA BEKOR QIL va QAYTAR "Xona band bo‘ldi"
+    <span class="tk">TRANZAKSIYA TUGAT</span>
+    jurnal(foydalanuvchi, "bron yaratildi", bron.id)
+    xabar_yubor(mehmon, bron.id)
+    QAYTAR bron.id</pre>
   <div class="table-wrap"><div class="cap">Таблица 9.3. Тестовые случаи (образец)</div>
-  <table><thead><tr><th>#</th><th>Вход</th><th>Ожидаемый результат</th><th>Что проверяется</th></tr></thead><tbody>
+  <table><thead><tr><th>#</th><th>Введение</th><th>Ожидаемый результат</th><th>Что проверяется</th></tr></thead><tbody>
     <tr><td>T1</td><td>стандарт, 3 ночи, низкий, обычный</td><td>скидка 3%, 1 309 500 сум</td><td>класс 3–6, нижняя граница</td></tr>
     <tr><td>T2</td><td>стандарт, 2 ночи, низкий, обычный</td><td>0%, 900 000</td><td>класс 1–2, верхняя граница (пробел исправлен?)</td></tr>
     <tr><td>T3</td><td>стандарт, 7 ночей, низкий, обычный</td><td>8%</td><td>класс 7+, нижняя граница</td></tr>
@@ -834,7 +834,7 @@ print("Qarz yuki:", yuk, "% | ball:", ball)
   <h3>Тестовые случаи: сначала прогноз, потом проверка</h3>
   <div class="w-trials" data-title="Назовите результат заранее"><script type="application/json">
   [{"t":"Порядок правил изменился","task":"<p>В таблице с политикой FIRST мы переместили правило №3 (постоянный, низкий → 10%) выше №2 (постоянный, 7+ → 12%). Постоянный клиент, 8 ночей, низкий сезон.</p>","predict":{"q":"Какой будет скидка?","o":["10%","12%","8%","22%"],"a":0},"result":"<b>10%</b>","why":"FIRST — первое совпавшее правило. Теперь первым совпадает «постоянный, низкий», и клиент теряет 2%.","more":"В таблицах FIRST более «частные» правила должны стоять выше."},
-   {"t":"Пересечение дат","task":"<p>Бронь в номере 101: заезд 10, выезд 14. Новый запрос: заезд 14, выезд 16. Условие: <code>новый_заезд &lt; старый_выезд and старый_заезд &lt; новый_выезд</code>.</p>","predict":{"q":"Номер занят?","o":["Нет, свободен","Да, занят","Условие нельзя вычислить","Занят только полдня"],"a":0},"result":"Свободен","why":"14 &lt; 14 — False. В день выезда номер освобождается. Если написать &lt;=, гостиница будет зря терять каждый день «смены» гостей.","more":"Это принцип полуоткрытого интервала [заезд; выезд)."},
+   {"t":"Пересечение дат","task":"<p>Бронь в номере 101: заезд 10, выезд 14. Новый запрос: заезд 14, выезд 16. Условие: <code>yangi_kirish &lt; eski_chiqish and eski_kirish &lt; yangi_chiqish</code>.</p>","predict":{"q":"Номер занят?","o":["Нет, свободен","Да, занят","Условие нельзя вычислить","Занят только полдня"],"a":0},"result":"Свободен","why":"14 &lt; 14 — False. В день выезда номер освобождается. Если написать &lt;=, гостиница будет зря терять каждый день «смены» гостей.","more":"Это принцип полуоткрытого интервала [заезд; выезд)."},
    {"t":"Целые числа и деньги","task":"<pre class=\"code\">narx = 450000 * 3\nnarx = narx * 120 // 100\nnarx = narx * 97 // 100\nprint(narx)</pre>","predict":{"q":"Результат?","o":["1571400","1571400.0","1309500","1620000"],"a":0},"result":"<code>1571400</code>","why":"1 350 000 × 1,2 = 1 620 000; × 0,97 = 1 571 400. // даёт целый результат, без ошибок округления float.","more":"В денежных расчётах вместо float используют целое число (тийин/сум) или Decimal."}]
   </script></div>
 </section>
@@ -883,7 +883,7 @@ print(f"Chegirma: {ch}%")
 print(f"Jami: {jami} so‘m")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3. Валидация заявки на бронирование" data-desc="Вводятся: день заезда, день выезда (день года, целое число), тип номера, число взрослых, число детей. Вместимость: standart — 2, lyuks — 3, oilaviy — 4. Выводите ошибки в таком порядке: выезд ≤ заезд → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak», иначе если ночей > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»; взрослых < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»; неизвестный номер → «Xato: noma’lum xona turi», иначе если превышена вместимость → «Xato: xona sig‘imi N kishi». Если ошибок нет — «Ariza to‘g‘ri: K kecha»." data-stdin="100\n103\nstandart\n2\n0">
+  <div class="w-py" id="py-2" data-title="3. Валидация заявки на бронирование" data-desc="Вводятся: день заезда, день выезда (день года, целое), тип номера, взрослые, дети. Вместимость: standart 2, lyuks 3, oilaviy 4. Ошибки выводите в таком порядке: выезд ≤ заезда → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak», иначе ночей > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»; взрослых < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»; неизвестный номер → «Xato: noma’lum xona turi», иначе при превышении вместимости → «Xato: xona sig‘imi N kishi». Если ошибок нет — «Ariza to‘g‘ri: K kecha»." data-stdin="100\n103\nstandart\n2\n0">
   <script type="text/plain" class="kod">
 kirish = int(input())
 chiqish = int(input())
@@ -918,7 +918,7 @@ else:
     print(f"Ariza to‘g‘ri: {chiqish - kirish} kecha")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. Кредитный скоринг" data-desc="Ввод: возраст, ежемесячный доход, существующие ежемесячные платежи, запрашиваемый ежемесячный платёж, история (yaxshi/yoq/yomon — хорошая/нет/плохая). Правила из примера 4. Долговая нагрузка = (существующие + запрашиваемый) × 100 // доход. Результат: «Rad: yosh talabga mos emas» (Отказ: возраст не подходит), «Rad: qarz yuki X%» (Отказ: долговая нагрузка X%), «Tasdiqlandi (ball B)» (Одобрено, балл B), «Qo‘mitaga (ball B)» (На комитет, балл B) или «Rad (ball B)» (Отказ, балл B)." data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
+  <div class="w-py" id="py-3" data-title="4. Кредитный скоринг" data-desc="Вводятся: возраст, месячный доход, имеющиеся ежемесячные платежи, запрашиваемый ежемесячный платёж, кредитная история (yaxshi/yoq/yomon). Правила — как в примере 4. Долговая нагрузка = (имеющиеся + запрашиваемый) × 100 // доход. Результат: «Rad: yosh talabga mos emas», «Rad: qarz yuki X%», «Tasdiqlandi (ball B)», «Qo‘mitaga (ball B)» или «Rad (ball B)»." data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
   <script type="text/plain" class="kod">
 yosh = int(input())
 daromad = int(input())
@@ -1173,7 +1173,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 8. Связывание бизнес-процессов с информационной системой и их моделирование</b></a><a class="next" href="10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><small>Следующее занятие →</small><b>Лабораторная работа 10. Создание блок-схемы и алгоритма бизнес-процесса</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

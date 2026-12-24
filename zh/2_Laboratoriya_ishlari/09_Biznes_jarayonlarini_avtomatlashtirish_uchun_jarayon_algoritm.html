@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"DMN (Decision Model and Notation)","d":"OMG 标准：以决策表的形式描述业务决策。与 BPMN 配合使用：BPMN 中的“业务规则任务”会调用 DMN 表。"},
    {"t":"命中策略（hit policy）","d":"规定多条规则同时匹配时表格如何处理：UNIQUE——必须只有一条匹配，FIRST——按顺序取第一条，COLLECT——全部收集。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验课">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>实验课流程</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">为实现业务流程自动化而制定其算法：掌握提出问题、把规则转换成决策表并检查、编写伪代码和测试用例，以及用 Python 实现算法并通过测试加以验证的技能。</p></div>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td>6–7. 编码与测试</td><td>可运行的代码、通过的测试</td></tr>
     <tr><td>8. 上线与监控</td><td>日志、指标</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在 FIRST 策略中，规则的顺序会影响结果。","a":true,"e":"第一条匹配的规则生效——如果改变顺序，结果可能改变。"},
    {"s":"在 UNIQUE 策略中，两条规则同时匹配是正常情况。","a":false,"e":"UNIQUE——规则之间不得相交；如果两条规则匹配，则表有误。"},
    {"s":"对于 3–6 晚的区间，必须分别测试 3、4、5、6 晚。","a":false,"e":"这是一个等价类：一个内部值 + 边界（2/3 和 6/7）就足够了。"},
@@ -745,9 +745,9 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: 折扣决策（DMN）</h4>
     <div class="a09-in">
-      <label>类别 <select class="a09-t"><option>oddiy</option><option>doimiy</option><option>korporativ</option></select></label>
+      <label>类别 <select class="a09-t"><option value="oddiy">普通</option><option value="doimiy">常客</option><option>korporativ</option></select></label>
       <label>晚数：<b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
-      <label>季节 <select class="a09-m"><option>past</option><option>yuqori</option></select></label>
+      <label>季节 <select class="a09-m"><option value="past">低</option><option value="yuqori">高</option></select></label>
       <label>策略 <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
     </div>
     <div class="table-wrap"><table><thead><tr><th>启用</th><th>#</th><th>类别</th><th>晚数</th><th>季节</th><th class="o">折扣</th></tr></thead><tbody class="a09-rows"></tbody></table></div>
@@ -782,22 +782,22 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">为什么恰好是 18 种组合？</span><p>晚数可以是 1 到 30，但从表格的角度看只有三个<b>等价类</b>：1–2、3–6 和 7+。每个类取一个代表就够了。因此检查完整性只需要 3 × 3 × 2 = 18 种情形，而不是 3 × 30 × 2 = 180。选取测试用例时也用同样的思路。</p></div>
 
   <h3>示例 3。伪代码和测试用例</h3>
-  <pre class="code"><span class="code-cap">伪代码：预订</span>函数 bron_qilish(请求):
-    错误 ← 校验(请求)                 <span class="tc">// 日期、客人、容量</span>
-    如果 错误 不为空 则 返回 错误
-    房间 ← 查找空房(请求.类型, 请求.入住, 请求.退房)
-    如果 没有房间 则 返回 "没有空房"
-    折 ← 折扣表(类别, 晚数, 季节)   <span class="tc">// DMN, FIRST</span>
-    金额 ← 价格(房间) × 晚数 × 季节系数 × (100 − 折) / 100
-    <span class="tk">开始事务</span>                            <span class="tc">// 检查和写入——一个操作！</span>
-        如果 房间仍然空闲 则 预订 ← 创建(房间, 请求, 金额, 状态=已确认)
-        否则 回滚 并 返回 "房间刚刚被订走"
-    <span class="tk">结束事务</span>
-    日志(用户, "预订已创建", 预订.id)
-    发送消息(客人, 预订.id)
-    返回 预订.id</pre>
+  <pre class="code"><span class="code-cap">伪代码：预订</span>FUNKSIYA bron_qilish(so‘rov):
+    xatolar ← validatsiya(so‘rov)                 <span class="tc">// sanalar, mehmonlar, sig‘im</span>
+    AGAR xatolar bo‘sh emas BO‘LSA QAYTAR xatolar
+    xona ← bosh_xona_top(so‘rov.tur, so‘rov.kirish, so‘rov.chiqish)
+    AGAR xona yo‘q BO‘LSA QAYTAR "Bo‘sh xona yo‘q"
+    ch ← chegirma_jadvali(toifa, kechalar, mavsum)   <span class="tc">// DMN, FIRST</span>
+    summa ← narx(xona) × kechalar × mavsum_koeff × (100 − ch) / 100
+    <span class="tk">TRANZAKSIYA BOSHLA</span>                            <span class="tc">// tekshiruv va yozish — bitta amal!</span>
+        AGAR xona hali ham bo‘sh BO‘LSA bron ← yarat(xona, so‘rov, summa, holat=TASDIQLANDI)
+        AKS HOLDA BEKOR QIL va QAYTAR "Xona band bo‘ldi"
+    <span class="tk">TRANZAKSIYA TUGAT</span>
+    jurnal(foydalanuvchi, "bron yaratildi", bron.id)
+    xabar_yubor(mehmon, bron.id)
+    QAYTAR bron.id</pre>
   <div class="table-wrap"><div class="cap">表 9.3。测试用例（示例）</div>
-  <table><thead><tr><th>#</th><th>输入</th><th>预期结果</th><th>检查内容</th></tr></thead><tbody>
+  <table><thead><tr><th>#</th><th>导论</th><th>预期结果</th><th>检查内容</th></tr></thead><tbody>
     <tr><td>T1</td><td>标准间，3 晚，淡季，普通客户</td><td>折扣 3%，1 309 500 苏姆</td><td>3–6 类，下边界</td></tr>
     <tr><td>T2</td><td>标准间，2 晚，淡季，普通客户</td><td>0%, 900 000</td><td>1–2 类，上边界（空缺是否已修复？）</td></tr>
     <tr><td>T3</td><td>标准间，7 晚，淡季，普通客户</td><td>8%</td><td>7+ 类，下边界</td></tr>
@@ -834,12 +834,12 @@ print("Qarz yuki:", yuk, "% | ball:", ball)
   <h3>测试用例：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"规则顺序变了","task":"<p>在 FIRST 策略的表中，我们把 #3（常客，淡季 → 10%）规则移到了 #2（常客，7+ → 12%）之上。常客，8 晚，淡季。</p>","predict":{"q":"折扣会是多少？","o":["10%","12%","8%","22%"],"a":0},"result":"<b>10%</b>","why":"FIRST——第一条匹配的规则。现在“常客，淡季”最先匹配，客户损失了 2%。","more":"在 FIRST 表中，“更具体”的规则应放在上面。"},
-   {"t":"日期重叠","task":"<p>101 房已有预订：入住 10 日，退房 14 日。新请求：入住 14 日，退房 16 日。条件：<code>新入住 &lt; 旧退房 and 旧入住 &lt; 新退房</code>。</p>","predict":{"q":"房间被占用了吗？","o":["没有，空闲","是，已被占用","无法计算该条件","只占用半天"],"a":0},"result":"空闲","why":"14 &lt; 14 — False。退房当天房间就空出来了。如果写成 &lt;=，酒店会白白损失每个“换客”日。","more":"这就是半开区间 [入住; 退房) 的原则。"},
+   {"t":"日期重叠","task":"<p>101 房已有预订：入住 10 日，退房 14 日。新请求：入住 14 日，退房 16 日。条件：<code>yangi_kirish &lt; eski_chiqish and eski_kirish &lt; yangi_chiqish</code>。</p>","predict":{"q":"房间被占用了吗？","o":["没有，空闲","是，已被占用","无法计算该条件","只占用半天"],"a":0},"result":"空闲","why":"14 &lt; 14 — False。退房当天房间就空出来了。如果写成 &lt;=，酒店会白白损失每个“换客”日。","more":"这就是半开区间 [入住; 退房) 的原则。"},
    {"t":"整数与金额","task":"<pre class=\"code\">narx = 450000 * 3\nnarx = narx * 120 // 100\nnarx = narx * 97 // 100\nprint(narx)</pre>","predict":{"q":"结果？","o":["1571400","1571400.0","1309500","1620000"],"a":0},"result":"<code>1571400</code>","why":"1 350 000 × 1.2 = 1 620 000；× 0.97 = 1 571 400。// 给出整数结果，没有 float 舍入误差。","more":"金额计算中使用整数（tiyin/苏姆）或 Decimal，而不是 float。"}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主任务" data-sub="练习">
+<section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
   <p class="lead-p">7 道任务，由易到难。<code>input()</code> 不带提示文字；每道题中，<b>检查</b>会运行所有测试用例。</p>
 
@@ -883,7 +883,7 @@ print(f"Chegirma: {ch}%")
 print(f"Jami: {jami} so‘m")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3. 校验预订申请" data-desc="输入：入住日、退房日（一年中的第几天，整数）、房型、成人数、儿童数。容量：standart 2 人，lyuks 3 人，oilaviy 4 人。按以下顺序输出错误：退房 ≤ 入住 → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak»，否则晚数 > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»；成人 < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»；未知房型 → «Xato: noma’lum xona turi»，否则超出容量 → «Xato: xona sig‘imi N kishi»。若没有错误，输出«Ariza to‘g‘ri: K kecha»。" data-stdin="100\n103\nstandart\n2\n0">
+  <div class="w-py" id="py-2" data-title="3. 校验预订申请" data-desc="输入：入住日、退房日（一年中的第几天，整数）、房型、成人数、儿童数。可住人数：standart 2、lyuks 3、oilaviy 4。按以下顺序输出错误：退房日 ≤ 入住日 → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak»，否则晚数 > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»；成人 < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»；房型未知 → «Xato: noma’lum xona turi»，否则超过可住人数 → «Xato: xona sig‘imi N kishi»。没有错误时输出«Ariza to‘g‘ri: K kecha»。" data-stdin="100\n103\nstandart\n2\n0">
   <script type="text/plain" class="kod">
 kirish = int(input())
 chiqish = int(input())
@@ -918,7 +918,7 @@ else:
     print(f"Ariza to‘g‘ri: {chiqish - kirish} kecha")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. 信用评分" data-desc="输入：年龄、月收入、现有月还款、申请的月还款、记录（yaxshi/yoq/yomon——好/无/差）。规则同示例 4。债务负担 = (现有 + 申请) × 100 // 收入。输出：«Rad: yosh talabga mos emas»（拒绝：年龄不符合要求）、«Rad: qarz yuki X%»（拒绝：债务负担 X%）、«Tasdiqlandi (ball B)»（批准，得分 B）、«Qo‘mitaga (ball B)»（提交委员会，得分 B）或 «Rad (ball B)»（拒绝，得分 B）。" data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
+  <div class="w-py" id="py-3" data-title="4. 信用评分" data-desc="输入：年龄、月收入、现有月还款额、申请的月还款额、信用记录（yaxshi/yoq/yomon）。规则同示例4。债务负担 =（现有 + 申请）× 100 // 收入。结果：«Rad: yosh talabga mos emas»、«Rad: qarz yuki X%»、«Tasdiqlandi (ball B)»、«Qo‘mitaga (ball B)»或«Rad (ball B)»。" data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
   <script type="text/plain" class="kod">
 yosh = int(input())
 daromad = int(input())
@@ -1101,7 +1101,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"在决策表中，对于常客、8 晚、淡季，规则 #2、#3 和 #4 都匹配。在 UNIQUE 策略下结果是什么？","o":["错误——该表违反 UNIQUE 的要求","12%","10%","三者之和"],"a":0,"e":"UNIQUE 要求必须只有一条规则匹配。"},
    {"q":"为了检查表的完整性，需要做什么？","o":["检查输入的等价类的所有组合是否都至少有一条规则","统计规则的数量","找出最大折扣","把表按字母顺序排序"],"a":0,"e":"空缺是指没有任何规则匹配的组合。"},
    {"q":"预订 [3; 7) 和请求 [7; 9)——房间被占用吗？","o":["否","Ha","只有 7 日当天","无法确定"],"a":0,"e":"7 &lt; 7 — False；半开区间相接，但不重叠。"},
@@ -1173,7 +1173,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>← 上一课</small><b>实验课 8. 将业务流程与信息系统关联并建模</b></a><a class="next" href="10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><small>下一课 →</small><b>实验课 10. 创建业务流程的流程图和算法</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

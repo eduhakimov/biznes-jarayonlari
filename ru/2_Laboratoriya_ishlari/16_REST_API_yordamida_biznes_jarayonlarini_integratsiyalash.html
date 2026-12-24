@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td><code>POST /webhooks/payment</code></td><td>Сообщение платёжной системы (с подписью HMAC)</td><td>204</td><td>400, 401 (неверная подпись)</td></tr>
     <tr><td><code>GET /api/v1/orders/{id}/items</code></td><td>Состав заказа (вложенный ресурс)</td><td>200</td><td>404</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"В <code>/orders/1042</code> число 1042 — параметр пути, а <code>?page=2</code> — параметр запроса.","a":true,"e":"Параметр пути определяет ресурс, параметр запроса — фильтры и настройки."},
    {"s":"Webhook — это запрос, который вы отправляете во внешнюю систему.","a":false,"e":"Наоборот: внешняя система отправляет его на ваш сервер."},
    {"s":"В ответе <code>304 Not Modified</code> нет тела.","a":true,"e":"Клиент использует копию из кэша."},
@@ -754,7 +754,7 @@ BUYURTMALAR = {<span class="tn">1042</span>: {<span class="ts">"id"</span>: <spa
     <span class="tk">return</span> <span class="ts">""</span>, <span class="tn">204</span></pre></li>
     <li><div class="st-title">Список для партнёра: фильтр, сортировка, пагинация, ETag</div><p>Бухгалтерская система каждые 10 минут запрашивает «оплаченные заказы». Каждый раз отдавать всю базу расточительно — при пагинации и ETag для неизменившейся страницы возвращается 304. Это вы попробуете сами в симуляторе ниже.</p></li>
     <li><div class="st-title">Postman: коллекция, окружение и тесты</div><p>В коллекции — запрос для каждого endpoint’а; в окружении (<i>environment</i>) — переменные <code>{{baseUrl}}</code>, <code>{{apiKey}}</code>, <code>{{orderId}}</code>. Проверка пишется в раздел <b>Tests</b> каждого запроса (в новых версиях <b>Scripts → Post-response</b>):</p>
-    <pre class="code"><span class="code-cap">Postman — POST /api/v1/orders testi</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
+    <pre class="code"><span class="code-cap">Postman — тест POST /api/v1/orders</span>pm.<span class="tb">test</span>(<span class="ts">"Status 201"</span>, <span class="tk">function</span> () {
   pm.response.to.have.<span class="tb">status</span>(<span class="tn">201</span>);
 });
 pm.<span class="tb">test</span>(<span class="ts">"Location sarlavhasi bor"</span>, <span class="tk">function</span> () {
@@ -790,9 +790,9 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Конструктор запросов — <code>GET /api/v1/orders</code></h4>
     <div class="ctl">
-      <label>status <select class="st"><option value="">(все)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option>bekor</option></select></label>
+      <label>status <select class="st"><option value="">(все)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">отмена</option></select></label>
       <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
-      <label>sort <select class="so"><option>-sana</option><option>sana</option><option>-summa</option><option>summa</option></select></label>
+      <label>sort <select class="so"><option>-sana</option><option value="sana">дата</option><option>-summa</option><option value="summa">сумма</option></select></label>
       <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
       <label>page <input class="pg" type="number" value="1" min="1"></label>
     </div>
@@ -1207,7 +1207,7 @@ window.api = api;
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>requests.get(url)</code> — без таймаута</td><td>Если внешний сервис зависнет, ваш рабочий поток тоже зависнет навсегда</td><td>Всегда <code>timeout=(соединение, чтение)</code></td></tr>
+    <tr><td><code>requests.get(url)</code> — без таймаута</td><td>Если внешний сервис зависнет, ваш рабочий поток тоже зависнет навсегда</td><td>Всегда <code>timeout=(ulanish, o‘qish)</code></td></tr>
     <tr><td>Не проверять подпись webhook</td><td>Любой может прислать «оплачено» и получить товар бесплатно</td><td>HMAC + <code>compare_digest</code> + сверка суммы с базой</td></tr>
     <tr><td>Вычислять подпись по заново собранному JSON</td><td>Отклоняются и настоящие сообщения</td><td>Сырое тело: <code>request.get_data()</code></td></tr>
     <tr><td>Бесконечные повторы при любой ошибке</td><td>Вы сами «DoS-ите» сервер партнёра и вас блокируют</td><td>Только временные ошибки, лимит, экспоненциальная задержка, Retry-After</td></tr>
@@ -1397,7 +1397,7 @@ for _ in range(n):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 15. Реализация бизнес-процесса через веб-приложение</b></a><a class="next" href="17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><small>Следующее занятие →</small><b>Лабораторная работа 17. Организация бизнес-процессов на основе микросервисов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -755,7 +755,7 @@ code{color:var(--accent)}
       <path class="ds" d="M300 100h44v6c0 4-44 4-44 0zM300 106v32c0 4 44 4 44 0v-32"/><text class="sm" x="292" y="154">БД заказов</text>
       <rect class="tk" x="190" y="180" width="110" height="44" rx="8"/><text class="tx" x="200" y="198">Платёж:</text><text class="tx" x="200" y="214">списание</text>
       <polygon class="gw" points="370,202 390,182 410,202 390,222"/><text class="tx" x="384" y="207">×</text><text class="sm" x="372" y="236">прошёл?</text>
-      <rect class="tk" x="440" y="260" width="110" height="44" rx="8"/><text class="tx" x="450" y="278">Резерв и</text><text class="tx" x="450" y="294">сборка</text>
+      <rect class="tk" x="440" y="260" width="110" height="44" rx="8"/><text class="tx" x="450" y="278">Резерв и</text><text class="tx" x="450" y="294">сбор</text>
       <rect class="tk" x="440" y="100" width="110" height="44" rx="8"/><text class="tx" x="450" y="118">Отмена,</text><text class="tx" x="450" y="134">уведомление</text>
       <rect class="tk" x="600" y="260" width="100" height="44" rx="8"/><text class="tx" x="610" y="278">Передача</text><text class="tx" x="610" y="294">курьеру</text>
       <circle class="ee" cx="725" cy="48" r="12"/><text class="sm" x="690" y="74">доставлен</text>
@@ -1025,7 +1025,7 @@ print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
 
   <h3>Уровни автоматизации</h3>
   <div class="table-wrap"><div class="cap">Таблица 6.6. Уровни автоматизации на примере банковской кредитной заявки</div>
-  <table><thead><tr><th>Уровень</th><th>Как выглядит</th><th>Время рассмотрения заявки (примерно)</th></tr></thead><tbody>
+  <table><thead><tr><th>Степень</th><th>Как выглядит</th><th>Время рассмотрения заявки (примерно)</th></tr></thead><tbody>
     <tr><td>0. Вручную</td><td>Бумажная заявка, сотрудник запрашивает кредитную историю по телефону</td><td>несколько дней</td></tr>
     <tr><td>1. Фиксация</td><td>Заявка вносится в систему, но все проверки делаются вручную</td><td>1–2 дня</td></tr>
     <tr><td>2. Частичная автоматизация</td><td>Система автоматически запрашивает кредитную историю и рассчитывает скоринг; решение принимает менеджер</td><td>несколько часов</td></tr>
@@ -1043,7 +1043,7 @@ print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
 
   <h3>Автоматизация и безопасность: три правила</h3>
   <ol class="steps">
-    <li><div class="st-title">Разделение обязанностей (Segregation of Duties)</div><p>Сотрудник, создавший заявку, не должен иметь возможности сам её утвердить. В ручном процессе это вопрос «совести», в системе — <b>правило на уровне кода</b>: <code>if создатель == утверждающий: отклонить</code>. Автоматизация усиливает контроль — если не забыть его спроектировать.</p></li>
+    <li><div class="st-title">Разделение обязанностей (Segregation of Duties)</div><p>Сотрудник, создавший заявку, не должен иметь возможности сам её утвердить. В ручном процессе это вопрос «совести», в системе — <b>правило на уровне кода</b>: <code>if yaratuvchi == tasdiqlovchi: rad</code>. Автоматизация усиливает контроль — если не забыть его спроектировать.</p></li>
     <li><div class="st-title">Пусть каждое автоматическое решение можно проследить</div><p>Если система отклонила заявку, в журнале аудита должно быть записано, по какому правилу и с какими входными значениями она сработала. Если клиент пожалуется или проверяющий спросит — ответ готов.</p></li>
     <li><div class="st-title">Сервисные учётные записи — с минимальными правами</div><p>Сервисная учётная запись, выполняющая автоматическую задачу (бот, пользователь интеграции), должна иметь доступ только к нужным ей таблицам и операциям. Интеграционная учётная запись с правом «админ на всё» — мечта атакующего.</p></li>
   </ol>
@@ -1212,7 +1212,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><small>← Предыдущее занятие</small><b>Лекция 5. BPMN-диаграммы: события, задачи, шлюзы и потоки</b></a><a class="next" href="07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><small>Следующее занятие →</small><b>Лекция 7. Принципы автоматизации бизнес-процессов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

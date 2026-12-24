@@ -684,7 +684,7 @@ code{color:var(--accent)}
   <h3>One process — five forms</h3>
   <p>Let us take the process of giving a student a “certificate of study” (via HEMIS). Rule: if the student is active and has no tuition debt — the certificate is generated automatically; if there is debt — it is routed to the accounting department; if not active — it is rejected.</p>
   <div class="tabs">
-    <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>The student submits a certificate request.</li><li>The system checks the student's status. If not active — “Rad etildi: talaba faol emas” (“Rejected: the student is not active”) and the process ends.</li><li>It checks the tuition debt. If there is debt — the request is sent to accounting and the process ends.</li><li>A certificate number is assigned, a PDF is created, an electronic signature is applied.</li><li>A link is sent to the student; an entry is written to the log.</li></ol></div>
+    <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>The student submits a certificate request.</li><li>The system checks the student’s status. If not active: «Rad etildi: talaba faol emas», and the process ends.</li><li>It checks the tuition debt. If there is debt — the request is sent to accounting and the process ends.</li><li>A certificate number is assigned, a PDF is created, an electronic signature is applied.</li><li>A link is sent to the student; an entry is written to the log.</li></ol></div>
     <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">pseudocode</span>INPUT: talaba_id
 talaba ← HEMIS.olish(talaba_id)
 IF talaba.holat ≠ "faol" THEN
@@ -785,10 +785,10 @@ OUTPUT: natija</pre></div>
   <table><thead><tr><th>#</th><th>Zone</th><th>Amount</th><th>Weight</th><th>Result</th></tr></thead><tbody>
     <tr><td>1</td><td>other than city and region</td><td>—</td><td>—</td><td>Unknown zone</td></tr>
     <tr><td>2</td><td>—</td><td>≥ 300 000</td><td>—</td><td>0</td></tr>
-    <tr><td>3</td><td>city (shahar)</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
-    <tr><td>4</td><td>city (shahar)</td><td>&lt; 300 000</td><td>&gt; 10</td><td>25 000</td></tr>
-    <tr><td>5</td><td>region (viloyat)</td><td>&lt; 300 000</td><td>≤ 10</td><td>25 000</td></tr>
-    <tr><td>6</td><td>region (viloyat)</td><td>&lt; 300 000</td><td>&gt; 10</td><td>35 000</td></tr>
+    <tr><td>3</td><td>city</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
+    <tr><td>4</td><td>city</td><td>&lt; 300 000</td><td>&gt; 10</td><td>25 000</td></tr>
+    <tr><td>5</td><td>region</td><td>&lt; 300 000</td><td>≤ 10</td><td>25 000</td></tr>
+    <tr><td>6</td><td>region</td><td>&lt; 300 000</td><td>&gt; 10</td><td>35 000</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-1" data-title="Delivery price" data-desc="Input: amount (integer), zone (shahar/viloyat — city or region), weight (kg, may be fractional). Output “Yetkazish: X so‘m” or “Noma’lum zona”. Every row of the decision table is checked with a test." data-stdin="250000\nviloyat\n12">
   <script type="text/plain" class="kod">
@@ -839,7 +839,7 @@ else:
 
   <h3>Repetition: three business situations</h3>
   <div class="table-wrap"><div class="cap">Table 8.4. Typical loops in business processes</div>
-  <table><thead><tr><th>Situation</th><th>Construct</th><th>Example</th></tr></thead><tbody>
+  <table><thead><tr><th>Status</th><th>Construct</th><th>Example</th></tr></thead><tbody>
     <tr><td>Batch processing</td><td><code>for buyurtma in buyurtmalar:</code></td><td>Checking all unpaid orders at night</td></tr>
     <tr><td>Finite retry</td><td><code>while urinish &lt; 3 and not muvaffaqiyat:</code></td><td>If the payment gateway does not respond, request again up to 3 times</td></tr>
     <tr><td>Reading until a marker arrives (sentinel)</td><td><code>while True: … if kod == "STOP": break</code></td><td>At the checkout the scanner reads items until the “total” button</td></tr>
@@ -990,7 +990,7 @@ print(f"Jami: {jami} so‘m")
       <g class="m08-tr"></g><g class="m08-st"></g>
     </svg>
     <div class="row" style="margin-top:10px;gap:10px;align-items:center">
-      <label>Role: <select class="m08-role"><option value="mijoz">Customer</option><option value="tizim">Payment system</option><option value="omborchi">Warehouse worker</option><option value="kuryer">Courier</option><option value="operator">Operator</option></select></label>
+      <label>Role: <select class="m08-role"><option value="mijoz">Customer</option><option value="tizim">Payment system</option><option value="omborchi">Warehouse worker</option><option value="kuryer">Courier</option><option value="operator">Statement</option></select></label>
       <span>Current state: <b class="m08-cur" style="font-family:var(--f-mono)"></b></span>
       <button class="btn sm m08-reset" type="button">:ik-takror: New order</button>
     </div>
@@ -1072,7 +1072,7 @@ print("Yakuniy holat:", holat)
 
   <div class="boss">
     <h3>Boss level: the order state machine</h3>
-    <p>On the first line n, then on n lines <code>role event</code>. The order starts in the <code>YANGI</code> state; the transitions and roles are as in the simulator (<code>OTISHLAR</code> above). For every event print: if successful <code>ESKI -&gt; YANGI</code>; if the transition does not exist <code>RAD: hodisa HOLAT holatida mumkin emas</code>; if the role does not match <code>RAD: rol uchun ruxsat yo‘q</code>. At the end <code>Yakuniy holat: X</code>. First the existence of the transition is checked, then the role. <span class="xp">+60 XP</span></p>
+    <p>The first line contains n, then n lines of <code>rol hodisa</code>. The order starts in the <code>YANGI</code> state; the transitions and roles are as in the simulator (<code>OTISHLAR</code> above). For each event print: if successful, <code>ESKI -&gt; YANGI</code>; if there is no such transition, <code>RAD: hodisa HOLAT holatida mumkin emas</code>; if the role does not match, <code>RAD: rol uchun ruxsat yo‘q</code>. At the end: <code>Yakuniy holat: X</code>. First check that the transition exists, then check the role. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-6" data-title="State machine" data-stdin="4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1259,7 +1259,7 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><small>← Previous lesson</small><b>Lecture 7. Principles of Business Process Automation</b></a><a class="next" href="09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><small>Next lesson →</small><b>Lecture 9. Business Process Management Systems (BPMS)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

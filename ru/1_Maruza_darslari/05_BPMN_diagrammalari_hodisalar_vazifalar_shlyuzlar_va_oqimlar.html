@@ -670,15 +670,15 @@ code{color:var(--accent)}
   <div class="callout def"><span class="ct">Определение</span><p><strong>Событие</strong> — состояние, влияющее на поток процесса и обычно имеющее причину (триггер) или результат. Каждое событие описывается тремя измерениями: <b>положением</b> (начальное, промежуточное, конечное), <b>типом триггера</b> (сообщение, таймер…) и <b>направлением</b> (ожидающее или отправляющее).</p></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">○</div><h4>Начальное</h4><p>Тонкая граница. Запускает процесс; всегда <b>ожидающее</b>. Входящего потока нет.</p></div>
-    <div class="feature"><div class="ic">◎</div><h4>Промежуточное</h4><p>Двойная граница. В середине потока или на границе активности. Бывает и ожидающим, и отправляющим.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Посредничество</h4><p>Двойная граница. В середине потока или на границе активности. Бывает и ожидающим, и отправляющим.</p></div>
     <div class="feature"><div class="ic">●</div><h4>Конечное</h4><p>Толстая граница. Завершает путь; всегда <b>отправляющее</b>. Исходящего потока нет.</p></div>
   </div>
 
   <div class="table-wrap"><div class="cap">Таблица 5.1. Триггеры событий (BPMN 2.0)</div>
   <table><thead><tr><th>Триггер</th><th>Значок</th><th>Значение</th><th>Пример из жизни</th></tr></thead><tbody>
-    <tr><td><b>Простое</b> (None)</td><td>пустой</td><td>Причина не указана</td><td>Процесс, запускаемый вручную; простое завершение</td></tr>
+    <tr><td><b>Простое</b> (None)</td><td>пусто</td><td>Причина не указана</td><td>Процесс, запускаемый вручную; простое завершение</td></tr>
     <tr><td><b>Сообщение</b> (Message)</td><td>конверт</td><td>Сообщение приходит от конкретного участника / отправляется ему</td><td>Пришёл заказ от клиента; запрос платежа в Payme</td></tr>
-    <tr><td><b>Таймер</b> (Timer)</td><td>часы</td><td>Дата, срок или периодичность</td><td>1-е число каждого месяца; прошло 15 минут</td></tr>
+    <tr><td><b>Таймер</b> (Timer)</td><td>час</td><td>Дата, срок или периодичность</td><td>1-е число каждого месяца; прошло 15 минут</td></tr>
     <tr><td><b>Ошибка</b> (Error)</td><td>молния</td><td>Бизнес-ошибка, останавливающая активность</td><td>«Недостаточно средств на карте»</td></tr>
     <tr><td><b>Эскалация</b> (Escalation)</td><td>стрелка вверх</td><td>Доведение проблемы до более высокого уровня (обычно без остановки)</td><td>При нарушении SLA — уведомить руководителя</td></tr>
     <tr><td><b>Отмена</b> (Cancel)</td><td>X</td><td>Только в подпроцессе-транзакции</td><td>Пакет «бронь отеля + авиабилет» отменён</td></tr>
@@ -1007,7 +1007,7 @@ code{color:var(--accent)}
       <line class="m05f-l" x1="20" y1="104" x2="200" y2="104" marker-end="url(#m05f-ar)"/><line x1="30" y1="96" x2="40" y2="112" stroke="var(--text)" stroke-width="2"/><text class="m05f-t" x="220" y="100">Поток по умолчанию (default)</text><text class="m05f-m" x="220" y="116">если другие условия не выполнены (косая черта в начале)</text>
       <circle cx="24" cy="144" r="5" fill="var(--bg)" stroke="var(--text)" stroke-width="1.5"/><line class="m05f-l" x1="30" y1="144" x2="200" y2="144" stroke-dasharray="8 5" marker-end="url(#m05f-ho)"/><text class="m05f-t" x="220" y="140">Поток сообщений</text><text class="m05f-m" x="220" y="156">между разными пулами</text>
       <line class="m05f-l" x1="560" y1="24" x2="740" y2="24" stroke-dasharray="2 5" stroke-linecap="round"/><text class="m05f-t" x="760" y="20">Ассоциация</text><text class="m05f-m" x="760" y="36">аннотация, артефакт</text>
-      <line class="m05f-l" x1="560" y1="64" x2="740" y2="64" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#m05f-op)"/><text class="m05f-t" x="760" y="60">Ассоциация</text><text class="m05f-m" x="760" y="76">данных</text>
+      <line class="m05f-l" x1="560" y1="64" x2="740" y2="64" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#m05f-op)"/><text class="m05f-t" x="760" y="60">Данные</text><text class="m05f-m" x="760" y="76">данных</text>
       <text class="m05f-m" x="560" y="120">Направление ассоциации данных:</text><text class="m05f-m" x="560" y="138">данные → задача = вход (читает),</text><text class="m05f-m" x="560" y="156">задача → данные = выход (записывает)</text>
     </svg>
     <figcaption><b>Рис. 5.2.</b> Соединяющие объекты в BPMN 2.0</figcaption>
@@ -1220,7 +1220,7 @@ code{color:var(--accent)}
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><small>← Предыдущее занятие</small><b>Лекция 4. Основы BPMN (Business Process Model and Notation)</b></a><a class="next" href="06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><small>Следующее занятие →</small><b>Лекция 6. Роль информационных систем в проектировании бизнес-процессов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

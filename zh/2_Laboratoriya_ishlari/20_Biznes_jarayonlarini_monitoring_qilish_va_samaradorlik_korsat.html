@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验课 20。业务流程的监控与效率指标确定 — 业务流程设计与编程</title>
+<title>实验课 20. 监控业务流程并识别效率指标 — 业务流程设计与编程</title>
 <meta name="description" content="你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序 ">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "业务流程的监控与效率指标确定", "lead": "你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。", "duration": "2 个学时（80 分钟）", "goals": ["能够把事件日志按案例（case）分组，并计算周期时间和平均值", "能够识别流程变体和返工（rework）案例", "能够依据活动前的等待时间找出瓶颈", "能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量", "能够在实际计算中运用利特尔定律（Little）", "能够有依据地设置 BAM 仪表盘中的告警阈值"], "plan": ["业务流程的监控与效率指标确定"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "监控业务流程并识别效率指标", "lead": "你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。", "duration": "2 个学时（80 分钟）", "goals": ["能够把事件日志按案例（case）分组，并计算周期时间和平均值", "能够识别流程变体和返工（rework）案例", "能够依据活动前的等待时间找出瓶颈", "能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量", "能够在实际计算中运用利特尔定律（Little）", "能够有依据地设置 BAM 仪表盘中的告警阈值"], "plan": ["监控业务流程并识别效率指标"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -632,22 +632,22 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">实验课 · BPMN · 自动化</span>
-  <h1>业务流程的监控与效率指标确定</h1>
+  <h1>监控业务流程并识别效率指标</h1>
   <p class="lead">你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 20</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 日志会说话 — 请倾听</span>
+    <span class="chip">⚡ 日志在说话——请倾听</span>
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够把事件日志按案例（case）分组，并计算周期时间和平均值</li><li>能够识别流程变体和返工（rework）案例</li><li>能够依据活动前的等待时间找出瓶颈</li><li>能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量</li><li>能够在实际计算中运用利特尔定律（Little）</li><li>能够有依据地设置 BAM 仪表盘中的告警阈值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程的监控与效率指标确定</li></ol></div></div><div class="pyto"><p>计算每个 KPI 之前，先<b>用一句话</b>把它写下来：“SLA 达标率 — 48 小时内送达的订单占所有已送达订单的比例”。定义清楚了，代码自然就写出来了。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够把事件日志按案例（case）分组，并计算周期时间和平均值</li><li>能够识别流程变体和返工（rework）案例</li><li>能够依据活动前的等待时间找出瓶颈</li><li>能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量</li><li>能够在实际计算中运用利特尔定律（Little）</li><li>能够有依据地设置 BAM 仪表盘中的告警阈值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>监控业务流程并识别效率指标</li></ol></div></div><div class="pyto"><p>计算每个 KPI 之前，先<b>用一句话</b>把它写下来：“SLA 达标率 — 48 小时内送达的订单占所有已送达订单的比例”。定义清楚了，代码自然就写出来了。</p></div></section>
 <div class="hook"><b class="q">报告里写着“平均送达时间 — 26 小时”。那为什么客户还在投诉？</b><p>因为平均值可能会说谎：即使 90 个订单在 20 小时内送达、10 个订单用了 80 小时，平均值也是 26 小时。引起投诉的恰恰是那 10 个“长尾”。要看清真相，就要从不同角度“审问”日志：中位数、SLA 占比、变体、返工、瓶颈。今天我们就来做这场审问。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"案例（case）","d":"流程的一个实例：一个订单、一份申请。在日志中用 case_id 标识。"},
    {"t":"轨迹（trace）","d":"一个案例的各项活动按时间排序后的序列。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="关于本实验" data-sub="引言">
+<section class="sec" data-toc="关于本实验" data-sub="导论">
   <h2>关于本实验</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>培养以下能力：基于事件日志计算业务流程的效率指标（周期时间、SLA、吞吐量、返工、等待），找出瓶颈，并为实时监控设计告警规则。</p></div>
@@ -789,7 +789,7 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="监控与 KPI" data-sub="实践 20.1">
-  <h2>业务流程的监控与效率指标确定</h2>
+  <h2>监控业务流程并识别效率指标</h2>
   <p class="lead-p">所有任务的日志格式都相同：第一行为事件数 n，随后 n 行为 <code>case_id,faoliyat,YYYY-MM-DD HH:MM</code>。各案例可能交错出现，但每个案例内部的事件已按时间排序。</p>
 
   <h3>示例任务。把日志拆分为案例</h3>
@@ -822,7 +822,7 @@ for cid, ev in holat.items():
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主任务" data-sub="练习">
+<section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
   <p class="lead-p">1–6 — Python（日志从 stdin 读取），7–9 — SQL。请不带提示文字地编写 <code>input()</code>。</p>
 
@@ -1076,8 +1076,7 @@ O‘rtacha sikl: 29.1 soat
 SLA (48 soat): 66.7%
 Eng ko‘p variant: 2 ta | Buyurtma &gt; Tolov &gt; Yetkazish
 Rework: 50.0%
-Tor joy: Yetkazish (28.8 soat)
-（示例输出，保持原样）</pre>
+Tor joy: Yetkazish (28.8 soat)</pre>
     <p>规则：已完成 — 最后一个活动为«Yetkazish»；平均周期和 SLA — 仅按已完成案例（SLA 格式中的 SLA 值按整数输出）；变体和返工 — 按所有案例（变体数量相同时取字母顺序靠前的）；瓶颈 — 按所有案例，平均等待最长的活动（相同则按字母顺序）。若没有已完成案例，«O‘rtacha sikl» 和 «SLA» 两行输出«—»。</p>
     <div class="w-py" id="py-9" data-title="KPI 报告" data-rows="24" data-stdin="48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40">
     <script type="text/plain" class="kod">
@@ -1126,7 +1125,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 道题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"从 timedelta 中正确获得小时数的方法是？","o":["td.total_seconds() / 3600","td.seconds / 3600","td.hours","td.days * 24"],"a":0,"e":".seconds faqat kun ichidagi qismni beradi; .days esa soatlarni tashlaydi."},
    {"q":"在 SQLite 中如何计算两个时间之间的小时数？","o":["(julianday(t2) - julianday(t1)) * 24","t2 - t1","DATEDIFF(hour, t1, t2)","strftime('%H', t2 - t1)"],"a":0,"e":"julianday 以小数形式返回天数。"},
    {"q":"案例中“Tolov”出现两次，这意味着什么？","o":["返工（rework）以及一个单独的变体","并行工作","瓶颈","SLA bajarilishi"],"a":0,"e":"重复的活动 — 返工的痕迹。"},
@@ -1202,8 +1201,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← 上一课</small><b>实验课 19。保障业务流程安全与身份认证</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>下一课 →</small><b>实验课 21。业务流程优化与人工智能元素的应用</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据“业务流程设计与编程”课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← 上一课</small><b>实验课 19. 保障业务流程安全与认证</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>下一课 →</small><b>实验课 21. 优化业务流程并应用人工智能元素</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

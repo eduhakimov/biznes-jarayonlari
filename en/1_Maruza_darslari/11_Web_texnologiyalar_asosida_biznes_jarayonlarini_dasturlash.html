@@ -786,7 +786,7 @@ code{color:var(--accent)}
     <tr><td><b>Database</b></td><td>Reliable storage of state, transactions</td><td>PostgreSQL, MySQL; Redis for caching</td><td>Data store, process state</td></tr>
     <tr><td><b>API</b></td><td>A contract with the frontend and external systems</td><td>REST + JSON, GraphQL</td><td>Integration points</td></tr>
     <tr><td><b>Background tasks and queues</b></td><td>Long-running or delayed work</td><td>Celery, RQ, RabbitMQ, cron</td><td>Timer and message events</td></tr>
-    <tr><td><b>External services</b></td><td>Payment, SMS, maps, tax receipt</td><td>Payme, Click, SMS-shlyuz, Telegram Bot API</td><td>Message exchange with the pools of other organizations</td></tr>
+    <tr><td><b>External services</b></td><td>Payment, SMS, maps, tax receipt</td><td>Payme, Click, SMS gateway, Telegram Bot API</td><td>Message exchange with the pools of other organizations</td></tr>
   </tbody></table></div>
 
   <h3>Frontend: three languages — three tasks</h3>
@@ -825,7 +825,7 @@ hisobla();
 
   <h3>Backend: where business rules live</h3>
   <p>Below is a backend fragment written in Python’s lightweight Flask framework. It accepts, checks and saves an order. Every line is one step of the process:</p>
-  <pre class="code"><span class="code-cap">app.py — Flask backend (parcha)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
+  <pre class="code"><span class="code-cap">app.py — Flask backend (excerpt)</span><span class="tk">from</span> flask <span class="tk">import</span> Flask, request, jsonify
 
 app = Flask(__name__)
 NARXLAR = {<span class="tn">1</span>: <span class="tn">2899000</span>, <span class="tn">2</span>: <span class="tn">1950000</span>}      <span class="tc"># in a real project — from the database</span>
@@ -1127,11 +1127,11 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>The order life cycle is the “shadow on the data side” of the BPMN process. Every state transition is either allowed or forbidden. The server rejects a forbidden transition with <code>409 Conflict</code>.</p>
   <div class="table-wrap"><div class="cap">Table 11.7. Allowed transitions and automatic reactions</div>
   <table><thead><tr><th>Current state</th><th>Event</th><th>New state</th><th>Automatic reaction (trigger)</th></tr></thead><tbody>
-    <tr><td>new</td><td>payment confirmed</td><td>paid</td><td>An electronic receipt to the customer, a “pick” task to the warehouse</td></tr>
+    <tr><td>yangi</td><td>payment confirmed</td><td>paid</td><td>An electronic receipt to the customer, a “pick” task to the warehouse</td></tr>
     <tr><td>paid</td><td>the warehouse worker started picking</td><td>being picked</td><td>The product stock is reserved</td></tr>
-    <tr><td>being picked</td><td>handed to the courier</td><td>on the way</td><td>The courier’s name and phone number to the customer</td></tr>
-    <tr><td>on the way</td><td>the customer received it</td><td>delivered</td><td>A rating request, an income entry for accounting</td></tr>
-    <tr><td>new, paid</td><td>cancellation</td><td>cancelled</td><td>If paid — a refund through the payment system</td></tr>
+    <tr><td>being picked</td><td>handed to the courier</td><td>in transit</td><td>The courier’s name and phone number to the customer</td></tr>
+    <tr><td>in transit</td><td>the customer received it</td><td>delivered</td><td>A rating request, an income entry for accounting</td></tr>
+    <tr><td>new, paid</td><td>cancellation</td><td>cancel</td><td>If paid — a refund through the payment system</td></tr>
   </tbody></table></div>
 
   <h3>Simulator: an order kanban board</h3>
@@ -1244,7 +1244,7 @@ else:
 
   <div class="boss">
     <h3>Mini-task: order form → validation → status page</h3>
-    <p>A mock server is ready in the JS tab (do not touch it). You write two functions: <code>tekshir(d)</code> — returns an array of errors (an empty name; a phone that is not <code>+998</code> plus 9 digits; no product selected; a quantity not in the range 1–10 — one error for each), <code>korsat(javob)</code> — writes the text “Order No. {id} accepted. Status: {status}” into <code>#holat</code> using <b>textContent</b>. When the form is submitted: if there are errors — <code>li</code> items go into <code>#xatolar</code> and no request is sent; if there are none — JSON (the quantity as a <code>number</code>) is sent to <b>POST /api/orders</b> and the response is displayed with <code>korsat</code>. <span class="xp">+40 XP</span></p>
+    <p>A mock server is ready in the JS tab (do not touch it). You write two functions: <code>tekshir(d)</code> — returns an array of errors (an empty name; a phone that is not <code>+998</code> plus 9 digits; no product selected; a quantity not in the range 1–10 — one error for each), <code>korsat(javob)</code> — writes the text “Order No. {id} accepted. Status: {status}” into <code>#holat</code> using <b>textContent</b>. When the form is submitted: if there are errors — <code>#xatolar</code> items go into <code>li</code> and no request is sent; if there are none — JSON (the quantity as a <code>POST /api/orders</code>) is sent to <b>POST /api/orders</b> and the response is displayed with <code>korsat</code>. <span class="xp">+40 XP</span></p>
     <div class="w-web" data-title="Order form" data-height="300" data-rows="14">
     <script type="text/plain" class="html">
 <form id="f">
@@ -1392,7 +1392,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
   [{"q":"What does a “service task” in BPMN usually correspond to in a web application?","o":["A backend function or an external API call","HTML formaga","to CSS styling","A browser tab"],"a":0,"e":"A service task is an automatic step performed without a person: server code or an API."},
@@ -1470,7 +1470,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><small>← Previous lesson</small><b>Lecture 10. Using Databases in Programming Business Processes</b></a><a class="next" href="12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><small>Next lesson →</small><b>Lecture 12. Integrating Business Processes Using APIs and Microservices</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the syllabus of the course “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

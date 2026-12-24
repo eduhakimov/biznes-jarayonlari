@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 13</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Model first, then tables</span>
+    <span class="chip">⚡ Model first, then table</span>
   </div>
   <div class="num">13</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab work">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Objective</h4><p style="margin:0">To develop the skill of designing a database for a business process through ER modeling and normalization, creating a relational schema with constraints, and integrating the database with the process engine (process tables, triggers, VIEWs, transactional service functions).</p></div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>In Lecture 10 we looked at the principles of designing a process database. In the lab we turn them into a 7-step method:</p>
   <ol class="num-list">
     <li><b>Collect the nouns.</b> The nouns in BPMN and business rules are candidate entities: student, faculty, application, application type, employee, role, task.</li>
@@ -708,7 +708,7 @@ code{color:var(--accent)}
     <tr><td>Timer / SLA</td><td><code>app_types.sla_days</code> + <code>created_at</code> → a query for overdue items</td></tr>
     <tr><td>History, audit</td><td><code>audit_log</code> (append-only) + a trigger</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"An intermediate table (user_roles) is needed for an M:N relationship between user and role.","a":true,"e":"One employee has several roles, one role has several employees — M:N."},
    {"s":"In SQLite foreign keys are always checked, with no setup.","a":false,"e":"For backward compatibility they are off by default: every connection needs <code>PRAGMA foreign_keys = ON</code>."},
    {"s":"If the \"faculty → dean\" dependency is stored in the students table, 3NF is violated.","a":true,"e":"student → faculty → dean is a transitive dependency. The dean must be in the faculties table."},
@@ -744,7 +744,7 @@ code{color:var(--accent)}
       <button class="btn sm on" data-s="0" type="button">0. Flat table</button>
       <button class="btn sm" data-s="1" type="button">Update anomaly</button>
       <button class="btn sm" data-s="2" type="button">Insert anomaly</button>
-      <button class="btn sm" data-s="3" type="button">Delete anomaly</button>
+      <button class="btn sm" data-s="3" type="button">Deletion anomaly</button>
       <button class="btn sm" data-s="4" type="button">1NF</button>
       <button class="btn sm" data-s="5" type="button">3NF</button>
     </div>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     var V=[
       function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','The single table mixes <b>4 kinds of facts</b>: application, student, faculty and application type. The names Aziz Valiyev, the IT faculty and A. Karimov are repeated several times; the "phones" cell holds two values. The next buttons show where this design leads.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
-        return ['<div class="a13-wide">'+T('UPDATE: only the dean in row 1 was changed',C,r,function(i,j){ if(j===4&&r[i][3]==='Information Technology') return i===0?'chg':'bad'; })+'</div>','<b>Update anomaly.</b> A new dean was appointed to the IT faculty, and the operator fixed only one row. Now the database has <b>two different deans</b> for one faculty (red cells). The reason: the <code>faculty → dean</code> dependency is repeated in every application row.']; },
+        return ['<div class="a13-wide">'+T('UPDATE: only the dean in row 1 was changed',C,r,function(i,j){ if(j===4&&r[i][3]==='Information Technology') return i===0?'chg':'bad'; })+'</div>','<b>Update anomaly.</b> A new dean was appointed to the IT faculty, and the operator fixed only one row. Now the database has <b>two different deans</b> for one faculty (red cells). The reason: the <code>fakultet → dekan</code> dependency is repeated in every application row.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'Academic leave','10 days',null,null]);
         return ['<div class="a13-wide">'+T('INSERT: trying to add a new application type',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>Insert anomaly.</b> We want to add the type "Academic leave, 10 days" to the system, but nobody has applied for it yet. There is no application number, student or status — the row cannot be created (or a "garbage" row with NULLs appears).']; },
       function(){ return ['<div class="a13-wide">'+T('DELETE: application 3 was deleted',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>Delete anomaly.</b> Sardor Aliyev\'s only application was deleted — and with it the only data about <b>the student himself</b>, the Economics faculty and its dean B. Saidova was lost.']; },
@@ -779,7 +779,7 @@ code{color:var(--accent)}
           T('app_types',['id','name','sla_days'],[[1,'Certificate',1],[2,'TTJ',3],[3,'Academic leave',10]],function(i){ if(i===2) return 'chg'; },{id:'pk'})+
           T('applications',['id','student_id','type_id','status'],[[1,1,1,'done'],[2,2,2,'review'],[3,3,1,'new'],[4,1,2,'new']],null,{id:'pk',student_id:'fk',type_id:'fk'})+
           T('student_phones',['student_id','phone'],[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']],null,{student_id:'fk'})+'</div>';
-        return [h,'<b>3NF:</b> every fact in one place. Functional dependencies: <code>application → student, type, status</code>; <code>student → name, group, faculty</code>; <code>faculty → dean</code>; <code>type → deadline</code>. Now: if the dean changes — <b>1</b> cell; a new application type (orange) was added without waiting for an application; even if Sardor\'s application is deleted, he and the faculty are kept. This schema is the basis for the next tasks.']; }
+        return [h,'<b>3NF:</b> every fact in one place. Functional dependencies: <code>application → student, type, status</code>; <code>student → name, group, faculty</code>; <code>fakultet → dekan</code>; <code>type → deadline</code>. Now: if the dean changes — <b>1</b> cell; a new application type (orange) was added without waiting for an application; even if Sardor\'s application is deleted, he and the faculty are kept. This schema is the basis for the next tasks.']; }
     ];
     var seen={};
     function show(k){ var r=V[k](); w.querySelector('.a13-view').innerHTML=r[0]; w.querySelector('.a13-note').innerHTML=r[1]; seen[k]=1;
@@ -827,7 +827,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Figure 13.1.</b> ER diagram of "Student applications": the business layer on top, the process layer in the blue frame (tasks.candidate_role ↔ user_roles.role)</figcaption>
   </figure>
-  <pre class="code"><span class="code-cap">schema.sql (asosiy qism)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- in SQLite: on every connection!</span>
+  <pre class="code"><span class="code-cap">schema.sql (main part)</span><span class="tk">PRAGMA</span> foreign_keys = ON;   <span class="tc">-- in SQLite: on every connection!</span>
 <span class="tk">CREATE TABLE</span> applications (
   id         <span class="tb">INTEGER</span> <span class="tk">PRIMARY KEY</span>,
   student_id <span class="tb">INTEGER</span> <span class="tk">NOT NULL REFERENCES</span> students(id),
@@ -1199,7 +1199,7 @@ print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
     <p>Run the "Student application" process end to end with a database and a stream of commands. Commands go line by line and end with <code>end</code>: <span class="xp">+80 XP</span></p>
     <ul>
       <li><code>start S T</code> — student S, type T: an application (status <code>new</code>) + the "Dekanat tekshiruvi" task (role <code>dekanat</code>, state <code>open</code>) + audit. Output: <code>ariza A: new, vazifa V (dekanat)</code>.</li>
-      <li><code>complete V LOGIN QAROR</code> — order of checks: no such task or it is not open → <code>RAD: vazifa V topilmadi yoki yopilgan</code>; no role → <code>RAD: LOGIN da ROL roli yo'q</code>; LOGIN has already made a decision on this application → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code> (these messages stay in Uzbek).</li>
+      <li><code>complete V LOGIN QAROR</code> — order of checks: the task does not exist or is not open → <code>RAD: vazifa V topilmadi yoki yopilgan</code>; the role is missing → <code>RAD: LOGIN da ROL roli yo'q</code>; LOGIN has already made a decision on this application → <code>RAD: SoD - LOGIN bu arizada qaror bergan</code>.</li>
       <li>If the decision is not <code>tasdiq</code> → the application becomes <code>rejected</code>. If the dean's office approves and type = 2 (TTJ) → the application becomes <code>review</code> and a new task "TTJ mudiri qarori" (role <code>ttj</code>) is created: output <code>ariza A: review, vazifa V2 (ttj)</code>. Other approvals → <code>approved</code>. Every completion is audited.</li>
       <li>At the end, every application: <code>A: holat</code> (by id) and <code>Audit: N</code>.</li>
     </ul>
@@ -1358,7 +1358,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><small>← Previous lesson</small><b>Lab work 12. Creating and Launching Business Processes on a BPMS Platform</b></a><a class="next" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>Next lesson →</small><b>Lab work 14. Managing Data for Business Processes Using SQL</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus "Business Process Design and Programming" (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

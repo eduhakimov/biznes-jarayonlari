@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 15</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ BPMN → a working app</span>
+    <span class="chip">⚡ BPMN → working application</span>
   </div>
   <div class="num">15</div>
 </header>
@@ -689,9 +689,9 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 15.1. Restaurant order: from BPMN to a web application</div>
-  <table><thead><tr><th>BPMN element</th><th>Screen / component</th><th>Endpoint</th><th>State</th></tr></thead><tbody>
+  <table><thead><tr><th>BPMN element</th><th>Screen / component</th><th>Endpoint</th><th>Status</th></tr></thead><tbody>
     <tr><td>Customer views the menu (user task)</td><td>Menu page</td><td><code>GET /api/menu</code></td><td>—</td></tr>
-    <tr><td>Customer places an order (start event)</td><td>Cart and form</td><td><code>POST /api/orders</code></td><td>new</td></tr>
+    <tr><td>Customer places an order (start event)</td><td>Cart and form</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
     <tr><td>Validation and price (service task)</td><td><code>tekshir()</code> on the server</td><td>(internal)</td><td>—</td></tr>
     <tr><td>Restaurant accepts (user task)</td><td>Restaurant panel</td><td><code>PATCH /api/orders/{id}/status</code></td><td>accepted</td></tr>
     <tr><td>Food is ready (user task)</td><td>Restaurant panel</td><td><code>PATCH …/status</code></td><td>ready</td></tr>
@@ -702,7 +702,7 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">Frontend tasks</h4><p style="margin:0">Convenient data entry, immediate feedback (error next to the field), loading state, disabling the button, showing the server response. <b>It "trusts nothing"</b> — it is only a convenience layer.</p></div>
     <div class="card"><h4 style="margin-top:0">Backend tasks</h4><p style="margin:0">Re-validation, computing the price from the database, state machine, idempotency, permissions, storage. <b>The source of truth</b> is the server.</p></div>
   </div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"If <code>e.preventDefault()</code> is not called, the page reloads when the form is submitted.","a":true,"e":"The browser's default behavior is to submit the form and go to a new page."},
    {"s":"If the frontend computes the price and sends it, the server does not have to recompute it.","a":false,"e":"The customer can change the price before sending. The server trusts only the dish ID and quantity, and takes the price from the database."},
    {"s":"If the server returns 422, the frontend must show the errors to the user.","a":true,"e":"The 422 body usually contains a list of errors."},
@@ -821,7 +821,7 @@ HTTP/1.1 409 CONFLICT
 {"xato":"yangi → yolda mumkin emas"}</pre></div>
     <p>Note: Flask (Werkzeug) writes status reasons in capital letters and uses the old name «UNPROCESSABLE ENTITY» for 422 — what matters is the number, not the reason text.</p></li>
     <li><div class="st-title">Frontend: form, fetch, status</div><p>In <code>static/index.html</code> — the menu list, cart, name field and status block; in <code>static/app.js</code> — the main function below. In the next independent tasks you will write it piece by piece.</p>
-    <pre class="code"><span class="code-cap">static/app.js (asosiy qism)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
+    <pre class="code"><span class="code-cap">static/app.js (main part)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
   <span class="tk">const</span> btn = document.getElementById(<span class="ts">"btn"</span>);
   btn.disabled = <span class="tk">true</span>;                                   <span class="tc">// 1) ikki marta bosishga yo‘l yo‘q</span>
   <span class="tk">const</span> kalit = crypto.randomUUID();                     <span class="tc">// 2) idempotentlik kaliti</span>
@@ -879,7 +879,7 @@ HTTP/1.1 409 CONFLICT
       <div class="ph"><h5>Oshxona24</h5>
         <label>Name<input class="ism" value="Aziz"></label>
         <label>Dish<select class="taom"><option value="1">Pilaf — 35 000</option><option value="2">Lagman — 30 000</option><option value="3">Samsa — 8 000</option></select></label>
-        <label>Quantity<input class="soni" type="number" value="2" min="1" max="10"></label>
+        <label>Count<input class="soni" type="number" value="2" min="1" max="10"></label>
         <button class="btn sm primary go" type="button">Place order</button>
         <div class="msg"></div>
       </div>
@@ -1299,7 +1299,7 @@ print(f"Jami: {jami} daqiqa")
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Symptom</th><th>Fix</th></tr></thead><tbody>
     <tr><td>In Flask <code>request.json</code> was used, but the request had no Content-Type</td><td>415 Unsupported Media Type or 400</td><td>In the frontend <code>Content-Type: application/json</code>; on the server <code>get_json(silent=True)</code> and a check</td></tr>
     <tr><td>Opening the HTML file via <code>file://</code> and calling the API</td><td>CORS or "Failed to fetch" in the browser console</td><td>Open the page through Flask (<code>http://127.0.0.1:5000</code>) — the same origin</td></tr>
-    <tr><td><code>soni</code> is sent as a string (<code>"2"</code>)</td><td>Server 422: «soni 1–10»</td><td><code>Number(input.value)</code> or <code>valueAsNumber</code></td></tr>
+    <tr><td><code>soni</code> is sent as a string (<code>"2"</code>)</td><td>Server 422: “quantity 1–10”</td><td><code>Number(input.value)</code> or <code>valueAsNumber</code></td></tr>
     <tr><td>Appending the whole list with <code>innerHTML +=</code> on every change</td><td>Slowness, event handlers are lost, XSS risk</td><td><code>createElement</code> + <code>textContent</code> + <code>appendChild</code></td></tr>
     <tr><td>Disabling the button without <code>finally</code></td><td>After an error the button stays disabled forever</td><td>Put the re-enabling in <code>finally</code></td></tr>
     <tr><td>After restarting the server, "the orders are gone"</td><td>The data was in a dictionary (in memory)</td><td>Save to SQLite/PostgreSQL (labs 13–14)</td></tr>
@@ -1512,7 +1512,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>← Previous lesson</small><b>Lab work 14. Managing Data for Business Processes Using SQL</b></a><a class="next" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>Next lesson →</small><b>Lab work 16. Integrating Business Processes Using REST API</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the course syllabus «Business Process Design and Programming» (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

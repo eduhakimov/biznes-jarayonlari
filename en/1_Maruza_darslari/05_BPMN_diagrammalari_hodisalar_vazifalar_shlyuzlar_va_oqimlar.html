@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lecture 5</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ The grammar of BPMN</span>
+    <span class="chip">⚡ BPMN grammar</span>
   </div>
   <div class="num">05</div>
 </header>
@@ -670,7 +670,7 @@ code{color:var(--accent)}
   <div class="callout def"><span class="ct">Definition</span><p><strong>Event</strong> — a state that affects the process flow and usually has a cause (trigger) or a result. Every event is described by three dimensions: <b>position</b> (start, intermediate, end), <b>trigger type</b> (message, timer…) and <b>direction</b> (catching or throwing).</p></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">○</div><h4>Start</h4><p>Thin border. Starts the process; always <b>catching</b>. No incoming flow.</p></div>
-    <div class="feature"><div class="ic">◎</div><h4>Intermediate</h4><p>Double-line border. In the middle of a flow or on the border of an activity. Can be catching or throwing.</p></div>
+    <div class="feature"><div class="ic">◎</div><h4>Betweenness</h4><p>Double-line border. In the middle of a flow or on the border of an activity. Can be catching or throwing.</p></div>
     <div class="feature"><div class="ic">●</div><h4>End</h4><p>Thick border. Ends a path; always <b>throwing</b>. No outgoing flow.</p></div>
   </div>
 
@@ -678,7 +678,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>Trigger</th><th>Marker</th><th>Meaning</th><th>Real-life example</th></tr></thead><tbody>
     <tr><td><b>Plain</b> (None)</td><td>empty</td><td>No cause specified</td><td>A process started manually; a plain end</td></tr>
     <tr><td><b>Message</b> (Message)</td><td>envelope</td><td>A message arrives from / is sent to a specific participant</td><td>An order arrived from a customer; a payment request to Payme</td></tr>
-    <tr><td><b>Timer</b> (Timer)</td><td>clock</td><td>A date, a duration or a recurrence</td><td>The 1st of every month; 15 minutes passed</td></tr>
+    <tr><td><b>Timer</b> (Timer)</td><td>hour</td><td>A date, a duration or a recurrence</td><td>The 1st of every month; 15 minutes passed</td></tr>
     <tr><td><b>Error</b> (Error)</td><td>lightning bolt</td><td>A business error that stops the activity</td><td>“Insufficient funds on the card”</td></tr>
     <tr><td><b>Escalation</b> (Escalation)</td><td>upward arrow</td><td>Raising a problem to a higher level (usually without stopping)</td><td>If the SLA is breached, notify the manager</td></tr>
     <tr><td><b>Cancel</b> (Cancel)</td><td>X</td><td>Only in a transaction sub-process</td><td>A hotel booking + airline ticket package was canceled</td></tr>
@@ -1144,9 +1144,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
-  <div class="w-quiz" data-title="Final test for Lecture 5"><script type="application/json">
+  <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"A circle with a double dashed border and a clock marker inside sits on the border of a task. What is it?","o":["Non-interrupting timer boundary event","Interrupting timer boundary event","Timer start event","Timer end event"],"a":0,"e":"Two lines — intermediate, dashed — non-interrupting, on the border — boundary."},
    {"q":"Which trigger is used only as an end event?","o":["Terminatsiya","Message","Signal","Eskalatsiya"],"a":0,"e":"Terminate is an end event only."},
    {"q":"Which mechanism is used to reverse a completed payment?","o":["Kompensatsiya","Link event","Conditional event","Eskalatsiya"],"a":0,"e":"Compensation undoes the result of work already done."},
@@ -1220,7 +1220,7 @@ code{color:var(--accent)}
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><small>← Previous lesson</small><b>Lecture 4. Fundamentals of BPMN (Business Process Model and Notation)</b></a><a class="next" href="06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><small>Next lesson →</small><b>Lecture 6. The Role of Information Systems in Designing Business Processes</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus «Business Process Design and Programming» (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

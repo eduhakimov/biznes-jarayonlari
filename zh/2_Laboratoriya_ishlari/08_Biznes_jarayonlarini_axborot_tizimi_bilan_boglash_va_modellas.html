@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>实验课 8</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每一步都有自己的系统</span>
+    <span class="chip">⚡ 每个步骤，各有其系统</span>
   </div>
   <div class="num">08</div>
 </header>
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"系统泳道（system lane）","d":"BPMN 池中的泳道，其中的任务由某个特定的信息系统执行：“HEMIS”、“TTJ 系统”。"},
    {"t":"服务任务（service task）","d":"由程序或服务在无人参与的情况下完成的任务。在 Camunda Modeler 中以齿轮图标表示。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验课">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>实验课工作流程</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">将业务流程与支撑它的信息系统关联起来建模：建立带系统泳道的 BPMN 模型、CRUD 矩阵和 DFD，用软件工具检查它们，并培养从模型中找出安全控制点的能力。</p></div>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>DFD</td><td>数据从哪里来、到哪里去、存放在哪里？</td><td>数据流地图、信任边界</td></tr>
     <tr><td>“角色 × 权限”表</td><td>谁能做什么？是否存在相互冲突的权限？</td><td>SoD 检查、RBAC 草案</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="热身：4 个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在 BPMN 中，支付服务商（Payme）通常显示为单独的池。","a":true,"e":"外部组织是单独的池；我们通过消息流与它连接。"},
    {"s":"在 DFD 中，外部实体“学生”可以直接写入“学生库”存储。","a":false,"e":"实体 → 流程 → 存储。不经过流程的写入就是不受控制的访问。"},
    {"s":"CRUD 矩阵中的 C/U/D 单元格就是需要审计日志的地方。","a":true,"e":"修改数据的操作会影响数据完整性。"},
@@ -804,8 +804,8 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主练习题" data-sub="练习">
-  <h2>自主练习题</h2>
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
   <p class="lead-p">7 道题，由易到难。Python 题中请写不带提示文字的 <code>input()</code>；<b>检查</b>按钮会测试所有情形。</p>
 
   <div class="w-match" data-title="1. 步骤 → 系统（酒店）" data-desc="把酒店预订流程的步骤与记录它们的系统对应起来。"><script type="application/json">
@@ -1007,7 +1007,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 道题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"在 TTJ 流程中，SKUD 中启用门禁卡应取决于哪些对象的状态？","o":["合同已签署且付款已确认","只取决于申请","只取决于宿管的意愿","学生的年级"],"a":0,"e":"通行权限是流程的结果；否则控制就会失效。"},
    {"q":"在 CRUD 分析中，“申请”有 3 次 U。这要求什么？","o":["明确定义申请的状态序列（状态机）","删除“申请”列","将申请设为 C","什么都不用做"],"a":0,"e":"被多个步骤修改的对象需要明确允许的状态转换。"},
    {"q":"上下文图中有几个流程？","o":["一个 — 整个系统","每个步骤一个","零个","两个"],"a":0,"e":"上下文图是最高层，系统作为单一流程。"},
@@ -1079,7 +1079,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><small>← 上一课</small><b>实验课 7. 使用BPMN网关对条件流程和并行流程建模</b></a><a class="next" href="09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><small>下一课 →</small><b>实验课 9. 为业务流程自动化制定流程算法</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

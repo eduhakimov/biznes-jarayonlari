@@ -615,7 +615,7 @@ code{color:var(--accent)}
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
-  <span class="crumb">/ 实验课 / 实验课15</span>
+  <span class="crumb">/ 实验课 / 实验课 15</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -635,8 +635,8 @@ code{color:var(--accent)}
   <h1>通过Web应用程序实现业务流程</h1>
   <p class="lead">今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>实验课15</b></span>
-    <span class="chip">⏱ <b>2学时（80分钟）</b></span>
+    <span class="chip">:ik-kitob: <b>实验课 15</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ BPMN → 可运行的应用</span>
   </div>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作步骤" data-sub="实验">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">把餐厅订单业务流程（BPMN）实现为Web应用：在Flask中创建JSON API和状态机，在浏览器中创建订单表单、验证、通过fetch提交和状态跟踪页面；使应用能抵御重复提交、网络错误和XSS。</p></div>
@@ -691,7 +691,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表15.1. 餐厅订单：从BPMN到Web应用</div>
   <table><thead><tr><th>BPMN元素</th><th>屏幕 / 组件</th><th>端点</th><th>状态</th></tr></thead><tbody>
     <tr><td>顾客查看菜单（user task）</td><td>菜单页面</td><td><code>GET /api/menu</code></td><td>—</td></tr>
-    <tr><td>顾客下单（start event）</td><td>购物车和表单</td><td><code>POST /api/orders</code></td><td>新建</td></tr>
+    <tr><td>顾客下单（start event）</td><td>购物车和表单</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
     <tr><td>验证与价格（service task）</td><td>服务器上的<code>tekshir()</code></td><td>（内部）</td><td>—</td></tr>
     <tr><td>餐厅接单（user task）</td><td>餐厅面板</td><td><code>PATCH /api/orders/{id}/status</code></td><td>已接单</td></tr>
     <tr><td>餐品做好（user task）</td><td>餐厅面板</td><td><code>PATCH …/status</code></td><td>已做好</td></tr>
@@ -702,7 +702,7 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">前端任务</h4><p style="margin:0">方便地输入数据、即时反馈（错误显示在字段旁）、加载状态、锁定按钮、显示服务器响应。<b>它“什么都不信任”</b>——这只是方便用户的一层。</p></div>
     <div class="card"><h4 style="margin-top:0">后端任务</h4><p style="margin:0">重新验证、根据数据库计算价格、状态机、幂等性、权限、存储。<b>事实的来源</b>是服务器。</p></div>
   </div>
-  <div class="w-tf" data-title="热身：4个判断"><script type="application/json">
+  <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"如果不调用<code>e.preventDefault()</code>，提交表单时页面会重新加载。","a":true,"e":"浏览器的默认行为是提交表单并跳转到新页面。"},
    {"s":"如果前端自己计算并发送价格，服务器就不必重新计算。","a":false,"e":"顾客可以在发送前修改价格。服务器只信任菜品ID和数量，价格从数据库获取。"},
    {"s":"如果服务器返回422，前端应向用户显示错误。","a":true,"e":"422的响应体中通常带有错误列表。"},
@@ -821,7 +821,7 @@ HTTP/1.1 409 CONFLICT
 {"xato":"yangi → yolda mumkin emas"}</pre></div>
     <p>注意：Flask（Werkzeug）用大写字母书写状态说明，并对422使用旧名称“UNPROCESSABLE ENTITY”——重要的是数字，而不是说明文字。</p></li>
     <li><div class="st-title">前端：表单、fetch、状态</div><p>在<code>static/index.html</code>中放菜单列表、购物车、姓名字段和状态区块；在<code>static/app.js</code>中放下面的主函数。在接下来的自主任务中，您将分段编写它。</p>
-    <pre class="code"><span class="code-cap">static/app.js (asosiy qism)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
+    <pre class="code"><span class="code-cap">static/app.js（主要部分）</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
   <span class="tk">const</span> btn = document.getElementById(<span class="ts">"btn"</span>);
   btn.disabled = <span class="tk">true</span>;                                   <span class="tc">// 1) ikki marta bosishga yo‘l yo‘q</span>
   <span class="tk">const</span> kalit = crypto.randomUUID();                     <span class="tc">// 2) idempotentlik kaliti</span>
@@ -953,7 +953,7 @@ HTTP/1.1 409 CONFLICT
   </script></div>
 </section>
 
-<section class="sec" data-toc="自主任务" data-sub="练习">
+<section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
   <p class="lead-p">8个任务，由易到难。在Web任务中，函数名必须与题目中的完全一致——“<b>检查</b>”按钮会用不同数据调用它们。请不要改动“模拟服务器”部分。</p>
 
@@ -1458,7 +1458,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
     <details class="qa"><summary>把BPMN流程转换为Web应用时要列出哪三份清单？</summary><p>屏幕（对应user task）、API端点（对应每个start/service task和状态变化）以及对象状态（状态机）。</p></details>
     <details class="qa"><summary>在Flask中如何声明路由、如何返回JSON？</summary><p>装饰器<code>@app.get("/api/menu")</code>、<code>@app.post(…)</code>、<code>@app.patch(…)</code>；<code>return jsonify(data), status, headers</code>。</p></details>
     <details class="qa"><summary>为什么验证既要在浏览器中做，又要在服务器上做？</summary><p>浏览器端的是快速反馈（UX）；服务器端的是必要的保护，因为请求可以绕过浏览器发送。</p></details>
-    <details class="qa"><summary>HTML表单中哪些属性有助于验证？</summary><p><code>required</code>, <code>minlength</code>/<code>maxlength</code>, <code>pattern</code>, <code>type</code> (email, tel, number), <code>min</code>/<code>max</code>, <code>step</code>.</p></details>
+    <details class="qa"><summary>HTML表单中哪些属性有助于验证？</summary><p><code>required</code>、<code>minlength</code>/<code>maxlength</code>、<code>pattern</code>、<code>type</code>（email、tel、number）、<code>min</code>/<code>max</code>、<code>step</code>。</p></details>
     <details class="qa"><summary>用fetch发送POST时，哪三样是必需的？</summary><p><code>method: "POST"</code>、<code>Content-Type: application/json</code>请求头和<code>body: JSON.stringify(obj)</code>；并在响应中检查<code>res.ok</code>。</p></details>
     <details class="qa"><summary>幂等键在哪里生成，服务器如何使用它？</summary><p>客户端为每次新的下单尝试生成（例如<code>crypto.randomUUID()</code>），重试时发送同一个。服务器保存“密钥 → 结果”表，并对重复请求返回原来的结果。</p></details>
     <details class="qa"><summary>状态页面（timeline）依据什么数据绘制？</summary><p>依据通过<code>GET /api/orders/{id}</code>从服务器获得的当前状态和阶段列表：之前的已完成，当前的高亮，之后的待处理。</p></details>
@@ -1512,7 +1512,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>← 上一课</small><b>实验课 14. 使用SQL管理业务流程的数据</b></a><a class="next" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>下一课 →</small><b>实验课 16. 借助REST API集成业务流程</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

@@ -708,7 +708,7 @@ code{color:var(--accent)}
         .a12h-l{stroke:var(--accent-2);stroke-width:2;fill:none}
       </style>
       <defs><marker id="a12h-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
-      <rect class="a12h-b" x="10" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="80" y="52" text-anchor="middle">Created</text><text class="a12h-s" x="80" y="68" text-anchor="middle">guruh: moliya</text>
+      <rect class="a12h-b" x="10" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="80" y="52" text-anchor="middle">Created</text><text class="a12h-s" x="80" y="68" text-anchor="middle">group: finance</text>
       <rect class="a12h-b" x="190" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="260" y="52" text-anchor="middle">Claimed</text><text class="a12h-s" x="260" y="68" text-anchor="middle">assignee: kamol</text>
       <rect class="a12h-b" x="370" y="30" width="140" height="50" rx="10"/><text class="a12h-t" x="440" y="52" text-anchor="middle">Form completed</text><text class="a12h-s" x="440" y="68" text-anchor="middle">tolov = tushdi</text>
       <rect class="a12h-b" x="550" y="30" width="120" height="50" rx="10"/><text class="a12h-t" x="610" y="52" text-anchor="middle">Completed</text><text class="a12h-s" x="610" y="68" text-anchor="middle">complete</text>
@@ -717,7 +717,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>Figure 12.1.</b> The task is created for a group, an employee claims it, fills in the form and completes it — only then does the token continue along its path</figcaption>
   </figure>
-  <div class="w-tf" data-title="Warm-up: 4 thoughts"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"You can start an instance even from a model that has not been deployed.","a":false,"e":"Deploy first — the definition appears in the repository, and instances are created from it."},
    {"s":"A task created for a candidate group is seen by any member of the group, but after a claim it belongs to a single employee.","a":true,"e":"Claim means «I will do this job»; two employees do not work on the same application at once."},
    {"s":"If the external system used by a service task is down, the token stops there with an incident.","a":true,"e":"When retries run out an incident is created; the administrator fixes the cause and restarts the step."},
@@ -1124,7 +1124,7 @@ print(" -> ".join(yol))
 print("Shlyuzlar:", shlyuz)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="6. Tasklist filter and SoD" data-desc="Input: a user name. Print the tasks that belong to the user's groups, in list order, in the form «T1 Hujjatlarni tekshirish (ARZ-11)». If the task is «Yakuniy tasdiq» and this same user checked the documents on that application, append « - SoD: mumkin emas» at the end. At the end print «Jami: n ta». If the user is not in GURUH — print only «Foydalanuvchi topilmadi»." data-stdin="dilshod">
+  <div class="w-py" id="py-2" data-title="6. Tasklist filter and SoD" data-desc="Input: a user name. Print the tasks belonging to the user’s groups in list order, in the form «T1 Hujjatlarni tekshirish (ARZ-11)». If a task is «Yakuniy tasdiq» and this same user checked the documents in that application, append « - SoD: mumkin emas» at the end. Finally print «Jami: n ta». If the user is not in GURUH, print only «Foydalanuvchi topilmadi»." data-stdin="dilshod">
   <script type="text/plain" class="kod">
 GURUH = {"dilshod": ["kredit"], "malika": ["kredit"], "nigora": ["risk"], "kamol": ["moliya"]}
 VAZIFALAR = [
@@ -1191,8 +1191,8 @@ else:
     <h3>Boss level: the «four eyes» auditor</h3>
     <p>The bank's internal audit department gave you a log exported from Cockpit history. The first line holds the number of records <code>n</code>, then each line has: <code>application task user</code> (task: <code>hujjat</code>, <code>risk</code> or <code>tasdiq</code>). Records are in time order. For every <code>tasdiq</code> record check: <span class="xp">+70 XP</span></p>
     <ul>
-      <li>if there was no earlier <code>hujjat</code> on this application — <code>OGOH: ARZ-… tekshiruvsiz tasdiqlangan (user)</code> (WARNING: approved without a check);</li>
-      <li>if the same user also performed <code>hujjat</code> — <code>BUZILISH: ARZ-… (user)</code> (VIOLATION).</li>
+      <li>if there was no earlier <code>hujjat</code> on this application — <code>OGOH: ARZ-… tekshiruvsiz tasdiqlangan (foydalanuvchi)</code> (WARNING: approved without a check);</li>
+      <li>if the same user also performed <code>hujjat</code> — <code>BUZILISH: ARZ-… (foydalanuvchi)</code> (VIOLATION).</li>
     </ul>
     <p>At the end: <code>Arizalar: k ta, buzilishlar: m, ogohlantirishlar: p</code> (k is the number of distinct applications).</p>
     <div class="w-py" id="py-3" data-title="SoD auditor" data-stdin="6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod" data-rows="16">
@@ -1303,7 +1303,7 @@ print(f"Arizalar: {len(arizalar)} ta, buzilishlar: {buz}, ogohlantirishlar: {ogo
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><small>← Previous lesson</small><b>Lab work 11. Programming a Business Process: Conditions and Repetitive Operations</b></a><a class="next" href="13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><small>Next lesson →</small><b>Lab work 13. Designing a Database and Integrating It with a Business Process</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the course syllabus «Business Process Design and Programming» (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

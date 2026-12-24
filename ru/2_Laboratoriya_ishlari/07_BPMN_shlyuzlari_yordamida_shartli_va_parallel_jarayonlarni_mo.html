@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 7</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Ветвите и собирайте правильно</span>
+    <span class="chip">⚡ Разветвляй и правильно объединяй</span>
   </div>
   <div class="num">07</div>
 </header>
@@ -949,7 +949,7 @@ print(f"Ketma-ket bo‘lganda: {jami} daqiqa")
 print(f"Tejaldi: {jami - eng[1]} daqiqa")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. Шлюз на основе событий: гонка" data-desc="Три строки «событие время» (время — минуты или «-», то есть не наступило). Побеждает самое раннее событие (при равенстве — первое в порядке ввода). Выведите «G‘olib: hodisa (T-daqiqa)» [победитель: событие (T минут)] и «Bekor qilindi: qolganlar vergul bilan» [отменены: остальные через запятую]. Если ни одно не наступило — «Jarayon kutmoqda» [процесс ждёт]." data-stdin="tolov 12\ntaymer 15\nbekor -">
+  <div class="w-py" id="py-4" data-title="4. Шлюз на основе событий: гонка" data-desc="Три строки вида «hodisa vaqt» (vaqt — минута или «-», то есть событие не произошло). Побеждает событие, произошедшее раньше всех (при равенстве — первое в порядке ввода). Выведите «G‘olib: hodisa (T-daqiqa)» и «Bekor qilindi: остальные через запятую». Если не произошло ни одно — «Jarayon kutmoqda»." data-stdin="tolov 12\ntaymer 15\nbekor -">
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
@@ -968,7 +968,7 @@ else:
     print("Bekor qilindi:", ", ".join(qolgan))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. Аудитор пар шлюзов" data-desc="В первой строке N, затем N строк «РАЗВЕТВЛЕНИЕ ОБЪЕДИНЕНИЕ» (XOR, AND, OR, EVENT). Для каждой: пара одного типа или EVENT→XOR — «To‘g‘ri» [верно]; join — AND, а split не AND — «Deadlock xavfi» [риск deadlock]; join — XOR, а split — AND или OR — «Takroriy bajarilish xavfi» [риск повторного выполнения]; остальные — «Ishlaydi, lekin mos juftlik tavsiya etiladi» [работает, но рекомендуется подходящая пара]. Формат: «XOR AND: Deadlock xavfi»." data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
+  <div class="w-py" id="py-5" data-title="5. Аудитор пар шлюзов" data-desc="В первой строке N, затем N строк «TARMOQLASH BIRLASHTIRISH» (разветвление и слияние: XOR, AND, OR, EVENT). Для каждой: пара одного типа или EVENT→XOR — «To‘g‘ri»; join — AND, а split — не AND — «Deadlock xavfi»; join — XOR, а split — AND или OR — «Takroriy bajarilish xavfi»; остальные — «Ishlaydi, lekin mos juftlik tavsiya etiladi». Формат: «XOR AND: Deadlock xavfi»." data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1048,7 +1048,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: движок токен-игры</h3>
-    <p>Граф процесса: в первой строке N, затем N строк <code>id;тип;следующие</code> (тип: start, task, xor, and, end; следующие через запятую, для end пусто). В последней строке выборы для разветвляющих XOR: <code>G1=0 G3=1</code> (индекс исходящего потока; если выборов нет — пустая строка). Правила: токены обрабатываются по очереди (FIFO). task — фиксирует свой id и передаёт токен дальше. xor: если исходящих несколько — передаёт по выбранному пути, если один (объединяющий) — передаёт дальше без ожидания. and: если исходящих несколько — токен на все; если входящих несколько — когда соберётся число токенов, равное числу входящих, передаёт один токен. Выведите «Vazifalar: id1 -> id2 -> …» [задачи: id1 -> id2 -> …] и состояние: если все токены закончились — «Yakunlandi: K ta yakuniy hodisaga yetildi» [завершено: достигнуто K конечных событий]; если на объединяющем AND остался токен — «Deadlock: id (keldi a / kerak b)» [Deadlock: id (пришло a / нужно b)] (первый в порядке документа). <span class="xp">+60 XP</span></p>
+    <p>Граф процесса: в первой строке N, затем N строк <code>id;tur;keyingilar</code> (tur, тип: start, task, xor, and, end; keyingilar, следующие узлы, через запятую, для end пусто). В последней строке — выбор для XOR-разветвлений: <code>G1=0 G3=1</code> (индекс исходящего потока; если выбора нет — пустая строка). Правила: токены обрабатываются по очереди (FIFO). task записывает свой id и передаёт токен дальше. xor: если исходящих несколько — на выбранный путь, если один (слияние) — передаёт без ожидания. and: если исходящих несколько — токен в каждый; если входящих несколько — передаёт один токен, когда соберётся столько токенов, сколько входящих. Выведите «Vazifalar: id1 -> id2 -> …» и состояние: если все токены израсходованы — «Yakunlandi: K ta yakuniy hodisaga yetildi», если токен застрял на AND-слиянии — «Deadlock: id (keldi a / kerak b)» (первый в порядке документа). <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-8" data-title="Движок токенов" data-rows="20" data-stdin="8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1179,7 +1179,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 6. Использование событий, задач и потоков последовательности BPMN</b></a><a class="next" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>Следующее занятие →</small><b>Лабораторная работа 8. Связывание бизнес-процессов с информационной системой и их моделирование</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · на основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

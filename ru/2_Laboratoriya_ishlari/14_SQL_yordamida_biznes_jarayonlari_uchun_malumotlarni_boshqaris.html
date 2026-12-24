@@ -643,7 +643,7 @@ code{color:var(--accent)}
   <div class="num">14</div>
 </header>
 <section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете объяснить логический порядок выполнения запроса (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>вы сможете вычислять показатели процесса (количество, выручка, конверсия) с помощью GROUP BY, HAVING и агрегатных функций</li><li>вы сможете отвечать на бизнес-вопросы с помощью INNER и LEFT JOIN, вложенных запросов и CASE</li><li>вы сможете измерять SLA и длительность функциями даты и времени (julianday, strftime)</li><li>вы сможете выполнять UPDATE и транзакции с защитой по состоянию</li><li>вы сможете писать запросы для аудита и process mining с самосоединением, CTE (WITH) и оконными функциями (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление данными для бизнес-процессов с помощью SQL</li></ol></div></div><div class="pyto"><p>Прежде чем писать запрос, <b>нарисуйте таблицу результата на бумаге</b>: какие столбцы и что означает одна строка (заказ? регион? процесс?). Ответ на вопрос «одна строка = что?» подсказывает сам GROUP BY.</p></div></section>
-<div class="hook"><b class="q">Руководитель ждёт ответ через 5 минут</b><p>Счета, платежи Payme/Click, экземпляры процессов и журнал аудита интернет-магазина лежат в одной базе. Выгрузить в Excel, отфильтровать и посчитать вручную — час. Один правильный SQL-запрос — секунда. Но слово «правильный» важно: перепутаете <code>WHERE</code> и <code>HAVING</code> — выручка будет неверной; напишете <code>JOIN</code> вместо <code>LEFT JOIN</code> — должники «пропадут». Сегодня мы тренируемся писать без таких ошибок.</p></div>
+<div class="hook"><b class="q">Руководитель ждёт ответ через 5 минут</b><p>Счета, платежи Payme/Click, экземпляры процессов и журнал аудита интернет-магазина лежат в одной базе. Выгрузить в Excel, отфильтровать и посчитать вручную — час. Один правильный SQL-запрос — секунда. Но слово «правильный» важно: перепутаете <code>WHERE</code> и <code>HAVING</code> — выручка будет неверной; напишете <code>LEFT JOIN</code> вместо <code>JOIN</code> — должники «пропадут». Сегодня мы тренируемся писать без таких ошибок.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная работа">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык запрашивать, анализировать и изменять данные бизнес-процесса средствами SQL: вычислять показатели процесса, контролировать сроки и задолженность, безопасно менять состояние, писать запросы для аудита и process mining.</p></div>
@@ -687,7 +687,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>SQL-запрос выполняется не в порядке записи, а в <b>логическом порядке</b>. Поэтому, например, псевдоним (alias) из <code>SELECT</code> в стандартном SQL нельзя использовать в <code>WHERE</code> (SQLite это допускает, во многих СУБД будет ошибка), а в <code>ORDER BY</code> можно.</p>
+  <p>SQL-запрос выполняется не в порядке записи, а в <b>логическом порядке</b>. Поэтому, например, псевдоним (alias) из <code>WHERE</code> в стандартном SQL нельзя использовать в <code>SELECT</code> (SQLite это допускает, во многих СУБД будет ошибка), а в <code>ORDER BY</code> можно.</p>
   <div class="table-wrap"><div class="cap">Таблица 14.1. Логический порядок выполнения запроса</div>
   <table><thead><tr><th>№</th><th>Раздел</th><th>Что делает</th><th>Пример бизнес-вопроса</th></tr></thead><tbody>
     <tr><td>1</td><td><code>FROM</code> / <code>JOIN</code></td><td>берёт и соединяет исходные таблицы</td><td>заказ + клиент</td></tr>
@@ -708,10 +708,10 @@ code{color:var(--accent)}
     <tr><td><code>tasks</code></td><td>задачи пользователей (check, approve)</td><td>id, instance_id, name, assignee, state, created_at, completed_at</td></tr>
     <tr><td><code>audit_log</code></td><td>журнал событий заказов</td><td>entity, entity_id, actor, action, at</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>WHERE SUM(total) &gt; 1000000</code> — правильная запись.","a":false,"e":"Агрегат в WHERE не используется: WHERE выполняется до группировки. Правильно — HAVING."},
    {"s":"В LEFT JOIN, если в правой таблице нет подходящей строки, строка левой таблицы остаётся в результате.","a":true,"e":"Столбцы справа будут NULL; а COUNT(правая.id) даст 0."},
-   {"s":"<code>COUNT(*)</code> и <code>COUNT(столбец)</code> всегда дают одинаковый результат.","a":false,"e":"COUNT(столбец) не считает значения NULL — именно эта разница важна при LEFT JOIN."},
+   {"s":"<code>COUNT(*)</code> и <code>COUNT(ustun)</code> всегда дают одинаковый результат.","a":false,"e":"COUNT(столбец) не считает значения NULL — именно эта разница важна при LEFT JOIN."},
    {"s":"В ORDER BY можно использовать псевдоним из SELECT (например, <code>jami</code>).","a":true,"e":"ORDER BY выполняется после SELECT."}]
   </script></div>
 </section>
@@ -1060,7 +1060,7 @@ ORDER BY ortacha_daqiqa DESC;
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>Агрегат в WHERE</td><td>ошибка «misuse of aggregate»</td><td>HAVING</td></tr>
-    <tr><td>INNER JOIN при поиске «отсутствующих»</td><td>Не заплатившие выпадают из результата</td><td>LEFT JOIN + <code>COUNT(правая.id)</code> или <code>IS NULL</code></td></tr>
+    <tr><td>INNER JOIN при поиске «отсутствующих»</td><td>Не заплатившие выпадают из результата</td><td>LEFT JOIN + <code>COUNT(o‘ng.id)</code> или <code>IS NULL</code></td></tr>
     <tr><td>Расчёт процента в целых числах</td><td>Всегда 0 или 100</td><td><code>100.0 * a / b</code></td></tr>
     <tr><td>Несколько связанных UPDATE без транзакции</td><td>Заказ отменён, а счёт остался открытым</td><td><code>BEGIN … COMMIT</code></td></tr>
     <tr><td>В UPDATE нет условия по состоянию</td><td>Доставленный заказ тоже становится «отменённым»</td><td><code>WHERE id = ? AND status = 'new'</code></td></tr>
@@ -1193,7 +1193,7 @@ ORDER BY tur, obyekt;
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 13. Проектирование базы данных и её интеграция с бизнес-процессом</b></a><a class="next" href="15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><small>Следующее занятие →</small><b>Лабораторная работа 15. Реализация бизнес-процесса через веб-приложение</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лекция 3</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Рисуйте на правильном языке</span>
+    <span class="chip">⚡ Рисуй на правильном языке</span>
   </div>
   <div class="num">03</div>
 </header>
@@ -666,7 +666,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <div class="w-flip" data-title="10 ключевых терминов"><script type="application/json">
+  <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Metodologiya","d":"Целостный способ моделирования: нотация + порядок шагов + правила + инструменты. Например, методология ARIS использует нотацию EPC."},
    {"t":"Notatsiya","d":"Графические символы для записи модели и правила их сочетания (синтаксис), а также их смысл (семантика)."},
@@ -885,7 +885,7 @@ code{color:var(--accent)}
       <g class="hit" data-b="2"><polygon class="gw" points="288,44 314,70 288,96 262,70"/><text class="lb" x="288" y="76" text-anchor="middle">O</text></g>
       <g class="hit" data-b="3"><rect class="tk" x="330" y="174" width="120" height="52" rx="10"/><text class="lb" x="390" y="204" text-anchor="middle">Данные</text></g>
       <g class="hit" data-b="4"><rect class="tk" x="490" y="174" width="120" height="52" rx="10"/><text class="lb" x="550" y="196" text-anchor="middle">Подтвердить</text><text class="lb" x="550" y="210" text-anchor="middle">возврат</text></g>
-      <g class="hit" data-b="5"><rect class="tk" x="650" y="174" width="90" height="52" rx="10"/><text class="lb" x="695" y="196" text-anchor="middle">Вернуть</text><text class="lb" x="695" y="210" text-anchor="middle">деньги</text></g>
+      <g class="hit" data-b="5"><rect class="tk" x="650" y="174" width="90" height="52" rx="10"/><text class="lb" x="695" y="196" text-anchor="middle">Вернуть</text><text class="lb" x="695" y="210" text-anchor="middle">возврат</text></g>
       <g class="hit" data-b="6"><rect class="tk" x="520" y="4" width="120" height="52" rx="10"/><text class="lb" x="580" y="26" text-anchor="middle">Проверить</text><text class="lb" x="580" y="40" text-anchor="middle">чек</text></g>
       <g class="hit" data-b="0"><circle class="en" cx="708" cy="30" r="16"/><text class="sm" x="708" y="62" text-anchor="middle">Завершение</text></g>
     </svg>
@@ -925,15 +925,15 @@ code{color:var(--accent)}
   <p>Для измерения сложности модели числом применяется <b>сложность потока управления</b> (CFC, Control-Flow Complexity), предложенная Ж. Кардозу. Она суммирует число возможных состояний, порождаемых каждым шлюзом-разветвлением (split):</p>
   <div class="table-wrap"><div class="cap">Таблица 3.5. Правила расчёта CFC (n — число путей, выходящих из шлюза)</div>
   <table><thead><tr><th>Тип шлюза</th><th>Вклад</th><th>Почему</th></tr></thead><tbody>
-    <tr><td>XOR-split</td><td>n</td><td>из n путей выбирается только один — n состояний</td></tr>
-    <tr><td>OR-split</td><td>2ⁿ − 1</td><td>может быть выбрано любое непустое подмножество</td></tr>
-    <tr><td>AND-split</td><td>1</td><td>все пути всегда вместе — одно состояние</td></tr>
+    <tr><td>XOR-разветвление</td><td>n</td><td>из n путей выбирается только один — n состояний</td></tr>
+    <tr><td>OR-разветвление</td><td>2ⁿ − 1</td><td>может быть выбрано любое непустое подмножество</td></tr>
+    <tr><td>AND-разветвление</td><td>1</td><td>все пути всегда вместе — одно состояние</td></tr>
   </tbody></table></div>
   <p>Как видите, 4-путевой шлюз OR добавляет 15 баллов, а 4-путевой XOR — только 4. В этом математическое обоснование правила G5.</p>
 
   <div class="boss">
     <h3>Мини-задание: калькулятор CFC</h3>
-    <p>В первой строке — число шлюзов-разветвлений <code>k</code>, в следующих <code>k</code> строках в каждой: тип (<code>xor</code>, <code>or</code>, <code>and</code>) и число исходящих путей. В первой строке программа должна вывести <code>CFC = X</code>. Во второй строке: если в модели есть хотя бы один шлюз OR — <code>G5: OR shlyuzlarini XOR yoki AND bilan almashtiring</code> (замените шлюзы OR на XOR или AND), иначе <code>G5: bajarildi</code> (G5: выполнено). <span class="xp">+30 XP</span></p>
+    <p>В первой строке вводится количество разветвляющих шлюзов <code>k</code>, в следующих <code>k</code> строках — для каждого: тип (<code>xor</code>, <code>or</code>, <code>and</code>) и количество исходящих путей. В первой строке программа должна вывести <code>CFC = X</code>. Во второй строке: если в модели есть хотя бы один шлюз OR — <code>G5: OR shlyuzlarini XOR yoki AND bilan almashtiring</code>, иначе <code>G5: bajarildi</code>. <span class="xp">+30 XP</span></p>
     <div class="w-py" id="py-1" data-title="Калькулятор CFC" data-stdin="3\nxor 2\nand 3\nor 3">
     <script type="text/plain" class="kod">
 k = int(input())
@@ -1078,7 +1078,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="02_Biznes_jarayonlarini_tahlil_qilish_va_modellashtirish.html"><small>← Предыдущее занятие</small><b>Лекция 2. Анализ и моделирование бизнес-процессов</b></a><a class="next" href="04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><small>Следующее занятие →</small><b>Лекция 4. Основы BPMN (Business Process Model and Notation)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

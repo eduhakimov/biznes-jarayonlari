@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Laboratory">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Objective</h4><p style="margin:0">To develop the skill of creating a standard flowchart and algorithm from a business process description, checking the flowchart by tracing it and turning it into program code; to express security-related steps (limited attempts, validation, blocking) clearly in the flowchart.</p></div>
@@ -687,7 +687,7 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory notes" data-sub="Loop">
+<section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <figure class="fig" id="a10-f1">
     <style>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
       <rect class="s" x="140" y="30" width="100" height="36"/><text class="tx" x="190" y="53">x ← x + 1</text><text class="sm" x="190" y="95">Process</text>
       <polygon class="s" points="310,22 360,48 310,74 260,48"/><text class="tx" x="310" y="52">x &gt; 0?</text><text class="sm" x="310" y="95">Decision</text>
       <polygon class="s" points="400,30 490,30 474,66 384,66"/><text class="tx" x="437" y="53">read x</text><text class="sm" x="437" y="95">Input / output</text>
-      <polygon class="s" points="520,48 536,30 604,30 620,48 604,66 536,66"/><text class="tx" x="570" y="53">i = 1..n</text><text class="sm" x="570" y="95">Loop</text>
+      <polygon class="s" points="520,48 536,30 604,30 620,48 604,66 536,66"/><text class="tx" x="570" y="53">i = 1..n</text><text class="sm" x="570" y="95">Review</text>
       <rect class="s" x="636" y="30" width="78" height="36"/><line class="s" x1="646" y1="30" x2="646" y2="66"/><line class="s" x1="704" y1="30" x2="704" y2="66"/><text class="tx" x="675" y="53">f(x)</text><text class="sm" x="675" y="95">Predefined</text><text class="sm" x="675" y="110">process</text>
     </svg>
     <figcaption><b>Fig. 10.1.</b> The main flowchart shapes (ISO 5807 / GOST 19.701-90).</figcaption>
@@ -753,8 +753,8 @@ code{color:var(--accent)}
       <div>
         <div><div class="a10-f">
           <label>balans<input class="a10-b" value="1000000"></label>
-          <label>summa<input class="a10-s" value="250000"></label>
-          <label>kunlik sarf<input class="a10-d" value="0"></label>
+          <label>amount<input class="a10-s" value="250000"></label>
+          <label>daily spending<input class="a10-d" value="0"></label>
           <label>SMS codes (comma-separated)<input class="a10-k" value="1111,7350"></label>
         </div></div>
         <div><div class="a10-pre">
@@ -825,7 +825,7 @@ code{color:var(--accent)}
   </script>
 
   <div class="table-wrap"><div class="cap">Table 10.2. Sample trace table (fill it in for the report)</div>
-  <table><thead><tr><th>Scenario</th><th>balans</th><th>summa</th><th>sarf</th><th>codes</th><th>Result</th><th>Steps</th></tr></thead><tbody>
+  <table><thead><tr><th>Scenario</th><th>balans</th><th>amount</th><th>sarf</th><th>codes</th><th>Result</th><th>Steps</th></tr></thead><tbody>
     <tr><td>success</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>Wrong code → Payment went through. Balance: 750 000</td><td>…</td></tr>
     <tr><td>no funds</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
     <tr><td>limit</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
@@ -935,7 +935,7 @@ balans, summa, sarf = <span class="tb">int</span>(<span class="tb">input</span>(
   ["Start (oval)","urinish ← 0 (rectangle)","Read login and password (parallelogram)","urinish ← urinish + 1 (rectangle)","Is the password correct? (diamond) — yes: \"Welcome\", end","urinish &lt; 3? (diamond) — yes: \"Wrong password\", back to reading","Block the account for 15 minutes, write to the security log (rectangle)","End (oval)"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="2. The payment algorithm from the tracer" data-desc="Code the flowchart from Example 1 exactly. Input: balans, summa, sarf, then, if needed, the SMS codes (each on a separate line). LIMIT = 5000000, TOGRI = 7350. Outputs exactly as in the flowchart: «Mablag‘ yetarli emas» (insufficient funds), «Kunlik limit oshdi» (daily limit exceeded), «Kod xato» (wrong code), «Karta bloklandi» (card blocked), «To‘lov o‘tdi. Balans: X so‘m» (payment went through. Balance: X soum)." data-stdin="1000000\n250000\n0\n7350">
+  <div class="w-py" id="py-1" data-title="2. The payment algorithm from the tracer" data-desc="Code the flowchart of example 1 exactly. Input: balance, amount, spending so far, then SMS codes if needed (each on its own line). LIMIT = 5000000, TOGRI = 7350. Outputs are as in the flowchart: «Mablag‘ yetarli emas», «Kunlik limit oshdi», «Kod xato», «Karta bloklandi», «To‘lov o‘tdi. Balans: X so‘m»." data-stdin="1000000\n250000\n0\n7350">
   <script type="text/plain" class="kod">
 LIMIT = 5000000
 TOGRI = "7350"
@@ -989,7 +989,7 @@ for i in range(n):
 print("Jami buyurtmalar:", k)
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. Courier trips" data-desc="Line 1 is the courier vehicle capacity (kg), line 2 is the parcel weights (in order of arrival). Parcels are loaded in order; if the next parcel does not fit, the vehicle departs (a trip) and a new loading begins. For a parcel heavier than the capacity, print «Paket X kg — alohida transport kerak» (Parcel X kg — separate transport needed) and skip it. At the end print «Reyslar: R» (Trips: R)." data-stdin="20\n5 8 9 3 12 4 20">
+  <div class="w-py" id="py-3" data-title="4. Courier trips" data-desc="Line 1 gives the capacity of the courier’s vehicle (kg), line 2 the weights of the parcels (in order of arrival). Parcels are loaded in order; if the next one does not fit, the vehicle leaves (a trip) and a new loading begins. For a parcel heavier than the capacity, print «Paket X kg — alohida transport kerak» and skip it. At the end: «Reyslar: R»." data-stdin="20\n5 8 9 3 12 4 20">
   <script type="text/plain" class="kod">
 sigim = int(input())
 paketlar = list(map(int, input().split()))
@@ -1103,9 +1103,9 @@ print(f"Jami: {jami} dona")
     <p>First draw the flowchart, then code it. Input: line 1 — PIN attempts (separated by spaces, only the first 3 count), line 2 — the requested amount, line 3 — the balance, line 4 — the number of banknotes in the cassettes (for denominations 200 000, 100 000, 50 000). The correct PIN is <code>1234</code>.</p>
     <ol class="num-list">
       <li>For every wrong PIN print <code>PIN xato</code> (wrong PIN); after 3 mistakes (or when the attempts run out) print <code>Karta bloklandi</code> (card blocked) and finish.</li>
-      <li>If the amount is not a positive multiple of 50 000 — <code>Summa 50 000 ga karrali bo‘lishi kerak</code> (the amount must be a multiple of 50 000).</li>
-      <li>If the amount is greater than the balance — <code>Mablag‘ yetarli emas</code> (insufficient funds).</li>
-      <li>Banknotes are chosen "greedily" from the largest denomination to the smallest, without exceeding the count in the cassette. If it cannot be dispensed — <code>Bankomatda kupyura yetarli emas</code> (not enough banknotes in the ATM). Otherwise <code>Berildi: 200000x2, 50000x1</code> (Dispensed; only the denominations used) and <code>Balans: X</code> (Balance: X).</li>
+      <li>If the amount is not positive and a multiple of 50 000: <code>Summa 50 000 ga karrali bo‘lishi kerak</code>.</li>
+      <li>If the amount exceeds the balance: <code>Mablag‘ yetarli emas</code>.</li>
+      <li>Banknotes are chosen “greedily”, from the largest denomination to the smallest, without exceeding the number in each cassette. If the amount cannot be dispensed: <code>Bankomatda kupyura yetarli emas</code>. Otherwise <code>Berildi: 200000x2, 50000x1</code> (only the denominations used) and <code>Balans: X</code>.</li>
     </ol>
     <p><span class="xp">+70 XP</span></p>
     <div class="w-py" id="py-6" data-title="ATM" data-stdin="1234\n450000\n1000000\n5 5 5" data-rows="18">
@@ -1227,7 +1227,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><small>← Previous lesson</small><b>Lab work 9. Developing a Process Algorithm for Business Process Automation</b></a><a class="next" href="11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><small>Next lesson →</small><b>Lab work 11. Programming a Business Process: Conditions and Repetitive Operations</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the course syllabus "Business Process Design and Programming" (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

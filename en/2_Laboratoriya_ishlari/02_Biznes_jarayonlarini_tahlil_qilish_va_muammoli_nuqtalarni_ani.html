@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p style="margin:0">To develop the skill of analyzing a business process with quantitative and qualitative methods, identifying bottlenecks, waste, rework and control (security) problems, and prioritizing them in a problem register.</p></div>
@@ -686,8 +686,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 2.1. Main formulas of quantitative analysis</div>
   <table><thead><tr><th>Indicator</th><th>Formula</th><th>Example</th></tr></thead><tbody>
     <tr><td>Utilization</td><td>ρ = λ · t / c</td><td>λ = 6/h = 0.1/min; t = 18 min; c = 1 → ρ = 1.8 (cannot keep up!)</td></tr>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>Waiting (from the log)</td><td>start of the activity − end of the previous activity</td><td>09:10 → 09:40 = 30 min</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Important</span><p>Even when utilization is below 1, waiting can be long. According to queueing theory, at ρ = 0.9 the waiting is several times longer than at ρ = 0.5 (in the simplest single-server model, the average wait in the queue equals ρ/(1−ρ) service times: 1 time at 0.5, 9 times at 0.9). So keeping staff 100% "busy" is not efficiency — it is a recipe for an endless queue.</p></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"At a stage with ρ = 1.2, the queue keeps growing over time.","a":true,"e":"The stage cannot keep up with the incoming flow."},
    {"s":"Adding staff to a stage that is not the bottleneck noticeably increases process throughput.","a":false,"e":"Throughput is determined by the slowest stage."},
    {"s":"There are 100 orders in the queue and 50 arrive per day — the average cycle time is 2 days.","a":true,"e":"Little: CT = 100 / 50 = 2."},
@@ -706,7 +706,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Analysis and problems" data-sub="Lab work 2">
+<section class="sec" data-toc="Analysis and problems" data-sub="Lab 2">
   <h2>Analyzing Business Processes and Identifying Problem Points</h2>
   <p class="lead-p">Three sample tasks: queue simulation (the bottleneck), event log analysis (time and rework) and Pareto analysis (priority of causes).</p>
 
@@ -833,7 +833,7 @@ for f, v in kutish.items():
       #a02-par .a02-o{font-size:.9rem;margin-top:6px}
     </style>
     <h4 style="margin-top:0">:ik-grafik: Pareto chart</h4>
-    <div class="row"><span>Threshold:</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="threshold"><b class="a02-tv">80%</b></div>
+    <div class="row"><span>Threshold:</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="boundary"><b class="a02-tv">80%</b></div>
     <svg viewBox="0 0 720 260" role="img" aria-label="Pareto chart"><g class="a02-g"></g></svg>
     <div class="a02-o"></div>
   </div>
@@ -1050,7 +1050,7 @@ ORDER BY a.holat;
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: mini process mining and audit</h3>
-    <p>An event log is entered: the first line has <code>n</code>, then <code>case;activity;start;end;employee</code> (times are whole minutes, rows may be out of order). The program must output:</p>
+    <p>An event log is entered: the first line has <code>n</code>, then <code>holat;faoliyat;boshlanish;tugash;xodim</code> (times are whole minutes, rows may be out of order). The program must output:</p>
     <ol class="num-list">
       <li><code>Holatlar: k</code> (cases: k)</li>
       <li><code>O‘rtacha sikl vaqti: X daq</code> (average cycle time: X min) — case CT = last end − first start (1 decimal place);</li>
@@ -1168,7 +1168,7 @@ print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><small>← Previous lesson</small><b>Lab work 1. Identifying Business Processes and Building a Map of Main Processes</b></a><a class="next" href="03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><small>Next lesson →</small><b>Lab work 3. Modeling Business Processes Using UML Diagrams</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the "Business Process Design and Programming" syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

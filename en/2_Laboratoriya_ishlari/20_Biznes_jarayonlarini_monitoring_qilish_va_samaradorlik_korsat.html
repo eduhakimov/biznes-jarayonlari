@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 20. Monitoring business processes and defining performance indicators — Designing and Programming Business Processes</title>
+<title>Lab work 20. Monitoring Business Processes and Identifying Efficiency Indicators — Business Process Design and Programming</title>
 <meta name="description" content="You are the “process analyst” of an online shop. In your hands is the event log of orders. Today you compute cycle time, variants, the bottleneck, SLA compliance and the rework share from it with Python and SQL, tune alert rules in a live BAM dashboard, and in the end with a single program">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
@@ -611,10 +611,10 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "Monitoring business processes and defining performance indicators", "lead": "You are the “process analyst” of an online shop. In your hands is the event log of orders. Today you compute cycle time, variants, the bottleneck, SLA compliance and the rework share from it with Python and SQL, tune alert rules in a live BAM dashboard, and in the end produce a full KPI report with a single program.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to group an event log by cases and compute cycle times and averages", "you will be able to identify process variants and rework cases", "you will be able to find the bottleneck by the waiting time before an activity", "you will be able to compute SLA compliance, the median and throughput in Python and SQL", "you will be able to apply Little’s law in practical calculations", "you will be able to justify and set alert thresholds in a BAM dashboard"], "plan": ["Monitoring business processes and defining performance indicators"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "Monitoring Business Processes and Identifying Efficiency Indicators", "lead": "You are the “process analyst” of an online shop. In your hands is the event log of orders. Today you compute cycle time, variants, the bottleneck, SLA compliance and the rework share from it with Python and SQL, tune alert rules in a live BAM dashboard, and in the end produce a full KPI report with a single program.", "duration": "2 academic hours (80 minutes)", "goals": ["you will be able to group an event log by cases and compute cycle times and averages", "you will be able to identify process variants and rework cases", "you will be able to find the bottleneck by the waiting time before an activity", "you will be able to compute SLA compliance, the median and throughput in Python and SQL", "you will be able to apply Little’s law in practical calculations", "you will be able to justify and set alert thresholds in a BAM dashboard"], "plan": ["Monitoring Business Processes and Identifying Efficiency Indicators"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Designing and Programming Business Processes</span></a>
+  <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
   <span class="crumb">/ Lab work / Lab work 20</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -632,17 +632,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · BPMN · automation</span>
-  <h1>Monitoring business processes and defining performance indicators</h1>
+  <h1>Monitoring Business Processes and Identifying Efficiency Indicators</h1>
   <p class="lead">You are the “process analyst” of an online shop. In your hands is the event log of orders. Today you compute cycle time, variants, the bottleneck, SLA compliance and the rework share from it with Python and SQL, tune alert rules in a live BAM dashboard, and in the end produce a full KPI report with a single program.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lab work 20</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ The log speaks — listen</span>
+    <span class="chip">⚡ The log is speaking — listen</span>
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to group an event log by cases and compute cycle times and averages</li><li>you will be able to identify process variants and rework cases</li><li>you will be able to find the bottleneck by the waiting time before an activity</li><li>you will be able to compute SLA compliance, the median and throughput in Python and SQL</li><li>you will be able to apply Little’s law in practical calculations</li><li>you will be able to justify and set alert thresholds in a BAM dashboard</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Monitoring business processes and defining performance indicators</li></ol></div></div><div class="pyto"><p>Before computing any KPI, write it <b>in one sentence</b>: “SLA compliance is the ratio of orders delivered within 48 hours to all delivered orders”. When the definition is precise, the code writes itself.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you will be able to group an event log by cases and compute cycle times and averages</li><li>you will be able to identify process variants and rework cases</li><li>you will be able to find the bottleneck by the waiting time before an activity</li><li>you will be able to compute SLA compliance, the median and throughput in Python and SQL</li><li>you will be able to apply Little’s law in practical calculations</li><li>you will be able to justify and set alert thresholds in a BAM dashboard</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Monitoring Business Processes and Identifying Efficiency Indicators</li></ol></div></div><div class="pyto"><p>Before computing any KPI, write it <b>in one sentence</b>: “SLA compliance is the ratio of orders delivered within 48 hours to all delivered orders”. When the definition is precise, the code writes itself.</p></div></section>
 <div class="hook"><b class="q">The report says “average delivery — 26 hours”. So why are customers complaining?</b><p>Because the average can lie: even if 90 orders are delivered in 20 hours and 10 in 80 hours, the average comes out as 26 hours. The complaints come from exactly those 10 “tail” orders. To see the truth you have to “interrogate” the log from different sides: the median, the SLA share, variants, rework, the bottleneck. Today we carry out exactly this interrogation.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -685,8 +685,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 20.1. From the log to a KPI: a recipe</div>
   <table><thead><tr><th>KPI</th><th>How it is computed from the log</th></tr></thead><tbody>
     <tr><td>Cycle time</td><td>The time of the case’s last event − the time of its first event</td></tr>
@@ -789,8 +789,8 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Monitoring and KPIs" data-sub="Work 20.1">
-  <h2>Monitoring business processes and defining performance indicators</h2>
-  <p class="lead-p">The log format is the same in all tasks: the first line holds the number of events n, then n lines <code>case_id,activity,YYYY-MM-DD HH:MM</code>. Cases may arrive interleaved, but within each case the events are ordered by time.</p>
+  <h2>Monitoring Business Processes and Identifying Efficiency Indicators</h2>
+  <p class="lead-p">The log format is the same in all tasks: the first line holds the number of events n, then n lines <code>case_id,faoliyat,YYYY-MM-DD HH:MM</code>. Cases may arrive interleaved, but within each case the events are ordered by time.</p>
 
   <h3>Sample task. Splitting the log into cases</h3>
   <ol class="steps">
@@ -1076,8 +1076,7 @@ O‘rtacha sikl: 29.1 soat
 SLA (48 soat): 66.7%
 Eng ko‘p variant: 2 ta | Buyurtma &gt; Tolov &gt; Yetkazish
 Rework: 50.0%
-Tor joy: Yetkazish (28.8 soat)
-</pre>
+Tor joy: Yetkazish (28.8 soat)</pre>
     <p>Rules: completed — the last activity is “Yetkazish”; the average cycle and SLA — over completed cases only (in the SLA line the SLA value is printed as an integer); variants and rework — over all cases (if variants tie — the alphabetically first); bottleneck — the activity with the largest average wait over all cases (alphabetical if equal). If there are no completed cases, the “O‘rtacha sikl” and “SLA” lines print “—”.</p>
     <div class="w-py" id="py-9" data-title="The KPI report" data-rows="24" data-stdin="48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40">
     <script type="text/plain" class="kod">
@@ -1202,8 +1201,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← Previous lesson</small><b>Lab work 19. Ensuring the security and authentication of business processes</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>Next lesson →</small><b>Lab work 21. Optimizing a business process and applying elements of artificial intelligence</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · based on the “Designing and Programming Business Processes” curriculum (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><small>← Previous lesson</small><b>Lab work 19. Ensuring Business Process Security and Authentication</b></a><a class="next" href="21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><small>Next lesson →</small><b>Lab work 21. Optimizing Business Processes and Applying Elements of Artificial Intelligence</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

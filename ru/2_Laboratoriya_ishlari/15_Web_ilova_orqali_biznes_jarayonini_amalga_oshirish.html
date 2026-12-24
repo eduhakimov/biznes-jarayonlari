@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
+<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Реализовать бизнес-процесс заказа в ресторане (BPMN) как веб-приложение: создать на Flask JSON API и автомат состояний, а в браузере — форму заказа, валидацию, отправку через fetch и страницу отслеживания статуса; защитить приложение от повторной отправки, сетевых ошибок и XSS.</p></div>
@@ -689,9 +689,9 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 15.1. Заказ в ресторане: от BPMN к веб-приложению</div>
-  <table><thead><tr><th>Элемент BPMN</th><th>Экран / компонент</th><th>Эндпоинт</th><th>Состояние</th></tr></thead><tbody>
+  <table><thead><tr><th>Элемент BPMN</th><th>Экран / компонент</th><th>Эндпоинт</th><th>Статус</th></tr></thead><tbody>
     <tr><td>Клиент просматривает меню (user task)</td><td>Страница меню</td><td><code>GET /api/menu</code></td><td>—</td></tr>
-    <tr><td>Клиент оформляет заказ (start event)</td><td>Корзина и форма</td><td><code>POST /api/orders</code></td><td>новый</td></tr>
+    <tr><td>Клиент оформляет заказ (start event)</td><td>Корзина и форма</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
     <tr><td>Валидация и цена (service task)</td><td><code>tekshir()</code> на сервере</td><td>(внутренний)</td><td>—</td></tr>
     <tr><td>Ресторан принимает (user task)</td><td>Панель ресторана</td><td><code>PATCH /api/orders/{id}/status</code></td><td>принят</td></tr>
     <tr><td>Блюдо готово (user task)</td><td>Панель ресторана</td><td><code>PATCH …/status</code></td><td>готов</td></tr>
@@ -702,7 +702,7 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">Задачи фронтенда</h4><p style="margin:0">Удобный ввод данных, мгновенная обратная связь (ошибка рядом с полем), состояние загрузки, блокировка кнопки, показ ответа сервера. <b>Он «ничему не доверяет»</b> — это лишь слой удобства.</p></div>
     <div class="card"><h4 style="margin-top:0">Задачи бэкенда</h4><p style="margin:0">Повторная валидация, расчёт цены по базе, автомат состояний, идемпотентность, права доступа, хранение. <b>Источник истины</b> — сервер.</p></div>
   </div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Если не вызвать <code>e.preventDefault()</code>, при отправке формы страница перезагрузится.","a":true,"e":"Стандартное поведение браузера — отправить форму и перейти на новую страницу."},
    {"s":"Если фронтенд сам считает и присылает цену, серверу не нужно пересчитывать её.","a":false,"e":"Клиент может изменить цену перед отправкой. Сервер доверяет только ID блюда и количеству, а цену берёт из базы."},
    {"s":"Если сервер вернул 422, фронтенд должен показать ошибки пользователю.","a":true,"e":"В теле ответа 422 обычно приходит список ошибок."},
@@ -821,7 +821,7 @@ HTTP/1.1 409 CONFLICT
 {"xato":"yangi → yolda mumkin emas"}</pre></div>
     <p>Внимание: Flask (Werkzeug) пишет пояснения статусов заглавными буквами и для 422 использует старое название «UNPROCESSABLE ENTITY» — важно число, а не текст пояснения.</p></li>
     <li><div class="st-title">Фронтенд: форма, fetch, статус</div><p>В <code>static/index.html</code> — список меню, корзина, поле имени и блок статуса; в <code>static/app.js</code> — основная функция ниже. В следующих самостоятельных заданиях вы будете писать её по частям.</p>
-    <pre class="code"><span class="code-cap">static/app.js (asosiy qism)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
+    <pre class="code"><span class="code-cap">static/app.js (основная часть)</span><span class="tk">async function</span> <span class="tb">buyurtmaBer</span>(ism, savat) {
   <span class="tk">const</span> btn = document.getElementById(<span class="ts">"btn"</span>);
   btn.disabled = <span class="tk">true</span>;                                   <span class="tc">// 1) ikki marta bosishga yo‘l yo‘q</span>
   <span class="tk">const</span> kalit = crypto.randomUUID();                     <span class="tc">// 2) idempotentlik kaliti</span>
@@ -1512,7 +1512,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 14. Управление данными для бизнес-процессов с помощью SQL</b></a><a class="next" href="16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><small>Следующее занятие →</small><b>Лабораторная работа 16. Интеграция бизнес-процессов с помощью REST API</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

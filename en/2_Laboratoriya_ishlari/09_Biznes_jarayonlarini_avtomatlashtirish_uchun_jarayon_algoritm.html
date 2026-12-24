@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Procedure" data-sub="Lab work">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Objective</h4><p style="margin:0">To develop an algorithm in order to automate a business process: to build the skills of stating the problem, turning rules into a decision table and checking it, composing pseudocode and test cases, and implementing the algorithm in Python and confirming it with tests.</p></div>
@@ -688,8 +688,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory reminder" data-sub="Review">
-  <h2>Theory reminder</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 9.1. Stages of developing a process algorithm and their results (from Lecture 8)</div>
   <table><thead><tr><th>Stage</th><th>Result (artifact)</th></tr></thead><tbody>
     <tr><td>1. Stating the problem</td><td>Input/output table, constraints</td></tr>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <tr><td>6–7. Coding and testing</td><td>Working code, passed tests</td></tr>
     <tr><td>8. Deployment and monitoring</td><td>Log, indicators</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 thoughts"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"With the FIRST policy, the order of the rules affects the result.","a":true,"e":"The first matching rule fires — if you change the order, the result may change."},
    {"s":"With the UNIQUE policy, two rules matching at the same time is normal.","a":false,"e":"UNIQUE — rules must not overlap; if two rules match, the table is wrong."},
    {"s":"For the 3–6 night range, you must test 3, 4, 5 and 6 nights separately.","a":false,"e":"This is one equivalence class: one inner value + the boundaries (2/3 and 6/7) are enough."},
@@ -745,9 +745,9 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: Discount decision (DMN)</h4>
     <div class="a09-in">
-      <label>Category <select class="a09-t"><option>oddiy</option><option>doimiy</option><option>korporativ</option></select></label>
+      <label>Category <select class="a09-t"><option value="oddiy">regular</option><option value="doimiy">loyal</option><option>korporativ</option></select></label>
       <label>Nights: <b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
-      <label>Season <select class="a09-m"><option>past</option><option>yuqori</option></select></label>
+      <label>Season <select class="a09-m"><option value="past">low</option><option value="yuqori">high</option></select></label>
       <label>Policy <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
     </div>
     <div class="table-wrap"><table><thead><tr><th>On</th><th>#</th><th>Category</th><th>Nights</th><th>Season</th><th class="o">Discount</th></tr></thead><tbody class="a09-rows"></tbody></table></div>
@@ -782,22 +782,22 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Why exactly 18 combinations?</span><p>The number of nights can be anything from 1 to 30, but from the table’s point of view there are only three <b>equivalence classes</b>: 1–2, 3–6 and 7+. Taking one representative from each class is enough. That is why 3 × 3 × 2 = 18 cases are enough to check completeness, not 3 × 30 × 2 = 180. The same idea is used when choosing test cases.</p></div>
 
   <h3>Example 3. Pseudocode and test cases</h3>
-  <pre class="code"><span class="code-cap">pseudocode: booking</span>FUNCTION bron_qilish(request):
-    errors ← validation(request)                 <span class="tc">// dates, guests, capacity</span>
-    IF errors is not empty THEN RETURN errors
-    room ← find_free_room(request.type, request.check_in, request.check_out)
-    IF no room THEN RETURN "No free room"
-    d ← discount_table(category, nights, season)   <span class="tc">// DMN, FIRST</span>
-    amount ← price(room) × nights × season_coeff × (100 − d) / 100
-    <span class="tk">BEGIN TRANSACTION</span>                            <span class="tc">// check and write — a single operation!</span>
-        IF the room is still free THEN booking ← create(room, request, amount, status=CONFIRMED)
-        ELSE ROLL BACK and RETURN "The room has just been taken"
-    <span class="tk">END TRANSACTION</span>
-    log(user, "booking created", booking.id)
-    send_message(guest, booking.id)
-    RETURN booking.id</pre>
+  <pre class="code"><span class="code-cap">pseudocode: booking</span>FUNKSIYA bron_qilish(so‘rov):
+    xatolar ← validatsiya(so‘rov)                 <span class="tc">// sanalar, mehmonlar, sig‘im</span>
+    AGAR xatolar bo‘sh emas BO‘LSA QAYTAR xatolar
+    xona ← bosh_xona_top(so‘rov.tur, so‘rov.kirish, so‘rov.chiqish)
+    AGAR xona yo‘q BO‘LSA QAYTAR "Bo‘sh xona yo‘q"
+    ch ← chegirma_jadvali(toifa, kechalar, mavsum)   <span class="tc">// DMN, FIRST</span>
+    summa ← narx(xona) × kechalar × mavsum_koeff × (100 − ch) / 100
+    <span class="tk">TRANZAKSIYA BOSHLA</span>                            <span class="tc">// tekshiruv va yozish — bitta amal!</span>
+        AGAR xona hali ham bo‘sh BO‘LSA bron ← yarat(xona, so‘rov, summa, holat=TASDIQLANDI)
+        AKS HOLDA BEKOR QIL va QAYTAR "Xona band bo‘ldi"
+    <span class="tk">TRANZAKSIYA TUGAT</span>
+    jurnal(foydalanuvchi, "bron yaratildi", bron.id)
+    xabar_yubor(mehmon, bron.id)
+    QAYTAR bron.id</pre>
   <div class="table-wrap"><div class="cap">Table 9.3. Test cases (sample)</div>
-  <table><thead><tr><th>#</th><th>Input</th><th>Expected result</th><th>What is checked</th></tr></thead><tbody>
+  <table><thead><tr><th>#</th><th>Introduction</th><th>Expected result</th><th>What is checked</th></tr></thead><tbody>
     <tr><td>T1</td><td>standard, 3 nights, low, ordinary</td><td>discount 3%, 1 309 500 soum</td><td>class 3–6, lower boundary</td></tr>
     <tr><td>T2</td><td>standard, 2 nights, low, ordinary</td><td>0%, 900 000</td><td>class 1–2, upper boundary (is the gap fixed?)</td></tr>
     <tr><td>T3</td><td>standard, 7 nights, low, ordinary</td><td>8%</td><td>class 7+, lower boundary</td></tr>
@@ -834,7 +834,7 @@ print("Qarz yuki:", yuk, "% | ball:", ball)
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"The order of the rules changed","task":"<p>In the table with the FIRST policy we moved rule #3 (permanent, low → 10%) above #2 (permanent, 7+ → 12%). A permanent customer, 8 nights, low season.</p>","predict":{"q":"What will the discount be?","o":["10%","12%","8%","22%"],"a":0},"result":"<b>10%</b>","why":"FIRST — the first matching rule. Now “permanent, low” matches first, and the customer loses 2%.","more":"In FIRST tables, the more “specific” rules must come first."},
-   {"t":"Date overlap","task":"<p>Booking in room 101: check-in 10, check-out 14. New request: check-in 14, check-out 16. Condition: <code>new_check_in &lt; old_check_out and old_check_in &lt; new_check_out</code>.</p>","predict":{"q":"Is the room occupied?","o":["No, it is free","Yes, it is occupied","The condition cannot be evaluated","Occupied for only half a day"],"a":0},"result":"Free","why":"14 &lt; 14 — False. The room becomes free on the check-out day. If you write &lt;=, the hotel pointlessly loses every “turnover” day.","more":"This is the half-open interval [check-in; check-out) principle."},
+   {"t":"Date overlap","task":"<p>Booking in room 101: check-in 10, check-out 14. New request: check-in 14, check-out 16. Condition: <code>yangi_kirish &lt; eski_chiqish and eski_kirish &lt; yangi_chiqish</code>.</p>","predict":{"q":"Is the room occupied?","o":["No, it is free","Yes, it is occupied","The condition cannot be evaluated","Occupied for only half a day"],"a":0},"result":"Free","why":"14 &lt; 14 — False. The room becomes free on the check-out day. If you write &lt;=, the hotel pointlessly loses every “turnover” day.","more":"This is the half-open interval [check-in; check-out) principle."},
    {"t":"Integers and money","task":"<pre class=\"code\">narx = 450000 * 3\nnarx = narx * 120 // 100\nnarx = narx * 97 // 100\nprint(narx)</pre>","predict":{"q":"Result?","o":["1571400","1571400.0","1309500","1620000"],"a":0},"result":"<code>1571400</code>","why":"1 350 000 × 1.2 = 1 620 000; × 0.97 = 1 571 400. // gives an integer result, with no float rounding errors.","more":"In money calculations, use an integer (tiyin/soum) or Decimal instead of float."}]
   </script></div>
 </section>
@@ -883,7 +883,7 @@ print(f"Chegirma: {ch}%")
 print(f"Jami: {jami} so‘m")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="3. Validating a booking application" data-desc="Input: check-in day, check-out day (day of the year, an integer), room type, adults, children. Capacity: standart 2, lyuks 3, oilaviy 4. Print the errors in this order: check-out ≤ check-in → “Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak”, otherwise nights > 30 → “Xato: 30 kechadan ko‘p bron qilinmaydi”; adults < 1 → “Xato: kamida 1 katta yoshli mehmon kerak”; unknown room → “Xato: noma’lum xona turi”, otherwise if capacity is exceeded → “Xato: xona sig‘imi N kishi”. If there is no error — “Ariza to‘g‘ri: K kecha”." data-stdin="100\n103\nstandart\n2\n0">
+  <div class="w-py" id="py-2" data-title="3. Validating a booking application" data-desc="Input: check-in day, check-out day (day of the year, integer), room type, adults, children. Capacity: standart 2, lyuks 3, oilaviy 4. Print errors in this order: check-out ≤ check-in → «Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak», otherwise nights > 30 → «Xato: 30 kechadan ko‘p bron qilinmaydi»; adults < 1 → «Xato: kamida 1 katta yoshli mehmon kerak»; unknown room → «Xato: noma’lum xona turi», otherwise if capacity is exceeded → «Xato: xona sig‘imi N kishi». If there are no errors, «Ariza to‘g‘ri: K kecha»." data-stdin="100\n103\nstandart\n2\n0">
   <script type="text/plain" class="kod">
 kirish = int(input())
 chiqish = int(input())
@@ -918,7 +918,7 @@ else:
     print(f"Ariza to‘g‘ri: {chiqish - kirish} kecha")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="4. Credit scoring" data-desc="Input: age, monthly income, existing monthly payments, requested monthly payment, history (yaxshi/yoq/yomon — good/none/bad). The rules from Example 4. Debt burden = (existing + requested) × 100 // income. Output: «Rad: yosh talabga mos emas» (Rejected: age not eligible), «Rad: qarz yuki X%» (Rejected: debt burden X%), «Tasdiqlandi (ball B)» (Approved, score B), «Qo‘mitaga (ball B)» (To committee, score B) or «Rad (ball B)» (Rejected, score B)." data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
+  <div class="w-py" id="py-3" data-title="4. Credit scoring" data-desc="Input: age, monthly income, existing monthly payments, requested monthly payment, credit history (yaxshi/yoq/yomon). The rules are those of example 4. Debt load = (existing + requested) × 100 // income. Result: «Rad: yosh talabga mos emas», «Rad: qarz yuki X%», «Tasdiqlandi (ball B)», «Qo‘mitaga (ball B)» or «Rad (ball B)»." data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
   <script type="text/plain" class="kod">
 yosh = int(input())
 daromad = int(input())
@@ -1173,7 +1173,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>← Previous lesson</small><b>Lab work 8. Linking Business Processes with an Information System and Modeling Them</b></a><a class="next" href="10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><small>Next lesson →</small><b>Lab work 10. Creating a Flowchart and Algorithm for a Business Process</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the syllabus of the course “Business Process Design and Programming” (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

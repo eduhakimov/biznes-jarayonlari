@@ -615,7 +615,7 @@ code{color:var(--accent)}
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
-  <span class="crumb">/ 讲座课 / 讲座 4</span>
+  <span class="crumb">/ 讲座 / 讲座 4</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -631,7 +631,7 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">讲座课 · BPMN · 自动化</span>
+  <span class="kicker">讲座 · BPMN · 自动化</span>
   <h1>BPMN（Business Process Model and Notation）基础</h1>
   <p class="lead">Uzum Market 上的一份订单背后，有平台、仓库、快递员和支付系统。有没有一种大家理解完全一致的“流程语言”？有，这就是 <b>BPMN</b>。本节课你将了解 BPMN 是如何产生的、它的主要符号和图的类型，以及如何用 BPMN 把真实流程正确地“讲”出来。你将亲手让<b>令牌（token）</b>在图中运行，快速辨认符号，并修正一张出错的图。</p>
   <div class="meta">
@@ -648,7 +648,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想一下这个术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"BPMN","d":"Business Process Model and Notation — OMG 制定的业务流程图形化建模标准。现行版本为 BPMN 2.0.2，国际标准编号 ISO/IEC 19510。"},
    {"t":"OMG","d":"Object Management Group — 制定 UML、BPMN、DMN、CMMN 等标准的国际非营利联盟。"},
@@ -811,14 +811,14 @@ code{color:var(--accent)}
       <line class="as" x1="246" y1="190" x2="236" y2="178"/>
       <line class="as" x1="575" y1="272" x2="585" y2="281"/>
       <!-- nodes -->
-      <g data-k="start"><circle class="s" cx="110" cy="150" r="17"/><path d="M101 144h18v12h-18zM101 144l9 7 9-7" fill="none" stroke="var(--text)" stroke-width="1.3"/><text class="tm" x="110" y="186">订单</text><text class="tm" x="110" y="199">已收到</text></g>
+      <g data-k="start"><circle class="s" cx="110" cy="150" r="17"/><path d="M101 144h18v12h-18zM101 144l9 7 9-7" fill="none" stroke="var(--text)" stroke-width="1.3"/><text class="tm" x="110" y="186">订单</text><text class="tm" x="110" y="199">来了</text></g>
       <g data-k="t1"><rect class="s" x="150" y="122" width="110" height="56" rx="10"/><text class="t" x="205" y="146">订单</text><text class="t" x="205" y="162">核对</text></g>
       <g data-k="data"><path class="s" d="M168 190h20l8 8v30h-28z"/><text class="tm" x="160" y="226" style="text-anchor:end">订单</text></g>
       <g data-k="store"><path class="s" d="M230 196a18 6 0 0 1 36 0v24a18 6 0 0 1-36 0z"/><path d="M230 196a18 6 0 0 0 36 0" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="296" y="216">仓库</text><text class="tm" x="296" y="229">库存</text></g>
       <g data-k="gw"><path class="s" d="M322 128L344 150L322 172L300 150Z"/><path d="M314 142l16 16M330 142l-16 16" stroke="var(--text)" stroke-width="2.4"/><text class="tm" x="322" y="116">有货吗？</text></g>
       <g data-k="t2"><rect class="s" x="400" y="122" width="110" height="56" rx="10"/><path d="M406 128h14v10h-14z" fill="var(--text)"/><path d="M406 128l7 6 7-6" fill="none" stroke="var(--bg-2)" stroke-width="1.2"/><text class="t" x="455" y="154">拒绝通知</text><text class="t" x="455" y="170">发送</text></g>
       <g data-k="end2"><circle class="s" cx="570" cy="150" r="17" style="stroke-width:4"/><text class="tm" x="570" y="186">订单</text><text class="tm" x="570" y="199">已取消</text></g>
-      <g data-k="t3"><rect class="s" x="380" y="281" width="110" height="56" rx="10"/><text class="t" x="435" y="305">拣选</text><text class="t" x="435" y="321">商品</text></g>
+      <g data-k="t3"><rect class="s" x="380" y="281" width="110" height="56" rx="10"/><text class="t" x="435" y="305">拣选</text><text class="t" x="435" y="321">收集</text></g>
       <g data-k="t4"><rect class="s" x="530" y="281" width="110" height="56" rx="10"/><text class="t" x="585" y="313">包装</text></g>
       <g data-k="note"><path d="M556 244h-8v28h8" fill="none" stroke="var(--text)" stroke-width="1.4"/><text class="tm" x="560" y="262" style="text-anchor:start">SLA：2 小时内</text><rect x="544" y="242" width="120" height="32" fill="transparent"/></g>
       <g data-k="t5"><rect class="s" x="680" y="281" width="110" height="56" rx="10"/><text class="t" x="735" y="305">移交</text><text class="t" x="735" y="321">给快递员</text></g>
@@ -827,7 +827,7 @@ code{color:var(--accent)}
     </svg>
     <div class="row" style="margin-top:10px">
       <span>仓库中的商品：</span>
-      <div class="seg m04-stock"><button type="button" class="on" data-v="1">有货</button><button type="button" data-v="0">无货</button></div>
+      <div class="seg m04-stock"><button type="button" class="on" data-v="1">有货</button><button type="button" data-v="0">否</button></div>
       <button class="btn sm primary m04-run" type="button">:ik-ijro: 运行令牌</button>
       <span class="chip m04-cnt">已了解的元素：<b>0 / 16</b></span>
     </div>
@@ -919,7 +919,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>内部、不可执行</h4><p>Private non-executable：用于文档化和分析。大多数业务图都是这种。</p></div>
     <div class="feature"><div class="ic">2</div><h4>内部、可执行</h4><p>Private executable：由 BPMS 引擎运行的模型——每个任务都有技术设置。</p></div>
-    <div class="feature"><div class="ic">3</div><h4>公开</h4><p>Public：只向外部合作伙伴展示与其相关的步骤，隐藏内部“机密”。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>公有</h4><p>Public：只向外部合作伙伴展示与其相关的步骤，隐藏内部“机密”。</p></div>
   </div>
   <div class="callout note"><span class="ct">安全视角</span><p>公开（public）流程是<b>信息最小化</b>原则的范例：不向贵行的合作伙伴展示评分规则和内部审批环节，只提供“提交申请 — 获得答复”的接口。</p></div>
 
@@ -1086,7 +1086,7 @@ code{color:var(--accent)}
       <g data-e="e2"><rect class="s" x="370" y="142" width="110" height="46" rx="9"/><text class="t" x="425" y="169">证明</text></g>
       <line class="ln" x1="480" y1="165" x2="523" y2="165" marker-end="url(#m04f-ar)"/>
       <g data-e="e4"><circle class="s" cx="540" cy="165" r="15" style="stroke-width:3.5"/><line class="hit" x1="555" y1="165" x2="618" y2="165"/><line class="ln" x1="555" y1="165" x2="618" y2="165" marker-end="url(#m04f-ar)"/><text class="tm" x="540" y="199">已发放</text></g>
-      <g data-e="ok5"><rect class="s" x="620" y="142" width="110" height="46" rx="9"/><text class="t" x="675" y="162">存入</text><text class="t" x="675" y="176">档案</text></g>
+      <g data-e="ok5"><rect class="s" x="620" y="142" width="110" height="46" rx="9"/><text class="t" x="675" y="162">存入</text><text class="t" x="675" y="176">部署</text></g>
       <line class="ln" x1="730" y1="165" x2="783" y2="165" marker-end="url(#m04f-ar)"/>
       <g data-e="ok6"><circle class="s" cx="800" cy="165" r="15" style="stroke-width:3.5"/><text class="tm" x="800" y="199">已归档</text></g>
       <g data-e="ok7"><rect class="s" x="370" y="252" width="110" height="46" rx="9"/><text class="t" x="425" y="272">要求</text><text class="t" x="425" y="286">付款</text></g>
@@ -1229,8 +1229,8 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="结业测试" data-sub="检测">
-  <h2>结业测试</h2>
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"BPMN 2.0 发布于哪一年，是哪个组织的标准？","o":["2011 年，OMG","2004 年，ISO","2008 年，IEEE","2016 年，W3C"],"a":0,"e":"BPMN 2.0 由 OMG 于 2011 年 1 月正式发布。"},
    {"q":"从 BPMN 1.x 到 2.0，新增的最重要的功能是什么？","o":["标准 XML 格式和执行语义","调色板","文本注释符号","顺序流"],"a":0,"e":"2.0 中出现了元模型、XML 交换格式和执行语义。"},
@@ -1305,7 +1305,7 @@ code{color:var(--accent)}
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><small>← 上一课</small><b>讲座 3. 业务流程建模的方法论和标准</b></a><a class="next" href="05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><small>下一课 →</small><b>讲座 5. BPMN图：事件、任务、网关和流</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

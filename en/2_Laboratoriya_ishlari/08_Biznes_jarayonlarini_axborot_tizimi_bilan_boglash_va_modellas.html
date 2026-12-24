@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 8</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Each step has its own system</span>
+    <span class="chip">⚡ A system of its own for every step</span>
   </div>
   <div class="num">08</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Work procedure" data-sub="Lab work">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p style="margin:0">To model a business process together with the information systems that support it: to build a BPMN model with system lanes, a CRUD matrix and a DFD, to check them with software tools, and to develop the skill of identifying security control points from the model.</p></div>
@@ -689,8 +689,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory recap" data-sub="Review">
-  <h2>Theory recap</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 8.1. Main tools for linking a process to systems (from Lecture 6)</div>
   <table><thead><tr><th>Tool</th><th>Question it answers</th><th>Result</th></tr></thead><tbody>
     <tr><td>BPMN (with system lanes)</td><td>In what order are the steps performed, and by whom or by which system?</td><td>Process model</td></tr>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
     <tr><td>DFD</td><td>Where does data come from, where does it go, where is it stored?</td><td>Flow map, trust boundaries</td></tr>
     <tr><td>Roles × permissions table</td><td>Who can do what? Are there conflicting permissions?</td><td>SoD check, RBAC draft</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Warm-up: 4 statements"><script type="application/json">
+  <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"In BPMN a payment provider (Payme) is usually shown as a separate pool.","a":true,"e":"An external organization is a separate pool; we connect to it with message flows."},
    {"s":"In a DFD the external entity «Student» can write directly into the «Student database» store.","a":false,"e":"Entity → process → store. Writing without a process is access without control."},
    {"s":"The C/U/D cells in a CRUD matrix are the places that need an audit log.","a":true,"e":"Operations that change data affect integrity."},
@@ -1079,7 +1079,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><small>← Previous lesson</small><b>Lab work 7. Modeling Conditional and Parallel Processes Using BPMN Gateways</b></a><a class="next" href="09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><small>Next lesson →</small><b>Lab work 9. Developing a Process Algorithm for Business Process Automation</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the «Business Process Design and Programming» course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

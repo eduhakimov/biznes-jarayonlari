@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>实验课 7</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 正确分支，正确汇聚</span>
+    <span class="chip">⚡ 分支后要正确汇合</span>
   </div>
   <div class="num">07</div>
 </header>
@@ -647,7 +647,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  <div class="w-flip" data-title="8个术语"><script type="application/json">
   [
    {"t":"分支（split, fork）","d":"把一条进入的流分成多条出去的路径的网关。"},
    {"t":"汇聚（join, merge）","d":"把多条进入的路径合并为一条出去的流的网关。AND/OR join 会同步，XOR merge 不等待。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工作流程" data-sub="实验">
+<section class="sec" data-toc="操作步骤" data-sub="实验室">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养用 BPMN 网关为条件分支、并行分支、包容分支和基于事件的分支建模、正确配对网关，并用场景和程序检验网关逻辑的能力。</p></div>
@@ -685,8 +685,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="理论说明" data-sub="复习">
-  <h2>理论说明</h2>
+<section class="sec" data-toc="理论提示" data-sub="复习">
+  <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 7.1. 网关及其配对</div>
   <table><thead><tr><th>问题</th><th>分支</th><th>汇聚</th><th>示例</th></tr></thead><tbody>
     <tr><td>只有一条路径</td><td>XOR（条件 + 默认流）</td><td>XOR（不等待）</td><td>支付方式：Payme / Click / 现金</td></tr>
@@ -883,8 +883,8 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="独立任务" data-sub="练习">
-  <h2>独立任务</h2>
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
   <p class="lead-p">我们把网关逻辑变成代码——在 BPMS 引擎内部正是这样运作的。<code>input()</code> 不带提示文字。</p>
 
   <div class="w-py" id="py-1" data-title="1. XOR：评分路由" data-desc="输入评分（整数）。ball ≥ 700 →“Avtomatik tasdiqlash”[自动批准]，500 ≤ ball &lt; 700 →“Qo‘mita ko‘rib chiqadi”[委员会审议]，否则（默认流）→“Rad etish”[拒绝]。评分为负数或大于 1000 →“Xato: noto‘g‘ri ball”[错误：评分无效]。" data-stdin="650">
@@ -949,7 +949,7 @@ print(f"Ketma-ket bo‘lganda: {jami} daqiqa")
 print(f"Tejaldi: {jami - eng[1]} daqiqa")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. 基于事件的网关：竞速" data-desc="三行“事件 时间”（时间为分钟，或“-”表示未发生）。最早发生的事件获胜（相等时取输入顺序中的第一个）。输出“G‘olib: hodisa (T-daqiqa)”[获胜者：事件（T 分钟）]和“Bekor qilindi: qolganlar vergul bilan”[已取消：其余的，用逗号分隔]。若都未发生——“Jarayon kutmoqda”[流程在等待]。" data-stdin="tolov 12\ntaymer 15\nbekor -">
+  <div class="w-py" id="py-4" data-title="4. 基于事件的网关：竞速" data-desc="输入三行«hodisa vaqt»（vaqt为分钟数，或«-»表示未发生）。最早发生的事件胜出（时间相同则取输入顺序中的第一个）。输出«G‘olib: hodisa (T-daqiqa)»和«Bekor qilindi: 其余事件，用逗号分隔»。如果没有任何事件发生，输出«Jarayon kutmoqda»。" data-stdin="tolov 12\ntaymer 15\nbekor -">
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
@@ -968,7 +968,7 @@ else:
     print("Bekor qilindi:", ", ".join(qolgan))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. 网关配对审查器" data-desc="第一行为 N，然后是 N 行“分支 汇聚”（XOR、AND、OR、EVENT）。对每一行：同类型配对或 EVENT→XOR——“To‘g‘ri”[正确]；join 是 AND 而 split 不是 AND——“Deadlock xavfi”[deadlock 风险]；join 是 XOR 而 split 是 AND 或 OR——“Takroriy bajarilish xavfi”[重复执行风险]；其余——“Ishlaydi, lekin mos juftlik tavsiya etiladi”[可运行，但建议使用匹配的配对]。格式：“XOR AND: Deadlock xavfi”。" data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
+  <div class="w-py" id="py-5" data-title="5. 网关配对审查器" data-desc="第一行输入N，接着是N行«TARMOQLASH BIRLASHTIRISH»（分支与汇合：XOR、AND、OR、EVENT）。对每一行：类型相同的配对或EVENT→XOR，输出«To‘g‘ri»；join为AND而split不是AND，输出«Deadlock xavfi»；join为XOR而split为AND或OR，输出«Takroriy bajarilish xavfi»；其余情况输出«Ishlaydi, lekin mos juftlik tavsiya etiladi»。格式：«XOR AND: Deadlock xavfi»。" data-stdin="4\nXOR AND\nAND AND\nAND XOR\nEVENT XOR">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1048,7 +1048,7 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level：令牌游戏引擎</h3>
-    <p>流程图：第一行为 N，然后是 N 行<code>id;类型;后继</code>（类型：start、task、xor、and、end；后继用逗号分隔，end 为空）。最后一行是 XOR 分支网关的选择：<code>G1=0 G3=1</code>（出去的流的索引；没有选择时为空行）。规则：令牌按队列（FIFO）处理。task——记录自己的 id 并把令牌传给下一个。xor：若出去的流有多条——传给所选路径，若只有一条（汇聚）——不等待直接传递。and：若出去的流有多条——给所有流各发一个令牌；若进入的流有多条——收齐与进入数量相等的令牌后传递一个令牌。输出“Vazifalar: id1 -> id2 -> …”[任务：id1 -> id2 -> …]和状态：若所有令牌都结束——“Yakunlandi: K ta yakuniy hodisaga yetildi”[已完成：到达了 K 个结束事件]；若令牌卡在 AND 汇聚处——“Deadlock: id (keldi a / kerak b)”[Deadlock：id（已到 a / 需要 b）]（按文档顺序的第一个）。<span class="xp">+60 XP</span></p>
+    <p>流程图（图结构）：第一行输入N，接着是N行<code>id;tur;keyingilar</code>（tur为类型：start、task、xor、and、end；keyingilar为后继节点，用逗号分隔，end节点为空）。最后一行给出XOR分支的选择：<code>G1=0 G3=1</code>（流出流的索引；没有选择时为空行）。规则：令牌按队列（FIFO）处理。task记录自己的id，并把令牌传给下一个节点。xor：有多条流出时走选中的路径，只有一条（汇合）时无需等待直接传递。and：有多条流出时向每条都发一个令牌；有多条流入时，收齐与流入数相等的令牌后传出一个令牌。输出«Vazifalar: id1 -> id2 -> …»和状态：若所有令牌都已结束，输出«Yakunlandi: K ta yakuniy hodisaga yetildi»；若有令牌滞留在AND汇合处，输出«Deadlock: id (keldi a / kerak b)»（按文档顺序的第一个）。<span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-8" data-title="令牌引擎" data-rows="20" data-stdin="8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1114,7 +1114,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5 道题"><script type="application/json">
+  <div class="w-quiz" data-title="5个问题"><script type="application/json">
   [{"q":"my.gov.uz：一份申请会同时向税务、内务和地籍部门请求答复；三份答复都到后才作决定。应是哪种配对？","o":["AND → AND","XOR → XOR","OR → XOR","基于事件 → AND"],"a":0,"e":"所有路径每次都走 + 等待全部。"},
    {"q":"条件：<code>yosh &lt; 18</code> → A，<code>yosh &gt; 18</code> → B。存在什么问题？","o":["对于 18 岁，没有任何条件为真——需要默认流或 ≥","条件重叠","没有问题","需要 AND"],"a":0,"e":"完整性被破坏：18 落在了“漏洞”里。"},
    {"q":"并行路径分别耗时 3、9 和 5 分钟。AND 汇聚何时通过？","o":["第 9 分钟","第 17 分钟","第 3 分钟","第 5 分钟"],"a":0,"e":"最长的是关键路径。"},
@@ -1179,7 +1179,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><small>← 上一课</small><b>实验课 6. 使用BPMN事件、任务和顺序流</b></a><a class="next" href="08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><small>下一课 →</small><b>实验课 8. 将业务流程与信息系统关联并建模</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《业务流程设计与编程》课程大纲（BJLD2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

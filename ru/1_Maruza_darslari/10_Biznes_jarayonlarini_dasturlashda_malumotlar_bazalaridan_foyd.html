@@ -699,7 +699,7 @@ code{color:var(--accent)}
       <path class="m10d-l" d="M212,60 L262,60" marker-end="url(#m10d-ar)"/>
       <rect class="m10d-b" x="264" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="329" y="58" text-anchor="middle">Принять</text><text class="m10d-t" x="329" y="73" text-anchor="middle">платёж</text>
       <path class="m10d-l" d="M394,60 L444,60" marker-end="url(#m10d-ar)"/>
-      <rect class="m10d-b" x="446" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="511" y="58" text-anchor="middle">Сборка</text><text class="m10d-t" x="511" y="73" text-anchor="middle">на складе</text>
+      <rect class="m10d-b" x="446" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="511" y="58" text-anchor="middle">Сборка</text><text class="m10d-t" x="511" y="73" text-anchor="middle">сбор</text>
       <path class="m10d-l" d="M576,60 L622,60" marker-end="url(#m10d-ar)"/>
       <circle cx="640" cy="60" r="16" class="m10d-b" style="stroke-width:4"/>
       <path class="m10d-c" d="M180,118 l26,0 l10,10 l0,36 l-36,0 z"/><text class="m10d-s" x="198" y="188" text-anchor="middle">Заказ (объект)</text>
@@ -780,7 +780,7 @@ code{color:var(--accent)}
     <tr><td>4. Статус — ограниченный список</td><td><code>CHECK(status IN ('new','paid',…))</code></td><td>неверные значения вроде «payed», «Paid » не попадут</td></tr>
     <tr><td>5. Переходы статусов защищены</td><td><code>UPDATE … WHERE id=? AND status='paid'</code></td><td>доставленный заказ нельзя снова сделать «оплаченным»</td></tr>
     <tr><td>6. Деньги — целое число</td><td>в сумах или тийинах, <code>INTEGER</code>, а не REAL</td><td>ошибки округления чисел с плавающей точкой</td></tr>
-    <tr><td>7. Метки времени и аудит</td><td><code>created_at</code>, <code>updated_at</code>, alohida <code>audit_log</code></td><td>SLA, process mining, расследование</td></tr>
+    <tr><td>7. Метки времени и аудит</td><td><code>created_at</code>, <code>updated_at</code>, отдельный <code>audit_log</code></td><td>SLA, process mining, расследование</td></tr>
     <tr><td>8. Минимум привилегий и защита PII</td><td>роли, ограничения на уровне столбцов, шифрование, маскирование</td><td>снизить риск утечки данных</td></tr>
   </tbody></table></div>
 
@@ -1151,7 +1151,7 @@ print("Xavfli natija:", con.execute(sorov).fetchall())
 xavfsiz = con.execute("SELECT name, phone FROM customers WHERE name = ?", (qidiruv,)).fetchall()
 print("Xavfsiz natija:", xavfsiz)
   </script></div>
-  <div class="callout bad"><span class="ct">Правило</span><p>Не вписывайте в текст SQL <b>никакие</b> значения, пришедшие от пользователя (f-строка, <code>+</code>, <code>format</code>). Только параметры (<code>?</code>, <code>:name</code>). Дополнительно: пусть приложение подключается к базе пользователем с минимальными правами — чтобы даже при инъекции оно не могло выполнить <code>DROP TABLE</code>.</p></div>
+  <div class="callout bad"><span class="ct">Правило</span><p>Не вписывайте в текст SQL <b>никакие</b> значения, пришедшие от пользователя (f-строка, <code>+</code>, <code>format</code>). Только параметры (<code>?</code>, <code>:nom</code>). Дополнительно: пусть приложение подключается к базе пользователем с минимальными правами — чтобы даже при инъекции оно не могло выполнить <code>DROP TABLE</code>.</p></div>
 
   <div class="w-order" data-title="Правильный порядок сервисной задачи платежа"><script type="application/json">
   ["Начать транзакцию (BEGIN)","Прочитать заказ по id параметризованным запросом","Проверить, что статус 'new' и сумма совпадает","Добавить запись в таблицу payments","Перевести статус в 'paid' защищённым UPDATE и проверить число изменённых строк","Добавить запись в audit_log","COMMIT и вернуть результат в BPMS"]
@@ -1162,7 +1162,7 @@ print("Xavfsiz natija:", xavfsiz)
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>«Прочитал — посчитал в приложении — записал» (<code>stock = 0</code>)</td><td>Состояние гонки: избыточная продажа</td><td>Атомарный <code>UPDATE … SET stock = stock - 1 WHERE stock &gt;= 1</code></td></tr>
-    <tr><td>Запись перехода статуса без условия</td><td>Доставленный заказ снова становится «paid»</td><td><code>WHERE id = ? AND status = 'текущий'</code> + проверка rowcount</td></tr>
+    <tr><td>Запись перехода статуса без условия</td><td>Доставленный заказ снова становится «paid»</td><td><code>WHERE id = ? AND status = 'joriy'</code> + проверка rowcount</td></tr>
     <tr><td>Запись нескольких связанных строк без транзакции</td><td>Деньги записаны, статус не изменился — двойная оплата</td><td><code>BEGIN … COMMIT</code> / в Python <code>with con:</code></td></tr>
     <tr><td>Построение текста SQL склеиванием строк</td><td>SQL-инъекция, утечка данных</td><td>Параметризованные запросы</td></tr>
     <tr><td>Хранение денег в типе REAL</td><td>0,1 + 0,2 ≠ 0,3 — расхождения в расчётах</td><td>INTEGER (сум/тийин)</td></tr>
@@ -1177,7 +1177,7 @@ print("Xavfsiz natija:", xavfsiz)
     <li>Категории данных: справочники, бизнес-данные, переменные процесса, журнал событий/аудита.</li>
     <li>CRUD-матрица: шаг × таблица → видны права и пробелы.</li>
     <li>Проектирование: искусственный PK, FK, статус с CHECK, деньги в INTEGER, метки времени, append-only аудит.</li>
-    <li>Переход статуса: <code>UPDATE … WHERE id=? AND status='текущий'</code>; связанные операции — в одной транзакции.</li>
+    <li>Переход статуса: <code>UPDATE … WHERE id=? AND status='joriy'</code>; связанные операции — в одной транзакции.</li>
     <li>Интеграция: сервисная задача + параметризованный SQL, триггер, VIEW, outbox, журнал событий.</li>
   </ol></div>
   <div class="hayot">
@@ -1217,7 +1217,7 @@ print("Xavfsiz natija:", xavfsiz)
     <details class="qa"><summary>Почему не следует полностью копировать бизнес-данные в переменные процесса?</summary><p>База движка раздувается, данные оказываются в двух местах и появляются противоречия, персональные данные расходятся без контроля. В переменной достаточно ссылки.</p></details>
     <details class="qa"><summary>Что такое CRUD-матрица и как ею пользуются?</summary><p>На пересечении шагов процесса и таблиц отмечаются C/R/U/D. Из неё получаются пробелы (таблица, которую никто не создаёт) и права ролей.</p></details>
     <details class="qa"><summary>Перечислите основные принципы проектирования базы для процесса.</summary><p>Каждая сущность — таблица; искусственный PK; FK и NOT NULL; статус с CHECK; защищённые переходы; деньги — INTEGER; метки времени и аудит; минимум привилегий и защита PII.</p></details>
-    <details class="qa"><summary>Как автомат состояний (таблица переходов) отражается в базе?</summary><p>Столбец статуса ограничивается CHECK, каждый переход выполняется с условием <code>WHERE status = 'текущий'</code> и проверяется число изменённых строк.</p></details>
+    <details class="qa"><summary>Как автомат состояний (таблица переходов) отражается в базе?</summary><p>Столбец статуса ограничивается CHECK, каждый переход выполняется с условием <code>WHERE status = 'joriy'</code> и проверяется число изменённых строк.</p></details>
     <details class="qa"><summary>Объясните транзакцию и ACID на примере платежа.</summary><p>Запись платежа, смена статуса и аудит — в одной транзакции: всё или ничего (A), ограничения не нарушаются (C), параллельные платежи не смешиваются (I), после COMMIT сохраняется (D).</p></details>
     <details class="qa"><summary>Что такое состояние гонки и как его предотвратить?</summary><p>Две сессии читают одно и то же старое значение и «теряют» результат друг друга. Решение: атомарный условный UPDATE, блокировка строки, ограничение CHECK, проверка rowcount.</p></details>
     <details class="qa"><summary>Какие паттерны подключения базы к процессу BPMS вы знаете?</summary><p>SQL через сервисную задачу, готовые коннекторы, триггеры, представления (VIEW), таблица outbox, журнал событий из журнала аудита.</p></details>
@@ -1281,7 +1281,7 @@ print("Xavfsiz natija:", xavfsiz)
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><small>← Предыдущее занятие</small><b>Лекция 9. Системы управления бизнес-процессами (BPMS)</b></a><a class="next" href="11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><small>Следующее занятие →</small><b>Лекция 11. Программирование бизнес-процессов на основе веб-технологий</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -638,7 +638,7 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 4</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ We draw, we save, we read</span>
+    <span class="chip">⚡ We draw, save and read</span>
   </div>
   <div class="num">04</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Workflow" data-sub="Lab">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Goal of the work</h4><p style="margin:0">To develop the skill of working in a BPMN modeling environment: creating, saving and exporting a simple business process, studying the structure of BPMN 2.0 XML, and analyzing a .bpmn file programmatically.</p></div>
@@ -687,8 +687,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 4.1. BPMN modeling tools</div>
   <table><thead><tr><th>Tool</th><th>Type</th><th>Strength</th><th>When to choose</th></tr></thead><tbody>
     <tr><td><b>bpmn.io</b> (demo.bpmn.io)</td><td>Online, open source (bpmn-js)</td><td>No installation needed, clean BPMN 2.0 XML</td><td>Quick sketches, teaching sessions</td></tr>
@@ -739,7 +739,7 @@ code{color:var(--accent)}
     <li><div class="st-title">A gateway and two paths</div><p>From the task append a diamond ("Append gateway"), name: "Is the book available?". From it, two tasks: "Lend the book" and "Add to queue". Select each arrow and type its name: "Yes", "No".</p></li>
     <li><div class="st-title">End events</div><p>At the end of each path put a thick circle: "Book lent" and "Added to queue". No element should be left "dangling".</p></li>
     <li><div class="st-title">A pool and lanes</div><p>From the palette choose "Create pool/participant" → wrap the whole process, name: "LRC". From the pool's context menu choose "Add lane below": "Librarian" and "LRC system". Drag the tasks into the right lane.</p></li>
-    <li><div class="st-title">Save and export</div><p>Buttons at the bottom left: <b>Download BPMN diagram</b> (.bpmn) and <b>Download as SVG image</b>. In Camunda Modeler: File → Save (Ctrl+S), File → Export as image. Name the file <code>a04_surname.bpmn</code>.</p></li>
+    <li><div class="st-title">Save and export</div><p>Buttons at the bottom left: <b>Download BPMN diagram</b> (.bpmn) and <b>Download as SVG image</b>. In Camunda Modeler: File → Save (Ctrl+S), File → Export as image. Name the file <code>a04_familiya.bpmn</code>.</p></li>
     <li><div class="st-title">Look inside the XML</div><p>Open the .bpmn file in VS Code or Notepad. Find the <code>&lt;bpmn:task&gt;</code>, <code>&lt;bpmn:sequenceFlow&gt;</code> and <code>&lt;bpmndi:BPMNShape&gt;</code> tags.</p></li>
   </ol>
 
@@ -899,7 +899,7 @@ code{color:var(--accent)}
       return x+'    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';
     }
     w.querySelector('.ed-val').addEventListener('click',validate);
-    w.querySelector('.ed-xml').addEventListener('click',function(){ if(!nodes.length){ out.textContent='Draw a diagram first.'; return; } out.innerHTML='<b>BPMN 2.0 XML is ready.</b> Copy the text, save it on your computer as <code>process.bpmn</code> and drag it onto the demo.bpmn.io page (or "Open diagram"). Number of elements: '+nodes.length+', flows: '+edges.length+'.<textarea readonly spellcheck="false"></textarea>'; out.querySelector('textarea').value=xml(); });
+    w.querySelector('.ed-xml').addEventListener('click',function(){ if(!nodes.length){ out.textContent='Draw a diagram first.'; return; } out.innerHTML='<b>BPMN 2.0 XML is ready.</b> Copy the text, save it on your computer as <code>jarayon.bpmn</code> and drag it onto the demo.bpmn.io page (or "Open diagram"). Number of elements: '+nodes.length+', flows: '+edges.length+'.<textarea readonly spellcheck="false"></textarea>'; out.querySelector('textarea').value=xml(); });
     w.querySelector('.ed-clr').addEventListener('click',function(){ nodes=[]; edges=[]; seq=1; pick=null; badIds={}; draw(); out.textContent='The diagram was cleared.'; });
     w.querySelector('.ed-demo').addEventListener('click',function(){
       nodes=[{id:'StartEvent_1',type:'start',x:60,y:150,name:'Book request received'},{id:'Activity_2',type:'task',x:190,y:150,name:'Check book availability'},{id:'Gateway_3',type:'xor',x:330,y:150,name:'Is the book available?'},{id:'Activity_4',type:'task',x:470,y:80,name:'Lend the book'},{id:'Activity_5',type:'task',x:620,y:80,name:'Set the return date'},{id:'EndEvent_6',type:'end',x:770,y:80,name:'Book lent'},{id:'Activity_7',type:'task',x:470,y:240,name:'Queue'},{id:'EndEvent_8',type:'end',x:770,y:240,name:'Added to queue'}];
@@ -914,13 +914,13 @@ code{color:var(--accent)}
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"A missing targetRef","task":"<p>The .bpmn file has <code>&lt;sequenceFlow id=\"F7\" sourceRef=\"T2\" targetRef=\"T9\"/&gt;</code>, but there is no element with id <code>T9</code>. Open the file in demo.bpmn.io.</p>","predict":{"q":"What will happen?","o":["Everything opens normally","The import gives a warning/error, and the flow is not drawn","The modeler creates T9 automatically","The file looks empty"],"a":1},"result":"During import the modeler warns about an unknown reference and cannot display this flow correctly.","why":"A flow connects elements <b>by id</b>. A non-existent id is a \"broken reference\". So be careful with ids when editing the XML by hand.","more":"In the next tasks you will find such breaks yourself with Python."},
    {"t":"XML without a drawing","task":"<p>You delete the whole <code>&lt;bpmndi:BPMNDiagram&gt;</code> section from the .bpmn file and load the file into the Camunda engine.</p>","predict":{"q":"Will the process run?","o":["Yes — the engine does not need the drawing","No — a process without coordinates cannot run","Only the first task runs","The engine calculates the coordinates itself, then runs"],"a":0},"result":"The process runs in the engine, but in the modeler the diagram is \"not visible\" or needs auto-layout.","why":"Semantics (<code>process</code>) and drawing (<code>BPMNDiagram</code>) are separate parts. The engine executes only the semantics.","more":"That is why the layout is preserved when you move BPMN 2.0 XML from tool to tool: DI is standardized as well."},
-   {"t":"Tag name and namespace","task":"<p>In Python: after <code>ET.fromstring(text)</code> you print the element's <code>tag</code> property.</p>","predict":{"q":"What is printed for a task?","o":["task","bpmn:task","{http://www.omg.org/spec/BPMN/20100524/MODEL}task","Task"],"a":2},"result":"<code>{http://www.omg.org/spec/BPMN/20100524/MODEL}task</code>","why":"Instead of the prefix (<code>bpmn:</code>), ElementTree writes the full namespace inside <code>{…}</code>.","more":"To get the short name: <code>el.tag.split('}')[-1]</code> → <code>task</code>."}]
+   {"t":"Tag name and namespace","task":"<p>In Python: after <code>ET.fromstring(matn)</code> you print the element's <code>tag</code> property.</p>","predict":{"q":"What is printed for a task?","o":["task","bpmn:task","{http://www.omg.org/spec/BPMN/20100524/MODEL}task","Task"],"a":2},"result":"<code>{http://www.omg.org/spec/BPMN/20100524/MODEL}task</code>","why":"Instead of the prefix (<code>bpmn:</code>), ElementTree writes the full namespace inside <code>{…}</code>.","more":"To get the short name: <code>el.tag.split('}')[-1]</code> → <code>task</code>."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">In all tasks the content of the .bpmn file is entered as <b>a single line</b>: <code>text = input()</code>. The "Input values" field holds a sample XML — you can change it and try. Each has <b>Check</b> — tests with different XML files.</p>
+  <p class="lead-p">In all tasks the content of the .bpmn file is entered as <b>a single line</b>: <code>matn = input()</code>. The "Input values" field holds a sample XML — you can change it and try. Each has <b>Check</b> — tests with different XML files.</p>
   <div class="callout tip"><span class="ct">Helper template</span><p><code>import xml.etree.ElementTree as ET</code> → <code>ildiz = ET.fromstring(matn)</code> → <code>for el in ildiz.iter():</code> goes through all elements; <code>tur = el.tag.split('}')[-1]</code> — the tag name; <code>el.get('name', '')</code> — the attribute value.</p></div>
 
   <div class="w-py" data-title="1. Element count" data-desc="Count the events (the tag name ends with Event), tasks (the tag name ends with task in lowercase), gateways (ending with Gateway) and sequenceFlow flows in the XML. Output four lines: &quot;Hodisalar: N&quot;, &quot;Vazifalar: N&quot;, &quot;Shlyuzlar: N&quot;, &quot;Oqimlar: N&quot; (events, tasks, gateways, flows)." data-stdin="&lt;definitions xmlns=&quot;http://www.omg.org/spec/BPMN/20100524/MODEL&quot; id=&quot;D1&quot;&gt;&lt;process id=&quot;P1&quot;&gt;&lt;startEvent id=&quot;S1&quot; name=&quot;Ariza keldi&quot;/&gt;&lt;task id=&quot;T1&quot; name=&quot;Arizani tekshirish&quot;/&gt;&lt;exclusiveGateway id=&quot;G1&quot; name=&quot;Hujjatlar to‘liqmi?&quot;/&gt;&lt;userTask id=&quot;T2&quot; name=&quot;Qo‘shimcha hujjat so‘rash&quot;/&gt;&lt;serviceTask id=&quot;T3&quot; name=&quot;Ma’lumotnoma yaratish&quot;/&gt;&lt;endEvent id=&quot;E1&quot; name=&quot;Ma’lumotnoma berildi&quot;/&gt;&lt;endEvent id=&quot;E2&quot; name=&quot;Ariza to‘xtatildi&quot;/&gt;&lt;sequenceFlow id=&quot;F1&quot; sourceRef=&quot;S1&quot; targetRef=&quot;T1&quot;/&gt;&lt;sequenceFlow id=&quot;F2&quot; sourceRef=&quot;T1&quot; targetRef=&quot;G1&quot;/&gt;&lt;sequenceFlow id=&quot;F3&quot; name=&quot;Ha&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T3&quot;/&gt;&lt;sequenceFlow id=&quot;F4&quot; name=&quot;Yo‘q&quot; sourceRef=&quot;G1&quot; targetRef=&quot;T2&quot;/&gt;&lt;sequenceFlow id=&quot;F5&quot; sourceRef=&quot;T3&quot; targetRef=&quot;E1&quot;/&gt;&lt;sequenceFlow id=&quot;F6&quot; sourceRef=&quot;T2&quot; targetRef=&quot;E2&quot;/&gt;&lt;/process&gt;&lt;/definitions&gt;">
@@ -1252,7 +1252,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
 <nav class="pager"><a class="prev" href="03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><small>← Previous lesson</small><b>Lab work 3. Modeling Business Processes Using UML Diagrams</b></a><a class="next" href="05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"><small>Next lesson →</small><b>Lab work 5. Modeling a Simple Business Process Using BPMN</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the "Business Process Design and Programming" syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Business Process Design and Programming” course syllabus (BJLD2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

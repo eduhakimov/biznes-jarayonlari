@@ -668,7 +668,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, затем нажмите на карточку и проверьте. Эти термины используются на протяжении всего курса.</p>
-  <div class="w-flip" data-title="10 ключевых терминов"><script type="application/json">
+  <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Бизнес-процесс (business process)","d":"Упорядоченная цепочка событий, действий и решений, приводящая к результату, ценному для клиента. В ней участвуют исполнители и бизнес-объекты."},
    {"t":"Действие / задача (activity, task)","d":"Одна единица работы в процессе: «Проверить заявление», «Выполнить платёж». Название обычно пишется по схеме «объект + действие»."},
@@ -912,7 +912,7 @@ for b in buyurtmalar:
       <div class="m01-col" data-c="0"><h5>Не разобрано</h5></div>
       <div class="m01-col" data-c="1"><h5>Основные</h5></div>
       <div class="m01-col" data-c="2"><h5>Вспомогательные</h5></div>
-      <div class="m01-col" data-c="3"><h5>Управленческие</h5></div>
+      <div class="m01-col" data-c="3"><h5>Управление</h5></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary m01-chk" type="button">:ik-tekshir: Проверить</button><button class="btn sm m01-rs" type="button">:ik-takror: Сброс</button></div>
     <div class="m01-res"></div>
@@ -1101,7 +1101,7 @@ for b in buyurtmalar:
   <p>Модель процесса часто хранится в системе как простой список: каждый элемент — <code>(turi, nomi)</code> (тип, название). Пусть программа посчитает, сколько в нём событий, задач и шлюзов.</p>
   <div class="boss">
     <h3>Мини-задание: счётчик элементов</h3>
-    <p>В первой строке вводится число элементов <code>n</code>, в следующих <code>n</code> строках — тип каждого элемента: <code>hodisa</code> (событие), <code>vazifa</code> (задача) или <code>shlyuz</code> (шлюз). Программа должна вывести ровно в таком виде: <code>Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1</code>. В следующей строке — если число событий меньше 2 (нет начала и конца), выведите <code>Model to‘liq emas</code> (модель неполная), иначе <code>Model tayyor</code> (модель готова). <span class="xp">+30 XP</span></p>
+    <p>В первой строке вводится количество элементов <code>n</code>, в следующих <code>n</code> строках — тип каждого элемента: <code>hodisa</code>, <code>vazifa</code> или <code>shlyuz</code>. Программа должна вывести результат именно в таком виде: <code>Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1</code>. В следующей строке: если событий меньше 2 (нет начала и конца) — <code>Model to‘liq emas</code>, иначе <code>Model tayyor</code>. <span class="xp">+30 XP</span></p>
     <div class="w-py" id="py-2" data-title="Счётчик элементов" data-stdin="6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1171,7 +1171,7 @@ else:
    {"q":"Каким элементом процесса является «Заказ оформлен»?","o":["Стартовое событие","Задача","Точка решения","Бизнес-правило"],"a":0,"e":"Событие, которое запускает процесс и не имеет длительности, — это событие."},
    {"q":"Какой это элемент: «Сумма превысила 10 млн сум?»","o":["Точка решения (шлюз)","Событие","Бизнес-объект","Ijrochi"],"a":0,"e":"Место, где выбирается путь."},
    {"q":"Конкретный заказ № 4512 — это…","o":["экземпляр процесса (instance)","модель процесса","архитектура процессов","Таблица SIPOC"],"a":0,"e":"Одно конкретное выполнение модели."},
-   {"q":"К какому виду относится в университете процесс «Обучение студентов»?","o":["Основные","Вспомогательные","Управленческие","Tasniflanmaydi"],"a":0,"e":"Ценностное предложение университета — образовательная услуга."},
+   {"q":"К какому виду относится в университете процесс «Обучение студентов»?","o":["Основные","Вспомогательные","Управление","Tasniflanmaydi"],"a":0,"e":"Ценностное предложение университета — образовательная услуга."},
    {"q":"Что означает буква «C» в SIPOC?","o":["Клиенты (Customers)","Контроль (Control)","Затраты (Cost)","Канал (Channel)"],"a":0,"e":"Suppliers, Inputs, Process, Outputs, Customers."},
    {"q":"Какой показатель не входит в дьявольский четырёхугольник?","o":["Конфиденциальность","Время","Качество","Moslashuvchanlik"],"a":0,"e":"Четыре показателя: время, затраты, качество, гибкость."},
    {"q":"На каком этапе жизненного цикла BPM создаётся модель AS-IS?","o":["Выявление (discovery)","Monitoring","Внедрение","Перепроектирование"],"a":0,"e":"Выявление — документирование действующего процесса."},
@@ -1240,7 +1240,7 @@ else:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><span class="ph"></span><a class="next" href="02_Biznes_jarayonlarini_tahlil_qilish_va_modellashtirish.html"><small>Следующее занятие →</small><b>Лекция 2. Анализ и моделирование бизнес-процессов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · по программе дисциплины «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Проектирование и программирование бизнес-процессов» (BJLD2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
