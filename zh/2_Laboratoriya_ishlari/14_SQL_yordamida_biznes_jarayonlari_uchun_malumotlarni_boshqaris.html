@@ -825,7 +825,7 @@ ORDER BY entity_id, at;
   <div class="callout info"><span class="ct">流程挖掘（Process mining）</span><p>audit_log 中的“case（订单）— 活动 — 时间”三元组，正是 van der Aalst 定义的<b>事件日志</b>。流程挖掘工具（例如开源的 PM4Py 库）正是根据这样的表还原出真实的流程图。而你已经用 SQL 本身迈出了第一步：各环节的时长。</p></div>
 
   <h3>试验题：SQL 陷阱</h3>
-  <div class="w-trials" data-title="先预测结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"JOIN 会“丢掉”欠款人","task":"<pre class=\"code\">SELECT i.id, COUNT(p.id)\nFROM invoices i\nJOIN payments p ON p.invoice_id = i.id\nWHERE i.status = 'issued'\nGROUP BY i.id;</pre><p>状态为 issued 的 3 张发票中，只有 6 号有付款尝试。</p>","predict":{"q":"会输出多少行？","o":["3 行","1 行","0 行","错误"],"a":1},"result":"1 行（6 号发票）","why":"INNER JOIN 只保留两边都有匹配的行。完全没付款的（7 号和 11 号）消失了——而他们恰恰是最重要的欠款人！","more":"正确的做法：<code>LEFT JOIN payments</code> 和 <code>COUNT(p.id)</code>——会显示 0。"},
    {"t":"整数除法","task":"<pre class=\"code\">SELECT 2 / 4 * 100;</pre>","predict":{"q":"结果？","o":["50","0","0.5","50.0"],"a":1},"result":"<code>0</code>","why":"两个操作数都是 INTEGER——整数除法：2/4 = 0。","more":"<code>100.0 * 2 / 4</code> → 50.0."},
    {"t":"NULL 与 NOT IN","task":"<pre class=\"code\">SELECT COUNT(*) FROM tasks\nWHERE assignee NOT IN ('ali', 'vali');</pre><p>表中有 1 个 assignee = NULL 的未完成任务。</p>","predict":{"q":"带 NULL 的任务会被统计吗？","o":["Ha","不会","报错","只有加 ORDER BY 才会"],"a":1},"result":"不会——NULL 不能比较","why":"<code>NULL NOT IN (...)</code> 的结果是 NULL（未知），WHERE 不会放行它。","more":"如果也需要未分配的任务：<code>OR assignee IS NULL</code>。"},

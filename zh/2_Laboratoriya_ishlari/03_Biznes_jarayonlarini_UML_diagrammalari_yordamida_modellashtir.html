@@ -974,7 +974,7 @@ end
   </script>
 
   <h3>试验题：先预测，再验证</h3>
-  <div class="w-trials" data-title="先预测结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"快递员取消订单","task":"<p>在状态机中，订单处于“Yo‘lda”（运送中）状态。把角色设为<b>快递员</b>，然后点击<code>bekor</code>（取消）按钮。</p>","predict":{"q":"会发生什么？","o":["订单被取消","被拒绝：该状态下没有取消转换","被拒绝：快递员没有权限","状态回到“Yangi”（新建）"],"a":1},"result":"RAD: «bekor» Yo‘lda holatida mumkin emas（RAD = 已拒绝：在“Yo‘lda”状态下不能执行“bekor”）","why":"首先检查转换是否存在。从“Yo‘lda”状态出发的“bekor”转换根本没有建模。","more":"在真实系统中，会为这种情况另行设计流程（退货或投递失败）。"},
    {"t":"客户自己标记“已支付”","task":"<p>在“Yangi”状态下，把角色设为<b>客户</b>，然后点击<code>tolov</code>（支付）。</p>","predict":{"q":"结果？","o":["已支付","RAD: vakolat yo‘q（已拒绝：无权限）","RAD: o‘tish yo‘q（已拒绝：无此转换）","Bekor"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim)（已拒绝：对“tolov”无权限；允许：系统）","why":"支付这一事实只能由支付服务（带签名的 webhook）确认。否则客户不付款就能改状态——和伪造 webhook 攻击如出一辙。"},
    {"t":"伪造 webhook","task":"<p>在时序模拟器中打开“攻击”模式并走到最后。</p>","predict":{"q":"服务器如何识别伪造的消息？","o":["通过消息文本中的错误","通过加密签名不匹配","无法识别——照单全收","通过应用"],"a":1},"result":"签名无效 → 401 和审计记录","why":"Payme 和服务器之间有共享的密钥（或公钥）。没有密钥，就无法伪造正确的签名。"},

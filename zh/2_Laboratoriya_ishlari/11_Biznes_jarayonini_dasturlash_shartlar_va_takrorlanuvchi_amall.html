@@ -894,7 +894,7 @@ else:
   </script></div>
 
   <h3>测试用例：先预测，再检查</h3>
-  <div class="w-trials" data-title="提前说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"条件的顺序","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"会输出什么？","o":["Tasdiq","Rad","Tasdiq 和 Rad","什么也不输出"],"a":0},"result":"<code>Tasdiq</code>","why":"在 elif 链中第一个为真的条件起作用，其余不再检查。止损因素排在第二位 — 永远不会起作用。","more":"正确顺序：先 <code>if qarz</code>，再看分数。"},
    {"t":"包容网关","task":"<pre class=\"code\">summa = 3_000_000\nif summa &gt; 1_000_000:\n    print(\"SMS\")\nif summa &gt; 2_000_000:\n    print(\"E-mail\")</pre>","predict":{"q":"会输出几条消息？","o":["1 条：SMS","2 条：SMS 和 E-mail","1 条：E-mail","0 个"],"a":1},"result":"SMS 和 E-mail","why":"两个独立的 if — 两个都会检查。这就是包容网关的语义。","more":"如果写成 <code>elif</code>，就只会输出 SMS — 即排他网关。"},
    {"t":"无限循环的风险","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"会发生什么？","o":["循环 3 次后停止","死循环","错误","循环一次"],"a":1},"result":"<b>无限循环</b>","why":"<code>urinish</code> 永远不会增加 — 条件始终为真。","more":"循环体中影响停止条件的变量必须发生变化：<code>urinish += 1</code>。"},

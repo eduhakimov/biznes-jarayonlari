@@ -814,7 +814,7 @@ for cid, ev in holat.items():
   </script></div>
 
   <h3>Practice quizzes: predict first, then check</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Mean and median","task":"<p>Cycle times (hours): 20, 21, 22, 22, 95.</p>","predict":{"q":"Mean and median?","o":["36 and 22","22 and 36","36 and 36","22 and 22"],"a":0},"result":"<b>Mean 36, median 22</b>","why":"A single extreme value pulls the mean a lot; the median does not change.","more":"That is why SLA reports also show the median and P90."},
    {"t":"SLA ulushi","task":"<p>8 of the 10 delivered orders were within 48 hours. 2 orders have not been delivered yet (aged 50 hours).</p>","predict":{"q":"SLA compliance “over completed cases”?","o":["80%","66,7%","100%","83,3%"],"a":0},"result":"<b>80%</b>","why":"8/10. But the 2 unfinished orders have already breached the SLA — looking only at completed ones makes the indicator look “pretty”.","more":"That is why BAM shows “open cases at SLA risk” separately."},
    {"t":"Rework and variant","task":"<p>B7 trace: Order → Payment → Payment → Picking → Delivery.</p>","predict":{"q":"Does B7 fall into the same group as the main variant (Order → Payment → Picking → Delivery)?","o":["Ha","No — it is a separate variant and a rework case","Only if the SLA is breached","Log error"],"a":1},"result":"<b>No</b>","why":"A variant is an exact sequence; the repeated “Payment” turns it into another variant and gives it a rework flag.","more":"Process mining tools often show repetitions as a “loop”."},

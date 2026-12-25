@@ -911,7 +911,7 @@ code{color:var(--accent)}
   </script>
 
   <h3>试验题：先预测，再验证</h3>
-  <div class="w-trials" data-title="先预测结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"丢失的 targetRef","task":"<p>.bpmn 文件中有 <code>&lt;sequenceFlow id=\"F7\" sourceRef=\"T2\" targetRef=\"T9\"/&gt;</code>，但没有 id 为 <code>T9</code> 的元素。在 demo.bpmn.io 中打开该文件。</p>","predict":{"q":"会发生什么？","o":["一切正常打开","导入会给出警告/错误，该流不会被绘制","建模器会自动创建 T9","文件看起来是空的"],"a":1},"result":"导入时建模器会对未知引用发出警告，并且无法正确显示这条流。","why":"流通过 <b>id</b> 连接元素。不存在的 id 就是“断开的引用”。所以手工编辑 XML 时要小心 id。","more":"在接下来的任务中，你将用 Python 自己找出这类断点。"},
    {"t":"没有绘图的 XML","task":"<p>你把整个 <code>&lt;bpmndi:BPMNDiagram&gt;</code> 部分从 .bpmn 文件中删除，然后把文件加载到 Camunda 引擎。</p>","predict":{"q":"流程能运行吗？","o":["能——引擎不需要绘图","不能——没有坐标的流程无法执行","只执行第一个任务","引擎自己计算坐标，然后运行"],"a":0},"result":"流程在引擎中会执行，但在建模器中图“看不见”，或者需要自动布局。","why":"语义（<code>process</code>）和绘图（<code>BPMNDiagram</code>）是彼此独立的部分。引擎只执行语义。","more":"因此把 BPMN 2.0 XML 从一个工具转移到另一个工具时，布局（layout）能够保留，因为 DI 也是标准化的。"},
    {"t":"标签名和命名空间","task":"<p>在 Python 中：<code>ET.fromstring(matn)</code> 之后，你输出元素的 <code>tag</code> 属性。</p>","predict":{"q":"对任务会输出什么？","o":["task","bpmn:task","{http://www.omg.org/spec/BPMN/20100524/MODEL}task","Task"],"a":2},"result":"<code>{http://www.omg.org/spec/BPMN/20100524/MODEL}task</code>","why":"ElementTree 不写前缀（<code>bpmn:</code>），而是把完整的命名空间写在 <code>{…}</code> 里。","more":"获取短名称：<code>el.tag.split('}')[-1]</code> → <code>task</code>。"}]

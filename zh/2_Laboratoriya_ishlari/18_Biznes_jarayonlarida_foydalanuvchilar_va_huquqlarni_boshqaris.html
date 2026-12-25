@@ -819,7 +819,7 @@ ORDER BY u.login;
   </script></div>
 
   <h3>测试题：先预测，再验证</h3>
-  <div class="w-trials" data-title="请事先说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"两个角色 — 一个冲突？","task":"<p>Malika 拥有 <b>操作员</b>（创建、查看、审批）和 <b>风险经理</b>（查看、审批、转款）角色。SoD 规则：（创建，审批）、（审批，转款）。</p>","predict":{"q":"Malika 的有效权限中有几处 SoD 冲突？","o":["0","1","2","4"],"a":2},"result":"<b>2 处</b>","why":"有效权限：创建、查看、审批、转款。两条规则都被违反。","more":"角色层面的静态 SoD（操作员 ↔ 风险经理）本可以在授予时就阻止这种情况。"},
    {"t":"JOIN 与孤儿账户","task":"<p>示例查询的结果中有 <code>test_user</code> 吗？（没有给它分配任何角色。）</p>","predict":{"q":"结果？","o":["有，权限为空","没有 — INNER JOIN 会丢掉没有角色的用户","报错","有，且带有所有权限"],"a":1},"result":"<b>没有</b>","why":"INNER JOIN 不会输出没有匹配记录的行。要找出孤儿账户，需要 LEFT JOIN … WHERE ur.user_id IS NULL。","more":"这是任务 6 的主题。"},
    {"t":"层级与继承","task":"<p>“高级检查员” → “检查员” → “员工”。员工：<code>ariza.korish</code>；检查员：<code>xulosa.yozish</code>；高级检查员：<code>xulosa.tasdiqlash</code>。</p>","predict":{"q":"高级检查员的有效权限有几项？","o":["1","2","3","0"],"a":2},"result":"<b>3 项</b>","why":"上级角色继承自己以及所有下级角色的权限。","more":"需要限制层级深度，并防止出现环（A → B → A）。"},

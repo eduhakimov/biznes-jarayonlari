@@ -894,7 +894,7 @@ else:
   </script></div>
 
   <h3>Test cases: prediction first, then checking</h3>
-  <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
+  <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Order of conditions","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"What is printed?","o":["Tasdiq","Rad","Tasdiq and Rad","Nothing"],"a":0},"result":"<code>Tasdiq</code>","why":"In an elif chain the first true condition fires and the rest are not checked. The stop factor is second — it never fires.","more":"The correct order: first <code>if qarz</code>, then the score."},
    {"t":"Inclusive gateway","task":"<pre class=\"code\">summa = 3_000_000\nif summa &gt; 1_000_000:\n    print(\"SMS\")\nif summa &gt; 2_000_000:\n    print(\"E-mail\")</pre>","predict":{"q":"How many messages are printed?","o":["1: SMS","2: SMS and E-mail","1: E-mail","0 items"],"a":1},"result":"SMS and E-mail","why":"Two independent ifs — both are checked. This is the semantics of an inclusive gateway.","more":"If <code>elif</code> were written, only the SMS would be printed — an exclusive gateway."},
    {"t":"Risk of an endless loop","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"What happens?","o":["It loops 3 times and stops","Infinite loop","Error","It loops once"],"a":1},"result":"<b>Endless loop</b>","why":"<code>urinish</code> never increases — the condition is always true.","more":"In the loop body the variable that affects the stopping condition must change: <code>urinish += 1</code>."},

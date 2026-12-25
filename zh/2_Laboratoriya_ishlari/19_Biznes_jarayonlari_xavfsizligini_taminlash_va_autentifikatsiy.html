@@ -829,7 +829,7 @@ print("6 xonali kod:", str(son % 10**6).zfill(6))
   </script>
 
   <h3>测试题：先预测，再验证</h3>
-  <div class="w-trials" data-title="请事先说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"相同的密码，不同的盐","task":"<pre class=\"code\">import hashlib\nh1 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-1\", 1000)\nh2 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-2\", 1000)\nprint(h1 == h2)</pre>","predict":{"q":"会输出什么？","o":["True","False","错误","None"],"a":1},"result":"<code>False</code>","why":"盐是哈希输入的一部分：盐一变，哈希就完全不同。","more":"因此校验时要使用的恰恰是保存下来的那个盐。"},
    {"t":"迭代次数","task":"<p>同样的密码和盐，但分别用 1000 次和 1001 次迭代做了哈希。</p>","predict":{"q":"哈希相同吗？","o":["Ha","不相同","只有前几个字节相同","错误"],"a":1},"result":"<b>不相同</b>","why":"迭代次数是算法的参数；因此它也要写进保存的记录中（<code>pbkdf2_sha256$1000$tuz$xesh</code>）。","more":"保存参数使以后可以提高迭代次数（迁移）。"},
    {"t":"Base64url 与签名","task":"<p>你把 JWT 的 payload 中的 <code>\"role\":\"inspektor\"</code> 改成了 <code>\"role\":\"admin\"</code>，签名保持不变就发送了。</p>","predict":{"q":"配置正确的服务器会怎么做？","o":["接受","拒绝 — 签名不匹配","自动修正角色","刷新令牌"],"a":1},"result":"<b>拒绝</b>","why":"签名是用密钥对 header 和 payload 计算出来的：改动一个字符，签名就不匹配。","more":"只有不校验签名或接受 alg: none 的服务器才会被骗。"},

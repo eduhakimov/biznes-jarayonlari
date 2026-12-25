@@ -917,7 +917,7 @@ for jadval in ("applications", "process_instances", "tasks", "audit_log"):
   <div class="callout tip"><span class="ct">请注意</span><p>最后一行的 <code>"SELECT COUNT(*) FROM " + jadval</code> 是字符串拼接，但它是安全的：<code>jadval</code> 不来自用户，而来自程序中固定的列表。表名不能作为参数（<code>?</code>）传入——所以只能从“白名单”中取。</p></div>
 
   <h3>测试用例：约束是如何起作用的？</h3>
-  <div class="w-trials" data-title="先预测结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"没有 PRAGMA 的外键","task":"<pre class=\"code\">-- 没有写 PRAGMA foreign_keys\nINSERT INTO applications\nVALUES (9, 99, 1, 'new', '2026-11-07');</pre><p>99 号学生不存在。</p>","predict":{"q":"在 SQLite 中会发生什么？","o":["FOREIGN KEY 错误","记录被添加——出现“孤儿”申请","写入 NULL","自动创建该学生"],"a":1},"result":"记录被添加","why":"SQLite 中外键检查默认是关闭的（为了向后兼容）。","more":"每个连接开始时都要 <code>PRAGMA foreign_keys = ON;</code> ——这是必须养成的习惯。"},
    {"t":"CHECK 与状态","task":"<pre class=\"code\">UPDATE applications SET status = 'tasdiqlandi'\nWHERE id = 3;</pre>","predict":{"q":"结果？","o":["状态被修改","CHECK constraint failed","0 行被修改","状态变为 'approved'"],"a":1},"result":"<b>错误</b>：CHECK constraint failed","why":"'tasdiqlandi' 不在允许的列表中。","more":"这样，BPMS 传来的错误值就不会破坏数据库。"},
    {"t":"1:1 关系","task":"<pre class=\"code\">INSERT INTO process_instances\nVALUES (9, 2, 'student-application', 2,\n        'active', '2026-11-07 09:00', NULL);</pre><p>2 号申请已经有实例了。</p>","predict":{"q":"会发生什么？","o":["创建第二个实例","UNIQUE constraint failed","旧实例被替换","带警告写入"],"a":1},"result":"<b>错误</b>：UNIQUE constraint failed: process_instances.application_id","why":"application_id UNIQUE ——一个申请只有一个流程实例。","more":"这能防止重复的“start”消息（例如门户按钮被点了两次）——即幂等性。"},

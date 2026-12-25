@@ -839,7 +839,7 @@ for xabar in ["kartamni bloklang", "pulim tushmayapti", "kredit foizlari", "salo
   </script></div>
 
   <h3>测试题：先预测，再验证</h3>
-  <div class="w-trials" data-title="请事先说出结果"><script type="application/json">
+  <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"并行块","task":"<p>征信检查（2 小时）和抵押物评估（5 小时）互不依赖。原先是顺序执行的。</p>","predict":{"q":"改为并行后，这两个步骤合起来需要多长时间？","o":["5 小时","7 小时","3.5 小时","2 小时"],"a":0},"result":"<b>5 小时</b>","why":"并行块的时间 — 最长的分支。节省了 2 小时。","more":"但现在两名员工同时被占用 — 还要检查资源需求。"},
    {"t":"繁忙度与等待","task":"<p>操作员的繁忙度从 80% 升至 95%（需求增加，人员不变）。</p>","predict":{"q":"平均等待时间大约会怎样变化？","o":["增加约 19%","增加数倍","不变","减少"],"a":1},"result":"<b>增加数倍</b>","why":"在排队模型中，等待按 ρ/(1−ρ) 增长：0.8/0.2 = 4，0.95/0.05 = 19 — 大约是 5 倍。","more":"因此在瓶颈处要留出备用能力。"},
    {"t":"拉普拉斯平滑","task":"<p>在朴素贝叶斯中，“ipoteka”一词只出现在“kredit”类别中。如果没有平滑，对于“balans”类别，P(“ipoteka” | balans) = ？</p>","predict":{"q":"会怎样？","o":["0 — 整个概率变成零","0,5","1","不变"],"a":0},"result":"<b>0</b>","why":"一个为零的因子会使整个乘积变为零（取对数后为负无穷）。+1 平滑可以避免这一点。"},

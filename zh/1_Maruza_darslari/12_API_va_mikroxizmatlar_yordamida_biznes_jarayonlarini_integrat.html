@@ -733,7 +733,7 @@ code{color:var(--accent)}
         <span class="tn">"401"</span>: { description: API kalit yo‘q yoki yaroqsiz }
         <span class="tn">"404"</span>: { description: Bunday buyurtma yo‘q }</pre>
 
-  <div class="callout warn"><span class="ct">从安全的角度看</span><p>API 是向系统敞开的一扇门。在 OWASP 的 API 安全 TOP-10 清单（2023）中，排名第一的是<b>对象级授权失效</b> (BOLA)：请求 <code>/orders/1043</code> 的客户是不是这个订单的所有者——如果不检查，任何订单都可以被读取。每次 API 调用都要同时检查两件事：谁在调用（身份验证）以及是否有权这样做（授权）。</p></div>
+  <div class="callout warn"><span class="ct">从安全角度看</span><p>API 是向系统敞开的一扇门。在 OWASP 的 API 安全 TOP-10 清单（2023）中，排名第一的是<b>对象级授权失效</b> (BOLA)：请求 <code>/orders/1043</code> 的客户是不是这个订单的所有者——如果不检查，任何订单都可以被读取。每次 API 调用都要同时检查两件事：谁在调用（身份验证）以及是否有权这样做（授权）。</p></div>
 
   <div class="w-tf" data-title="快速检查：主题 12.1"><script type="application/json">
   [{"s":"API 隐藏内部结构，只公开约定好的契约。","a":true,"e":"这就是封装：只要契约不变，内部系统就可以替换。"},

@@ -1329,7 +1329,7 @@ for _ in range(n):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"两个操作员同时修改同一个订单。为了不丢失第一个人的修改，应使用什么？","o":["ETag + If-Match（过期版本返回412）","仅HTTPS","Rate limit","DELETE + POST"],"a":0,"e":"乐观锁：写入之前先检查版本。"},
+  [{"q":"两个操作员同时修改同一个订单。为了不丢失第一个人的修改，应使用什么？","o":["ETag + If-Match（过期版本返回412）","只使用 HTTPS","Rate limit","DELETE + POST"],"a":0,"e":"乐观锁：写入之前先检查版本。"},
    {"q":"webhook签名是针对哪些数据计算的？","o":["收到的原始正文字节","经过json.loads + json.dumps处理后的正文","仅URL","仅请求头"],"a":0,"e":"任何重新格式化都会改变字节，签名就不会匹配。"},
    {"q":"收到哪种响应后重试是没有意义的？","o":["422 Unprocessable Content","503 Service Unavailable","429 Too Many Requests","504 Gateway Timeout"],"a":0,"e":"422——数据有误；重新发送不会改变结果。"},
    {"q":"<code>Link: &lt;/api/v1/orders?page=3&gt;; rel=\"next\"</code> 这个头的作用是什么？","o":["给出下一页的地址","关闭缓存","发送签名","报告错误"],"a":0,"e":"客户端使用服务器给出的链接，而不是猜页码。"},
