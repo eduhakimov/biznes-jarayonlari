@@ -1059,7 +1059,7 @@ ORDER BY ortacha_daqiqa DESC;
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Aggregate in WHERE</td><td>“misuse of aggregate” error</td><td>HAVING</td></tr>
+    <tr><td>Aggregate in WHERE</td><td>A “misuse of aggregate” error</td><td>HAVING</td></tr>
     <tr><td>INNER JOIN when looking for “missing” ones</td><td>Those who did not pay drop out of the result</td><td>LEFT JOIN + <code>COUNT(o‘ng.id)</code> or <code>IS NULL</code></td></tr>
     <tr><td>Calculating a percentage with integers</td><td>Always 0 or 100</td><td><code>100.0 * a / b</code></td></tr>
     <tr><td>Several related UPDATEs without a transaction</td><td>The order is cancelled, the invoice stays open</td><td><code>BEGIN … COMMIT</code></td></tr>

@@ -1059,7 +1059,7 @@ ORDER BY ortacha_daqiqa DESC;
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Агрегат в WHERE</td><td>ошибка «misuse of aggregate»</td><td>HAVING</td></tr>
+    <tr><td>Агрегат в WHERE</td><td>Ошибка «misuse of aggregate»</td><td>HAVING</td></tr>
     <tr><td>INNER JOIN при поиске «отсутствующих»</td><td>Не заплатившие выпадают из результата</td><td>LEFT JOIN + <code>COUNT(o‘ng.id)</code> или <code>IS NULL</code></td></tr>
     <tr><td>Расчёт процента в целых числах</td><td>Всегда 0 или 100</td><td><code>100.0 * a / b</code></td></tr>
     <tr><td>Несколько связанных UPDATE без транзакции</td><td>Заказ отменён, а счёт остался открытым</td><td><code>BEGIN … COMMIT</code></td></tr>
