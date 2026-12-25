@@ -664,13 +664,13 @@ code{color:var(--accent)}
    {"t":"API (Application Programming Interface)","d":"Контракт, определяющий, как программы обращаются друг к другу: адреса, методы, формат данных, ошибки."},
    {"t":"REST","d":"Representational State Transfer — архитектурный стиль, основанный на ресурсах, URI, методах HTTP и отсутствии состояния (R. Fielding, 2000)."},
    {"t":"Ресурс (resource)","d":"Объект, которым управляют через API: заказ, платёж, студент. Его адрес — URI: <code>/api/v1/orders/1042</code>."},
-   {"t":"Idempotentlik","d":"Отправка одного и того же запроса один или много раз одинаково влияет на состояние сервера. PUT и DELETE идемпотентны, POST — нет."},
+   {"t":"Идемпотентность","d":"Отправка одного и того же запроса один или много раз одинаково влияет на состояние сервера. PUT и DELETE идемпотентны, POST — нет."},
    {"t":"Веб-сервис (web service)","d":"Программный компонент, предоставляющий функцию по сети через стандартные протоколы (HTTP, SOAP, gRPC)."},
    {"t":"Микросервис (microservice)","d":"Небольшой сервис, отвечающий за одну бизнес-возможность, запускаемый независимо и имеющий собственные данные."},
-   {"t":"Monolit","d":"Приложение, все модули которого собираются как одна программа и запускаются вместе."},
-   {"t":"API gateway","d":"Единая точка входа для клиентов: маршрутизация, аутентификация, rate limit, журналирование."},
+   {"t":"Монолит","d":"Приложение, все модули которого собираются как одна программа и запускаются вместе."},
+   {"t":"API-шлюз (API gateway)","d":"Единая точка входа для клиентов: маршрутизация, аутентификация, rate limit, журналирование."},
    {"t":"Брокер сообщений (message broker)","d":"Система, асинхронно доставляющая сообщения между сервисами через очереди: RabbitMQ, Apache Kafka."},
-   {"t":"Saga","d":"Последовательность локальных транзакций в нескольких сервисах; если какой-то шаг не удался, предыдущие отменяются компенсирующими действиями."}
+   {"t":"Сага (Saga)","d":"Последовательность локальных транзакций в нескольких сервисах; если какой-то шаг не удался, предыдущие отменяются компенсирующими действиями."}
   ]
   </script></div>
 </section>
@@ -831,7 +831,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Глаголы
       <input class="p" value="/api/v1/orders" aria-label="Способ">
       <select class="k" aria-label="Ключ API"><option value="full">X-API-Key: demo_full (чтение+запись)</option><option value="read">X-API-Key: demo_read (только чтение)</option><option value="">без ключа</option></select>
     </div>
-    <textarea class="b" aria-label="Тело JSON" placeholder="Тело JSON (для POST, PUT, PATCH)"></textarea>
+    <textarea class="b" aria-label="Тело JSON" placeholder="JSON-тело (для POST, PUT, PATCH)"></textarea>
     <div class="r" style="margin-top:6px"><button class="btn sm primary go" type="button">▶ Отправить</button><button class="btn sm rs" type="button">Восстановить базу</button><span class="lim"></span></div>
     <div class="g">
       <div><b>Запрос</b><pre class="code rq"></pre></div>
@@ -846,7 +846,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Глаголы
     var Q=function(s){return w.querySelector(s);};
     var db, nid, hits=[], LIM=15, WIN=30000;
     var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
-    function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Chang yutgich",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
+    function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Пылесос",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
     var PRE=[
       ["Список","GET","/api/v1/orders","full",""],
       ["Фильтр: оплаченные","GET","/api/v1/orders?status=tolandi","full",""],
@@ -881,7 +881,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Глаголы
       var write=m!=='GET';
       if(mc){
         if(m==='GET'){ var l=Object.keys(db).map(function(k){return db[k];}); if(qs.status) l=l.filter(function(o){return o.status===qs.status;}); return res(200,{jami:l.length,buyurtmalar:l}); }
-        if(m!=='POST') return res(405,{xato:"Этот адрес не допускает"+m+" не разрешён"},{"Allow":"GET, POST"});
+        if(m!=='POST') return res(405,{xato:"Этот адрес не допускает"+m+" не разрешено"},{"Allow":"GET, POST"});
       } else if(m==='POST') return res(405,{xato:"Для этого адреса POST не разрешён"},{"Allow":"GET, PUT, PATCH, DELETE"});
       if(write&&key==='read') return res(403,{xato:"Право этого ключа: только чтение (orders:read)"});
       var d=null; if(m==='POST'||m==='PUT'||m==='PATCH'){ try{ d=JSON.parse(body||''); if(typeof d!=='object'||d===null||Array.isArray(d)) throw 0; }catch(e){ return res(400,{xato:"Тело не является корректным объектом JSON"}); } }
@@ -1126,7 +1126,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Глаголы
   <script>
   (function(){
     var w=document.getElementById('m12-saga'); if(!w) return;
-    var ST=[["Сервис заказов","Создать заказ (PENDING)","Отменить заказ (CANCELLED)"],["Сервис оплаты","Списать с карты 2 899 000 сум","Вернуть деньги (refund)"],["Сервис склада","Зарезервировать 1 шт. Redmi Note 13","Отменить резерв"],["Служба доставки","Назначить курьера","—"]];
+    var ST=[["Сервис заказов","Создать заказ (PENDING)","Отменить заказ (CANCELLED)"],["Сервис оплаты","Списать с карты 2 899 000 сум","Вернуть деньги (refund)"],["Сервис склада","Зарезервировать 1 шт. Redmi Note 13","Отменить резерв"],["Служба доставки","Назначение курьера","—"]];
     var busy=false;
     function el(i){ return w.querySelectorAll('.s')[i]; }
     function set(i,c,t){ var e=el(i); e.className='s '+c; e.querySelector('.tag').textContent=t; }
@@ -1171,7 +1171,7 @@ for _ in range(n):
     summa = int(summa)
     # mantiqni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nk1 50000\nk2 120000\nk1 50000\nk2 99000","out":"201 yechildi: 50000\n201 yechildi: 120000\n200 takroriy: 50000\n422 kalit boshqa so‘rovda ishlatilgan\nJami yechildi: 170000","nom":"aralash"},{"in":"3\na 1000\na 1000\na 1000","out":"201 yechildi: 1000\n200 takroriy: 1000\n200 takroriy: 1000\nJami yechildi: 1000","nom":"uch marta takror"},{"in":"2\nx 5\ny 5","out":"201 yechildi: 5\n201 yechildi: 5\nJami yechildi: 10","nom":"turli kalitlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nk1 50000\nk2 120000\nk1 50000\nk2 99000","out":"201 yechildi: 50000\n201 yechildi: 120000\n200 takroriy: 50000\n422 kalit boshqa so‘rovda ishlatilgan\nJami yechildi: 170000","nom":"смешанный"},{"in":"3\na 1000\na 1000\na 1000","out":"201 yechildi: 1000\n200 takroriy: 1000\n200 takroriy: 1000\nJami yechildi: 1000","nom":"три повтора"},{"in":"2\nx 5\ny 5","out":"201 yechildi: 5\n201 yechildi: 5\nJami yechildi: 10","nom":"разные ключи"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 saqlangan = {}
@@ -1198,7 +1198,7 @@ import json
 buyurtmalar = json.loads(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"id\":1,\"status\":\"tolandi\",\"summa\":50000},{\"id\":2,\"status\":\"bekor\",\"summa\":30000},{\"id\":3,\"status\":\"yetkazildi\",\"summa\":70000},{\"id\":4,\"status\":\"tolandi\",\"summa\":10000}]","out":"bekor: 1\ntolandi: 2\nyetkazildi: 1\nTushum: 130000","nom":"namuna"},{"in":"[{\"id\":7,\"status\":\"yangi\",\"summa\":9000}]","out":"yangi: 1\nTushum: 0","nom":"tushumsiz"},{"in":"[]","out":"Tushum: 0","nom":"bo‘sh ro‘yxat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"id\":1,\"status\":\"tolandi\",\"summa\":50000},{\"id\":2,\"status\":\"bekor\",\"summa\":30000},{\"id\":3,\"status\":\"yetkazildi\",\"summa\":70000},{\"id\":4,\"status\":\"tolandi\",\"summa\":10000}]","out":"bekor: 1\ntolandi: 2\nyetkazildi: 1\nTushum: 130000","nom":"образец"},{"in":"[{\"id\":7,\"status\":\"yangi\",\"summa\":9000}]","out":"yangi: 1\nTushum: 0","nom":"tushumsiz"},{"in":"[]","out":"Tushum: 0","nom":"пустой список"}]</script>
   <script type="text/plain" class="yechim">
 import json
 buyurtmalar = json.loads(input())
@@ -1262,7 +1262,7 @@ print("Tushum:", tushum)
    {"s":"Ключ API — идеальное средство определения пользователя.","a":false,"e":"Ключ API обычно определяет приложение (клиентскую программу). Для пользователя — токены OAuth 2.0, сессии."}]
   </script></div>
   <div class="w-match" data-title="Паттерн и проблема"><script type="application/json">
-  [["Ключ идемпотентности","Повторно отправленный платёж не списывается дважды"],["Circuit breaker","Вызовы упавшего сервиса временно прекращаются"],["API gateway","Единый вход и аутентификация для всех клиентов"],["Pub/sub","Одно событие получают многие сервисы"],["Saga","Согласованность в нескольких сервисах сохраняется компенсацией"],["Webhook","Внешняя система отправляет событие на ваш URL"]]
+  [["Ключ идемпотентности","Повторно отправленный платёж не списывается дважды"],["Предохранитель (Circuit breaker)","Вызовы упавшего сервиса временно прекращаются"],["API-шлюз (API gateway)","Единый вход и аутентификация для всех клиентов"],["Pub/sub","Одно событие получают многие сервисы"],["Сага (Saga)","Согласованность в нескольких сервисах сохраняется компенсацией"],["Вебхук (Webhook)","Внешняя система отправляет событие на ваш URL"]]
   </script></div>
 </section>
 
@@ -1531,7 +1531,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1654,7 +1654,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -655,7 +655,7 @@ code{color:var(--accent)}
    {"t":"Иерархия ролей","d":"Старшая роль наследует права младшей: «старший инспектор» ⊇ «инспектор»."},
    {"t":"Правило SoD","d":"Пара прав (или ролей), которые не должны одновременно принадлежать одному пользователю."},
    {"t":"Эффективные права","d":"Объединение прав пользователя, полученных через все его роли (и наследование)."},
-   {"t":"Access review","d":"Периодический пересмотр прав: руководитель подтверждает или отзывает права каждого сотрудника."},
+   {"t":"Пересмотр прав доступа (Access review)","d":"Периодический пересмотр прав: руководитель подтверждает или отзывает права каждого сотрудника."},
    {"t":"Осиротевшая учётная запись (orphan account)","d":"Учётная запись без владельца или уволившегося сотрудника, оставшаяся активной, — излюбленная точка входа для злоумышленников."}
   ]
   </script></div>
@@ -688,7 +688,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 18.1. Представление RBAC в реляционной базе данных</div>
-  <table><thead><tr><th>Таблица</th><th>Содержимое</th><th>Ключи</th></tr></thead><tbody>
+  <table><thead><tr><th>Расписание</th><th>Содержимое</th><th>Ключи</th></tr></thead><tbody>
     <tr><td><code>users</code></td><td>Пользователи: логин, ФИО, подразделение, активен/неактивен</td><td>PK id</td></tr>
     <tr><td><code>roles</code></td><td>Список ролей</td><td>PK id</td></tr>
     <tr><td><code>permissions</code></td><td>Права: код <code>obyekt.amal</code></td><td>PK id</td></tr>
@@ -823,7 +823,7 @@ ORDER BY u.login;
   [{"t":"Две роли — один конфликт?","task":"<p>У Malika есть роли <b>Оператор</b> (создание, просмотр, утверждение) и <b>Риск-менеджер</b> (просмотр, утверждение, перевод). Правила SoD: (создание, утверждение), (утверждение, перевод).</p>","predict":{"q":"Сколько конфликтов SoD в эффективных правах Malika?","o":["0","1","2","4"],"a":2},"result":"<b>2 конфликта</b>","why":"Эффективные права: создание, просмотр, утверждение, перевод. Нарушаются оба правила.","more":"Статический SoD на уровне ролей (Оператор ↔ Риск-менеджер) остановил бы такую ситуацию ещё при назначении."},
    {"t":"JOIN и осиротевшая учётная запись","task":"<p>Будет ли в результате запроса из образца <code>test_user</code>? (Ему не назначено ни одной роли.)</p>","predict":{"q":"Результат?","o":["Будет, права пустые","Нет — INNER JOIN отбрасывает пользователя без ролей","Будет ошибка","Будет, со всеми правами"],"a":1},"result":"<b>Нет</b>","why":"INNER JOIN не выводит строки без соответствующих записей. Для поиска осиротевших учётных записей нужен LEFT JOIN … WHERE ur.user_id IS NULL.","more":"Это тема задания 6."},
    {"t":"Иерархия и наследование","task":"<p>«Старший инспектор» → «Инспектор» → «Сотрудник». Сотрудник: <code>ariza.korish</code>; Инспектор: <code>xulosa.yozish</code>; Старший инспектор: <code>xulosa.tasdiqlash</code>.</p>","predict":{"q":"Сколько эффективных прав у старшего инспектора?","o":["1","2","3","0"],"a":2},"result":"<b>3</b>","why":"Старшая роль наследует права своей и всех младших ролей.","more":"Нужно ограничивать глубину иерархии и защищаться от циклов (A → B → A)."},
-   {"t":"Зачем нужен DISTINCT?","task":"<p>У пользователя право <code>ariza.korish</code> есть в обеих ролях. <code>GROUP_CONCAT(p.kod)</code> написан без DISTINCT.</p>","predict":{"q":"Сколько раз в результате появится ariza.korish?","o":["1","2","0","Ошибка"],"a":1},"result":"<b>2 раза</b>","why":"Через каждую роль приходит по одной строке; чтобы убрать повтор, нужен DISTINCT."}]
+   {"t":"Зачем нужен DISTINCT?","task":"<p>У пользователя <code>ariza.korish</code> есть в обеих ролях. <code>GROUP_CONCAT(p.kod)</code> написан без DISTINCT.</p>","predict":{"q":"Сколько раз в результате появится ariza.korish?","o":["1","2","0","Ошибка"],"a":1},"result":"<b>2 раза</b>","why":"Через каждую роль приходит по одной строке; чтобы убрать повтор, нужен DISTINCT."}]
   </script></div>
 </section>
 
@@ -999,7 +999,7 @@ login = input()
 huquq = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nariza.yaratish","out":"RUXSAT"},{"in":"aziz\nariza.tasdiqlash","out":"RAD: huquq yo‘q"},{"in":"bobur\nxulosa.yozish","out":"RAD: hisob nofaol","nom":"nofaol hisob"},{"in":"malika\nxulosa.yozish","out":"RUXSAT","nom":"ikkinchi rol orqali"},{"in":"jasur\nariza.korish","out":"RAD: foydalanuvchi topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nariza.yaratish","out":"RUXSAT"},{"in":"aziz\nariza.tasdiqlash","out":"RAD: huquq yo‘q"},{"in":"bobur\nxulosa.yozish","out":"RAD: hisob nofaol","nom":"неактивная учётная запись"},{"in":"malika\nxulosa.yozish","out":"RUXSAT","nom":"через вторую роль"},{"in":"jasur\nariza.korish","out":"RAD: foydalanuvchi topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 ROL_HUQUQ = {
     "operator": {"ariza.yaratish", "ariza.korish"},
@@ -1038,7 +1038,7 @@ HUQUQ = {
 rol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"katta_inspektor","out":"ariza.korish, xulosa.tasdiqlash, xulosa.yozish"},{"in":"xodim","out":"ariza.korish"},{"in":"bolim_boshligi","out":"ariza.korish, ariza.qayta_taqsimlash, hisobot.korish, xulosa.tasdiqlash, xulosa.yozish","nom":"4 pog‘ona"},{"in":"kassir","out":"ariza.korish, tolov.otkazish"},{"in":"direktor","out":"Noma’lum rol"}]</script>
+  <script type="application/json" class="testlar">[{"in":"katta_inspektor","out":"ariza.korish, xulosa.tasdiqlash, xulosa.yozish"},{"in":"xodim","out":"ariza.korish"},{"in":"bolim_boshligi","out":"ariza.korish, ariza.qayta_taqsimlash, hisobot.korish, xulosa.tasdiqlash, xulosa.yozish","nom":"4 уровня"},{"in":"kassir","out":"ariza.korish, tolov.otkazish"},{"in":"direktor","out":"Noma’lum rol"}]</script>
   <script type="text/plain" class="yechim">
 OTA = {"xodim": None, "inspektor": "xodim", "katta_inspektor": "inspektor", "bolim_boshligi": "katta_inspektor", "kassir": "xodim"}
 HUQUQ = {
@@ -1064,7 +1064,7 @@ else:
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish","out":"aziz: ariza.korish, limit.ozgartirish\nmalika: ortiqcha huquq yo‘q"},{"in":"1\nsardor:tolov.otkazish,jurnal.ochirish\n0","out":"sardor: jurnal.ochirish, tolov.otkazish","nom":"jurnal bo‘sh"},{"in":"3\na:x,y\nb:y\nc:z,x\n4\na x\na y\nc x\nb q","out":"a: ortiqcha huquq yo‘q\nb: y\nc: z","nom":"berilmagan huquq jurnalda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish","out":"aziz: ariza.korish, limit.ozgartirish\nmalika: ortiqcha huquq yo‘q"},{"in":"1\nsardor:tolov.otkazish,jurnal.ochirish\n0","out":"sardor: jurnal.ochirish, tolov.otkazish","nom":"журнал пуст"},{"in":"3\na:x,y\nb:y\nc:z,x\n4\na x\na y\nc x\nb q","out":"a: ortiqcha huquq yo‘q\nb: y\nc: z","nom":"невыданное право в журнале"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 berilgan = {}
@@ -1095,7 +1095,7 @@ soat = int(input())
 amal = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"inspektor\nAndijon\nAndijon\n10\nkorish","out":"RUXSAT"},{"in":"inspektor\nAndijon\nNamangan\n10\nkorish","out":"RAD: boshqa filial"},{"in":"inspektor\nAndijon\nAndijon\n18\nkorish","out":"RAD: ish vaqtidan tashqari","nom":"18:00"},{"in":"inspektor\nAndijon\nAndijon\n17\neksport","out":"RAD: eksport taqiqlangan"},{"in":"auditor\nToshkent\nAndijon\n22\nkorish","out":"RUXSAT","nom":"auditor tunda boshqa filial"},{"in":"auditor\nToshkent\nAndijon\n11\neksport","out":"RAD: eksport taqiqlangan"},{"in":"kassir\nAndijon\nAndijon\n10\nkorish","out":"RAD: rol mos emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"inspektor\nAndijon\nAndijon\n10\nkorish","out":"RUXSAT"},{"in":"inspektor\nAndijon\nNamangan\n10\nkorish","out":"RAD: boshqa filial"},{"in":"inspektor\nAndijon\nAndijon\n18\nkorish","out":"RAD: ish vaqtidan tashqari","nom":"18:00"},{"in":"inspektor\nAndijon\nAndijon\n17\neksport","out":"RAD: eksport taqiqlangan"},{"in":"auditor\nToshkent\nAndijon\n22\nkorish","out":"RUXSAT","nom":"аудитор ночью, другой филиал"},{"in":"auditor\nToshkent\nAndijon\n11\neksport","out":"RAD: eksport taqiqlangan"},{"in":"kassir\nAndijon\nAndijon\n10\nkorish","out":"RAD: rol mos emas"}]</script>
   <script type="text/plain" class="yechim">
 rol = input()
 f_user = input()
@@ -1147,7 +1147,7 @@ for _ in range(n):
 if bor:
     print("Konflikt yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor","out":"aziz: yaratish + tasdiqlash\nsardor: tolov + jurnal"},{"in":"2\nmalika risk\ndilnoza auditor","out":"Konflikt yo‘q"},{"in":"1\njasur operator,inspektor","out":"Konflikt yo‘q","nom":"faqat bitta huquq juftlikdan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor","out":"aziz: yaratish + tasdiqlash\nsardor: tolov + jurnal"},{"in":"2\nmalika risk\ndilnoza auditor","out":"Konflikt yo‘q"},{"in":"1\njasur operator,inspektor","out":"Konflikt yo‘q","nom":"только одно право из пары"}]</script>
   <script type="text/plain" class="yechim">
 ROL = {"operator": {"yaratish", "korish"}, "risk": {"korish", "tasdiqlash"},
        "inspektor": {"korish", "xulosa"}, "kassir": {"tolov"}, "auditor": {"jurnal", "korish"}}
@@ -1186,7 +1186,7 @@ for _ in range(k):
     q = input().split()
     # buyruqlarni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1","out":"OK\nOK\nXATO: SoD operator-risk\nOK\nRAD: xulosa kerak\nOK\nOK","nom":"asosiy ssenariy"},{"in":"6\nROL aziz operator\nROL bobur inspektor\nROL bobur risk\nAMAL aziz yaratish 5 90000000\nAMAL bobur xulosa 5\nAMAL bobur tasdiqlash 5","out":"OK\nOK\nOK\nOK\nOK\nRAD: SoD","nom":"xulosa yozgan tasdiqlay olmaydi"},{"in":"5\nROL malika risk\nAMAL malika tasdiqlash 9\nAMAL malika yaratish 2 100\nROL sardor operator\nAMAL sardor xulosa 3","out":"OK\nRAD: ariza topilmadi\nRAD: rol\nOK\nRAD: rol"},{"in":"6\nROL risk1 risk\nROL op1 operator\nAMAL op1 yaratish 7 30000000\nAMAL risk1 tasdiqlash 7\nROL op1 operator\nAMAL op1 tasdiqlash 7","out":"OK\nOK\nOK\nOK\nOK\nRAD: rol","nom":"kichik summa — xulosasiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1","out":"OK\nOK\nXATO: SoD operator-risk\nOK\nRAD: xulosa kerak\nOK\nOK","nom":"основной сценарий"},{"in":"6\nROL aziz operator\nROL bobur inspektor\nROL bobur risk\nAMAL aziz yaratish 5 90000000\nAMAL bobur xulosa 5\nAMAL bobur tasdiqlash 5","out":"OK\nOK\nOK\nOK\nOK\nRAD: SoD","nom":"написавший заключение не может подтвердить"},{"in":"5\nROL malika risk\nAMAL malika tasdiqlash 9\nAMAL malika yaratish 2 100\nROL sardor operator\nAMAL sardor xulosa 3","out":"OK\nRAD: ariza topilmadi\nRAD: rol\nOK\nRAD: rol"},{"in":"6\nROL risk1 risk\nROL op1 operator\nAMAL op1 yaratish 7 30000000\nAMAL risk1 tasdiqlash 7\nROL op1 operator\nAMAL op1 tasdiqlash 7","out":"OK\nOK\nOK\nOK\nOK\nRAD: rol","nom":"небольшая сумма — без заключения"}]</script>
     <script type="text/plain" class="yechim">
 rollar = {}
 arizalar = {}
@@ -1233,7 +1233,7 @@ for _ in range(k):
   [{"q":"Какая SQL-конструкция правильна для поиска осиротевших учётных записей?","o":["LEFT JOIN user_roles … WHERE ur.user_id IS NULL","INNER JOIN user_roles","CROSS JOIN roles","UNION ALL"],"a":0,"e":"LEFT JOIN сохраняет и пользователей без подходящей роли; NULL — роли нет."},
    {"q":"Как определяются эффективные права пользователя?","o":["Объединение прав всех его ролей (и наследование)","Только права первой роли","Пересечение прав ролей","Только права, выданные напрямую"],"a":0,"e":"Объединение (union): каждая роль даёт дополнительные возможности."},
    {"q":"Какое действие наиболее правильно для уволившегося сотрудника?","o":["Сделать учётную запись неактивной, снять роли, отозвать сессии","Ничего не делать","Только сменить пароль","Передать учётную запись другому сотруднику"],"a":0,"e":"Процесс Leaver — в тот же день."},
-   {"q":"Какой это контроль: сотрудник, создавший заявку, не может её утвердить?","o":["Dinamik SoD","Статический SoD","Иерархия ролей","Need-to-know"],"a":0,"e":"Ограничение действует на уровне экземпляра процесса (заявки)."},
+   {"q":"Какой это контроль: сотрудник, создавший заявку, не может её утвердить?","o":["Динамический SoD","Статический SoD","Иерархия ролей","Need-to-know"],"a":0,"e":"Ограничение действует на уровне экземпляра процесса (заявки)."},
    {"q":"По итогам access review обнаружено право пользователя, не использовавшееся 90 дней. Какое решение наиболее верное?","o":["Согласовать с руководителем и снять право","Выдать это право и другим сотрудникам","Ничего не делать","Удалить учётную запись"],"a":0,"e":"Наименьшие привилегии: ненужное право снимается."}]
   </script></div>
 </section>
@@ -1616,7 +1616,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

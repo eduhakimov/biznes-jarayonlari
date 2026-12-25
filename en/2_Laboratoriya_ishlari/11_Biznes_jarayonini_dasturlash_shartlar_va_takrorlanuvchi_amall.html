@@ -770,7 +770,7 @@ code{color:var(--accent)}
         <path class="a11-l" d="M344,50 L380,50 L380,118" marker-end="url(#a11-ar)"/><text class="a11-lt" x="350" y="44">≥700 and ≥5</text>
         <path class="a11-l" d="M322,72 L322,180" marker-end="url(#a11-ar)"/><text class="a11-lt" x="328" y="150">≥550</text>
         <path class="a11-l" d="M300,50 L290,50 L290,110 L210,110 L210,236" marker-end="url(#a11-ar)"/><text class="a11-lt" x="215" y="128">debt / &lt;550</text>
-        <rect class="a11-n" data-n="avto" x="335" y="120" width="80" height="40" rx="8"/><text class="a11-t" x="375" y="137" text-anchor="middle">Automatic</text><text class="a11-t" x="375" y="150" text-anchor="middle">approval</text>
+        <rect class="a11-n" data-n="avto" x="335" y="120" width="80" height="40" rx="8"/><text class="a11-t" x="375" y="137" text-anchor="middle">Automatic</text><text class="a11-t" x="375" y="150" text-anchor="middle">confirmation</text>
         <rect class="a11-n" data-n="risk" x="275" y="182" width="94" height="40" rx="8"/><text class="a11-t" x="322" y="199" text-anchor="middle">Risk manager</text><text class="a11-t" x="322" y="212" text-anchor="middle">(human)</text>
         <rect class="a11-n" data-n="rad" x="165" y="238" width="90" height="40" rx="8"/><text class="a11-t" x="210" y="262" text-anchor="middle">Rejection letter</text>
         <path class="a11-l" d="M112,72 L112,250 L163,250" marker-end="url(#a11-ar)"/><text class="a11-lt" x="40" y="200">3 times</text><text class="a11-lt" x="40" y="212">incomplete</text>
@@ -895,9 +895,9 @@ else:
 
   <h3>Test cases: prediction first, then checking</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
-  [{"t":"Order of conditions","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"What is printed?","o":["Tasdiq","Rad","Tasdiq and Rad","Nothing"],"a":0},"result":"<code>Tasdiq</code>","why":"In an elif chain the first true condition fires and the rest are not checked. The stop factor is second — it never fires.","more":"The correct order: first <code>if qarz</code>, then the score."},
+  [{"t":"Order of conditions","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"What is printed?","o":["Approval","Rejection","Tasdiq and Rad","Nothing"],"a":0},"result":"<code>Confirmation</code>","why":"In an elif chain the first true condition fires and the rest are not checked. The stop factor is second — it never fires.","more":"The correct order: first <code>if qarz</code>, then the score."},
    {"t":"Inclusive gateway","task":"<pre class=\"code\">summa = 3_000_000\nif summa &gt; 1_000_000:\n    print(\"SMS\")\nif summa &gt; 2_000_000:\n    print(\"E-mail\")</pre>","predict":{"q":"How many messages are printed?","o":["1: SMS","2: SMS and E-mail","1: E-mail","0 items"],"a":1},"result":"SMS and E-mail","why":"Two independent ifs — both are checked. This is the semantics of an inclusive gateway.","more":"If <code>elif</code> were written, only the SMS would be printed — an exclusive gateway."},
-   {"t":"Risk of an endless loop","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"What happens?","o":["It loops 3 times and stops","Infinite loop","Error","It loops once"],"a":1},"result":"<b>Endless loop</b>","why":"<code>urinish</code> never increases — the condition is always true.","more":"In the loop body the variable that affects the stopping condition must change: <code>urinish += 1</code>."},
+   {"t":"Risk of an endless loop","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"What happens?","o":["It loops 3 times and stops","Infinite loop","Error","It loops once"],"a":1},"result":"<b>Infinite loop</b>","why":"<code>urinish</code> never increases — the condition is always true.","more":"In the loop body the variable that affects the stopping condition must change: <code>urinish += 1</code>."},
    {"t":"for and the remaining lines","task":"<pre class=\"code\">qatorlar = [5, 0, 3]\nfor q in qatorlar:\n    if q == 0:\n        print(\"Yo‘q\")\n        break\n    print(\"Bor\", q)</pre>","predict":{"q":"How many lines are printed?","o":["2: Bor 5, Yo‘q","3 items","4 items","1 item"],"a":0},"result":"<code>Bor 5</code> and <code>Yo‘q</code>","why":"<code>break</code> stops the loop completely — 3 is not checked.","more":"If all lines must be checked, use a counter instead of <code>break</code>."}]
   </script></div>
 </section>
@@ -910,7 +910,7 @@ else:
   <script type="text/plain" class="kod">
 summa = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"250000","out":"Yetkazish: bepul"},{"in":"200000","out":"Yetkazish: bepul","nom":"chegara 200000"},{"in":"199999","out":"Yetkazish: 10000 so‘m"},{"in":"100000","out":"Yetkazish: 10000 so‘m","nom":"chegara 100000"},{"in":"99999","out":"Yetkazish: 20000 so‘m"},{"in":"0","out":"Xato"}]</script>
+  <script type="application/json" class="testlar">[{"in":"250000","out":"Yetkazish: bepul"},{"in":"200000","out":"Yetkazish: bepul","nom":"boundary 200000"},{"in":"199999","out":"Yetkazish: 10000 so‘m"},{"in":"100000","out":"Yetkazish: 10000 so‘m","nom":"boundary 100000"},{"in":"99999","out":"Yetkazish: 20000 so‘m"},{"in":"0","out":"Xato"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 if summa <= 0:
@@ -929,7 +929,7 @@ ball = int(input())
 daromad = int(input())
 qarz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"720\n6000000\nyo‘q","out":"Avtomatik tasdiq"},{"in":"820\n9000000\nha","out":"Rad","nom":"qarz bor, ball yuqori"},{"in":"700\n5000000\nyo‘q","out":"Avtomatik tasdiq","nom":"ikkala chegara"},{"in":"760\n4999999\nyo‘q","out":"Risk-menejerga","nom":"daromad yetmaydi"},{"in":"550\n2000000\nyo‘q","out":"Risk-menejerga","nom":"chegara 550"},{"in":"549\n8000000\nyo‘q","out":"Rad"}]</script>
+  <script type="application/json" class="testlar">[{"in":"720\n6000000\nyo‘q","out":"Avtomatik tasdiq"},{"in":"820\n9000000\nha","out":"Rad","nom":"has a debt, high score"},{"in":"700\n5000000\nyo‘q","out":"Avtomatik tasdiq","nom":"both boundaries"},{"in":"760\n4999999\nyo‘q","out":"Risk-menejerga","nom":"income is not enough"},{"in":"550\n2000000\nyo‘q","out":"Risk-menejerga","nom":"boundary 550"},{"in":"549\n8000000\nyo‘q","out":"Rad"}]</script>
   <script type="text/plain" class="yechim">
 ball = int(input())
 daromad = int(input())
@@ -949,7 +949,7 @@ else:
 summa = int(input())
 tur = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000000\npremium","out":"SMS yuborildi\nShaxsiy menejer xabardor qilindi\nXavfsizlik tekshiruvi","nom":"hammasi"},{"in":"1500000\noddiy","out":"SMS yuborildi"},{"in":"200000\npremium","out":"Shaxsiy menejer xabardor qilindi"},{"in":"200000\noddiy","out":"Xabarnoma yo‘q"},{"in":"5000000\noddiy","out":"SMS yuborildi\nXavfsizlik tekshiruvi","nom":"chegara 5 mln"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000000\npremium","out":"SMS yuborildi\nShaxsiy menejer xabardor qilindi\nXavfsizlik tekshiruvi","nom":"all"},{"in":"1500000\noddiy","out":"SMS yuborildi"},{"in":"200000\npremium","out":"Shaxsiy menejer xabardor qilindi"},{"in":"200000\noddiy","out":"Xabarnoma yo‘q"},{"in":"5000000\noddiy","out":"SMS yuborildi\nXavfsizlik tekshiruvi","nom":"boundary 5 million"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 tur = input()
@@ -971,7 +971,7 @@ if not bor:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nnon 30 50\nsut 80 40\nguruch 5 20\nshakar 20 20","out":"Buyurtma: non 70 dona\nBuyurtma: guruch 35 dona\nJami: 2 ta pozitsiya","nom":"shakar — chegara (teng)"},{"in":"2\nyog 100 10\ntuz 50 5","out":"Jami: 0 ta pozitsiya"},{"in":"3\nolma 0 10\nnok 9 10\nanor 1 1","out":"Buyurtma: olma 20 dona\nBuyurtma: nok 11 dona\nJami: 2 ta pozitsiya"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nnon 30 50\nsut 80 40\nguruch 5 20\nshakar 20 20","out":"Buyurtma: non 70 dona\nBuyurtma: guruch 35 dona\nJami: 2 ta pozitsiya","nom":"sugar — boundary (equal)"},{"in":"2\nyog 100 10\ntuz 50 5","out":"Jami: 0 ta pozitsiya"},{"in":"3\nolma 0 10\nnok 9 10\nanor 1 1","out":"Buyurtma: olma 20 dona\nBuyurtma: nok 11 dona\nJami: 2 ta pozitsiya"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 k = 0
@@ -988,7 +988,7 @@ print(f"Jami: {k} ta pozitsiya")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n3\n12\n30\n8\n25","out":"1: normal\n2: ogohlantirish\n3: eskalatsiya\n4: normal\n5: eskalatsiya\nEskalatsiya: 2 ta, o‘rtacha kutish: 15 soat"},{"in":"2\n9\n24","out":"1: ogohlantirish\n2: ogohlantirish\nEskalatsiya: 0 ta, o‘rtacha kutish: 16 soat","nom":"chegaralar 9 va 24"},{"in":"1\n1","out":"1: normal\nEskalatsiya: 0 ta, o‘rtacha kutish: 1 soat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n3\n12\n30\n8\n25","out":"1: normal\n2: ogohlantirish\n3: eskalatsiya\n4: normal\n5: eskalatsiya\nEskalatsiya: 2 ta, o‘rtacha kutish: 15 soat"},{"in":"2\n9\n24","out":"1: ogohlantirish\n2: ogohlantirish\nEskalatsiya: 0 ta, o‘rtacha kutish: 16 soat","nom":"boundaries 9 and 24"},{"in":"1\n1","out":"1: normal\nEskalatsiya: 0 ta, o‘rtacha kutish: 1 soat"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 esk = 0
@@ -1011,7 +1011,7 @@ print(f"Eskalatsiya: {esk} ta, o‘rtacha kutish: {jami // n} soat")
   <script type="text/plain" class="kod">
 sotuv = 0
   </script>
-  <script type="application/json" class="testlar">[{"in":"45000\n120000\n-20000\n8000\ntamom","out":"Sotuvlar: 3 ta\nQaytarishlar: 1 ta\nTushum: 153000 so‘m\nEng katta chek: 120000 so‘m"},{"in":"tamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 0 ta\nTushum: 0 so‘m\nEng katta chek: 0 so‘m","nom":"bo‘sh smena"},{"in":"-5000\n-1000\ntamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 2 ta\nTushum: -6000 so‘m\nEng katta chek: 0 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"45000\n120000\n-20000\n8000\ntamom","out":"Sotuvlar: 3 ta\nQaytarishlar: 1 ta\nTushum: 153000 so‘m\nEng katta chek: 120000 so‘m"},{"in":"tamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 0 ta\nTushum: 0 so‘m\nEng katta chek: 0 so‘m","nom":"empty shift"},{"in":"-5000\n-1000\ntamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 2 ta\nTushum: -6000 so‘m\nEng katta chek: 0 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 sotuv = 0
 qayt = 0
@@ -1040,7 +1040,7 @@ print(f"Eng katta chek: {eng} so‘m")
 n = int(input())
 tur = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nstandart","out":"Jami: 2240000 so‘m"},{"in":"4\nlyuks","out":"Jami: 3600000 so‘m","nom":"chegaragacha"},{"in":"5\nlyuks","out":"Jami: 4320000 so‘m","nom":"5-kecha arzon"},{"in":"2\nprezident","out":"Xato: xona turi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nstandart","out":"Jami: 2240000 so‘m"},{"in":"4\nlyuks","out":"Jami: 3600000 so‘m","nom":"up to the boundary"},{"in":"5\nlyuks","out":"Jami: 4320000 so‘m","nom":"the 5th night is cheaper"},{"in":"2\nprezident","out":"Xato: xona turi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 tur = input()
@@ -1066,7 +1066,7 @@ else:
   <script type="text/plain" class="kod">
 h = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n1\n0\n2","out":"1-so‘rov: qoldi 2\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi"},{"in":"2\n5","out":"1-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi","nom":"ortig‘i bilan yubordi"},{"in":"4\n1\n1\n1","out":"1-so‘rov: qoldi 3\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 1\nAriza qaytarildi"},{"in":"0","out":"Ariza ko‘rib chiqishga o‘tdi","nom":"hujjatlar to‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n1\n0\n2","out":"1-so‘rov: qoldi 2\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi"},{"in":"2\n5","out":"1-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi","nom":"sent with more than required"},{"in":"4\n1\n1\n1","out":"1-so‘rov: qoldi 3\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 1\nAriza qaytarildi"},{"in":"0","out":"Ariza ko‘rib chiqishga o‘tdi","nom":"documents are complete"}]</script>
   <script type="text/plain" class="yechim">
 h = int(input())
 k = 0
@@ -1103,7 +1103,7 @@ elif summa >= 500000:
     summa -= 50000
 print("To‘lov:", summa, "so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"600000\nTALABA","out":"To‘lov: 490000 so‘m","nom":"ikkala chegirma"},{"in":"500000\nTALABA","out":"To‘lov: 450000 so‘m","nom":"faqat 10%"},{"in":"700000\nYOQ","out":"To‘lov: 650000 so‘m","nom":"faqat 50 000"},{"in":"500000\nYOQ","out":"To‘lov: 500000 so‘m","nom":"chegara 500000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600000\nTALABA","out":"To‘lov: 490000 so‘m","nom":"both discounts"},{"in":"500000\nTALABA","out":"To‘lov: 450000 so‘m","nom":"10% only"},{"in":"700000\nYOQ","out":"To‘lov: 650000 so‘m","nom":"50,000 only"},{"in":"500000\nYOQ","out":"To‘lov: 500000 so‘m","nom":"boundary 500000"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 kod = input()
@@ -1128,7 +1128,7 @@ holat = "new"
 rad = 0
 # o‘tishlar jadvali va sikl
     </script>
-    <script type="application/json" class="testlar">[{"in":"pay\nship\npack\nship\ncancel\ndeliver\nend","out":"new -> paid\nRAD: ship (holat: paid)\npaid -> packed\npacked -> shipped\nRAD: cancel (holat: shipped)\nshipped -> delivered\nYakuniy holat: delivered\nRad etilgan: 2 ta","nom":"to‘liq yo‘l + 2 xato"},{"in":"cancel\npay\nend","out":"new -> cancelled\nRAD: pay (holat: cancelled)\nYakuniy holat: cancelled\nRad etilgan: 1 ta","nom":"yakuniy holatdan chiqib bo‘lmaydi"},{"in":"pay\ncancel\nend","out":"new -> paid\npaid -> cancelled\nYakuniy holat: cancelled\nRad etilgan: 0 ta"},{"in":"refund\nend","out":"RAD: refund (holat: new)\nYakuniy holat: new\nRad etilgan: 1 ta","nom":"noma’lum hodisa"},{"in":"end","out":"Yakuniy holat: new\nRad etilgan: 0 ta"}]</script>
+    <script type="application/json" class="testlar">[{"in":"pay\nship\npack\nship\ncancel\ndeliver\nend","out":"new -> paid\nRAD: ship (holat: paid)\npaid -> packed\npacked -> shipped\nRAD: cancel (holat: shipped)\nshipped -> delivered\nYakuniy holat: delivered\nRad etilgan: 2 ta","nom":"full path + 2 errors"},{"in":"cancel\npay\nend","out":"new -> cancelled\nRAD: pay (holat: cancelled)\nYakuniy holat: cancelled\nRad etilgan: 1 ta","nom":"there is no way out of the final state"},{"in":"pay\ncancel\nend","out":"new -> paid\npaid -> cancelled\nYakuniy holat: cancelled\nRad etilgan: 0 ta"},{"in":"refund\nend","out":"RAD: refund (holat: new)\nYakuniy holat: new\nRad etilgan: 1 ta","nom":"unknown event"},{"in":"end","out":"Yakuniy holat: new\nRad etilgan: 0 ta"}]</script>
     <script type="text/plain" class="yechim">
 holat = "new"
 rad = 0
@@ -1547,7 +1547,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

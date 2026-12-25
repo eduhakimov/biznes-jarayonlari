@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"Service task","d":"A task that a program or service performs without human involvement. In Camunda Modeler it has a gear icon."},
    {"t":"User task","d":"A task that a person performs on an information system screen: the commandant chooses a place, the dean's office approves."},
    {"t":"Data store (data store)","d":"A database that persists after the process ends: «Student database», «Room registry»."},
-   {"t":"CRUD matritsasi","d":"A table of process steps × data objects: C — creates, R — reads, U — updates, D — deletes."},
+   {"t":"CRUD matrix","d":"A table of process steps × data objects: C — creates, R — reads, U — updates, D — deletes."},
    {"t":"Context diagram","d":"The top level of a DFD: the whole system is a single process, surrounded by external entities and the flows exchanged with them."},
    {"t":"SKUD","d":"An access control and monitoring system: electronic card, turnstile, door lock. It logs who entered, when and through which door."},
    {"t":"Bottleneck","d":"The step/system that takes the most time or collects the longest queue in a process. It alone sets the speed of the whole process."}
@@ -800,7 +800,7 @@ code{color:var(--accent)}
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Payme did not respond","task":"<p>The payment confirmation is awaited from Payme through a synchronous API. Payme did not respond for 2 minutes.</p>","predict":{"q":"What happens with a synchronous integration?","o":["An error/wait appears on the student's screen, and the application «hangs»","The application is approved automatically","SKUD activates the card","Nothing changes, everything goes on"],"a":0},"result":"The process stops at the payment step.","why":"In a synchronous call the caller waits for the reply. That is why it is more reliable to model the payment confirmation as an <b>asynchronous event</b> (an intermediate message event + a deadline timer).","more":"In BPMN: the intermediate message event «Payment received» with an attached timer «48 hours» → «Cancel the application»."},
    {"t":"The commandant also confirms the payment","task":"<p>In the roles table the commandant is given the permissions «joy_ajratish», «tolov_yaratish» and «tolov_tasdiqlash».</p>","predict":{"q":"What is the risk?","o":["SoD is violated: one person both creates and confirms the payment","There is no risk at all","Only an availability risk","The DFD balance is broken"],"a":0},"result":"The separation of duties principle is violated.","why":"The commandant could create a fake «payment», confirm it himself, and place the student without any money. A payment must change only through a confirmation that comes from the payment system.","more":"In Independent task 5 you will find such conflicts automatically."},
-   {"t":"No C in the Student column","task":"<p>In the CRUD matrix no step creates the «Student» object.</p>","predict":{"q":"Is this a mistake?","o":["No, if Student is created in another process (admission) and its source is written down","Yes, always a mistake","The matrix must be deleted","The Student column must be removed"],"a":0},"result":"Master data is created in another process.","why":"The student record is created in HEMIS in the admission process. This process only reads it. But this must be stated explicitly in the report — otherwise it may turn out to be a real gap."}]
+   {"t":"No C in the Student column","task":"<p>In the CRUD matrix no step creates the «Student» object.</p>","predict":{"q":"Is this an error?","o":["No, if Student is created in another process (admission) and its source is written down","Yes, always a mistake","The matrix must be deleted","The Student column must be removed"],"a":0},"result":"Master data is created in another process.","why":"The student record is created in HEMIS in the admission process. This process only reads it. But this must be stated explicitly in the report — otherwise it may turn out to be a real gap."}]
   </script></div>
 </section>
 
@@ -828,7 +828,7 @@ for i in range(n):
     qism = input().split()
     qadam, amallar = qism[0], qism[1:]
   </script>
-  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"teng — birinchisi"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"bo‘shliq yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"tie — the first one"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"no gap"}]</script>
   <script type="text/plain" class="yechim">
 obj = input().split()
 n = int(input())
@@ -864,7 +864,7 @@ m = int(input())
 oqimlar = [input().split() for _ in range(m)]
 # tekshiruvlarni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"to‘g‘ri DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"mo‘jiza va bog‘lanmagan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"correct DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"a miracle and an unconnected element"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 turi = {}
@@ -900,7 +900,7 @@ ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("foydalanuvchi_boshqarish", "audit_tahrirlash")]
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"ziddiyat yo‘q"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"tartib boshqacha yozilgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"no contradiction"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"the order is written differently"}]</script>
   <script type="text/plain" class="yechim">
 ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("ariza_yaratish", "ariza_tasdiqlash"),
@@ -979,7 +979,7 @@ for i in range(n):
     ariza, tizim, b, e = input().split()
     b, e = int(b), int(e)
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"yetkazib berish"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"teng o‘rtacha — birinchisi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"delivery"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"equal averages — the first one"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 tartib = []
@@ -1012,7 +1012,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
    {"q":"In the CRUD analysis «Application» has 3 U's. What does this require?","o":["Clearly defining the sequence of application states (a state machine)","Deleting the Application column","Make Application C","Nothing"],"a":0,"e":"An object modified by many steps needs permitted transitions."},
    {"q":"How many processes does a context diagram have?","o":["One — the whole system","One for each step","Zero","Two"],"a":0,"e":"The context is the top level, with the system as a single process."},
    {"q":"According to the log, application A-1 took 160 minutes, of which the TTJ step took 90 minutes. What is the first optimization candidate?","o":["The place allocation step in the TTJ","Payme payment (2 minutes)","HEMIS check (5 minutes)","SMS message"],"a":0,"e":"The bottleneck sets the total time; shortening it gives the biggest effect."},
-   {"q":"One user has both «tolov_yaratish» and «tolov_tasdiqlash». Which principle does this contradict?","o":["Separation of duties (SoD)","Idempotentlik","DFD muvozanati","Ommaviylik"],"a":0,"e":"One person must not both create and confirm an operation."}]
+   {"q":"One user has both «tolov_yaratish» and «tolov_tasdiqlash». Which principle does this contradict?","o":["Separation of duties (SoD)","Idempotence","DFD balancing","Generality"],"a":0,"e":"One person must not both create and confirm an operation."}]
   </script></div>
 </section>
 
@@ -1389,7 +1389,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

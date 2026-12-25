@@ -850,7 +850,7 @@ code{color:var(--accent)}
 import re
 s = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"PT15M","out":"15 daqiqa"},{"in":"PT1H30M","out":"90 daqiqa"},{"in":"P2D","out":"2880 daqiqa"},{"in":"P1DT6H","out":"1800 daqiqa"},{"in":"15M","out":"Noto‘g‘ri format","nom":"P yo‘q"},{"in":"PT","out":"Noto‘g‘ri format","nom":"bo‘sh"},{"in":"PT2H5M","out":"125 daqiqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"PT15M","out":"15 daqiqa"},{"in":"PT1H30M","out":"90 daqiqa"},{"in":"P2D","out":"2880 daqiqa"},{"in":"P1DT6H","out":"1800 daqiqa"},{"in":"15M","out":"Noto‘g‘ri format","nom":"no P"},{"in":"PT","out":"Noto‘g‘ri format","nom":"empty"},{"in":"PT2H5M","out":"125 daqiqa"}]</script>
   <script type="text/plain" class="yechim">
 import re
 s = input().strip()
@@ -868,7 +868,7 @@ d = int(input())
 t = int(input())
 tur = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"25\n15\nto‘xtatmaydigan","out":"Taymer 15-daqiqada ishladi: eslatma yuborildi\nVazifa 25-daqiqada tugadi"},{"in":"25\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi"},{"in":"8\n15\nto‘xtatuvchi","out":"Vazifa 8-daqiqada tugadi"},{"in":"15\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi","nom":"teng: taymer"}]</script>
+  <script type="application/json" class="testlar">[{"in":"25\n15\nto‘xtatmaydigan","out":"Taymer 15-daqiqada ishladi: eslatma yuborildi\nVazifa 25-daqiqada tugadi"},{"in":"25\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi"},{"in":"8\n15\nto‘xtatuvchi","out":"Vazifa 8-daqiqada tugadi"},{"in":"15\n15\nto‘xtatuvchi","out":"Taymer 15-daqiqada ishladi: vazifa to‘xtatildi","nom":"tie: the timer"}]</script>
   <script type="text/plain" class="yechim">
 d = int(input())
 t = int(input())
@@ -914,7 +914,7 @@ for _ in range(n):
   <script type="text/plain" class="kod">
 nusxa = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"B-102\n10:05;B-101;Bron yaratildi\n10:07;B-102;To‘lovni kutish\n10:06;B-102;Bron yaratildi\n10:15;B-102;Bron tasdiqlandi\n10:09;B-102;Kartadan yechish\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Kartadan yechish -> Bron tasdiqlandi"},{"in":"B-101\n10:05;B-101;Bron yaratildi\n10:06;B-101;To‘lovni kutish\n10:16;B-101;Bronni bekor qilish\n10:16;B-101;Bron bekor qilindi\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Bronni bekor qilish -> Bron bekor qilindi","nom":"teng vaqtlar"},{"in":"X-1\n09:00;B-1;Bron yaratildi\ntamom","out":"Bunday nusxa topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"B-102\n10:05;B-101;Bron yaratildi\n10:07;B-102;To‘lovni kutish\n10:06;B-102;Bron yaratildi\n10:15;B-102;Bron tasdiqlandi\n10:09;B-102;Kartadan yechish\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Kartadan yechish -> Bron tasdiqlandi"},{"in":"B-101\n10:05;B-101;Bron yaratildi\n10:06;B-101;To‘lovni kutish\n10:16;B-101;Bronni bekor qilish\n10:16;B-101;Bron bekor qilindi\ntamom","out":"Bron yaratildi -> To‘lovni kutish -> Bronni bekor qilish -> Bron bekor qilindi","nom":"equal times"},{"in":"X-1\n09:00;B-1;Bron yaratildi\ntamom","out":"Bunday nusxa topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 nusxa = input().strip()
 yozuvlar = []
@@ -935,7 +935,7 @@ else:
   <script type="text/plain" class="kod">
 qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Arizani ro‘yxatga olish;0;12;10\nHujjatlarni tekshirish;12;40;30\nJavob yuborish;40;75;20\ntamom","out":"Eskalatsiya: Arizani ro‘yxatga olish — 2 daqiqa kechikdi\nEskalatsiya: Javob yuborish — 15 daqiqa kechikdi\nJami kechikishlar: 2"},{"in":"Xonani tekshirish;0;3;5\nTo‘lovni kutish;3;13;15\ntamom","out":"Barcha vazifalar SLA ichida"},{"in":"Kuryer chaqirish;100;160;60\nYetkazish;160;221;60\ntamom","out":"Eskalatsiya: Yetkazish — 1 daqiqa kechikdi\nJami kechikishlar: 1","nom":"chegara: teng SLA"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Arizani ro‘yxatga olish;0;12;10\nHujjatlarni tekshirish;12;40;30\nJavob yuborish;40;75;20\ntamom","out":"Eskalatsiya: Arizani ro‘yxatga olish — 2 daqiqa kechikdi\nEskalatsiya: Javob yuborish — 15 daqiqa kechikdi\nJami kechikishlar: 2"},{"in":"Xonani tekshirish;0;3;5\nTo‘lovni kutish;3;13;15\ntamom","out":"Barcha vazifalar SLA ichida"},{"in":"Kuryer chaqirish;100;160;60\nYetkazish;160;221;60\ntamom","out":"Eskalatsiya: Yetkazish — 1 daqiqa kechikdi\nJami kechikishlar: 1","nom":"boundary: equal to SLA"}]</script>
   <script type="text/plain" class="yechim">
 n = 0
 qator = input()
@@ -956,7 +956,7 @@ else:
   <script type="text/plain" class="kod">
 turlar = dict(x.split(":") for x in input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"S:start T1:task G:gateway T2:task E:end\nS->T1\nT1->G\nG->T2\nT2->S\nE->T1\ntamom","out":"T2->S: boshlang‘ich hodisaga kirish\nE->T1: yakuniy hodisadan chiqish"},{"in":"S:start A:task E:end\nS->A\nA->E\ntamom","out":"Oqimlar to‘g‘ri"},{"in":"S:start A:task E:end\nS->A\nA->A\nA->X\nE->S\ntamom","out":"A->A: o‘ziga ulangan\nA->X: noma’lum element\nE->S: boshlang‘ich hodisaga kirish","nom":"bir nechta xato"}]</script>
+  <script type="application/json" class="testlar">[{"in":"S:start T1:task G:gateway T2:task E:end\nS->T1\nT1->G\nG->T2\nT2->S\nE->T1\ntamom","out":"T2->S: boshlang‘ich hodisaga kirish\nE->T1: yakuniy hodisadan chiqish"},{"in":"S:start A:task E:end\nS->A\nA->E\ntamom","out":"Oqimlar to‘g‘ri"},{"in":"S:start A:task E:end\nS->A\nA->A\nA->X\nE->S\ntamom","out":"A->A: o‘ziga ulangan\nA->X: noma’lum element\nE->S: boshlang‘ich hodisaga kirish","nom":"several errors"}]</script>
   <script type="text/plain" class="yechim">
 turlar = dict(x.split(":") for x in input().split())
 xato = False
@@ -1001,7 +1001,7 @@ if "M" in s:
     daqiqa = int(s[s.index("H") : s.index("M")])
 print(soat + daqiqa * 60, "daqiqa")
   </script>
-  <script type="application/json" class="testlar">[{"in":"PT2H10M","out":"130 daqiqa"},{"in":"PT45M","out":"45 daqiqa","nom":"faqat daqiqa"},{"in":"PT3H","out":"180 daqiqa","nom":"faqat soat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"PT2H10M","out":"130 daqiqa"},{"in":"PT45M","out":"45 daqiqa","nom":"minutes only"},{"in":"PT3H","out":"180 daqiqa","nom":"hours only"}]</script>
   <script type="text/plain" class="yechim">
 s = input().strip()
 soat = daqiqa = 0
@@ -1025,7 +1025,7 @@ e, b = map(int, input().split())
 tolovlar = input().split()
 # hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in":"10 15\n3 12 - 15 9 10 22 -","out":"Tasdiqlandi: 4\nBekor qilindi: 4\nEslatmalar: 5\nKonversiya: 50%"},{"in":"5 30\n1 2 3 4","out":"Tasdiqlandi: 4\nBekor qilindi: 0\nEslatmalar: 0\nKonversiya: 100%"},{"in":"10 15\n- - 16","out":"Tasdiqlandi: 0\nBekor qilindi: 3\nEslatmalar: 3\nKonversiya: 0%"},{"in":"20 60\n21 59 60 5 20 -","out":"Tasdiqlandi: 4\nBekor qilindi: 2\nEslatmalar: 4\nKonversiya: 67%","nom":"chegaralar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10 15\n3 12 - 15 9 10 22 -","out":"Tasdiqlandi: 4\nBekor qilindi: 4\nEslatmalar: 5\nKonversiya: 50%"},{"in":"5 30\n1 2 3 4","out":"Tasdiqlandi: 4\nBekor qilindi: 0\nEslatmalar: 0\nKonversiya: 100%"},{"in":"10 15\n- - 16","out":"Tasdiqlandi: 0\nBekor qilindi: 3\nEslatmalar: 3\nKonversiya: 0%"},{"in":"20 60\n21 59 60 5 20 -","out":"Tasdiqlandi: 4\nBekor qilindi: 2\nEslatmalar: 4\nKonversiya: 67%","nom":"boundaries"}]</script>
     <script type="text/plain" class="yechim">
 e, b = map(int, input().split())
 tolovlar = input().split()
@@ -1053,7 +1053,7 @@ print(f"Konversiya: {round(tasdiq / jami * 100)}%")
   [{"q":"While a task is running, 2 days pass and the manager must be notified, but the task must continue. Which timer?","o":["Non-interrupting boundary timer P2D","Interrupting boundary timer P2D","Intermediate timer PT2D","Timer start event"],"a":0,"e":"The task continues — non-interrupting; 2 days — P2D."},
    {"q":"Which statement about <code>PT90M</code> and <code>PT1H30M</code> is correct?","o":["Both are 90 minutes","The first is an invalid format","The second is 130 minutes","The first is 90 months"],"a":0,"e":"In ISO 8601 minutes may exceed 60; both are 90 minutes."},
    {"q":"Which task type is correct for a Payme API call?","o":["Service task","Manual task","User task","Receive task"],"a":0,"e":"An automatic system call — service task."},
-   {"q":"How many incoming sequence flows can a boundary event have?","o":["0","1","2","Cheklanmagan"],"a":0,"e":"A boundary event is attached to an activity; no flow enters it, flows only leave it."},
+   {"q":"How many incoming sequence flows can a boundary event have?","o":["0","1","2","Unlimited"],"a":0,"e":"A boundary event is attached to an activity; no flow enters it, flows only leave it."},
    {"q":"Which fields must an audit log record contain at the very least?","o":["Time, instance ID, element (and performer)","Only the element name","Only the time","Diagram coordinates"],"a":0,"e":"Who, what, when, in which instance — the basis for audit and process mining."}]
   </script></div>
 </section>
@@ -1425,7 +1425,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

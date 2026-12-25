@@ -1050,7 +1050,7 @@ for b in buyurtmalar:
 
   <div class="w-quiz" data-title="Identify the goal"><script type="application/json">
   [{"q":"A bank wants to cut a loan decision from 3 days to 15 minutes. Which design goal is this?","o":["Reducing time","Reducing cost","Ensuring compliance","Increasing flexibility"],"a":0,"e":"The cycle time the customer waits is reduced."},
-   {"q":"An accountant who entered a payment cannot approve it herself. Which principle is this?","o":["Segregation of duties (SoD)","Triaj","Parallel execution","Standartlashtirish"],"a":0,"e":"The stages of one important operation are split among different people."},
+   {"q":"An accountant who entered a payment cannot approve it herself. Which principle is this?","o":["Segregation of duties (SoD)","Triage","Parallel execution","Standardisation"],"a":0,"e":"The stages of one important operation are split among different people."},
    {"q":"What are the four dimensions of the devil’s quadrangle?","o":["Time, cost, quality, flexibility","Time, security, profit, staff","Confidentiality, integrity, availability, audit","Input, process, output, customer"],"a":0,"e":"The Brand and van der Kolk quadrangle: time, cost, quality, flexibility."}]
   </script></div>
 </section>
@@ -1107,7 +1107,7 @@ for b in buyurtmalar:
 n = int(input())
 # turlarni o‘qing va sanang
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1\nModel tayyor","nom":"buyurtma jarayoni"},{"in":"3\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 1, Vazifalar: 2, Shlyuzlar: 0\nModel to‘liq emas","nom":"tugash hodisasi yo‘q"},{"in":"5\nhodisa\nshlyuz\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 2, Shlyuzlar: 1\nModel tayyor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1\nModel tayyor","nom":"order process"},{"in":"3\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 1, Vazifalar: 2, Shlyuzlar: 0\nModel to‘liq emas","nom":"no end event"},{"in":"5\nhodisa\nshlyuz\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 2, Shlyuzlar: 1\nModel tayyor"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 h = v = s = 0
@@ -1169,14 +1169,14 @@ else:
   <div class="w-quiz" data-title="Final test for Lecture 1"><script type="application/json">
   [{"q":"What is the main purpose of a business process?","o":["To create a valuable result for the customer","To keep department staff busy","To increase the number of documents","To sell an information system"],"a":0,"e":"A process exists to bring benefit to the customer (external or internal)."},
    {"q":"Which element of a process is “Order placed”?","o":["Start event","Task","Decision point","Business rule"],"a":0,"e":"An event that starts the process and has no duration — an event."},
-   {"q":"Which element is “Does the amount exceed 10 million soums?”","o":["Decision point (gateway)","Event","Business object","Ijrochi"],"a":0,"e":"The place where a path is chosen."},
+   {"q":"Which element is “Does the amount exceed 10 million soums?”","o":["Decision point (gateway)","Event","Business object","Performer"],"a":0,"e":"The place where a path is chosen."},
    {"q":"The specific order No. 4512 is a…","o":["process instance","process model","process architecture","SIPOC table"],"a":0,"e":"One specific execution of a model."},
    {"q":"Which type does the “Teaching students” process belong to at a university?","o":["Core","Support","Control","Tasniflanmaydi"],"a":0,"e":"A university’s value proposition is the educational service."},
    {"q":"What does the letter “C” in SIPOC stand for?","o":["Customers","Control","Cost","Channel"],"a":0,"e":"Suppliers, Inputs, Process, Outputs, Customers."},
-   {"q":"Which dimension is not part of the devil’s quadrangle?","o":["Confidentiality","Time","Quality","Moslashuvchanlik"],"a":0,"e":"The four dimensions: time, cost, quality, flexibility."},
+   {"q":"Which dimension is not part of the devil’s quadrangle?","o":["Confidentiality","Time","Quality","Flexibility"],"a":0,"e":"The four dimensions: time, cost, quality, flexibility."},
    {"q":"At which stage of the BPM lifecycle is the AS-IS model created?","o":["Discovery","Monitoring","Implementation","Redesign"],"a":0,"e":"Discovery — documenting the current process."},
    {"q":"Which risk does segregation of duties (SoD) reduce?","o":["One employee committing fraud or hiding an error","An increase in server load","A drop in network speed","A decrease in the number of customers"],"a":0,"e":"If the person who enters and the person who approves are different, one person cannot carry out an operation without oversight."},
-   {"q":"In terms of scope, what kind of process is a payment process involving Uzum + Payme + a bank?","o":["Tashkilotlararo","Within a department","One-off","Tuzilmagan"],"a":0,"e":"Several independent organizations take part."}]
+   {"q":"In terms of scope, what kind of process is a payment process involving Uzum + Payme + a bank?","o":["Inter-organisational","Within a department","One-off","Unstructured"],"a":0,"e":"Several independent organizations take part."}]
   </script></div>
 </section>
 
@@ -1550,7 +1550,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

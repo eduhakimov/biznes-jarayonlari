@@ -649,7 +649,7 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Monitoring","d":"Непрерывное наблюдение за состоянием и показателями экземпляров процесса с предупреждением при отклонении от нормы."},
+   {"t":"Мониторинг","d":"Непрерывное наблюдение за состоянием и показателями экземпляров процесса с предупреждением при отклонении от нормы."},
    {"t":"BAM","d":"Business Activity Monitoring — наблюдение за бизнес-деятельностью в реальном времени: дашборды, оповещения, контроль SLA."},
    {"t":"Журнал событий (event log)","d":"В каждой строке: <b>ID случая</b> (case id), <b>действие</b> (activity), <b>время</b> (timestamp), по желанию — ресурс, стоимость. Сырьё для process mining."},
    {"t":"KPI","d":"Key Performance Indicator — основной показатель, измеряющий достижение цели: с целевым значением и способом измерения."},
@@ -678,7 +678,7 @@ code{color:var(--accent)}
   <h3>Откуда берутся данные?</h3>
   <p>Современные информационные системы записывают каждое действие: BPMS — начало и конец каждой задачи, CRM — каждый контакт с клиентом, ERP — каждое изменение статуса документа, система колл-центра — время поступления, ответа и завершения каждого звонка. Из этих записей собирается <b>журнал событий</b>:</p>
   <div class="table-wrap"><div class="cap">Таблица 14.1. Пример журнала событий (интернет-магазин)</div>
-  <table><thead><tr><th>case_id</th><th>действие</th><th>время</th><th>ресурс</th></tr></thead><tbody>
+  <table><thead><tr><th>case_id</th><th>деятельность</th><th>время</th><th>ресурс</th></tr></thead><tbody>
     <tr><td>B-1001</td><td>Заказ принят</td><td>02.11.2026 09:00</td><td>web</td></tr>
     <tr><td>B-1001</td><td>Оплата подтверждена</td><td>02.11.2026 09:02</td><td>Payme</td></tr>
     <tr><td>B-1001</td><td>Собран на складе</td><td>02.11.2026 14:30</td><td>Dilshod</td></tr>
@@ -945,7 +945,7 @@ for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
       cols.forEach(function(c,i){c.classList.toggle('hot',i===hot&&mxq>=5);});
       cols[3].querySelector('.n').textContent=s.done.length;
       cols[3].querySelector('.m14n-cards').innerHTML=new Array(Math.min(s.done.length,160)+1).join('<i class="m14n-c d"></i>');
-      var hh=Math.floor(s.now/60)+9, mm=s.now%60; $('.m14n-clock').textContent='Час '+hh+':'+(mm<10?'0':'')+mm;
+      var hh=Math.floor(s.now/60)+9, mm=s.now%60; $('.m14n-clock').textContent='Время '+hh+':'+(mm<10?'0':'')+mm;
     }
     function finish(){
       var s=sim; var W=s.done.length? s.done.reduce(function(a,c){return a+(c.t1-c.t0);},0)/s.done.length:0;
@@ -956,7 +956,7 @@ for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
     w.querySelectorAll('input[type=range]').forEach(function(r){r.addEventListener('input',function(){labels();});});
     $('.m14n-go').addEventListener('click',function(){ if(timer) clearInterval(timer); init(); timer=setInterval(function(){ for(var k=0;k<3;k++){ if(!step()){clearInterval(timer);timer=null;finish();break;} } draw(); },40); });
     $('.m14n-fast').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); while(step()){} draw(); finish(); });
-    function util(p){ var h='',mx=0,bi=0,nm=['Приём','Проверка','Утверждение'];for(var i=0;i<3;i++){var cap=p.c[i]*60/p.m[i],r=p.lam/cap;if(r>mx){mx=r;bi=i;}h+='<div>'+nm[i]+': мощность<b>'+cap.toFixed(1)+' /час</b>загрузка ρ = '+(r*100).toFixed(0)+'%</div>';}
+    function util(p){ var h='',mx=0,bi=0,nm=['Приёмочное','Проверка','Утверждение'];for(var i=0;i<3;i++){var cap=p.c[i]*60/p.m[i],r=p.lam/cap;if(r>mx){mx=r;bi=i;}h+='<div>'+nm[i]+': мощность<b>'+cap.toFixed(1)+' /час</b>загрузка ρ = '+(r*100).toFixed(0)+'%</div>';}
       h+='<div>Узкое место<b>'+nm[bi]+'</b>'+(mx>=1?'ρ ≥ 100%: очередь растёт бесконечно!':(mx>0.85?'ρ &gt; 85%: ожидание резко растёт':'нагрузка в норме'))+'</div>';
       $('.m14n-st').innerHTML=h+(sim&&sim.doneFlag&&sim.p===p?sim.res:''); }
     labels();
@@ -1021,7 +1021,7 @@ n = int(input())
 sla = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170","out":"O‘rtacha sikl: 123.8 daq\nSLA buzilgan: 1 ta\nBuzilganlar: A2","nom":"bitta buzilish"},{"in":"3\n60\nK1 0 50\nK2 5 65\nK3 20 70","out":"O‘rtacha sikl: 53.3 daq\nSLA buzilgan: 0 ta\nBuzilganlar: yo‘q","nom":"buzilishsiz (chegara 60 — buzilish emas)"},{"in":"3\n30\nX 0 31\nY 0 40\nZ 10 20","out":"O‘rtacha sikl: 27.0 daq\nSLA buzilgan: 2 ta\nBuzilganlar: X Y"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170","out":"O‘rtacha sikl: 123.8 daq\nSLA buzilgan: 1 ta\nBuzilganlar: A2","nom":"одно нарушение"},{"in":"3\n60\nK1 0 50\nK2 5 65\nK3 20 70","out":"O‘rtacha sikl: 53.3 daq\nSLA buzilgan: 0 ta\nBuzilganlar: yo‘q","nom":"без нарушения (граница 60 — не нарушение)"},{"in":"3\n30\nX 0 31\nY 0 40\nZ 10 20","out":"O‘rtacha sikl: 27.0 daq\nSLA buzilgan: 2 ta\nBuzilganlar: X Y"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sla = int(input())
@@ -1084,10 +1084,10 @@ print("Buzilganlar:", " ".join(buz) if buz else "yo‘q")
    {"q":"В день поступает 30 заявок, в процессе находится 90. Среднее время цикла (Литтл)?","o":["3 дня","0,33 дня","120 дней","60 дней"],"a":0,"e":"W = L / λ = 90 / 30."},
    {"q":"На этапе 2 сотрудника, 15 минут на заявку. Мощность в час?","o":["8","30","4","15"],"a":0,"e":"2 × 60 / 15 = 8."},
    {"q":"Поступление 12/час, мощность 8/час. Что произойдёт?","o":["Очередь растёт бесконечно (ρ = 150%)","Очереди нет","Загрузка 67%","Процесс ускорится"],"a":0,"e":"Спрос больше мощности — система неустойчива."},
-   {"q":"Если в журнале в одном случае «Проверка документов» встречается 3 раза, о чём это говорит?","o":["Цикл переделок (rework)","Параллельная работа","Это не узкое место","SLA bajarilgani"],"a":0,"e":"Повторяющееся действие — след rework."},
+   {"q":"Если в журнале в одном случае «Проверка документов» встречается 3 раза, о чём это говорит?","o":["Цикл переделок (rework)","Параллельная работа","Это не узкое место","выполнение SLA"],"a":0,"e":"Повторяющееся действие — след rework."},
    {"q":"Четыре измерения дьявольского четырёхугольника?","o":["Время, стоимость, качество, гибкость","Вход, выход, ресурс, контроль","Конфиденциальность, целостность, доступность, аудит","Планирование, выполнение, проверка, действие"],"a":0,"e":"Когда одно улучшается, другое часто ухудшается."},
    {"q":"На каком этапе DMAIC находят первопричины?","o":["Analyze","Define","Control","Improve"],"a":0,"e":"Measure — измерение, Analyze — выявление причин."},
-   {"q":"Как называется эвристика: одновременная оценка кредитной истории и залога?","o":["Parallellashtirish","Triaj","Устранение задачи","Объединение"],"a":0,"e":"Независимые задачи выполняются параллельно через AND-шлюз."},
+   {"q":"Как называется эвристика: одновременная оценка кредитной истории и залога?","o":["Распараллеливание","Триаж","Устранение задачи","Объединение"],"a":0,"e":"Независимые задачи выполняются параллельно через AND-шлюз."},
    {"q":"О чём предупреждает закон Гудхарта?","o":["Когда показатель становится целью, он портится и искажает поведение","Чем больше KPI, тем лучше","Среднее всегда равно медиане","Мониторинг не нужен"],"a":0,"e":"Поэтому выбирают сбалансированный набор KPI."}]
   </script></div>
 </section>
@@ -1473,7 +1473,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

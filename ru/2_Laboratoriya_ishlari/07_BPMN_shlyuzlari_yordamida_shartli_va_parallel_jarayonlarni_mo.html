@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"Объединение (join, merge)","d":"Шлюз, который собирает несколько входящих путей в один исходящий поток. AND/OR join синхронизирует, XOR merge не ждёт."},
    {"t":"Условие условного потока","d":"Логическое выражение на потоке, выходящем из шлюза XOR/OR: ${ball >= 700}. Условия должны быть полными и (для XOR) взаимно непересекающимися."},
    {"t":"Поток по умолчанию (default)","d":"Поток, который выбирается, когда ни одно условие не истинно. Защищает шлюзы XOR и OR от исключений."},
-   {"t":"Deadlock","d":"Остановка процесса из-за того, что объединяющий шлюз ждёт токен, который никогда не придёт."},
+   {"t":"Взаимная блокировка (Deadlock)","d":"Остановка процесса из-за того, что объединяющий шлюз ждёт токен, который никогда не придёт."},
    {"t":"Отсутствие синхронизации","d":"Параллельные пути объединяются без ожидания, и следующая задача выполняется несколько раз."},
    {"t":"Критический путь","d":"Самый длинный из параллельных путей; объединяющий AND ждёт именно его завершения."},
    {"t":"Гонка (race)","d":"После шлюза на основе событий ожидается несколько событий; то, что наступило первым, выбирает путь, остальные отменяются."}
@@ -764,16 +764,16 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a07-gw'); if(!w) return;
     var PZ=[
-      {n:'Банковский кредит',req:'<b>Требование:</b> после проверки заявки одновременно начинаются <b>запрос в KATM</b>, <b>проверка доходов</b> и <b>проверка службой безопасности</b>. Скоринг считается только после того, как закончатся <b>все три</b>.',
+      {n:'Банковский кредит',req:'<b>Требование:</b> после проверки заявки одновременно начинаются <b>запрос в KATM</b>, <b>проверка дохода</b> и <b>проверка службы безопасности</b>. Скоринг рассчитывается только после завершения <b>всех трёх</b>.',
        st:'Заявка получена',pre:['Проверка документов','tekshirish'],br:[['KATM','запрос'],['Daromadni','tekshirish'],['Безопасность','tekshiruvi']],cs:['','',''],af:['Skoringni','hisoblash'],dflt:-1,ans:['A','A'],
        sc:[{n:'Любая заявка',c:[1,1,1],e:null,x:[0,1,2]}]},
       {n:'Способ оплаты',req:'<b>Требование:</b> при оформлении заказа клиент выбирает <b>один</b> способ оплаты: Payme, Click или (если ничего не выбрано) наличные курьеру. Затем заказ подтверждается — <b>один раз</b>.',
        st:'Корзина заполнена',pre:['Способ оплаты','tanlash'],br:[['Через Payme','оплата'],['Через Click','оплата'],['Оплата наличными','belgilash']],cs:['Payme','Click','standart'],af:['Buyurtmani','tasdiqlash'],dflt:2,ans:['X','X'],
        sc:[{n:'Выбран Payme',c:[1,0,0],e:null,x:[0]},{n:'Выбран Click',c:[0,1,0],e:null,x:[1]},{n:'Ничего (наличные)',c:[0,0,0],e:null,x:[2]}]},
-      {n:'Уведомления',req:'<b>Требование:</b> сообщения отправляются по каналам, включённым в настройках клиента: SMS и/или Telegram и/или email (хотя бы один включён всегда). Когда отправлено по <b>всем включённым каналам</b>, заказ закрывается — один раз.',
+      {n:'Уведомления',req:'<b>Требование:</b> уведомления отправляются по каналам, включённым в настройках клиента: SMS и/или Telegram и/или email (хотя бы один всегда включён). После отправки по <b>всем включённым каналам</b> заказ закрывается — один раз.',
        st:'Заказ доставлен',pre:['Настройки клиента','чтение'],br:[['SMS','yuborish'],['В Telegram','yuborish'],['Email','yuborish']],cs:['SMS включено','Telegram включён','Email включён'],af:['Buyurtmani','yopish'],dflt:-1,ans:['O','O'],
        sc:[{n:'Только SMS',c:[1,0,0],e:null,x:[0]},{n:'SMS + Telegram',c:[1,1,0],e:null,x:[0,1]},{n:'Telegram + Email',c:[0,1,1],e:null,x:[1,2]},{n:'Все три канала',c:[1,1,1],e:null,x:[0,1,2]}]},
-      {n:'Ожидание Payme',req:'<b>Требование:</b> после отправки запроса на оплату процесс ждёт: если придёт <b>подтверждение платежа</b> — заказ готовится; если пройдёт <b>15 минут</b> — заказ отменяется; если клиент <b>отменит</b> — деньги возвращаются. Что наступит первым, тот путь и сработает, только он.',
+      {n:'Ожидание Payme',req:'<b>Требование:</b> после отправки запроса на оплату процесс ждёт: придёт <b>подтверждение оплаты</b> — заказ готовится; пройдёт <b>15 минут</b> — заказ отменяется; клиент <b>отменит заказ</b> — деньги возвращаются. Срабатывает только путь того события, которое произошло первым.',
        st:'Заказ создан',pre:['Запрос на оплату','yuborish'],br:[['Buyurtmani','tayyorlash'],['Buyurtmani','отмена'],['Средства','qaytarish']],cs:['платёж пришёл','15 минут','клиент отменил'],af:['Клиенту результат','yuborish'],dflt:-1,ans:['E','X'],
        sc:[{n:'Платёж пришёл первым',c:[0,0,0],e:0,x:[0]},{n:'Прошло 15 минут',c:[0,0,0],e:1,x:[1]},{n:'Клиент отменил',c:[0,0,0],e:2,x:[2]}]}
     ];
@@ -825,7 +825,7 @@ code{color:var(--accent)}
         else if(r.runs!==1){ why=':ik-ogoh: '+r.runs+' раз выполнено — нет синхронизации'; }
         else { ok=true; why=':ik-ok: Верно'; }
         if(!ok) allok=false;
-        h+='<tr><td>'+sc.n+'</td><td>'+(r.act?r.act.map(function(j){return p.br[j].join(' ');}).join(', '):'—')+'</td><td>'+(r.runs===undefined?'—':r.runs+' раз')+'</td><td style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+why+'</td></tr>'; });
+        h+='<tr><td>'+sc.n+'</td><td>'+(r.act?r.act.map(function(j){return p.br[j].join(' ');}).join(', '):'—')+'</td><td>'+(r.runs===undefined?'—':r.runs+' раз(а)')+'</td><td style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+why+'</td></tr>'; });
       h+='</tbody></table>';
       var exact=s1===p.ans[0]&&s2===p.ans[1], v;
       if(allok&&exact){ solved[cur]=1; w.querySelectorAll('.pz button')[cur].classList.add('done'); v='<b style="color:var(--ok)">:ik-kubok: Головоломка решена!</b>'+NM[s1]+' → '+NM[s2]+' — все сценарии верны и соответствуют рекомендации BPMN.'; }
@@ -879,7 +879,7 @@ code{color:var(--accent)}
   <div class="w-trials" data-title="Предскажите"><script type="application/json">
   [{"t":"Параллельность без шлюза","task":"<p>Из задачи «Проверка документов» без шлюза выходят два обычных потока: «Запрос в KATM» и «Проверка доходов».</p>","predict":{"q":"Как они выполнятся?","o":["Только один (как XOR)","Оба параллельно (скрытый AND)","Ни один — ошибка","Сначала первый, потом второй"],"a":1},"result":"Выполняются оба параллельно.","why":"Если из действия без условий выходит несколько потоков — это скрытое параллельное разветвление.","more":"Для ясности рекомендуется нарисовать шлюз AND."},
    {"t":"Пересекающиеся условия","task":"<p>Условия XOR: <code>${ball &gt;= 500}</code> → «Комитет», <code>${ball &gt;= 700}</code> → «Автоматическое одобрение» (в таком порядке). Балл клиента — 750.</p>","predict":{"q":"Какой путь будет выбран?","o":["Автоматическое одобрение","Комитет","Оба","Исключение"],"a":1},"result":"<b>Комитет</b> — первое истинное условие по порядку.","why":"XOR берёт первое истинное условие. Так как условия пересекаются, балл 750 тоже ушёл в комитет.","more":"Непересекающиеся условия: <code>ball &gt;= 700</code> и <code>ball &gt;= 500 &amp;&amp; ball &lt; 700</code>."},
-   {"t":"OR → AND","task":"<p>Уведомления разветвлены через OR (включено только SMS), но объединены через AND.</p>","predict":{"q":"Что произойдёт?","o":["Заказ закроется","Deadlock","Заказ закроется 3 раза","OR сам превратится в AND"],"a":1},"result":"<b>Deadlock</b>.","why":"AND join ждёт 3 токена, а придёт только 1.","more":"Если разветвили через OR — объединяйте через OR."}]
+   {"t":"OR → AND","task":"<p>Уведомления разветвлены через OR (включено только SMS), но объединены через AND.</p>","predict":{"q":"Что произойдёт?","o":["Заказ закроется","Взаимная блокировка (Deadlock)","Заказ закроется 3 раза","OR сам превратится в AND"],"a":1},"result":"<b>Deadlock</b>.","why":"AND join ждёт 3 токена, а придёт только 1.","more":"Если разветвили через OR — объединяйте через OR."}]
   </script></div>
 </section>
 
@@ -891,7 +891,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 ball = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"chegara 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"граница 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"граница 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"граница 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
   <script type="text/plain" class="yechim">
 ball = int(input())
 if ball < 0 or ball > 1000:
@@ -910,7 +910,7 @@ sms = input().strip().lower()
 tg = input().strip().lower()
 email = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"standart oqim"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"стандартный поток"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
   <script type="text/plain" class="yechim">
 sms = input().strip().lower()
 tg = input().strip().lower()
@@ -930,7 +930,7 @@ print("Faollashgan yo‘llar:", n)
   <script type="text/plain" class="kod">
 qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"teng uzunliklar"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"равные длины"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
   <script type="text/plain" class="yechim">
 yollar = []
 qator = input()
@@ -953,7 +953,7 @@ print(f"Tejaldi: {jami - eng[1]} daqiqa")
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"teng vaqt"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"равное время"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
   <script type="text/plain" class="yechim">
 hodisalar = [input().split() for _ in range(3)]
 golib = None
@@ -993,7 +993,7 @@ for _ in range(n):
 summa = int(input())
 azo = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"chegara 500 000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"граница 500 000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 azo = input().strip().lower()
@@ -1061,7 +1061,7 @@ for _ in range(n):
 tanlov = dict(x.split("=") for x in input().split())
 # kiruvchi oqimlar sonini hisoblang va tokenlarni yurgizing
     </script>
-    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"to‘g‘ri AND juftligi"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"ichma-ich XOR"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"правильная пара AND"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"вложенный XOR"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1366,7 +1366,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

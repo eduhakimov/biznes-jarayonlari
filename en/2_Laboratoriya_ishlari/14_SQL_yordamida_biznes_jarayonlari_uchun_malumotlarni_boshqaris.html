@@ -699,7 +699,7 @@ code{color:var(--accent)}
     <tr><td>7</td><td><code>LIMIT</code></td><td>limits the number of rows</td><td>TOP-3</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Table 14.2. Lab database: online store and processes</div>
-  <table><thead><tr><th>Table</th><th>Contents</th><th>Main columns</th></tr></thead><tbody>
+  <table><thead><tr><th>Schedule</th><th>Contents</th><th>Main columns</th></tr></thead><tbody>
     <tr><td><code>customers</code></td><td>customers (7)</td><td>id, name, region</td></tr>
     <tr><td><code>orders</code></td><td>orders (12)</td><td>id, customer_id, total, status, created_at, created_by</td></tr>
     <tr><td><code>invoices</code></td><td>invoices (1:1 with an order)</td><td>id, order_id, amount, due_date, status (issued/paid/overdue/void)</td></tr>
@@ -755,7 +755,7 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('a14-pipe'); if(!w) return;
-    var D=[[1,'Andijon',450000,'delivered'],[2,'Toshkent',1250000,'delivered'],[3,'Andijon',89000,'cancelled'],[4,'Andijon',2300000,'shipped'],[5,'Namangan',156000,'paid'],[6,'Farg‘ona',670000,'new'],[7,'Toshkent',99000,'new'],[8,'Andijon',3150000,'paid'],[9,'Toshkent',540000,'delivered'],[10,'Samarqand',1800000,'shipped'],[11,'Toshkent',75000,'new'],[12,'Namangan',1120000,'paid']];
+    var D=[[1,'Andijan',450000,'delivered'],[2,'Tashkent',1250000,'delivered'],[3,'Andijan',89000,'cancelled'],[4,'Andijan',2300000,'shipped'],[5,'Namangan',156000,'paid'],[6,'Fergana',670000,'new'],[7,'Tashkent',99000,'new'],[8,'Andijan',3150000,'paid'],[9,'Tashkent',540000,'delivered'],[10,'Samarkand',1800000,'shipped'],[11,'Tashkent',75000,'new'],[12,'Namangan',1120000,'paid']];
     var ST=['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY','LIMIT'], k=-1;
     function so(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
     function H(){ return +w.querySelector('.a14-h').value; } function L(){ return +w.querySelector('.a14-l').value; }
@@ -1503,7 +1503,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -1012,7 +1012,7 @@ print("Tekshiruv tugadi")
 n = int(input())
 # shu yerda hisoblang
   </script>
-  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 ta tizim — teng"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 systems — a tie"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
@@ -1065,14 +1065,14 @@ for buyurtma, hodisa, daqiqa in jurnal:
 
   <div class="boss">
     <h3>Mini-task: a loan application router</h3>
-    <p>The bank’s rule: if the score is <b>below 500</b> — <code>Rad etildi (avtomatik)</code>. If the amount <b>does not exceed 50,000,000 soum and the score is at least 700</b> — <code>Tasdiqlandi (avtomatik)</code>. All other cases go <code>Kredit qo‘mitasiga</code>. The amount is entered first, then the score. Watch the boundary values! <span class="xp">+40 XP</span></p>
+    <p>The bank’s rule: if the score is <b>below 500</b> — <code>Rejected (automatic)</code>. If the amount <b>does not exceed 50,000,000 soum and the score is at least 700</b> — <code>Approved (automatic)</code>. All other cases go <code>to the credit committee</code>. The amount is entered first, then the score. Watch the boundary values! <span class="xp">+40 XP</span></p>
     <div class="w-py" id="py-3" data-title="Application route" data-stdin="20000000\n720">
     <script type="text/plain" class="kod">
 summa = int(input())
 ball = int(input())
 # qoidalarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"ikkala chegara"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"summa 1 so‘m oshdi"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"ball 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"ball 499, summa katta"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"ball 500"}]</script>
+    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"both boundaries"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"the amount exceeded by 1 soum"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"score 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"score 499, large amount"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"score 500"}]</script>
     <script type="text/plain" class="yechim">
 summa = int(input())
 ball = int(input())
@@ -1126,16 +1126,16 @@ else:
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
-  [{"q":"Which of these is NOT part of an information system's classic composition?","o":["Raqobatchilar","People","Protseduralar","Data"],"a":0,"e":"IS composition: hardware, software, data, procedures and people."},
-   {"q":"Which system combines finance, procurement, warehouse and HR in a single database?","o":["ERP","CRM","WMS","SMS-shlyuz"],"a":0,"e":"ERP — enterprise resource planning."},
+  [{"q":"Which of these is NOT part of an information system's classic composition?","o":["Competitors","People","Procedures","Data"],"a":0,"e":"IS composition: hardware, software, data, procedures and people."},
+   {"q":"Which system combines finance, procurement, warehouse and HR in a single database?","o":["ERP","CRM","WMS","SMS gateway"],"a":0,"e":"ERP — enterprise resource planning."},
    {"q":"In BPMN the “Calculate the scoring” step is performed automatically by the system. Which task type fits?","o":["Service task","Manual task","User task","Sub-process"],"a":0,"e":"An automatic software step — a service task."},
    {"q":"What does the letter “U” mean in a CRUD matrix?","o":["The step changes the data","The step creates the data","The step only reads the data","User"],"a":0,"e":"Update — modify."},
-   {"q":"In a DFD, data enters a process but does not come out. What is this mistake called?","o":["Black hole","Miracle","Muvozanat","Trust boundary"],"a":0,"e":"Black hole — there is an input, no output."},
+   {"q":"In a DFD, data enters a process but does not come out. What is this mistake called?","o":["Black hole","Miracle","Balance","Trust boundary"],"a":0,"e":"Black hole — there is an input, no output."},
    {"q":"Which threat modeling methodology works with DFDs?","o":["STRIDE","SWOT","PDCA","Kanban"],"a":0,"e":"STRIDE classifies threats by DFD elements."},
    {"q":"How many connections are needed to connect 12 systems point-to-point?","o":["66","12","132","24"],"a":0,"e":"12·11/2 = 66."},
    {"q":"Which integration is preferable for steps that do not wait for the customer's response (SMS, CRM update)?","o":["Asynchronous message bus","A chain of synchronous API calls","A nightly file exchange","Writing directly to a shared table"],"a":0,"e":"An asynchronous bus makes systems independent and raises availability."},
    {"q":"What does STP (Straight-Through Processing) mean?","o":["An application is processed from start to finish with no human involvement","An application is handed straight to the manager on paper","Synchronous integration only","Data encryption"],"a":0,"e":"Direct, automatic processing."},
-   {"q":"What is the operation of returning the reservation in the warehouse when a payment is declined called?","o":["Kompensatsiya","Eskalatsiya","Replikatsiya","Normallashtirish"],"a":0,"e":"A reverse operation that cancels the effect of a step already done — compensation."}]
+   {"q":"What is the operation of returning the reservation in the warehouse when a payment is declined called?","o":["Compensation","Escalation","Replication","Normalization"],"a":0,"e":"A reverse operation that cancels the effect of a step already done — compensation."}]
   </script></div>
 </section>
 
@@ -1522,7 +1522,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

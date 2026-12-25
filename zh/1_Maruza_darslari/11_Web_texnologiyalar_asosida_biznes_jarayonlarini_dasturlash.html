@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "bjld", "title": "基于Web技术对业务流程编程", "lead": "在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么 Web 技术成为业务流程自动化的主要平台", "把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件", "区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层", "阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）", "用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应", "把订单流程设计为状态机，并在 Web 应用中实现自动化", "落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）"], "plan": ["Web技术与业务流程", "Web应用程序的主要组件", "服务器与客户端之间的数据交换", "通过Web应用程序实现业务流程自动化"], "file": "11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "bjld", "title": "基于Web技术对业务流程编程", "lead": "在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。", "duration": "2课时（80分钟）", "goals": ["解释为什么 Web 技术成为业务流程自动化的主要平台", "把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件", "区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层", "阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）", "用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应", "把订单流程设计为状态机，并在 Web 应用中实现自动化", "落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）"], "plan": ["Web技术与业务流程", "Web应用程序的主要组件", "服务器与客户端之间的数据交换", "通过Web应用程序实现业务流程自动化"], "file": "11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -724,7 +724,7 @@ code{color:var(--accent)}
       <text x="22" y="30" class="mu b">客户</text><text x="22" y="124" class="mu b">系统（服务器）</text><text x="22" y="218" class="mu b">餐厅 / 快递员</text>
       <circle cx="50" cy="60" r="13" class="bx" style="stroke:var(--ok);stroke-width:2.5"/>
       <rect x="85" y="38" width="110" height="44" rx="9" class="ac"/><text x="140" y="65" text-anchor="middle" class="sm">选择菜品</text>
-      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">下单</text><text x="275" y="73" text-anchor="middle" class="sm">（表单）</text>
+      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">订单</text><text x="275" y="73" text-anchor="middle" class="sm">（表单）</text>
       <rect x="215" y="128" width="120" height="44" rx="9" class="or"/><text x="275" y="148" text-anchor="middle" class="sm">验证 +</text><text x="275" y="163" text-anchor="middle" class="sm">价格计算</text>
       <rect x="355" y="128" width="100" height="44" rx="9" class="or"/><text x="405" y="148" text-anchor="middle" class="sm">付款</text><text x="405" y="163" text-anchor="middle" class="sm">(API)</text>
       <rect x="355" y="222" width="100" height="44" rx="9" class="ac"/><text x="405" y="242" text-anchor="middle" class="sm">制作</text><text x="405" y="257" text-anchor="middle" class="sm">(user task)</text>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
       <rect x="200" y="70" width="110" height="90" rx="12" class="bx"/><text x="255" y="100" text-anchor="middle" class="b">Web 服务器</text><text x="255" y="118" text-anchor="middle" class="mu">Nginx</text><text x="255" y="134" text-anchor="middle" class="mu">HTTPS、静态</text><text x="255" y="148" text-anchor="middle" class="mu">文件、均衡</text>
       <rect x="360" y="40" width="160" height="150" rx="12" class="or"/>
       <text x="440" y="66" text-anchor="middle" class="b">应用服务器</text><text x="440" y="84" text-anchor="middle" class="mu">（后端）</text>
-      <text x="440" y="110" text-anchor="middle" class="sm">路由 (API)</text><text x="440" y="130" text-anchor="middle" class="sm">业务规则</text><text x="440" y="150" text-anchor="middle" class="sm">身份验证</text><text x="440" y="170" text-anchor="middle" class="sm">Flask / Django</text>
+      <text x="440" y="110" text-anchor="middle" class="sm">路由 (API)</text><text x="440" y="130" text-anchor="middle" class="sm">业务规则</text><text x="440" y="150" text-anchor="middle" class="sm">身份认证</text><text x="440" y="170" text-anchor="middle" class="sm">Flask / Django</text>
       <path d="M580,60 a45,12 0 0 1 90,0 v100 a45,12 0 0 1 -90,0z" class="bx"/><path d="M580,60 a45,12 0 0 0 90,0" class="ln"/>
       <text x="625" y="110" text-anchor="middle" class="b">数据库</text><text x="625" y="128" text-anchor="middle" class="mu">PostgreSQL</text>
       <path class="ln" style="stroke:var(--accent)" d="M150,105H200" marker-end="url(#m11-ar2)"/><path class="ln" style="stroke:var(--accent)" d="M200,125H150" marker-end="url(#m11-ar2)"/>
@@ -976,7 +976,7 @@ Date: Thu, 26 Nov 2026 09:15:02 GMT
         sum:"401——“我不认识你”（没有身份验证）。如果用户已被识别，却请求别人的订单——则返回 403 Forbidden 或 404。"},
       kesh:{t:"缓存 (304)",code:304,
         req:"GET /api/products?kategoriya=telefon HTTP/1.1\nHost: shop.example.uz\nIf-None-Match: \"v7\"",
-        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(tana yo‘q)",
+        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n（无消息体）",
         hops:[[0,1,"GET + ETag","浏览器里有目录的 \"v7\" 副本。它问服务器：“有变化吗？”",30],[1,1,"版本 = v7","服务器比对当前版本——没有变化。无需访问数据库（版本在缓存中）。",1],[1,0,"304","空响应：“用你自己的副本”。",30]],
         sum:"节省了流量和服务器负载：JSON 没有重新发送。对目录这类经常被读取、很少变化的数据非常有用。"},
       ishlamas:{t:"数据库不工作",code:503,
@@ -1127,7 +1127,7 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>订单的生命周期是 BPMN 流程在数据一侧的“影子”。每一次状态转换要么允许，要么禁止。服务器用 <code>409 Conflict</code> 拒绝被禁止的转换。</p>
   <div class="table-wrap"><div class="cap">表 11.7. 允许的转换与自动反应</div>
   <table><thead><tr><th>当前状态</th><th>事件</th><th>新状态</th><th>自动反应（触发器）</th></tr></thead><tbody>
-    <tr><td>yangi</td><td>付款已确认</td><td>已付款</td><td>给客户发电子小票，给仓库派“拣货”任务</td></tr>
+    <tr><td>新</td><td>付款已确认</td><td>已付款</td><td>给客户发电子小票，给仓库派“拣货”任务</td></tr>
     <tr><td>已付款</td><td>仓库管理员开始拣货</td><td>拣货中</td><td>预留商品库存</td></tr>
     <tr><td>拣货中</td><td>已交给快递员</td><td>运输中</td><td>把快递员的姓名和电话发给客户</td></tr>
     <tr><td>运输中</td><td>客户已收货</td><td>已送达</td><td>评价请求、给会计的收入记录</td></tr>
@@ -1212,7 +1212,7 @@ OTISHLAR = {
     # qolganlarini qo‘shing
 }
   </script>
-  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"to‘lov"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"to‘langanni bekor qilish"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"to‘lanmaganni jo‘natish"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"yo‘ldagini bekor qilish"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"yakuniy holat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"缴费"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"取消已付款订单"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"发出未付款订单"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"取消运输中的订单"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"终态"}]</script>
   <script type="text/plain" class="yechim">
 holat = input()
 hodisa = input()
@@ -1395,7 +1395,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第11讲结业测试"><script type="application/json">
-  [{"q":"BPMN 中的“服务任务” (service task) 在 Web 应用中通常对应什么？","o":["后端函数或外部 API 调用","HTML formaga","到 CSS 样式","浏览器标签页"],"a":0,"e":"Service task 是无需人参与的自动步骤：服务器代码或 API。"},
+  [{"q":"BPMN 中的“服务任务” (service task) 在 Web 应用中通常对应什么？","o":["后端函数或外部 API 调用","HTML 表单","到 CSS 样式","浏览器标签页"],"a":0,"e":"Service task 是无需人参与的自动步骤：服务器代码或 API。"},
    {"q":"在三层架构中，业务规则应当放在哪一层？","o":["业务逻辑层（后端）","表现层（浏览器）","只放在数据库中","Web 服务器配置中"],"a":0,"e":"规则放在后端——用户在那里无法修改，并且对所有客户端都一致。"},
    {"q":"哪一个是 HTTP 请求的起始行？","o":["POST /api/orders HTTP/1.1","HTTP/1.1 201 Created","Content-Type: application/json","{\"soni\":2}"],"a":0,"e":"请求行：方法、路径、协议版本。“HTTP/1.1 201 Created”是响应行。"},
    {"q":"未登录的客户请求了自己的订单。哪个状态码合适？","o":["401 Unauthorized","403 Forbidden","404 Not Found","409 Conflict"],"a":0,"e":"401——没有身份验证或验证无效。403——身份已知，但没有权限。"},
@@ -1404,7 +1404,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
    {"q":"如果收到把未付款订单转到“在途”的请求，服务器正确的做法是什么？","o":["用 409 Conflict 拒绝","用 200 OK 执行","返回 500","忽略该请求"],"a":0,"e":"该状态与资源当前的状态相矛盾——409 Conflict；状态机禁止这样做。"},
    {"q":"在客服面板中安全地输出备注字段里的用户文本，用哪种方式？","o":["element.textContent = 文本","element.innerHTML = 文本","document.write(matn)","eval(matn)"],"a":0,"e":"textContent 不会把文本解释为 HTML——不可能发生 XSS。"},
    {"q":"哪个属性可以防止通过 JS 窃取会话 cookie？","o":["HttpOnly","Max-Age","Path","Domain"],"a":0,"e":"HttpOnly 的 cookie 无法通过 document.cookie 看到；Secure 只通过 HTTPS 发送它。"},
-   {"q":"在通过 Web 应用实现自动化时，“状态变化 → 发送短信”属于哪个层次？","o":["基于事件的反应（触发器）","Raqamlashtirish","只是验证","设计"],"a":0,"e":"状态变化作为事件触发自动动作——这是 BPMN 消息事件的程序形式。"}]
+   {"q":"在通过 Web 应用实现自动化时，“状态变化 → 发送短信”属于哪个层次？","o":["基于事件的反应（触发器）","数字化","只是验证","设计"],"a":0,"e":"状态变化作为事件触发自动动作——这是 BPMN 消息事件的程序形式。"}]
   </script></div>
 </section>
 
@@ -1634,7 +1634,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1648,7 +1648,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1780,7 +1780,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

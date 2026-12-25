@@ -945,7 +945,7 @@ for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
       cols.forEach(function(c,i){c.classList.toggle('hot',i===hot&&mxq>=5);});
       cols[3].querySelector('.n').textContent=s.done.length;
       cols[3].querySelector('.m14n-cards').innerHTML=new Array(Math.min(s.done.length,160)+1).join('<i class="m14n-c d"></i>');
-      var hh=Math.floor(s.now/60)+9, mm=s.now%60; $('.m14n-clock').textContent='Hour '+hh+':'+(mm<10?'0':'')+mm;
+      var hh=Math.floor(s.now/60)+9, mm=s.now%60; $('.m14n-clock').textContent='Time '+hh+':'+(mm<10?'0':'')+mm;
     }
     function finish(){
       var s=sim; var W=s.done.length? s.done.reduce(function(a,c){return a+(c.t1-c.t0);},0)/s.done.length:0;
@@ -956,7 +956,7 @@ for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
     w.querySelectorAll('input[type=range]').forEach(function(r){r.addEventListener('input',function(){labels();});});
     $('.m14n-go').addEventListener('click',function(){ if(timer) clearInterval(timer); init(); timer=setInterval(function(){ for(var k=0;k<3;k++){ if(!step()){clearInterval(timer);timer=null;finish();break;} } draw(); },40); });
     $('.m14n-fast').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;} init(); while(step()){} draw(); finish(); });
-    function util(p){ var h='',mx=0,bi=0,nm=['Intake','Review','Approval'];for(var i=0;i<3;i++){var cap=p.c[i]*60/p.m[i],r=p.lam/cap;if(r>mx){mx=r;bi=i;}h+='<div>'+nm[i]+': capacity<b>'+cap.toFixed(1)+' /hour</b>utilization ρ = '+(r*100).toFixed(0)+'%</div>';}
+    function util(p){ var h='',mx=0,bi=0,nm=['Acceptance','Review','Approval'];for(var i=0;i<3;i++){var cap=p.c[i]*60/p.m[i],r=p.lam/cap;if(r>mx){mx=r;bi=i;}h+='<div>'+nm[i]+': capacity<b>'+cap.toFixed(1)+' /hour</b>utilization ρ = '+(r*100).toFixed(0)+'%</div>';}
       h+='<div>Bottleneck<b>'+nm[bi]+'</b>'+(mx>=1?'ρ ≥ 100%: the queue grows without limit!':(mx>0.85?'ρ &gt; 85%: waiting rises sharply':'load is normal'))+'</div>';
       $('.m14n-st').innerHTML=h+(sim&&sim.doneFlag&&sim.p===p?sim.res:''); }
     labels();
@@ -1021,7 +1021,7 @@ n = int(input())
 sla = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170","out":"O‘rtacha sikl: 123.8 daq\nSLA buzilgan: 1 ta\nBuzilganlar: A2","nom":"bitta buzilish"},{"in":"3\n60\nK1 0 50\nK2 5 65\nK3 20 70","out":"O‘rtacha sikl: 53.3 daq\nSLA buzilgan: 0 ta\nBuzilganlar: yo‘q","nom":"buzilishsiz (chegara 60 — buzilish emas)"},{"in":"3\n30\nX 0 31\nY 0 40\nZ 10 20","out":"O‘rtacha sikl: 27.0 daq\nSLA buzilgan: 2 ta\nBuzilganlar: X Y"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n120\nA1 0 95\nA2 10 190\nA3 30 140\nA4 60 170","out":"O‘rtacha sikl: 123.8 daq\nSLA buzilgan: 1 ta\nBuzilganlar: A2","nom":"one violation"},{"in":"3\n60\nK1 0 50\nK2 5 65\nK3 20 70","out":"O‘rtacha sikl: 53.3 daq\nSLA buzilgan: 0 ta\nBuzilganlar: yo‘q","nom":"no violation (limit 60 — not a violation)"},{"in":"3\n30\nX 0 31\nY 0 40\nZ 10 20","out":"O‘rtacha sikl: 27.0 daq\nSLA buzilgan: 2 ta\nBuzilganlar: X Y"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sla = int(input())
@@ -1084,10 +1084,10 @@ print("Buzilganlar:", " ".join(buz) if buz else "yo‘q")
    {"q":"30 applications arrive per day and there are 90 in the process. What is the average cycle time (Little)?","o":["3 days","0.33 days","120 days","60 days"],"a":0,"e":"W = L / λ = 90 / 30."},
    {"q":"A stage has 2 staff, 15 minutes per application. Capacity per hour?","o":["8","30","4","15"],"a":0,"e":"2 × 60 / 15 = 8."},
    {"q":"Arrivals are 12/hour, capacity 8/hour. What happens?","o":["The queue grows without limit (ρ = 150%)","No queue","Utilization 67%","The process speeds up"],"a":0,"e":"Demand exceeds capacity — the system is unstable."},
-   {"q":"If \"Document check\" appears 3 times in one case in the log, what is it a sign of?","o":["A rework loop","Parallel work","Not a bottleneck","SLA bajarilgani"],"a":0,"e":"A repeated activity is the trace of rework."},
+   {"q":"If \"Document check\" appears 3 times in one case in the log, what is it a sign of?","o":["A rework loop","Parallel work","Not a bottleneck","SLA being met"],"a":0,"e":"A repeated activity is the trace of rework."},
    {"q":"The four dimensions of the devil's quadrangle?","o":["Time, cost, quality, flexibility","Input, output, resource, control","Confidentiality, integrity, availability, audit","Plan, do, check, act"],"a":0,"e":"When one improves, another often worsens."},
    {"q":"At which DMAIC stage are root causes found?","o":["Analyze","Define","Control","Improve"],"a":0,"e":"Measure — measuring, Analyze — determining the causes."},
-   {"q":"Which heuristic is performing credit history and collateral appraisal at the same time?","o":["Parallellashtirish","Triaj","Eliminate a task","Composition"],"a":0,"e":"Independent tasks run in parallel with an AND gateway."},
+   {"q":"Which heuristic is performing credit history and collateral appraisal at the same time?","o":["Parallelisation","Triage","Eliminate a task","Composition"],"a":0,"e":"Independent tasks run in parallel with an AND gateway."},
    {"q":"What does Goodhart's law warn about?","o":["When a measure becomes a target, it breaks and misdirects behavior","The more KPIs, the better","The mean always equals the median","Monitoring is not needed"],"a":0,"e":"That is why a balanced KPI set is chosen."}]
   </script></div>
 </section>
@@ -1473,7 +1473,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

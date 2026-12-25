@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "laboratoriya", "num": 1, "prog": "bjld", "title": "识别业务流程并绘制主要流程地图", "lead": "第一次实验课是“绘制流程图”的日子。以连锁超市为例，你将找出组织的所有流程，把它们分为核心、支持和管理三类，在 draw.io 中绘制<b>流程图</b>（L0），并用<b>优先级矩阵</b>确定应当首先改进哪个流程。你还将用 Python 和 SQL 处理流程登记表。", "duration": "2 个学时（80 分钟）", "goals": ["根据组织的活动描述识别业务流程，并以“对象 + 动作”的形式为它们命名", "把流程分为核心、支持和管理三类，并绘制流程图（L0）", "为一个核心流程确定 SIPOC 表和流程边界", "按重要性、失效程度和可实施性为流程排定优先级", "用 Python 和 SQL 处理流程登记表"], "plan": ["识别业务流程并绘制主要流程地图"], "file": "01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "laboratoriya", "num": 1, "prog": "bjld", "title": "识别业务流程并绘制主要流程地图", "lead": "第一次实验课是“绘制流程图”的日子。以连锁超市为例，你将找出组织的所有流程，把它们分为核心、支持和管理三类，在 draw.io 中绘制<b>流程图</b>（L0），并用<b>优先级矩阵</b>确定应当首先改进哪个流程。你还将用 Python 和 SQL 处理流程登记表。", "duration": "2课时（80分钟）", "goals": ["根据组织的活动描述识别业务流程，并以“对象 + 动作”的形式为它们命名", "把流程分为核心、支持和管理三类，并绘制流程图（L0）", "为一个核心流程确定 SIPOC 表和流程边界", "按重要性、失效程度和可实施性为流程排定优先级", "用 Python 和 SQL 处理流程登记表"], "plan": ["识别业务流程并绘制主要流程地图"], "file": "01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -662,7 +662,7 @@ code{color:var(--accent)}
    {"t":"价值链（value chain）","d":"从客户需求到客户满意的核心流程的连续链条。在图上用人字形箭头从左向右绘制。"},
    {"t":"流程登记表","d":"所有流程的表格：名称、类型、负责人、层级、处理的数据、自动化程度。"},
    {"t":"流程边界","d":"流程从哪里开始（起始事件），在哪里结束（结果）。边界错误，分析就会出错。"},
-   {"t":"Dekompozitsiya","d":"把流程划分层级：L0 流程图 → L1 流程组 → L2 流程 → L3 任务。"},
+   {"t":"分解","d":"把流程划分层级：L0 流程图 → L1 流程组 → L2 流程 → L3 任务。"},
    {"t":"优先级矩阵","d":"按战略重要性、失效程度（dysfunction）和可实施性给流程打分，从而选出首先改进哪个流程的工具。"},
    {"t":"SIPOC","d":"“供应商 – 输入 – 流程 – 输出 – 客户”表：快速确定流程边界的方法。"},
    {"t":"draw.io (diagrams.net)","d":"免费的在线和桌面图表编辑器。内置 BPMN、UML、流程图和流程图谱的现成图形库。"}
@@ -854,7 +854,7 @@ code{color:var(--accent)}
         g.innerHTML+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" style="fill:'+C[i]+';fill-opacity:.55;stroke:'+C[i]+'"/>'; });
       S.sort(function(a,b){return b[0]-a[0];});
       var top=R[S[0][1]][0];
-      w.querySelector('.a01-out').innerHTML='排名： '+S.map(function(s,k){return (k+1)+'. '+R[s[1]][0]+' ('+s[0]+')';}).join(' · ')+'<br>第一候选：<b>'+top+'</b>.'+(top==='管理访问权限'?' 请注意：安全流程也可能成为优先流程——如果它的失效程度高，风险也高。':'');
+      w.querySelector('.a01-out').innerHTML='评分： '+S.map(function(s,k){return (k+1)+'. '+R[s[1]][0]+' ('+s[0]+')';}).join(' · ')+'<br>第一候选：<b>'+top+'</b>.'+(top==='管理访问权限'?' 请注意：安全流程也可能成为优先流程——如果它的失效程度高，风险也高。':'');
     }
     tb.addEventListener('change',function(e){ var s=e.target; R[+s.dataset.i][+s.dataset.j]=+s.value; upd(); });
     upd();
@@ -888,7 +888,7 @@ n = int(input())
 for _ in range(n):
     nom, tur = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"yaxlitlash"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"四舍五入"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 s = {"asosiy": 0, "yordamchi": 0, "boshqaruv": 0}
@@ -908,7 +908,7 @@ royxat = []
 for _ in range(n):
     q = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"teng ballar tartibi"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"分数相同时的顺序"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 royxat = []
@@ -1006,7 +1006,7 @@ for _ in range(n):
     jarayonlar.append((nom, kirish, chiqish))
 # zanjirni «mijoz ehtiyoji» dan boshlab yig‘ing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum misoli"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"hammasi zanjirda"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"uzilgan zanjir"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum 示例"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"全部在链中"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"断开的链"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 jarayonlar = []
@@ -1036,7 +1036,7 @@ print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
   [{"q":"流程图的中间层放什么？","o":["核心流程——价值链","支持流程","管理流程","组织结构"],"a":0,"e":"上面是管理，中间是核心，下面是支持。"},
    {"q":"流程识别阶段的两个部分：","o":["界定和评估","建模和仿真","实施和监控","访谈和观察"],"a":0,"e":"Designation（列举）和 evaluation（排定优先级）。"},
    {"q":"重要性 4，失效程度 5，可实施性 2。优先级得分是多少？","o":["40","11","20","100"],"a":0,"e":"4 × 5 × 2 = 40."},
-   {"q":"哪个名称适合作为流程名称？","o":["向供应商付款","Buxgalteriya","财务部的工作","付款"],"a":0,"e":"对象 + 动作，按结果命名。"},
+   {"q":"哪个名称适合作为流程名称？","o":["向供应商付款","财务部","财务部的工作","付款"],"a":0,"e":"对象 + 动作，按结果命名。"},
    {"q":"L0 流程图上的核心流程通常有多少个？","o":["4–8个","1","30–50个","100个以上"],"a":0,"e":"最高层级的流程少而大；细节放在后续层级。"}]
   </script></div>
 </section>
@@ -1257,7 +1257,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1271,7 +1271,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1403,7 +1403,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

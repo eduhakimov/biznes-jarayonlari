@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте вспомнить термин сами, потом нажмите на карточку, чтобы проверить.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Algoritm","d":"Последовательность понятных исполнителю, чётких и конечных шагов для решения задачи. В бизнесе — «понятная машине» форма процесса."},
+   {"t":"Алгоритм","d":"Последовательность понятных исполнителю, чётких и конечных шагов для решения задачи. В бизнесе — «понятная машине» форма процесса."},
    {"t":"Блок-схема (flowchart)","d":"Графическая форма алгоритма: овал — начало/конец, прямоугольник — действие, ромб — условие, параллелограмм — ввод/вывод (ISO 5807)."},
-   {"t":"Psevdokod","d":"Запись алгоритма на человеческом языке, близкая к языку программирования, но не привязанная к его синтаксису: «ЕСЛИ баланс < сумма ТО отклонить»."},
+   {"t":"Псевдокод","d":"Запись алгоритма на человеческом языке, близкая к языку программирования, но не привязанная к его синтаксису: «ЕСЛИ баланс < сумма ТО отклонить»."},
    {"t":"Таблица решений (decision table)","d":"Таблица комбинаций условий и соответствующих им результатов. Приводит сложные цепочки if к упорядоченному и полному виду (основа стандарта DMN)."},
    {"t":"Конечный автомат (state machine)","d":"Набор возможных состояний объекта и разрешённых переходов под действием событий: YANGI → TO‘LANDI → YIG‘ILDI → YETKAZILDI."},
-   {"t":"Tarmoqlanish","d":"Выбор одного из нескольких путей в зависимости от условия (if…elif…else). Кодовая форма эксклюзивного шлюза в BPMN."},
+   {"t":"Ветвление","d":"Выбор одного из нескольких путей в зависимости от условия (if…elif…else). Кодовая форма эксклюзивного шлюза в BPMN."},
    {"t":"Повторение (цикл)","d":"Повторение шагов по списку (for) или пока выполняется условие (while): обработка пакета заказов, повторная попытка."},
    {"t":"Валидация (validation)","d":"Проверка корректности входных данных в начале процесса: положительна ли сумма, верен ли формат телефона, заполнено ли обязательное поле."},
-   {"t":"Idempotentlik","d":"Свойство, при котором результат такой, будто запрос выполнен один раз, даже если один и тот же запрос приходит несколько раз. Если сообщение об оплате пришло дважды, деньги не должны списываться дважды."},
-   {"t":"Tranzaksiya","d":"Группа операций, выполняемых по принципу «всё или ничего»: списание денег и уменьшение остатка выполняются вместе или отменяются вместе."}
+   {"t":"Идемпотентность","d":"Свойство, при котором результат такой, будто запрос выполнен один раз, даже если один и тот же запрос приходит несколько раз. Если сообщение об оплате пришло дважды, деньги не должны списываться дважды."},
+   {"t":"Транзакция","d":"Группа операций, выполняемых по принципу «всё или ничего»: списание денег и уменьшение остатка выполняются вместе или отменяются вместе."}
   ]
   </script></div>
 </section>
@@ -797,7 +797,7 @@ zona = input().strip().lower()
 ogirlik = float(input())
 # qaror jadvalini kodga aylantiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"6-qoida"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"3-qoida"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"4-qoida, chegara"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"2-qoida, chegara"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"5-qoida, katta harf, 10 kg"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"1-qoida birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"правило 6"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"правило 3"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"правило 4, граница"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"правило 2, граница"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"правило 5, заглавная буква, 10 кг"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"правило 1 проверяется первым"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 zona = input().strip().lower()
@@ -882,8 +882,8 @@ print("Natija:", holat, "| urinishlar:", urinish)
   </script></div>
 
   <div class="w-trials" data-title="Предскажите, затем проверьте"><script type="application/json">
-  [{"t":"Куда выводит break?","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Что будет выведено?","o":["topildi 300","topildi 300 va topildi 700","нет","topildi 300 va yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break выходит из цикла; блок for…else выполняется только тогда, когда цикл завершился без break.","more":"for…else удобно выражает случай «искал и не нашёл»."},
-   {"t":"Неверное условие while","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"Сколько будет повторных попыток (выводимое значение)?","o":["3","4","5","cheksiz"],"a":1},"result":"<code>4</code>","why":"Условие &lt;= 3: цикл выполняется при попытке 0, 1, 2, 3 → 4 раза. Правило «3 попытки» нарушено.","more":"«3 раза» в бизнес-правиле в коде превращается в < 3 (если счёт идёт с 0). Проверяйте границу тестом."},
+  [{"t":"Куда выводит break?","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Что будет выведено?","o":["topildi 300","topildi 300 и topildi 700","нет","topildi 300 и yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break выходит из цикла; блок for…else выполняется только тогда, когда цикл завершился без break.","more":"for…else удобно выражает случай «искал и не нашёл»."},
+   {"t":"Неверное условие while","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"Сколько будет повторных попыток (выводимое значение)?","o":["3","4","5","бесконечно"],"a":1},"result":"<code>4</code>","why":"При условии &lt;= 3 цикл выполняется при urinish 0, 1, 2, 3 → 4 раза. Правило «3 попытки» нарушено.","more":"«3 раза» в бизнес-правиле в коде превращается в < 3 (если счёт идёт с 0). Проверяйте границу тестом."},
    {"t":"Одна ошибка в пакете","task":"<pre class=\"code\">summalar = [\"100\", \"abc\", \"300\"]\njami = 0\nfor s in summalar:\n    jami += int(s)\nprint(jami)</pre>","predict":{"q":"Что произойдёт?","o":["400","ValueError — весь пакет останавливается","100","abc игнорируется"],"a":1},"result":"<b>ValueError</b> на второй записи","why":"Одна неверная запись останавливает весь вечерний пакет.","more":"Оберните каждую запись в try…except и запишите ошибочную запись в «список исключений» — остальные пусть продолжают обрабатываться."}]
   </script></div>
 
@@ -893,7 +893,7 @@ print("Natija:", holat, "| urinishlar:", urinish)
 TOGRI = "4821"
 # sikl yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"birinchi urinishda"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 xato"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"oxirgi urinishda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"с первой попытки"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 ошибки"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"с последней попытки"}]</script>
   <script type="text/plain" class="yechim">
 TOGRI = "4821"
 tasdiq = False
@@ -939,7 +939,7 @@ while True:
     q = input().strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"bo‘sh chek"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"пустой чек"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 jami = 0
 while True:
@@ -1082,7 +1082,7 @@ for i in range(n):
     # o‘tishlarni tekshiring
 print("Yakuniy holat:", holat)
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"bekor qilingandan keyin to‘lov"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"to‘liq hayot sikli"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"begona rol"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"оплата после отмены"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"полный жизненный цикл"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"чужая роль"}]</script>
     <script type="text/plain" class="yechim">
 OTISHLAR = {
     ("YANGI", "tolash"): ("TOLANDI", {"tizim"}),
@@ -1134,7 +1134,7 @@ elif summa >= 1000000:
 tolov = summa - summa * foiz // 100
 print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"chegirmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"без скидки"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 if summa >= 1000000:
@@ -1166,22 +1166,22 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
     <div><span class="e">:ik-kalendar:</span><b>Отель</b>Бронь: НОВАЯ → ПОДТВЕРЖДЕНА → ЗАСЕЛЕНИЕ → ВЫЕЗД; если не оплачено в срок — ОТМЕНА (событие-таймер).</div>
   </div>
   <div class="w-match" data-title="Бизнес-ситуация → конструкция"><script type="application/json">
-  [["Выбор стоимости доставки для одного заказа","if…elif…else"],["Просмотр всех неоплаченных заказов ночью","Цикл for"],["Если шлюз не отвечает, повторять запрос не более 3 раз","chekli while"],["Чтение товаров на кассе до прихода «STOP»","while True + break"],["Заказ переходит только в разрешённые состояния","конечный автомат"],["Учёт сообщения об оплате один раз, даже если оно пришло дважды","idempotentlik"]]
+  [["Выбор стоимости доставки для одного заказа","if…elif…else"],["Просмотр всех неоплаченных заказов ночью","Цикл for"],["Если шлюз не отвечает, повторять запрос не более 3 раз","конечный while"],["Чтение товаров на кассе до прихода «STOP»","while True + break"],["Заказ переходит только в разрешённые состояния","конечный автомат"],["Учёт сообщения об оплате один раз, даже если оно пришло дважды","идемпотентность"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 8"><script type="application/json">
-  [{"q":"Два филиала дали одному и тому же клиенту разные скидки. Какое свойство алгоритма нарушено?","o":["Определённость (детерминизм)","Cheklilik","Diskretlik","Ommaviylik"],"a":0,"e":"Одни и те же входные данные должны давать один и тот же результат."},
-   {"q":"Какой фигурой обозначается условие в блок-схеме?","o":["Romb","Овал","Parallelogramm","Прямоугольник"],"a":0,"e":"Ромб — условие (решение); овал — начало/конец; параллелограмм — ввод/вывод."},
+  [{"q":"Два филиала дали одному и тому же клиенту разные скидки. Какое свойство алгоритма нарушено?","o":["Определённость (детерминизм)","Конечность","Дискретность","Массовость"],"a":0,"e":"Одни и те же входные данные должны давать один и тот же результат."},
+   {"q":"Какой фигурой обозначается условие в блок-схеме?","o":["Ромб","Овал","Параллелограмм","Прямоугольник"],"a":0,"e":"Ромб — условие (решение); овал — начало/конец; параллелограмм — ввод/вывод."},
    {"q":"Чему в коде соответствует эксклюзивный шлюз BPMN?","o":["if…elif…else","Цикл for","try…except","return"],"a":0,"e":"Выбирается один из нескольких путей."},
    {"q":"На каком этапе разработки алгоритма противоречия в бизнес-правилах найти дешевле всего?","o":["Этап записи правил в таблицу решений","После внедрения","Во время кодирования","На этапе мониторинга"],"a":0,"e":"Чем раньше найдена ошибка, тем дешевле её исправить."},
    {"q":"Какой цикл правильный для «не более 3» повторных попыток (попытка = с 0)?","o":["while urinish < 3","while urinish <= 3","while True","while urinish > 3"],"a":0,"e":"0, 1, 2 — три раза."},
    {"q":"Если одна запись вечернего пакета неверна, какой подход самый правильный?","o":["Записать ошибочную запись в список исключений и продолжить с остальными","Остановить весь пакет","Молча удалить ошибочную запись","Перезапустить программу"],"a":0,"e":"Каждая запись защищена отдельно, ошибки отправляются на проверку человеку."},
    {"q":"Что гарантирует конечный автомат?","o":["Объект меняет состояние только через разрешённые переходы","Программа работает быстрее","Данные шифруются","Все состояния активны одновременно"],"a":0,"e":"Неверные переходы (например, сборка неоплаченного заказа) отклоняются."},
-   {"q":"Как называется свойство, при котором деньги не засчитываются дважды, если сообщение об оплате пришло дважды?","o":["Idempotentlik","Tranzaksiya","Normallashtirish","Kompensatsiya"],"a":0,"e":"Повторный запрос не меняет результат."},
-   {"q":"К какому механизму относится принцип «всё или ничего»?","o":["Tranzaksiya","Sikl","Таблица решений","Backoff"],"a":0,"e":"Транзакция фиксирует операции вместе (COMMIT) или отменяет их вместе (ROLLBACK)."},
+   {"q":"Как называется свойство, при котором деньги не засчитываются дважды, если сообщение об оплате пришло дважды?","o":["Идемпотентность","Транзакция","Нормализация","Компенсация"],"a":0,"e":"Повторный запрос не меняет результат."},
+   {"q":"К какому механизму относится принцип «всё или ничего»?","o":["Транзакция","Цикл","Таблица решений","Задержка перед повтором (Backoff)"],"a":0,"e":"Транзакция фиксирует операции вместе (COMMIT) или отменяет их вместе (ROLLBACK)."},
    {"q":"Как требование разделения обязанностей (SoD) выражается в коде?","o":["Если утверждающий совпадает с создателем, действие отклоняется","Права администратора для всех пользователей","Только проверка длины пароля","Удаление журнала"],"a":0,"e":"if tasdiqlovchi == yaratuvchi: rad — простой, но эффективный контроль."}]
   </script></div>
 </section>
@@ -1446,7 +1446,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1569,7 +1569,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

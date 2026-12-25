@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "bjld", "title": "借助REST API集成业务流程", "lead": "你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。", "duration": "2 个学时（80 分钟）", "goals": ["以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）", "解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）", "在实践中应用过滤、排序、分页以及ETag/304缓存", "用HMAC-SHA256验证webhook签名并拒绝伪造的消息", "实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护", "用Postman（或curl）测试API并编写自动化测试"], "plan": ["借助REST API集成业务流程"], "file": "16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "bjld", "title": "借助REST API集成业务流程", "lead": "你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。", "duration": "2课时（80分钟）", "goals": ["以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）", "解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）", "在实践中应用过滤、排序、分页以及ETag/304缓存", "用HMAC-SHA256验证webhook签名并拒绝伪造的消息", "实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护", "用Postman（或curl）测试API并编写自动化测试"], "plan": ["借助REST API集成业务流程"], "file": "16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -649,7 +649,7 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Endpoint","d":"“方法 + 路径”的组合，API中的一个操作：<code>GET /api/v1/orders/{id}</code>。"},
+   {"t":"端点（Endpoint）","d":"“方法 + 路径”的组合，API中的一个操作：<code>GET /api/v1/orders/{id}</code>。"},
    {"t":"路径参数与查询参数","d":"路径参数用于确定资源（<code>/orders/1042</code>），查询参数则用于过滤和设置（<code>?status=tolandi&amp;page=2</code>）。"},
    {"t":"分页（pagination）","d":"把大列表分段返回：<code>limit</code> 和 <code>page</code>（或 <code>cursor</code>）；响应中给出总数和下一页的链接。"},
    {"t":"ETag / If-None-Match","d":"响应的版本标记。如果客户端把它再发回来，且数据没有变化——返回 <code>304 Not Modified</code>，不发送正文。"},
@@ -790,9 +790,9 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: 请求构造器 — <code>GET /api/v1/orders</code></h4>
     <div class="ctl">
-      <label>status <select class="st"><option value="">（全部）</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">取消</option></select></label>
+      <label>status <select class="st"><option value="">（全部）</option><option value="yangi">新</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">取消</option></select></label>
       <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
-      <label>sort <select class="so"><option>-sana</option><option value="sana">日期</option><option>-summa</option><option value="summa">金额</option></select></label>
+      <label>sort <select class="so"><option value="-sana">日</option><option value="sana">日期</option><option>-summa</option><option value="summa">金额</option></select></label>
       <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
       <label>page <input class="pg" type="number" value="1" min="1"></label>
     </div>
@@ -905,7 +905,7 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
   <div class="w-trials" data-title="请提前说出结果"><script type="application/json">
   [{"t":"DELETE两次","task":"<pre class=\"code\">DELETE /api/v1/orders/1050   → 204\nDELETE /api/v1/orders/1050   → ?</pre>","predict":{"q":"第二次响应会是什么？","o":["204","404","500","409"],"a":1},"result":"<code>404 Not Found</code>","why":"资源已经不存在了。虽然响应码不同，但服务器状态是一样的——DELETE是幂等的。","more":"客户端可以把404理解为“已经删除”。"},
    {"t":"requests与500","task":"<pre class=\"code\">r = requests.get(url, timeout=5)   # server 500 qaytardi\ndata = r.json()\nprint(\"OK\", len(data))</pre>","predict":{"q":"会发生什么？","o":["自动抛出异常——代码停止","完全没有异常：代码也把500响应当作“成功”处理","requests会自己重发请求","Python把500变成200"],"a":1},"result":"不会抛出异常（如果正文是JSON）","why":"requests和fetch在遇到HTTP错误码时都不会自己抛出异常。需要 <code>r.raise_for_status()</code> 或检查 <code>r.ok</code>。","more":"如果正文不是JSON，r.json()自己会报错——这是更让人困惑的故障。"},
-   {"t":"签名与空格","task":"<pre class=\"code\">tana = '{\"amount\": 5000}'   # to‘lov tizimi shunday imzoladi\n# server: json.loads(tana) -&gt; json.dumps(...) qilib qayta imzoni hisobladi\njson.dumps({\"amount\": 5000}, separators=(\",\", \":\"))  # '{\"amount\":5000}'</pre>","predict":{"q":"签名会匹配吗？","o":["会，含义相同","不会，字节不同——签名不匹配","只有在Python 3.12中才匹配","只有使用HTTPS时才匹配"],"a":1},"result":"不匹配","why":"HMAC是针对字节计算的。签名按<b>收到的原始正文</b>验证（Flask：<code>request.get_data()</code>），而不是按重新拼装的JSON。","more":"哪怕多一个空格、键的顺序不同或unicode转义不同，都会破坏签名。"},
+   {"t":"签名与空格","task":"<pre class=\"code\">tana = '{\"amount\": 5000}'   # 支付系统是按这个内容签名的\n# 服务器：json.loads(tana) -&gt; json.dumps(...) 后重新计算签名\njson.dumps({\"amount\": 5000}, separators=(\",\", \":\"))  # '{\"amount\":5000}'</pre>","predict":{"q":"签名会匹配吗？","o":["会，含义相同","不会，字节不同——签名不匹配","只有在Python 3.12中才匹配","只有使用HTTPS时才匹配"],"a":1},"result":"不匹配","why":"HMAC是针对字节计算的。签名按<b>收到的原始正文</b>验证（Flask：<code>request.get_data()</code>），而不是按重新拼装的JSON。","more":"哪怕多一个空格、键的顺序不同或unicode转义不同，都会破坏签名。"},
    {"t":"429与Retry-After","task":"<pre class=\"code\">HTTP/1.1 429 Too Many Requests\nRetry-After: 30</pre><p>客户端使用指数退避：1秒、2秒、4秒。</p>","predict":{"q":"第一次重试之前应该等待多少秒？","o":["1 s","30 s","0 s","4 s"],"a":1},"result":"30 s","why":"如果服务器明确说明了（Retry-After），客户端应遵循服务器的指示，而不是自己的时间表。否则会再次收到429，并可能被封禁。","more":"Retry-After可以是秒数，也可以是HTTP日期。"}]
   </script></div>
 </section>
@@ -921,7 +921,7 @@ qator = input()
 metod, manzil, versiya = qator.split()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders?status=tolandi&limit=10&page=2 HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/orders\nlimit = 10\npage = 2\nstatus = tolandi","nom":"filtr va sahifa"},{"in":"DELETE /api/v1/orders/1042 HTTP/1.1","out":"Metod: DELETE\nYo‘l: /api/v1/orders/1042\nParametrlar yo‘q","nom":"parametrsiz"},{"in":"GET /api/v1/products?q=Redmi%20Note&sort=-narx HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/products\nq = Redmi Note\nsort = -narx","nom":"URL-kodlangan probel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders?status=tolandi&limit=10&page=2 HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/orders\nlimit = 10\npage = 2\nstatus = tolandi","nom":"过滤与分页"},{"in":"DELETE /api/v1/orders/1042 HTTP/1.1","out":"Metod: DELETE\nYo‘l: /api/v1/orders/1042\nParametrlar yo‘q","nom":"无参数"},{"in":"GET /api/v1/products?q=Redmi%20Note&sort=-narx HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/products\nq = Redmi Note\nsort = -narx","nom":"URL 编码的空格"}]</script>
   <script type="text/plain" class="yechim">
 from urllib.parse import urlsplit, parse_qsl
 qator = input()
@@ -952,7 +952,7 @@ def mos(shablon, yol):
     """Mos kelsa parametrlar lug‘ati ({} ham bo‘lishi mumkin), aks holda None."""
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders","out":"200 royxat","nom":"ro‘yxat"},{"in":"GET /api/v1/orders/1042","out":"200 olish id=1042","nom":"bitta buyurtma"},{"in":"DELETE /api/v1/orders","out":"405 Allow: GET, POST","nom":"to‘plamni o‘chirish"},{"in":"PUT /api/v1/orders/7","out":"405 Allow: GET, PATCH, DELETE","nom":"PUT yo‘q"},{"in":"GET /api/v1/orders/abc","out":"404","nom":"id raqam emas"},{"in":"GET /api/v1/orders/15/items","out":"200 tarkib id=15","nom":"ichki resurs"},{"in":"GET /api/v1/users","out":"404","nom":"noma’lum resurs"}]</script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders","out":"200 royxat","nom":"列表"},{"in":"GET /api/v1/orders/1042","out":"200 olish id=1042","nom":"单个订单"},{"in":"DELETE /api/v1/orders","out":"405 Allow: GET, POST","nom":"删除整个集合"},{"in":"PUT /api/v1/orders/7","out":"405 Allow: GET, PATCH, DELETE","nom":"没有 PUT"},{"in":"GET /api/v1/orders/abc","out":"404","nom":"id 不是数字"},{"in":"GET /api/v1/orders/15/items","out":"200 tarkib id=15","nom":"嵌套资源"},{"in":"GET /api/v1/users","out":"404","nom":"未知资源"}]</script>
   <script type="text/plain" class="yechim">
 YOLLAR = [
     ("GET", "/api/v1/orders", "royxat"),
@@ -1001,7 +1001,7 @@ n = int(input())
 limit = int(input())
 sahifa = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"37\n10\n1","out":"Elementlar: 1–10\nSahifalar: 4\nKeyingi: ha","nom":"1-sahifa"},{"in":"37\n10\n4","out":"Elementlar: 31–37\nSahifalar: 4\nKeyingi: yo‘q","nom":"oxirgi to‘liq bo‘lmagan sahifa"},{"in":"37\n10\n5","out":"404 Not Found","nom":"mavjud bo‘lmagan sahifa"},{"in":"0\n20\n1","out":"Elementlar: yo‘q\nSahifalar: 0\nKeyingi: yo‘q","nom":"bo‘sh ro‘yxat"},{"in":"50\n0\n1","out":"400 Bad Request","nom":"limit = 0"},{"in":"40\n20\n2","out":"Elementlar: 21–40\nSahifalar: 2\nKeyingi: yo‘q","nom":"aniq bo‘linadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"37\n10\n1","out":"Elementlar: 1–10\nSahifalar: 4\nKeyingi: ha","nom":"第 1 页"},{"in":"37\n10\n4","out":"Elementlar: 31–37\nSahifalar: 4\nKeyingi: yo‘q","nom":"最后的不完整页"},{"in":"37\n10\n5","out":"404 Not Found","nom":"不存在的页"},{"in":"0\n20\n1","out":"Elementlar: yo‘q\nSahifalar: 0\nKeyingi: yo‘q","nom":"空列表"},{"in":"50\n0\n1","out":"400 Bad Request","nom":"limit = 0"},{"in":"40\n20\n2","out":"Elementlar: 21–40\nSahifalar: 2\nKeyingi: yo‘q","nom":"可以整除"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 limit = int(input())
@@ -1031,7 +1031,7 @@ tana = input()
 imzo = input().strip()
 # hmac.new(kalit_baytlari, tana_baytlari, hashlib.sha256).hexdigest()
   </script>
-  <script type="application/json" class="testlar">[{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":5798000,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"200 imzo to‘g‘ri","nom":"haqiqiy xabar"},{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":100,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"401 imzo noto‘g‘ri","nom":"summa o‘zgartirilgan"},{"in":"boshqa\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"200 imzo to‘g‘ri","nom":"boshqa kalit bilan haqiqiy"},{"in":"sir_kalit_2026\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"401 imzo noto‘g‘ri","nom":"kalit mos emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":5798000,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"200 imzo to‘g‘ri","nom":"真实消息"},{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":100,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"401 imzo noto‘g‘ri","nom":"金额被篡改"},{"in":"boshqa\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"200 imzo to‘g‘ri","nom":"用另一密钥签名的真实消息"},{"in":"sir_kalit_2026\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"401 imzo noto‘g‘ri","nom":"密钥不匹配"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib
 sir = input()
@@ -1053,7 +1053,7 @@ for i, j in enumerate(javoblar[:4], start=1):
     kod, _, ra = j.partition(":")
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"503 503 200","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 503 -> 2 s kutish\n3-urinish: 200\nNatija: 200 (3 urinish, jami kutish 3 s)","nom":"ikki marta 503"},{"in":"429:5 201","out":"1-urinish: 429 -> 5 s kutish\n2-urinish: 201\nNatija: 201 (2 urinish, jami kutish 5 s)","nom":"Retry-After"},{"in":"400","out":"1-urinish: 400\nNatija: 400 — qayta urinilmaydi","nom":"400 qayta urinilmaydi"},{"in":"timeout 502 503 504","out":"1-urinish: timeout -> 1 s kutish\n2-urinish: 502 -> 2 s kutish\n3-urinish: 503 -> 4 s kutish\n4-urinish: 504\nNatija: muvaffaqiyatsiz (504), jami kutish 7 s","nom":"4 urinishdan keyin to‘xtash"},{"in":"503 500","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 500\nNatija: 500 — qayta urinilmaydi","nom":"500 qayta urinilmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"503 503 200","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 503 -> 2 s kutish\n3-urinish: 200\nNatija: 200 (3 urinish, jami kutish 3 s)","nom":"两次 503"},{"in":"429:5 201","out":"1-urinish: 429 -> 5 s kutish\n2-urinish: 201\nNatija: 201 (2 urinish, jami kutish 5 s)","nom":"Retry-After"},{"in":"400","out":"1-urinish: 400\nNatija: 400 — qayta urinilmaydi","nom":"400 不重试"},{"in":"timeout 502 503 504","out":"1-urinish: timeout -> 1 s kutish\n2-urinish: 502 -> 2 s kutish\n3-urinish: 503 -> 4 s kutish\n4-urinish: 504\nNatija: muvaffaqiyatsiz (504), jami kutish 7 s","nom":"4 次尝试后停止"},{"in":"503 500","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 500\nNatija: 500 — qayta urinilmaydi","nom":"500 不重试"}]</script>
   <script type="text/plain" class="yechim">
 javoblar = input().split()
 QAYTA = {"429", "502", "503", "504", "timeout"}
@@ -1086,7 +1086,7 @@ for _ in range(n):
     q = input().split()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n100\nGET\nPUT \"v1\" 120\nPUT \"v1\" 150\nGET\nPUT - 90","out":"200 ETag: \"v1\" qiymat=100\n200 ETag: \"v2\"\n412 Precondition Failed\n200 ETag: \"v2\" qiymat=120\n428 Precondition Required","nom":"ikki operator bir vaqtda tahrirlaydi"},{"in":"3\nyangi\nPUT \"v2\" a\nPUT \"v1\" b\nPUT \"v2\" c","out":"412 Precondition Failed\n200 ETag: \"v2\"\n200 ETag: \"v3\"","nom":"ketma-ket versiyalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n100\nGET\nPUT \"v1\" 120\nPUT \"v1\" 150\nGET\nPUT - 90","out":"200 ETag: \"v1\" qiymat=100\n200 ETag: \"v2\"\n412 Precondition Failed\n200 ETag: \"v2\" qiymat=120\n428 Precondition Required","nom":"两名操作员同时编辑"},{"in":"3\nyangi\nPUT \"v2\" a\nPUT \"v1\" b\nPUT \"v2\" c","out":"412 Precondition Failed\n200 ETag: \"v2\"\n200 ETag: \"v3\"","nom":"连续版本"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 versiya = 1
@@ -1249,7 +1249,7 @@ for _ in range(n):
     bolak = yol.strip("/").split("/")
     # marshrutlash va qoidalarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nPOST /orders {\"mijoz\":\"Aziza\",\"soni\":2}\nPOST /orders {\"mijoz\":\"\",\"soni\":0}\nGET /orders/1\nPATCH /orders/1 {\"status\":\"yetkazildi\"}\nPATCH /orders/1 {\"status\":\"tolandi\"}\nDELETE /orders/1","out":"201 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"mijoz\",\"soni\"]}\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n409\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"tolandi\"}\n409","nom":"hayot tsikli"},{"in":"7\nPOST /orders {\"mijoz\":\"Jasur\",\"soni\":1}\nPOST /orders {mijoz}\nDELETE /orders\nGET /orders/9\nDELETE /orders/1\nGET /orders\nGET /users","out":"201 {\"id\":1,\"mijoz\":\"Jasur\",\"soni\":1,\"status\":\"yangi\"}\n400 {\"xato\":\"JSON\"}\n405\n404\n204\n200 []\n404","nom":"xato kodlari"},{"in":"6\nPOST /orders {\"mijoz\":\"Ali\",\"soni\":3}\nPOST /orders {\"mijoz\":\"Vali\",\"soni\":11}\nPOST /orders {\"mijoz\":\"Gani\",\"soni\":1}\nPATCH /orders/2 {\"status\":\"bekor\"}\nPOST /orders/2\nGET /orders","out":"201 {\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"soni\"]}\n201 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"yangi\"}\n200 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}\n405\n200 [{\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"},{\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}]","nom":"ro‘yxat va bekor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nPOST /orders {\"mijoz\":\"Aziza\",\"soni\":2}\nPOST /orders {\"mijoz\":\"\",\"soni\":0}\nGET /orders/1\nPATCH /orders/1 {\"status\":\"yetkazildi\"}\nPATCH /orders/1 {\"status\":\"tolandi\"}\nDELETE /orders/1","out":"201 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"mijoz\",\"soni\"]}\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n409\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"tolandi\"}\n409","nom":"生命周期"},{"in":"7\nPOST /orders {\"mijoz\":\"Jasur\",\"soni\":1}\nPOST /orders {mijoz}\nDELETE /orders\nGET /orders/9\nDELETE /orders/1\nGET /orders\nGET /users","out":"201 {\"id\":1,\"mijoz\":\"Jasur\",\"soni\":1,\"status\":\"yangi\"}\n400 {\"xato\":\"JSON\"}\n405\n404\n204\n200 []\n404","nom":"错误码"},{"in":"6\nPOST /orders {\"mijoz\":\"Ali\",\"soni\":3}\nPOST /orders {\"mijoz\":\"Vali\",\"soni\":11}\nPOST /orders {\"mijoz\":\"Gani\",\"soni\":1}\nPATCH /orders/2 {\"status\":\"bekor\"}\nPOST /orders/2\nGET /orders","out":"201 {\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"soni\"]}\n201 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"yangi\"}\n200 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}\n405\n200 [{\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"},{\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}]","nom":"列表与取消"}]</script>
     <script type="text/plain" class="yechim">
 import json
 OTISH = {"yangi": ["tolandi", "bekor"], "tolandi": ["yetkazildi"]}
@@ -1561,7 +1561,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1575,7 +1575,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1707,7 +1707,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

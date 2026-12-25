@@ -650,8 +650,8 @@ code{color:var(--accent)}
   <p class="lead-p">First recall the meaning of each term yourself, then click the card to check. You will need these terms in the next two lab works as well.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"CIA triadasi","d":"The three core properties of information security: <b>confidentiality</b>, <b>integrity</b>, <b>availability</b>."},
-   {"t":"Identifikatsiya","d":"A user's claim \"this is who I am\": a login, a phone number, a personal ID number (JShShIR)."},
+   {"t":"CIA triad","d":"The three core properties of information security: <b>confidentiality</b>, <b>integrity</b>, <b>availability</b>."},
+   {"t":"Identity","d":"A user's claim \"this is who I am\": a login, a phone number, a personal ID number (JShShIR)."},
    {"t":"Authentication","d":"Proving the claim: a password, an SMS code, a fingerprint. The question: \"Are you really who you say you are?\""},
    {"t":"Authorization","d":"Determining what a proven user is allowed to do. The question: \"Are you allowed to do this?\""},
    {"t":"MFA (multi-factor authentication)","d":"At least two factors from <b>different</b> categories: knowledge (password), possession (phone, key), biometrics (face, fingerprint)."},
@@ -993,7 +993,7 @@ code{color:var(--accent)}
   <div class="callout bad"><span class="ct">Typical vulnerabilities</span><p>(1) The server accepting <code>alg: none</code> or an unexpected algorithm; (2) not checking <code>exp</code>, <code>aud</code>, <code>iss</code>; (3) a short, guessable secret key for HS256; (4) writing a password or passport data into the payload; (5) storing the token in the browser's <code>localStorage</code> (it can be stolen via XSS) — where possible, a <code>HttpOnly; Secure; SameSite</code> cookie is used.</p></div>
 
   <div class="w-match" data-title="Factor and its category"><script type="application/json">
-  [["Password or PIN","Knowledge"],["6-digit code from a TOTP app","Egalik"],["Face recognition (Face ID)","Biometriya"],["FIDO2 USB key (passkey)","Possession (the most phishing-resistant)"],["Answer to a security question","Knowledge (together with a password it is not MFA)"]]
+  [["Password or PIN","Knowledge"],["6-digit code from a TOTP app","Possessive"],["Face recognition (Face ID)","Biometrics"],["FIDO2 USB key (passkey)","Possession (the most phishing-resistant)"],["Answer to a security question","Knowledge (together with a password it is not MFA)"]]
   </script></div>
 </section>
 
@@ -1084,8 +1084,8 @@ print("malika 80 mln    :", ruxsat("malika", "ariza.tasdiqlash", katta, 11))
 
   <div class="w-quiz" data-title="Choose the model and principle"><script type="application/json">
   [{"q":"Which model best fits the rule \"an inspector sees only their own branch's applications, only during working hours\"?","o":["ABAC (or RBAC + ABAC)","DAC only","MAC only","No model is needed"],"a":0,"e":"Branch and time are attributes; such contextual rules are expressed with ABAC."},
-   {"q":"What is it called when an employee who moved between departments keeps their old rights?","o":["Privilege creep (accumulation of rights)","Least privilege","Need-to-know","Federatsiya"],"a":0,"e":"If old roles are not removed in the Mover process, rights accumulate."},
-   {"q":"Which principle says one employee must not get both \"add a supplier\" and \"pay a supplier\" rights?","o":["Segregation of duties (SoD)","Least privilege","Mavjudlik","Autentifikatsiya"],"a":0,"e":"Otherwise the employee could create a fake supplier and transfer money to it — a classic fraud scheme."},
+   {"q":"What is it called when an employee who moved between departments keeps their old rights?","o":["Privilege creep (accumulation of rights)","Least privilege","Need-to-know","Federation"],"a":0,"e":"If old roles are not removed in the Mover process, rights accumulate."},
+   {"q":"Which principle says one employee must not get both \"add a supplier\" and \"pay a supplier\" rights?","o":["Segregation of duties (SoD)","Least privilege","Availability","Authentication"],"a":0,"e":"Otherwise the employee could create a fake supplier and transfer money to it — a classic fraud scheme."},
    {"q":"What does dynamic SoD (DSD) forbid?","o":["Using both mutually exclusive roles within one process instance","Assigning the two roles at all","Changing the password","Role hierarchies"],"a":0,"e":"DSD is a run-time restriction (at the session / process instance level)."}]
   </script></div>
 </section>
@@ -1188,7 +1188,7 @@ huquqlar = set(input().split(","))
 MOS_KELMAS = [("yaratish", "tasdiqlash"), ("tolov", "audit"), ("yetkazuvchi_qoshish", "tolov")]
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nyaratish,tasdiqlash","out":"KONFLIKT: yaratish + tasdiqlash","nom":"bitta to‘qnashuv"},{"in":"malika\ntasdiqlash,audit","out":"OK: malika","nom":"to‘qnashuvsiz"},{"in":"bobur\nyetkazuvchi_qoshish,tolov,audit","out":"KONFLIKT: tolov + audit\nKONFLIKT: yetkazuvchi_qoshish + tolov","nom":"ikki to‘qnashuv"},{"in":"sardor\nkorish","out":"OK: sardor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nyaratish,tasdiqlash","out":"KONFLIKT: yaratish + tasdiqlash","nom":"one conflict"},{"in":"malika\ntasdiqlash,audit","out":"OK: malika","nom":"no conflicts"},{"in":"bobur\nyetkazuvchi_qoshish,tolov,audit","out":"KONFLIKT: tolov + audit\nKONFLIKT: yetkazuvchi_qoshish + tolov","nom":"two conflicts"},{"in":"sardor\nkorish","out":"OK: sardor"}]</script>
   <script type="text/plain" class="yechim">
 user = input()
 huquqlar = set(input().split(","))
@@ -1245,14 +1245,14 @@ if not topildi:
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 13"><script type="application/json">
-  [{"q":"A payment amount was changed without permission. Which CIA property was violated?","o":["Yaxlitlik","Confidentiality","Mavjudlik","Authenticity only"],"a":0,"e":"An unauthorized change of data is an integrity violation."},
+  [{"q":"A payment amount was changed without permission. Which CIA property was violated?","o":["Integrity","Confidentiality","Availability","Authenticity only"],"a":0,"e":"An unauthorized change of data is an integrity violation."},
    {"q":"Which question does authentication answer?","o":["Who are you really?","What are you allowed to do?","Where is the data stored?","How long does the process take?"],"a":0,"e":"AuthN proves identity; AuthZ determines permission."},
    {"q":"Which pair is real MFA?","o":["Password + code from a TOTP app","Password + security question","PIN + password","Login + password"],"a":0,"e":"Knowledge + possession — different categories."},
    {"q":"Why is the \"state\" parameter needed in OAuth 2.0?","o":["Protection against CSRF attacks","Encrypting the token","Transmitting the password","Returning the user's name"],"a":0,"e":"state binds the request to the response; a foreign response is not accepted."},
    {"q":"What does OpenID Connect add to OAuth 2.0?","o":["An authentication layer and the id_token","Database","Passing the password to the application","Encrypted mail"],"a":0,"e":"OIDC answers \"who is the user\" through the id_token."},
    {"q":"What does the \"exp\" claim in a JWT mean?","o":["The time at which the token's validity ends","The name of the token owner","The signature algorithm","The application name"],"a":0,"e":"expiration time — in Unix time."},
    {"q":"What happens if a server accepts a JWT with \"alg\": \"none\"?","o":["Anyone can change the payload and obtain any role they like","The token works faster","Nothing — this is the default behavior","The token gets encrypted"],"a":0,"e":"An unsigned token has no guarantees at all. The allowed algorithms are strictly fixed on the server."},
-   {"q":"What is it called when the \"create\" and \"approve\" roles cannot be assigned to one user at all?","o":["Static SoD","Dinamik SoD","Need-to-know","DAC"],"a":0,"e":"SSD — a restriction at the assignment level."},
+   {"q":"What is it called when the \"create\" and \"approve\" roles cannot be assigned to one user at all?","o":["Static SoD","Dynamic SoD","Need-to-know","DAC"],"a":0,"e":"SSD — a restriction at the assignment level."},
    {"q":"What is the main benefit of adding a salt to a password hash?","o":["Identical passwords give different hashes, rainbow tables do not work","The hash becomes shorter","The password can be recovered","The salt encrypts the password"],"a":0,"e":"The salt makes every hash unique."},
    {"q":"What happens in a hash-chained audit log if record 2 is changed?","o":["Verification detects the break at record 2","Nothing is noticed","Only record 1 breaks","The log is restored automatically"],"a":0,"e":"The recomputed hash of the changed record does not match the stored hash."}]
   </script></div>
@@ -1639,7 +1639,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

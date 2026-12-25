@@ -1012,7 +1012,7 @@ print("Tekshiruv tugadi")
 n = int(input())
 # shu yerda hisoblang
   </script>
-  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 ta tizim — teng"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 системы — поровну"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
@@ -1065,14 +1065,14 @@ for buyurtma, hodisa, daqiqa in jurnal:
 
   <div class="boss">
     <h3>Мини-задание: маршрутизатор кредитных заявок</h3>
-    <p>Правило банка: если скоринговый балл <b>ниже 500</b> — <code>Rad etildi (avtomatik)</code>. Если сумма <b>не превышает 50 000 000 сум и балл не менее 700</b> — <code>Tasdiqlandi (avtomatik)</code>. Все остальные случаи — <code>Kredit qo‘mitasiga</code>. Сначала вводится сумма, затем балл. Обратите внимание на граничные значения! <span class="xp">+40 XP</span></p>
+    <p>Правило банка: если скоринговый балл <b>ниже 500</b> — <code>Отклонено (автоматически)</code>. Если сумма <b>не превышает 50 000 000 сум и балл не менее 700</b> — <code>Одобрено (автоматически)</code>. Все остальные случаи — <code>в кредитный комитет</code>. Сначала вводится сумма, затем балл. Обратите внимание на граничные значения! <span class="xp">+40 XP</span></p>
     <div class="w-py" id="py-3" data-title="Маршрут заявки" data-stdin="20000000\n720">
     <script type="text/plain" class="kod">
 summa = int(input())
 ball = int(input())
 # qoidalarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"ikkala chegara"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"summa 1 so‘m oshdi"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"ball 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"ball 499, summa katta"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"ball 500"}]</script>
+    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"обе границы"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"сумма превышена на 1 сум"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"балл 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"балл 499, сумма большая"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"балл 500"}]</script>
     <script type="text/plain" class="yechim">
 summa = int(input())
 ball = int(input())
@@ -1126,16 +1126,16 @@ else:
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
-  [{"q":"Что НЕ входит в классический состав информационной системы?","o":["Raqobatchilar","Люди","Protseduralar","Данные"],"a":0,"e":"Состав ИС: технические средства, программное обеспечение, данные, процедуры и люди."},
-   {"q":"Какая система объединяет финансы, закупки, склад и кадры в единой базе?","o":["ERP","CRM","WMS","SMS-shlyuz"],"a":0,"e":"ERP — планирование ресурсов предприятия."},
+  [{"q":"Что НЕ входит в классический состав информационной системы?","o":["Конкуренты","Люди","Процедуры","Данные"],"a":0,"e":"Состав ИС: технические средства, программное обеспечение, данные, процедуры и люди."},
+   {"q":"Какая система объединяет финансы, закупки, склад и кадры в единой базе?","o":["ERP","CRM","WMS","SMS-шлюз"],"a":0,"e":"ERP — планирование ресурсов предприятия."},
    {"q":"В BPMN шаг «Рассчитать скоринг» автоматически выполняется системой. Какой тип задачи подходит?","o":["Сервисная задача (service task)","Ручная задача (manual task)","Пользовательская задача (user task)","Подпроцесс"],"a":0,"e":"Автоматический программный шаг — service task."},
    {"q":"Что означает буква «U» в матрице CRUD?","o":["Шаг изменяет данные","Шаг создаёт данные","Шаг только читает данные","Пользователь"],"a":0,"e":"Update — изменение."},
-   {"q":"В DFD данные входят в процесс, но не выходят. Как называется эта ошибка?","o":["Чёрная дыра","Чудо","Muvozanat","Граница доверия"],"a":0,"e":"Black hole — вход есть, выхода нет."},
+   {"q":"В DFD данные входят в процесс, но не выходят. Как называется эта ошибка?","o":["Чёрная дыра","Чудо","Баланс","Граница доверия"],"a":0,"e":"Black hole — вход есть, выхода нет."},
    {"q":"Какая методика моделирования угроз работает с DFD?","o":["STRIDE","SWOT","PDCA","Kanban"],"a":0,"e":"STRIDE классифицирует угрозы по элементам DFD."},
    {"q":"Сколько соединений нужно для связи 12 систем «точка-точка»?","o":["66","12","132","24"],"a":0,"e":"12·11/2 = 66."},
    {"q":"Какая интеграция предпочтительнее для шагов, не ожидающих ответа клиента (SMS, обновление CRM)?","o":["Асинхронная шина сообщений","Цепочка синхронных вызовов API","Ночной обмен файлами","Прямая запись в общую таблицу"],"a":0,"e":"Асинхронная шина делает системы независимыми и повышает доступность."},
    {"q":"Что означает STP (Straight-Through Processing)?","o":["Заявка обрабатывается от начала до конца без участия человека","Заявка на бумаге передаётся напрямую руководителю","Только синхронная интеграция","Шифрование данных"],"a":0,"e":"Сквозная, автоматическая обработка."},
-   {"q":"Как называется операция возврата резерва на складе при отклонении платежа?","o":["Kompensatsiya","Eskalatsiya","Replikatsiya","Normallashtirish"],"a":0,"e":"Обратная операция, отменяющая эффект уже выполненного шага, — компенсация."}]
+   {"q":"Как называется операция возврата резерва на складе при отклонении платежа?","o":["Компенсация","Эскалация","Репликация","Нормализация"],"a":0,"e":"Обратная операция, отменяющая эффект уже выполненного шага, — компенсация."}]
   </script></div>
 </section>
 
@@ -1522,7 +1522,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

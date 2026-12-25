@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"Сервисная задача (service task)","d":"Задача, которую программа или сервис выполняет без участия человека. В Camunda Modeler обозначается значком шестерёнки."},
    {"t":"Пользовательская задача (user task)","d":"Задача, которую человек выполняет на экране информационной системы: комендант выбирает место, деканат утверждает."},
    {"t":"Хранилище данных (data store)","d":"База данных, которая сохраняется и после завершения процесса: «База студентов», «Реестр комнат»."},
-   {"t":"CRUD matritsasi","d":"Таблица «шаги процесса × объекты данных»: C — создаёт, R — читает, U — изменяет, D — удаляет."},
+   {"t":"Матрица CRUD","d":"Таблица «шаги процесса × объекты данных»: C — создаёт, R — читает, U — изменяет, D — удаляет."},
    {"t":"Контекстная диаграмма","d":"Верхний уровень DFD: вся система представлена одним процессом, вокруг неё внешние сущности и потоки, которыми они обмениваются с системой."},
    {"t":"SKUD","d":"Система управления и контроля доступа: электронная карта, турникет, дверной замок. Записывает в журнал, кто, когда и через какую дверь вошёл."},
    {"t":"Узкое место (bottleneck)","d":"Шаг или система, которые занимают больше всего времени или где скапливается самая длинная очередь. Именно он определяет скорость всего процесса."}
@@ -828,7 +828,7 @@ for i in range(n):
     qism = input().split()
     qadam, amallar = qism[0], qism[1:]
   </script>
-  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"teng — birinchisi"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"bo‘shliq yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"равенство — берётся первый"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"разрыва нет"}]</script>
   <script type="text/plain" class="yechim">
 obj = input().split()
 n = int(input())
@@ -864,7 +864,7 @@ m = int(input())
 oqimlar = [input().split() for _ in range(m)]
 # tekshiruvlarni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"to‘g‘ri DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"mo‘jiza va bog‘lanmagan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"правильный DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"«чудо» и несвязанный элемент"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 turi = {}
@@ -900,7 +900,7 @@ ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("foydalanuvchi_boshqarish", "audit_tahrirlash")]
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"ziddiyat yo‘q"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"tartib boshqacha yozilgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"противоречий нет"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"порядок записан иначе"}]</script>
   <script type="text/plain" class="yechim">
 ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("ariza_yaratish", "ariza_tasdiqlash"),
@@ -979,7 +979,7 @@ for i in range(n):
     ariza, tizim, b, e = input().split()
     b, e = int(b), int(e)
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"yetkazib berish"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"teng o‘rtacha — birinchisi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"доставка"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"равные средние — первый"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 tartib = []
@@ -1012,7 +1012,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
    {"q":"В анализе CRUD у «Заявки» 3 раза U. Что это требует?","o":["Чётко определить последовательность состояний заявки (автомат состояний)","Удалить столбец «Заявка»","Сделать Заявку C","Ничего"],"a":0,"e":"Объекту, изменяемому многими шагами, нужны разрешённые переходы."},
    {"q":"Сколько процессов в контекстной диаграмме?","o":["Один — вся система","По одному на каждый шаг","Ноль","Два"],"a":0,"e":"Контекст — высший уровень, система как единый процесс."},
    {"q":"По журналу заявка A-1 заняла 160 минут, из них шаг TTJ — 90 минут. Первый кандидат на оптимизацию?","o":["Шаг выделения места в TTJ","Оплата через Payme (2 минуты)","Проверка в HEMIS (5 минут)","SMS-сообщение"],"a":0,"e":"Узкое место определяет общее время; его сокращение даёт наибольший эффект."},
-   {"q":"У одного пользователя есть и «tolov_yaratish», и «tolov_tasdiqlash». Какому принципу это противоречит?","o":["Разделение обязанностей (SoD)","Idempotentlik","DFD muvozanati","Ommaviylik"],"a":0,"e":"Один человек не должен и создавать, и подтверждать операцию."}]
+   {"q":"У одного пользователя есть и «tolov_yaratish», и «tolov_tasdiqlash». Какому принципу это противоречит?","o":["Разделение обязанностей (SoD)","Идемпотентность","балансировка DFD","Массовость"],"a":0,"e":"Один человек не должен и создавать, и подтверждать операцию."}]
   </script></div>
 </section>
 
@@ -1389,7 +1389,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

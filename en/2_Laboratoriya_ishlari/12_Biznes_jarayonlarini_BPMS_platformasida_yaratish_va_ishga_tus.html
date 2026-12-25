@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"Business key","d":"A number that links an instance to the outside world: BRN-1024 (booking), ARZ-17 (application)."},
    {"t":"Candidate group","d":"A role that may take a task: moliya (finance), resepshn (reception), kredit (credit). Any member of the group sees the task."},
    {"t":"Claim / Complete","d":"Claim — take the task for yourself (others can no longer take it). Complete — fill in the form and finish; the token moves to the next step."},
-   {"t":"Insident","d":"A state when a service task fails even after retries. The administrator fixes the cause and presses «Retry»."},
+   {"t":"Incident","d":"A state when a service task fails even after retries. The administrator fixes the cause and presses «Retry»."},
    {"t":"Cockpit / Operate","d":"The administrator console: instances, token positions, variables, incidents. Camunda 7 — Cockpit, Camunda 8 — Operate."},
    {"t":"Segregation of duties (SoD)","d":"One person cannot perform two «conflicting» steps of the same process: the inspector who checked the documents cannot give the final approval."},
    {"t":"External task","d":"A service task type: the engine puts the job in a queue and an external worker program (for example, Python) picks it up and performs it."}
@@ -800,7 +800,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a12-bpms'); if(!w) return;
     var $=function(s){return w.querySelector(s);};
-    var USERS={kamol:['Kamol (moliya)',['moliya']],aziza:['Aziza (resepshn)',['resepshn']],dilshod:['Dilshod (credit inspector)',['kredit']],malika:['Malika (credit inspector)',['kredit']],nigora:['Nigora (risk manager)',['risk']],admin:['Admin (administrator)',['admin']]};
+    var USERS={kamol:['Kamol (finance)',['moliya']],aziza:['Aziza (reception)',['resepshn']],dilshod:['Dilshod (credit inspector)',['kredit']],malika:['Malika (credit inspector)',['kredit']],nigora:['Nigora (risk manager)',['risk']],admin:['Admin (administrator)',['admin']]};
     var EXT={c1:true,abs:true}, ROOMS={standart:3,lyuks:1};
     function so(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
     var DEFS={
@@ -809,10 +809,10 @@ code{color:var(--accent)}
         nodes:{
           s:{t:'start',x:22,y:60,name:'Booking request',next:'chk'},
           chk:{t:'service',x:110,y:60,name:'Check for a free room',next:'g1',run:function(v){ v.bor=ROOMS[v.xona]>0; if(v.bor) ROOMS[v.xona]--; return 'xona = '+v.xona+', bor = '+v.bor; }},
-          g1:{t:'xor',x:190,y:60,name:'Is there a room?',out:[{c:function(v){return v.bor;},to:'narx',l:'bor'},{to:'uzr',l:'yo‘q'}]},
+          g1:{t:'xor',x:190,y:60,name:'Is there a room?',out:[{c:function(v){return v.bor;},to:'narx',l:'bor'},{to:'uzr',l:'no'}]},
           narx:{t:'service',x:275,y:60,name:'Calculate the price',next:'tol',run:function(v){ v.narx=v.kechalar*(v.xona==='lyuks'?900000:400000); return 'narx = '+so(v.narx); }},
           tol:{t:'user',x:395,y:60,name:'Confirm payment',g:'moliya',form:[['tolov','Payment',['tushdi','tushmadi']]],next:'g2'},
-          g2:{t:'xor',x:485,y:60,name:'Paid?',out:[{c:function(v){return v.tolov==='tushdi';},to:'chkin',l:'tushdi'},{to:'bekor',l:'yo‘q'}]},
+          g2:{t:'xor',x:485,y:60,name:'Paid?',out:[{c:function(v){return v.tolov==='tushdi';},to:'chkin',l:'tushdi'},{to:'bekor',l:'no'}]},
           chkin:{t:'user',x:570,y:60,name:'Check in the guest',g:'resepshn',form:[['pasport','Passport checked',['ha']]],next:'inv'},
           inv:{t:'service',x:690,y:60,name:'Invoice (1C)',ext:'c1',next:'e1',run:function(v,i){ v.faktura='INV-'+(500+i.n); return 'faktura = '+v.faktura; }},
           e1:{t:'end',x:775,y:60,name:'Completed'},
@@ -825,9 +825,9 @@ code{color:var(--accent)}
         form:[['mijoz','text','Mijoz','Malika Karimova'],['summa','number','Amount (soum)','30000000'],['ball','number','Scoring points (300–850)','720']],
         nodes:{
           s:{t:'start',x:22,y:60,name:'Application',next:'skor'},
-          skor:{t:'service',x:110,y:60,name:'Scoring (auto)',next:'g1',run:function(v){ v.risk=v.ball>=700?'past':(v.ball>=500?'o‘rta':'yuqori'); return 'risk = '+v.risk; }},
-          g1:{t:'xor',x:190,y:60,name:'Score ≥ 500?',out:[{c:function(v){return v.ball>=500;},to:'hujjat',l:'ha'},{to:'rad',l:'yo‘q'}]},
-          hujjat:{t:'user',x:275,y:60,name:'Check documents',g:'kredit',form:[['hujjatlar','Documents',['to‘liq']]],next:'g2'},
+          skor:{t:'service',x:110,y:60,name:'Scoring (auto)',next:'g1',run:function(v){ v.risk=v.ball>=700?'past':(v.ball>=500?'medium':'yuqori'); return 'risk = '+v.risk; }},
+          g1:{t:'xor',x:190,y:60,name:'Score ≥ 500?',out:[{c:function(v){return v.ball>=500;},to:'hujjat',l:'ha'},{to:'rad',l:'no'}]},
+          hujjat:{t:'user',x:275,y:60,name:'Check documents',g:'kredit',form:[['hujjatlar','Documents',['full']]],next:'g2'},
           g2:{t:'xor',x:365,y:60,name:'Amount > 50 mln?',out:[{c:function(v){return v.summa>50000000;},to:'risk',l:'> 50 mln'},{to:'tasdiq',l:'≤ 50 mln'}]},
           risk:{t:'user',x:450,y:150,name:'Risk opinion',g:'risk',form:[['xulosa','Summary',['ijobiy','salbiy']]],next:'tasdiq'},
           tasdiq:{t:'user',x:540,y:60,name:'Final approval',g:'kredit',sod:'hujjat',form:[['qaror','Decision',['tasdiq','rad']]],next:'g3'},
@@ -950,11 +950,11 @@ code{color:var(--accent)}
           h+='<div class="a12-task"><b>'+t.id+' · '+t.name+'</b> — '+i.bk+' ('+DEFS[i.k].name+')<br><small>group:'+t.g+' · assignee:'+(t.as||'—')+' · variables:'+Object.keys(i.vars).map(function(x){return x+'='+i.vars[x];}).join(', ')+'</small><br>';
           if(!t.as) h+='<button class="btn sm" data-cl="'+t.id+'" type="button">Claim (take)</button>';
           else if(t.as===u){ h+=n.form.map(function(f){return '<label style="font-size:.82rem">'+f[1]+': <select data-tf="'+t.id+'-'+f[0]+'">'+f[2].map(function(o){return '<option>'+o+'</option>';}).join('')+'</select></label> ';}).join('')+'<br><button class="btn sm primary" data-co="'+t.id+'" type="button">Complete (finish)</button><button class="btn sm" data-un="'+t.id+'" type="button">Unclaim</button>'; }
-          else h+='<span style="color:var(--muted);font-size:.82rem">Busy:'+t.as+' took it</span>';
+          else h+='<span style="color:var(--muted);font-size:.82rem">Busy: '+t.as+' took it</span>';
           h+='</div>'; });
       } else if(S.tab==='cock'){
         var act=S.inst.filter(function(i){return i.st!=='done';}).length, ic=S.inst.filter(function(i){return i.st==='incident';}).length;
-        h+='<p style="margin:0 0 8px;font-size:.86rem">Instances: <b>'+S.inst.length+'</b> · active: <b>'+act+'</b> · insidentlar: <b style="color:'+(ic?'var(--bad)':'inherit')+'">'+ic+'</b> · open tasks: <b>'+S.tasks.length+'</b></p>';
+        h+='<p style="margin:0 0 8px;font-size:.86rem">Instances: <b>'+S.inst.length+'</b> · active: <b>'+act+'</b> · incidents: <b style="color:'+(ic?'var(--bad)':'inherit')+'">'+ic+'</b> · open tasks: <b>'+S.tasks.length+'</b></p>';
         if(!S.inst.length) h+='<p style="color:var(--muted)">No instances yet.</p>';
         else { h+='<div class="table-wrap"><table><tr><th>Business key</th><th>Definition</th><th>State / token</th><th>Variables</th><th></th></tr>';
           S.inst.slice().reverse().forEach(function(i){ h+='<tr data-ri="'+i.id+'"'+(S.sel===i.id?' class="sel"':'')+'><td><b>'+i.bk+'</b></td><td>'+DEFS[i.k].key+' <b>v'+i.ver+'</b></td><td>'+(i.st==='incident'?'<span style="color:var(--bad)">INCIDENT</span><br><small>'+i.inc+'</small>':stLabel(i))+'</td><td><small>'+Object.keys(i.vars).map(function(x){return x+'='+i.vars[x];}).join(', ')+'</small></td><td>'+(i.st==='incident'?'<button class="btn sm" data-re="'+i.id+'" type="button">Retry</button>':'')+'<button class="btn sm" data-hi="'+i.id+'" type="button">History</button></td></tr>'; });
@@ -975,8 +975,8 @@ code{color:var(--accent)}
     }
     var us=$('.a12-user'); us.innerHTML=Object.keys(USERS).map(function(k){return '<option value="'+k+'">'+USERS[k][0]+'</option>';}).join('');
     us.addEventListener('change',function(){ log('LOGIN  '+U()); draw(); });
-    $('.a12-c1').addEventListener('change',function(e){ EXT.c1=e.target.checked; log('TIZIM  1C '+(EXT.c1?'ishga tushdi':'stopped'),EXT.c1?'g':'d'); draw(); });
-    $('.a12-abs').addEventListener('change',function(e){ EXT.abs=e.target.checked; log('TIZIM  ABS '+(EXT.abs?'ishga tushdi':'stopped'),EXT.abs?'g':'d'); draw(); });
+    $('.a12-c1').addEventListener('change',function(e){ EXT.c1=e.target.checked; log('SYSTEM  1C '+(EXT.c1?'ishga tushdi':'stopped'),EXT.c1?'g':'d'); draw(); });
+    $('.a12-abs').addEventListener('change',function(e){ EXT.abs=e.target.checked; log('SYSTEM  ABS '+(EXT.abs?'ishga tushdi':'stopped'),EXT.abs?'g':'d'); draw(); });
     w.querySelectorAll('.a12-tabs button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a12-tabs button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); S.tab=b.dataset.t; draw(); }); });
     msg('Start: deploy both processes in the «Repository» tab.');
     draw();
@@ -1052,12 +1052,12 @@ curl <span class="ts">"http://localhost:8080/engine-rest/task?candidateGroup=mol
   [{"q":"In Camunda 7, which flow condition sends a loan to the risk manager when the amount is above 50 mln?","o":["${summa > 50000000}","= summa > 50000000","summa > 50000000 (plain text, no braces)","{{summa}} > 50 mln"],"a":0,"e":"Camunda 7 — a JUEL expression <code>${…}</code>. In Camunda 8 FEEL: <code>= summa &gt; 50000000</code>."},
    {"q":"What happens if no condition on an exclusive gateway is true and no default flow is set?","o":["An error (incident) — the engine cannot find a path","The first outgoing flow is chosen","A random outgoing flow is chosen","The process ends silently"],"a":0,"e":"That is why every exclusive gateway must have a default flow or an «otherwise» condition."},
    {"q":"How is the «payment received» condition written in Camunda 8 (FEEL)?","o":["= tolov = \"tushdi\"","${tolov == 'tushdi'}","tolov === 'tushdi'","IF(tolov,'tushdi')"],"a":0,"e":"In FEEL equality is a single <code>=</code>, and the expression also starts with the <code>=</code> sign."},
-   {"q":"Where does the variable used in a gateway condition come from?","o":["From a process variable set when the instance started or when a task/service completed","From the Modeler settings","From the browser cookie","It is asked from the user every time"],"a":0,"e":"For example, <code>tolov</code> is set when the finance employee fills in the form."}]
+   {"q":"Where does the variable used in a gateway condition come from?","o":["From a process variable set when the instance started or when a task/service completed","From the Modeler settings","From the browser cookie","It is asked from the user every time"],"a":0,"e":"For example, <code>tolov</code> is set when the finance officer fills in the form."}]
   </script></div>
 
   <div class="w-quiz" data-title="4. Roles, SoD and incidents"><script type="application/json">
   [{"q":"Dilshod performed «Check documents» on ARZ-1005. Who should perform «Final approval»?","o":["Another inspector from the credit group (Malika)","Dilshod himself — he knows the application well","Administrator","The customer themselves"],"a":0,"e":"The four eyes principle: the person who checked and the person who approved are different people."},
-   {"q":"Who should resolve an incident?","o":["The administrator (fixing the cause, then Retry)","The hotel reception","Mijoz","Nobody — it goes away on its own"],"a":0,"e":"An incident is a technical problem; an operational role (admin) resolves it."},
+   {"q":"Who should resolve an incident?","o":["The administrator (fixing the cause, then Retry)","The hotel reception","Client","Nobody — it goes away on its own"],"a":0,"e":"An incident is a technical problem; an operational role (admin) resolves it."},
    {"q":"Why should the administrator not perform business tasks (confirming payment)?","o":["Segregation of duties: technical rights and business decisions should not be concentrated in one hand","The administrator will be busy","Tasklist does not work for the admin","It slows things down"],"a":0,"e":"If one person can both configure the system and approve money, the risk of fraud and of covering tracks grows."}]
   </script></div>
 
@@ -1084,7 +1084,7 @@ v = {"ball": int(input()), "summa": int(input()), "qaror": input()}
 tok = "start"
 # token yurgizuvchi siklni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"720\n80000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Risk xulosasi -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3","nom":"katta summa, tasdiq"},{"in":"650\n20000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3"},{"in":"450\n10000000\ntasdiq","out":"Ariza -> Skoring -> Rad xati -> Rad etildi\nShlyuzlar: 1","nom":"ball past"},{"in":"500\n50000000\nrad","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Rad etildi\nShlyuzlar: 3","nom":"chegaralar va rad"}]</script>
+  <script type="application/json" class="testlar">[{"in":"720\n80000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Risk xulosasi -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3","nom":"large amount, approval"},{"in":"650\n20000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3"},{"in":"450\n10000000\ntasdiq","out":"Ariza -> Skoring -> Rad xati -> Rad etildi\nShlyuzlar: 1","nom":"score is low"},{"in":"500\n50000000\nrad","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Rad etildi\nShlyuzlar: 3","nom":"boundaries and rejection"}]</script>
   <script type="text/plain" class="yechim">
 JARAYON = {
     "start":   {"nom": "Ariza", "tur": "start", "keyingi": "skoring"},
@@ -1137,7 +1137,7 @@ VAZIFALAR = [
 TEKSHIRGAN = {"ARZ-10": "dilshod", "ARZ-13": "malika"}
 u = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"dilshod","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10) - SoD: mumkin emas\nT4 Yakuniy tasdiq (ARZ-13)\nJami: 3 ta"},{"in":"malika","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10)\nT4 Yakuniy tasdiq (ARZ-13) - SoD: mumkin emas\nJami: 3 ta"},{"in":"nigora","out":"T2 Risk xulosasi (ARZ-12)\nJami: 1 ta"},{"in":"kamol","out":"T5 To'lovni tasdiqlash (BRN-7)\nJami: 1 ta"},{"in":"admin","out":"Foydalanuvchi topilmadi","nom":"noma’lum foydalanuvchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"dilshod","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10) - SoD: mumkin emas\nT4 Yakuniy tasdiq (ARZ-13)\nJami: 3 ta"},{"in":"malika","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10)\nT4 Yakuniy tasdiq (ARZ-13) - SoD: mumkin emas\nJami: 3 ta"},{"in":"nigora","out":"T2 Risk xulosasi (ARZ-12)\nJami: 1 ta"},{"in":"kamol","out":"T5 To'lovni tasdiqlash (BRN-7)\nJami: 1 ta"},{"in":"admin","out":"Foydalanuvchi topilmadi","nom":"unknown user"}]</script>
   <script type="text/plain" class="yechim">
 GURUH = {"dilshod": ["kredit"], "malika": ["kredit"], "nigora": ["risk"], "kamol": ["moliya"]}
 VAZIFALAR = [
@@ -1200,7 +1200,7 @@ else:
 n = int(input())
 # yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod","out":"BUZILISH: ARZ-10 (dilshod)\nOGOH: ARZ-12 tekshiruvsiz tasdiqlangan (malika)\nArizalar: 3 ta, buzilishlar: 1, ogohlantirishlar: 1"},{"in":"2\nARZ-1 hujjat aziz\nARZ-1 tasdiq bobur","out":"Arizalar: 1 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"toza jurnal"},{"in":"4\nARZ-5 hujjat ali\nARZ-6 hujjat ali\nARZ-6 tasdiq ali\nARZ-5 tasdiq ali","out":"BUZILISH: ARZ-6 (ali)\nBUZILISH: ARZ-5 (ali)\nArizalar: 2 ta, buzilishlar: 2, ogohlantirishlar: 0","nom":"tasdiq tartibi bo‘yicha"},{"in":"0","out":"Arizalar: 0 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"bo‘sh jurnal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod","out":"BUZILISH: ARZ-10 (dilshod)\nOGOH: ARZ-12 tekshiruvsiz tasdiqlangan (malika)\nArizalar: 3 ta, buzilishlar: 1, ogohlantirishlar: 1"},{"in":"2\nARZ-1 hujjat aziz\nARZ-1 tasdiq bobur","out":"Arizalar: 1 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"clean log"},{"in":"4\nARZ-5 hujjat ali\nARZ-6 hujjat ali\nARZ-6 tasdiq ali\nARZ-5 tasdiq ali","out":"BUZILISH: ARZ-6 (ali)\nBUZILISH: ARZ-5 (ali)\nArizalar: 2 ta, buzilishlar: 2, ogohlantirishlar: 0","nom":"in approval order"},{"in":"0","out":"Arizalar: 0 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"empty log"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 tekshirgan = {}
@@ -1613,7 +1613,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

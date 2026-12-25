@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "业务流程管理系统（BPMS）", "lead": "如果 BPMN 图只停留在纸面上，它就只是一幅漂亮的图片。把它变成<b>活流程</b>的软件就是 BPMS（Business Process Management System）。它把申请分派给合适的员工、计算期限、把每个操作写入日志，并且能在一秒钟内回答领导的问题：“现在每个环节上各有多少件事？”今天你将深入 BPMS 内部，并在模拟器中看到它的引擎、任务列表和监控是如何工作的。", "duration": "2 个学时（80 分钟）", "goals": ["解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别", "列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能", "画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系", "区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念", "完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤", "根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较", "解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）"], "plan": ["BPMS的概念和任务", "BPMS系统的架构", "通过BPMS创建和管理业务流程", "BPMS系统的优势和应用领域"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "业务流程管理系统（BPMS）", "lead": "如果 BPMN 图只停留在纸面上，它就只是一幅漂亮的图片。把它变成<b>活流程</b>的软件就是 BPMS（Business Process Management System）。它把申请分派给合适的员工、计算期限、把每个操作写入日志，并且能在一秒钟内回答领导的问题：“现在每个环节上各有多少件事？”今天你将深入 BPMS 内部，并在模拟器中看到它的引擎、任务列表和监控是如何工作的。", "duration": "2课时（80分钟）", "goals": ["解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别", "列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能", "画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系", "区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念", "完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤", "根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较", "解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）"], "plan": ["BPMS的概念和任务", "BPMS系统的架构", "通过BPMS创建和管理业务流程", "BPMS系统的优势和应用领域"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -654,7 +654,7 @@ code{color:var(--accent)}
    {"t":"流程引擎（process engine）","d":"BPMS 的心脏：读取 BPMN 模型，保存每个实例的状态，并触发下一步。"},
    {"t":"流程定义（process definition）","d":"已部署的 BPMN 模型——一份“模板”。例如“TTJ 申请，第 3 版”。"},
    {"t":"流程实例（process instance）","d":"模板的一次具体运行：“申请 No. 1427，学生 Aziz Valiyev”。一个定义可以创建出成千上万个实例。"},
-   {"t":"Token","d":"一个“标记”，表示实例当前停在图中的哪个元素上。经过并行网关后，令牌会变成多个。"},
+   {"t":"记号（Token）","d":"一个“标记”，表示实例当前停在图中的哪个元素上。经过并行网关后，令牌会变成多个。"},
    {"t":"流程变量（process variables）","d":"附属于实例的数据：金额、分数、决定。网关条件正是根据这些数据来选择路径的。"},
    {"t":"任务列表（tasklist, inbox）","d":"员工的“待办事项”窗口：分配给他本人或其所在组的用户任务。"},
    {"t":"部署（deploy）","d":"把模型加载到引擎中。只有这样才能从中创建实例。每次新的部署都会生成一个新版本。"},
@@ -780,7 +780,7 @@ code{color:var(--accent)}
       identity:['身份认证与权限','用户、组（角色）、授权规则。通常与组织的目录服务相连（LDAP/Active Directory、Keycloak 之类的 SSO）。在 Camunda 7 中是 <code>ACT_ID_*</code> 表，在 Camunda 8 中是 Identity 组件。','安全：职责分离（SoD）——创建申请的人不能批准它——由这一层和模型共同保证。'],
       api:['API 与集成层','外部应用通过 REST API 启动实例、完成任务和查询状态。自动步骤可以用：内部代码、<b>external task</b>（外部工作程序自己来领取任务）或现成的<b>连接器</b>（REST、e-mail、Kafka 等）。','安全：API 不得无身份验证；外部 worker 只能看到自己的 topic。'],
       ext:['外部系统','流程调用的系统：HEMIS、银行处理系统（Payme/Click）、短信网关、ERP、my.gov.uz 的跨部门集成服务。BPMS 并不取代它们——它管理它们之间的工作顺序。','安全：外部调用应通过加密通道（TLS）进行，机密密钥应放在安全的保管库里，而不是放在模型中。'],
-      db:['数据库','分两部分：<b>runtime</b>（当前运行中的实例、任务、变量——例如 Camunda 7 中的 <code>ACT_RU_TASK</code>、<code>ACT_RU_VARIABLE</code>）和<b>历史</b>（已完成的步骤、谁做了什么——<code>ACT_HI_PROCINST</code>、<code>ACT_HI_TASKINST</code>、<code>ACT_HI_OP_LOG</code>）。Camunda 8 把状态保存在 Zeebe 自己的日志中，并把历史导出到 Elasticsearch/OpenSearch。','安全：历史表是调查证据。任何人都不应在常规情况下获得删除或修改它们的权限；请制定保留期限策略。']
+      db:['数据库','分为两部分：<b>runtime</b>（当前正在运行的实例、任务、变量——例如 Camunda 7 中的 <code>ACT_RU_TASK</code>、<code>ACT_RU_VARIABLE</code>）和<b>历史</b>（已完成的步骤、谁做了什么——<code>ACT_HI_PROCINST</code>、<code>ACT_HI_TASKINST</code>、<code>ACT_HI_OP_LOG</code>）。Camunda 8 将状态保存在 Zeebe 自身的日志中，并把历史导出到 Elasticsearch/OpenSearch。','安全：历史表是调查证据。任何人都不应在常规情况下获得删除或修改它们的权限；请制定保留期限策略。']
     };
     var info=w.querySelector('.m09a-info'), seen={};
     w.querySelectorAll('g[data-k]').forEach(function(g){
@@ -815,7 +815,7 @@ code{color:var(--accent)}
   </tbody></table></div>
 
   <div class="w-match" data-title="组件及其职责"><script type="application/json">
-  [["流程引擎","推动令牌并保存实例的状态"],["Tasklist","显示分配给员工的任务"],["Repozitoriy","保存定义及其版本"],["DMN dvigateli","根据决策表返回结果"],["Cockpit / Operate","监控实例和故障事件"],["Identifikatsiya","管理用户、组和权限"]]
+  [["流程引擎","推动令牌并保存实例的状态"],["Tasklist","显示分配给员工的任务"],["资源库","保存定义及其版本"],["DMN 引擎","根据决策表返回结果"],["Cockpit / Operate","监控实例和故障事件"],["身份管理","管理用户、组和权限"]]
   </script></div>
 </section>
 
@@ -942,7 +942,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   (function(){
     var w=document.getElementById('m09-sim'); if(!w) return;
     var ISM=['Aziz Valiyev','Malika Karimova','Sardor Aliyev','Nodira Yusupova','Bekzod Ergashev','Laylo Rahimova','Jasur Tojiyev','Dilnoza Qodirova','Shohruh Nazarov','Madina Saidova'];
-    var VIL=['Xorazm','Surxondaryo','Qoraqalpog‘iston','Namangan','Andijon','Jizzax','Navoiy','Farg‘ona'];
+    var VIL=['Xorazm','Surxondaryo','卡拉卡尔帕克斯坦','Namangan','安集延','Jizzax','Navoiy','费尔干纳'];
     var COL=[['tek','HEMIS 核查（自动）'],['dek','Dekanat'],['mud','TTJ mudiri'],['ok','结束：已分配'],['rad','结束：已拒绝']];
     var S={t:0,seq:1427,beds:3,list:[],log:[],ms:{}};
     var role=w.querySelector('.m09-role'), kb=w.querySelector('.m09-kb'), lg=w.querySelector('.m09-log'), st=w.querySelector('.m09-st');
@@ -993,7 +993,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
       }).join('')+'<div class="m09-col"><h5>需要做什么？</h5><div style="font-size:.78rem;color:var(--text-2)">院系办公室的任务只能由“院系办公室”角色执行，分配床位只能由“宿舍主任”执行。学生不能执行任何任务——他们只能提交申请。</div></div>';
       var done=S.list.filter(function(p){return p.end!=null;}), avg=done.length?(done.reduce(function(s,p){return s+p.end-p.start;},0)/done.length).toFixed(1):'—';
       var late=S.list.filter(function(p){return p.at==='dek'&&S.t-p.since>8;}).length;
-      st.innerHTML='<span>时间：'+hh(S.t)+'</span><span>活动：'+(S.list.length-done.length)+'</span><span>已完成：'+done.length+'</span><span>平均周期：'+avg+' 小时</span><span style="color:'+(late?'var(--bad)':'inherit')+'">SLA 违约：'+late+'</span>';
+      st.innerHTML='<span>时间： '+hh(S.t)+'</span><span>活动：'+(S.list.length-done.length)+'</span><span>已完成：'+done.length+'</span><span>平均周期：'+avg+' 小时</span><span style="color:'+(late?'var(--bad)':'inherit')+'">SLA 违约：'+late+'</span>';
       lg.innerHTML=S.log.length?S.log.join('<br>'):'日志是空的。请点击“+ 新申请”按钮。';
       kb.querySelectorAll('button[data-a]').forEach(function(b){ b.addEventListener('click',function(){ act(+b.dataset.i,b.dataset.a); }); });
     }
@@ -1113,12 +1113,12 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   [{"q":"BPMS 与工作流系统的主要区别是什么？","o":["它在同一平台上整合了基于标准（BPMN）的可执行模型、集成、监控和分析","它只负责扫描文档","它只负责记账","它只负责发送电子邮件"],"a":0,"e":"工作流主要是路由；BPMS 则支持整个 BPM 生命周期。"},
    {"q":"BPMS 架构的“心脏”是哪个组件？","o":["流程引擎","Modeler","Tasklist","报表生成器"],"a":0,"e":"引擎保存实例的状态并推动令牌。"},
    {"q":"“流程定义”与“流程实例”是什么关系？","o":["一个定义可以创建多个实例","每个实例都要部署一个单独的定义","它们是一回事","定义是由实例创建的"],"a":0,"e":"就像类与对象的关系。"},
-   {"q":"网关根据什么来选择路径？","o":["根据流程变量的值","随机选择","根据院长的心情","根据服务器时间"],"a":0,"e":"例如，<code>${qaror == 'tasdiq'}</code> 条件会检查某个变量的值。"},
+   {"q":"网关根据什么来选择路径？","o":["根据流程变量的值","随机","根据院长的心情","根据服务器时间"],"a":0,"e":"例如，条件 <code>${qaror == 'tasdiq'}</code> 会检查变量的值。"},
    {"q":"在 Camunda 7 的数据库中，正在运行的任务保存在哪张表里？","o":["ACT_RU_TASK","ACT_HI_TASKINST","ACT_RE_PROCDEF","ACT_ID_USER"],"a":0,"e":"RU——runtime。HI——历史，RE——存储库，ID——身份认证。"},
    {"q":"Camunda 8 的流程引擎叫什么？","o":["Zeebe","Activiti","Cockpit","Optimize"],"a":0,"e":"Zeebe 是 Camunda 8 的引擎；Operate 负责监控，Optimize 负责分析。"},
    {"q":"DMN 用来做什么？","o":["以表格形式对业务决策进行建模和执行","用于数据库备份","用于网页设计","用于加密网络流量"],"a":0,"e":"Decision Model and Notation——OMG 标准。"},
    {"q":"把院系办公室的任务分配给“dekanat”组而不是某个具体员工，主要好处是什么？","o":["即使有员工缺席，流程也不会停，负载还能被分摊","安全性下降","不再需要审计","流程部署得更快"],"a":0,"e":"候选组——带来稳健性和灵活性。"},
-   {"q":"哪条原则规定创建申请的员工不能自己批准它？","o":["职责分离（segregation of duties）","一次性密码","Keshlash","Normalizatsiya"],"a":0,"e":"SoD 即“四眼原则”，是防范欺诈的主要控制手段。"},
+   {"q":"哪条原则规定创建申请的员工不能自己批准它？","o":["职责分离（segregation of duties）","一次性密码","缓存","规范化"],"a":0,"e":"SoD 即“四眼原则”，是防范欺诈的主要控制手段。"},
    {"q":"以下哪一项是 BPMS 的局限（风险）？","o":["被供应商锁定（vendor lock-in）","流程透明","审计日志","自动升级"],"a":0,"e":"针对某个平台的表单和脚本不容易迁移到另一个平台。"}]
   </script></div>
 </section>
@@ -1357,7 +1357,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1371,7 +1371,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1503,7 +1503,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

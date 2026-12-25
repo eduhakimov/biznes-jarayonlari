@@ -662,7 +662,7 @@ code{color:var(--accent)}
    {"t":"Цепочка создания ценности (value chain)","d":"Последовательная цепочка основных процессов от потребности клиента до его удовлетворённости. На карте рисуется слева направо стрелками-шевронами."},
    {"t":"Реестр процессов","d":"Таблица всех процессов: название, тип, владелец, уровень, обрабатываемые данные, уровень автоматизации."},
    {"t":"Граница процесса","d":"Где процесс начинается (начальное событие) и где заканчивается (результат). Неправильная граница — неправильный анализ."},
-   {"t":"Dekompozitsiya","d":"Деление процессов на уровни: карта L0 → группа L1 → процесс L2 → задачи L3."},
+   {"t":"Декомпозиция","d":"Деление процессов на уровни: карта L0 → группа L1 → процесс L2 → задачи L3."},
    {"t":"Матрица приоритетов","d":"Инструмент выбора того, что улучшать в первую очередь: процессы оцениваются по стратегической важности, неисправности (dysfunction) и возможности реализации."},
    {"t":"SIPOC","d":"Таблица «поставщик – вход – процесс – выход – клиент»: быстрый способ определить границы процесса."},
    {"t":"draw.io (diagrams.net)","d":"Бесплатный онлайн- и настольный редактор диаграмм. Есть готовые библиотеки фигур для BPMN, UML, блок-схем и карт процессов."}
@@ -888,7 +888,7 @@ n = int(input())
 for _ in range(n):
     nom, tur = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"yaxlitlash"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"округление"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 s = {"asosiy": 0, "yordamchi": 0, "boshqaruv": 0}
@@ -908,7 +908,7 @@ royxat = []
 for _ in range(n):
     q = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"teng ballar tartibi"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"порядок равных баллов"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 royxat = []
@@ -1006,7 +1006,7 @@ for _ in range(n):
     jarayonlar.append((nom, kirish, chiqish))
 # zanjirni «mijoz ehtiyoji» dan boshlab yig‘ing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum misoli"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"hammasi zanjirda"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"uzilgan zanjir"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"пример Uzum"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"все в цепочке"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"разорванная цепочка"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 jarayonlar = []
@@ -1036,7 +1036,7 @@ print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
   [{"q":"Что находится в среднем слое карты процессов?","o":["Основные процессы — цепочка создания ценности","Вспомогательные процессы","Управленческие процессы","Организационная структура"],"a":0,"e":"Вверху — управление, в середине — основные, внизу — вспомогательные."},
    {"q":"Две части этапа выявления процессов:","o":["Обозначение и оценка","Моделирование и симуляция","Внедрение и мониторинг","Интервью и наблюдение"],"a":0,"e":"Designation (перечисление) и evaluation (расстановка приоритетов)."},
    {"q":"Важность 4, неисправность 5, возможность реализации 2. Балл приоритета?","o":["40","11","20","100"],"a":0,"e":"4 × 5 × 2 = 40."},
-   {"q":"Какое название правильно для процесса?","o":["Выполнение платежа поставщику","Buxgalteriya","Работа финансового отдела","Платежи"],"a":0,"e":"Объект + действие, по результату."},
+   {"q":"Какое название правильно для процесса?","o":["Выполнение платежа поставщику","Бухгалтерия","Работа финансового отдела","Платежи"],"a":0,"e":"Объект + действие, по результату."},
    {"q":"Сколько основных процессов обычно бывает на карте процессов L0?","o":["4–8","1","30–50","Более 100"],"a":0,"e":"Верхний уровень — немного крупных процессов; детали — на следующих уровнях."}]
   </script></div>
 </section>
@@ -1403,7 +1403,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

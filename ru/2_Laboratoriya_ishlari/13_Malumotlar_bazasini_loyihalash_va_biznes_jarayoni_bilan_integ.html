@@ -656,7 +656,7 @@ code{color:var(--accent)}
    {"t":"Ссылочная целостность (referential integrity)","d":"Гарантия того, что внешний ключ указывает на существующую запись. В SQLite включается командой <code>PRAGMA foreign_keys = ON</code>."},
    {"t":"Ограничение CHECK","d":"Принудительная проверка на уровне базы, что значение столбца соответствует условию: <code>CHECK(status IN (...))</code>."},
    {"t":"Представление (VIEW)","d":"Сохранённый запрос SELECT. Отдаёт роли нужные столбцы и скрывает конфиденциальные (паспорт)."},
-   {"t":"Trigger","d":"SQL, который автоматически выполняется при событии в таблице (INSERT/UPDATE/DELETE). Идеален для аудита."}
+   {"t":"Триггер","d":"SQL, который автоматически выполняется при событии в таблице (INSERT/UPDATE/DELETE). Идеален для аудита."}
   ]
   </script></div>
 </section>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     var V=[
       function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','В одной таблице смешаны <b>4 вида фактов</b>: заявление, студент, факультет и тип заявления. Имена Aziz Valiyev, факультет ИТ и A. Karimov повторяются несколько раз; в ячейке «телефоны» два значения. Следующие кнопки покажут, к чему приводит такой дизайн.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
-        return ['<div class="a13-wide">'+T('UPDATE: изменён декан только в 1-й строке',C,r,function(i,j){ if(j===4&&r[i][3]==='Информационные технологии') return i===0?'chg':'bad'; })+'</div>','<b>Аномалия обновления.</b> На ИТ-факультет назначили нового декана, а оператор исправил только одну строку. Теперь в базе у одного факультета <b>два разных декана</b> (красные ячейки). Причина: зависимость <code>fakultet → dekan</code> повторяется в каждой строке заявления.']; },
+        return ['<div class="a13-wide">'+T('UPDATE: изменён декан только в 1-й строке',C,r,function(i,j){ if(j===4&&r[i][3]==='Информационные технологии') return i===0?'chg':'bad'; })+'</div>','<b>Аномалия обновления.</b> На факультет IT назначили нового декана, а оператор исправил только одну строку. Теперь в базе у одного факультета <b>два разных декана</b> (красные ячейки). Причина: зависимость <code>факультет → декан</code> повторяется в каждой строке заявления.']; },
       function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'Академический отпуск','10 дней',null,null]);
         return ['<div class="a13-wide">'+T('INSERT: попытка добавить новый тип заявления',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>Аномалия вставки.</b> Мы хотим внести в систему тип «Академический отпуск, 10 дней», но такого заявления ещё никто не подавал. Нет номера заявления, студента и статуса — строку создать нельзя (или появится «мусорная» строка с NULL).']; },
       function(){ return ['<div class="a13-wide">'+T('DELETE: удалено заявление 3',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>Аномалия удаления.</b> Единственное заявление Sardor Aliyev удалили — вместе с ним пропали и единственные сведения о <b>самом студенте</b>, факультете экономики и его декане B. Saidova.']; },
@@ -1139,7 +1139,7 @@ def yakunla(tid, login, qaror):
 print(yakunla(tid, login, qaror))
 print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ndkarimova\ntasdiq","out":"OK: ariza 3 -> approved\naudit: 1","nom":"ochiq vazifa"},{"in":"5\nsbakirov\nrad","out":"OK: ariza 4 -> rejected\naudit: 1","nom":"o‘ziga biriktirilgan"},{"in":"5\ndkarimova\ntasdiq","out":"RAD: vazifa sbakirov da\naudit: 0","nom":"boshqa xodimniki"},{"in":"4\nrtursunov\ntasdiq","out":"RAD: rol yo'q\naudit: 0"},{"in":"6\nrtursunov\ntasdiq","out":"RAD: vazifa allaqachon yakunlangan\naudit: 0"},{"in":"9\nadmin\ntasdiq","out":"RAD: vazifa topilmadi\naudit: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ndkarimova\ntasdiq","out":"OK: ariza 3 -> approved\naudit: 1","nom":"открытая задача"},{"in":"5\nsbakirov\nrad","out":"OK: ariza 4 -> rejected\naudit: 1","nom":"назначено на себя"},{"in":"5\ndkarimova\ntasdiq","out":"RAD: vazifa sbakirov da\naudit: 0","nom":"чужого сотрудника"},{"in":"4\nrtursunov\ntasdiq","out":"RAD: rol yo'q\naudit: 0"},{"in":"6\nrtursunov\ntasdiq","out":"RAD: vazifa allaqachon yakunlangan\naudit: 0"},{"in":"9\nadmin\ntasdiq","out":"RAD: vazifa topilmadi\naudit: 0"}]</script>
   <script type="text/plain" class="yechim">
 import sqlite3
 con = sqlite3.connect(":memory:")
@@ -1217,7 +1217,7 @@ CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, actio
 """)
 # start(), complete() funksiyalari va komandalar siklini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 2: new, vazifa 2 (dekanat)\nariza 1: review, vazifa 3 (ttj)\nRAD: SoD - sbakirov bu arizada qaror bergan\nRAD: dkarimova da ttj roli yo'q\nariza 1: approved\nRAD: rtursunov da dekanat roli yo'q\nariza 2: rejected\n1: approved\n2: rejected\nAudit: 5","nom":"to‘liq ssenariy"},{"in":"start 3 2\ncomplete 1 dkarimova rad\ncomplete 1 sbakirov tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: rejected\nRAD: vazifa 1 topilmadi yoki yopilgan\n1: rejected\nAudit: 2","nom":"yopilgan vazifa"},{"in":"complete 7 dkarimova tasdiq\nend","out":"RAD: vazifa 7 topilmadi yoki yopilgan\nAudit: 0"},{"in":"start 1 3\ncomplete 1 dkarimova tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: approved\n1: approved\nAudit: 2","nom":"TTJ emas — bir bosqich"}]</script>
+    <script type="application/json" class="testlar">[{"in":"start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 2: new, vazifa 2 (dekanat)\nariza 1: review, vazifa 3 (ttj)\nRAD: SoD - sbakirov bu arizada qaror bergan\nRAD: dkarimova da ttj roli yo'q\nariza 1: approved\nRAD: rtursunov da dekanat roli yo'q\nariza 2: rejected\n1: approved\n2: rejected\nAudit: 5","nom":"полный сценарий"},{"in":"start 3 2\ncomplete 1 dkarimova rad\ncomplete 1 sbakirov tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: rejected\nRAD: vazifa 1 topilmadi yoki yopilgan\n1: rejected\nAudit: 2","nom":"закрытая задача"},{"in":"complete 7 dkarimova tasdiq\nend","out":"RAD: vazifa 7 topilmadi yoki yopilgan\nAudit: 0"},{"in":"start 1 3\ncomplete 1 dkarimova tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: approved\n1: approved\nAudit: 2","nom":"не TTJ — один этап"}]</script>
     <script type="text/plain" class="yechim">
 import sqlite3
 con = sqlite3.connect(":memory:")
@@ -1545,7 +1545,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

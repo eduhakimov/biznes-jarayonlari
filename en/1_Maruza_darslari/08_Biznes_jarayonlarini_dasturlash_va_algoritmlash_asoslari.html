@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Algoritm","d":"A sequence of clear, precise and finite steps understandable to the performer for solving a problem. In business it is the “machine-understandable” form of a process."},
+   {"t":"Algorithm","d":"A sequence of clear, precise and finite steps understandable to the performer for solving a problem. In business it is the “machine-understandable” form of a process."},
    {"t":"Flowchart","d":"A graphical form of an algorithm: oval — start/end, rectangle — action, diamond — condition, parallelogram — input/output (ISO 5807)."},
-   {"t":"Psevdokod","d":"A way of writing an algorithm in human language, close to a programming language but not tied to its syntax: “IF balance < amount THEN reject”."},
+   {"t":"Pseudocode","d":"A way of writing an algorithm in human language, close to a programming language but not tied to its syntax: “IF balance < amount THEN reject”."},
    {"t":"Decision table","d":"A table of combinations of conditions and the corresponding results. It turns complex if-chains into an orderly and complete form (the basis of the DMN standard)."},
    {"t":"State machine","d":"The set of possible states of an object and the transitions permitted under the action of events: YANGI → TO‘LANDI → YIG‘ILDI → YETKAZILDI."},
-   {"t":"Tarmoqlanish","d":"Choosing one of several paths depending on a condition (if…elif…else). The code form of the exclusive gateway in BPMN."},
+   {"t":"Branching","d":"Choosing one of several paths depending on a condition (if…elif…else). The code form of the exclusive gateway in BPMN."},
    {"t":"Repetition (loop)","d":"Repeating steps over a list (for) or until a condition is met (while): processing a batch of orders, retrying."},
    {"t":"Validation","d":"Checking the correctness of incoming data at the start of the process: is the amount positive, is the phone format right, is the required field present."},
-   {"t":"Idempotentlik","d":"The result being as if it was executed once even when the same request arrives several times. If a payment message arrives twice, the money must not be debited twice."},
-   {"t":"Tranzaksiya","d":"A group of operations performed on the “all or nothing” principle: debiting the money and reducing the balance are done together or cancelled together."}
+   {"t":"Idempotence","d":"The result being as if it was executed once even when the same request arrives several times. If a payment message arrives twice, the money must not be debited twice."},
+   {"t":"Transaction","d":"A group of operations performed on the “all or nothing” principle: debiting the money and reducing the balance are done together or cancelled together."}
   ]
   </script></div>
 </section>
@@ -797,7 +797,7 @@ zona = input().strip().lower()
 ogirlik = float(input())
 # qaror jadvalini kodga aylantiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"6-qoida"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"3-qoida"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"4-qoida, chegara"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"2-qoida, chegara"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"5-qoida, katta harf, 10 kg"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"1-qoida birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"rule 6"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"rule 3"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"rule 4, boundary"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"rule 2, boundary"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"rule 5, capital letter, 10 kg"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"rule 1 is checked first"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 zona = input().strip().lower()
@@ -882,8 +882,8 @@ print("Natija:", holat, "| urinishlar:", urinish)
   </script></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Where does break take you?","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"What is printed?","o":["topildi 300","topildi 300 va topildi 700","no","topildi 300 va yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break exits the loop; the for…else block runs only when the loop ends without a break.","more":"for…else neatly expresses the case “I searched and did not find it”."},
-   {"t":"The while condition is wrong","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"How many retries will there be (the printed value)?","o":["3","4","5","cheksiz"],"a":1},"result":"<code>4</code>","why":"The condition &lt;= 3: the loop runs at attempt 0, 1, 2, 3 → 4 times. The “3 attempts” rule is broken.","more":"The “3 times” in a business rule becomes < 3 in code (if counting starts from 0). Check the boundary with a test."},
+  [{"t":"Where does break take you?","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"What is printed?","o":["topildi 300","topildi 300 and topildi 700","no","topildi 300 and yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break exits the loop; the for…else block runs only when the loop ends without a break.","more":"for…else neatly expresses the case “I searched and did not find it”."},
+   {"t":"The while condition is wrong","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"How many retries will there be (the printed value)?","o":["3","4","5","infinite"],"a":1},"result":"<code>4</code>","why":"With the condition &lt;= 3 the loop runs for urinish 0, 1, 2, 3 → 4 times. The “3 attempts” rule is broken.","more":"The “3 times” in a business rule becomes < 3 in code (if counting starts from 0). Check the boundary with a test."},
    {"t":"One error in the batch","task":"<pre class=\"code\">summalar = [\"100\", \"abc\", \"300\"]\njami = 0\nfor s in summalar:\n    jami += int(s)\nprint(jami)</pre>","predict":{"q":"What happens?","o":["400","ValueError — the whole batch stops","100","abc is ignored"],"a":1},"result":"<b>ValueError</b> on the second record","why":"One bad record stops the whole evening batch.","more":"Wrap each record in try…except and write the faulty record to an “exceptions list” — let the rest continue."}]
   </script></div>
 
@@ -893,7 +893,7 @@ print("Natija:", holat, "| urinishlar:", urinish)
 TOGRI = "4821"
 # sikl yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"birinchi urinishda"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 xato"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"oxirgi urinishda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"on the first attempt"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 errors"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"on the last attempt"}]</script>
   <script type="text/plain" class="yechim">
 TOGRI = "4821"
 tasdiq = False
@@ -939,7 +939,7 @@ while True:
     q = input().strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"bo‘sh chek"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"empty receipt"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 jami = 0
 while True:
@@ -1082,7 +1082,7 @@ for i in range(n):
     # o‘tishlarni tekshiring
 print("Yakuniy holat:", holat)
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"bekor qilingandan keyin to‘lov"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"to‘liq hayot sikli"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"begona rol"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"payment after cancellation"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"full life cycle"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"a role that is not yours"}]</script>
     <script type="text/plain" class="yechim">
 OTISHLAR = {
     ("YANGI", "tolash"): ("TOLANDI", {"tizim"}),
@@ -1134,7 +1134,7 @@ elif summa >= 1000000:
 tolov = summa - summa * foiz // 100
 print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"chegirmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"no discount"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 if summa >= 1000000:
@@ -1166,22 +1166,22 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
     <div><span class="e">:ik-kalendar:</span><b>Hotel</b>Booking: NEW → CONFIRMED → CHECKED IN → CHECKED OUT; if not paid on time — CANCELLED (a timer event).</div>
   </div>
   <div class="w-match" data-title="Business situation → construct"><script type="application/json">
-  [["Choosing the delivery price for a single order","if…elif…else"],["Reviewing all unpaid orders at night","for loop"],["If the gateway does not respond, request again at most 3 times","chekli while"],["Reading items at the checkout until “STOP” arrives","while True + break"],["An order moving only into permitted states","state machine"],["Counting a payment message once even if it arrives twice","idempotentlik"]]
+  [["Choosing the delivery price for a single order","if…elif…else"],["Reviewing all unpaid orders at night","for loop"],["If the gateway does not respond, request again at most 3 times","bounded while"],["Reading items at the checkout until “STOP” arrives","while True + break"],["An order moving only into permitted states","state machine"],["Counting a payment message once even if it arrives twice","idempotency"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 8"><script type="application/json">
-  [{"q":"Two branches gave different discounts to the same customer. Which property of the algorithm was violated?","o":["Definiteness (determinism)","Cheklilik","Diskretlik","Ommaviylik"],"a":0,"e":"The same input must give the same result."},
-   {"q":"What shape marks a condition in a flowchart?","o":["Romb","Oval","Parallelogramm","Rectangle"],"a":0,"e":"The diamond is a condition (decision); the oval is start/end; the parallelogram is input/output."},
+  [{"q":"Two branches gave different discounts to the same customer. Which property of the algorithm was violated?","o":["Definiteness (determinism)","Finiteness","Discreteness","Generality"],"a":0,"e":"The same input must give the same result."},
+   {"q":"What shape marks a condition in a flowchart?","o":["Rhombus","Oval","Parallelogram","Rectangle"],"a":0,"e":"The diamond is a condition (decision); the oval is start/end; the parallelogram is input/output."},
    {"q":"What does the exclusive gateway in BPMN correspond to in code?","o":["if…elif…else","for loop","try…except","return"],"a":0,"e":"One of several paths is chosen."},
    {"q":"Which stage is the cheapest at which to find contradictions in business rules when developing an algorithm?","o":["The stage of writing the rules into a decision table","After rollout","During coding","At the monitoring stage"],"a":0,"e":"The earlier you find an error, the cheaper it is to fix."},
    {"q":"The correct loop for “at most 3” retries (attempt = from 0)?","o":["while urinish < 3","while urinish <= 3","while True","while urinish > 3"],"a":0,"e":"0, 1, 2 — three times."},
    {"q":"If one record in the evening batch is wrong, what is the best approach?","o":["Write the faulty record to an exceptions list and continue with the rest","Stop the whole batch","Quietly delete the faulty record","Restart the program"],"a":0,"e":"Each record is protected separately, and errors are sent for human review."},
    {"q":"What does a state machine guarantee?","o":["An object changes state only through permitted transitions","The program runs faster","The data is encrypted","All states are active at the same time"],"a":0,"e":"Wrong transitions (for example, packing an unpaid order) are rejected."},
-   {"q":"What is it called when money is not counted twice if a payment message arrives twice?","o":["Idempotentlik","Tranzaksiya","Normallashtirish","Kompensatsiya"],"a":0,"e":"A repeated request does not change the result."},
-   {"q":"Which mechanism does the “all or nothing” principle belong to?","o":["Tranzaksiya","Sikl","Decision table","Backoff"],"a":0,"e":"A transaction commits the operations together (COMMIT) or cancels them together (ROLLBACK)."},
+   {"q":"What is it called when money is not counted twice if a payment message arrives twice?","o":["Idempotence","Transaction","Normalization","Compensation"],"a":0,"e":"A repeated request does not change the result."},
+   {"q":"Which mechanism does the “all or nothing” principle belong to?","o":["Transaction","Loop","Decision table","Backoff"],"a":0,"e":"A transaction commits the operations together (COMMIT) or cancels them together (ROLLBACK)."},
    {"q":"How is the segregation of duties (SoD) requirement expressed in code?","o":["If the approver is the same as the creator, the action is rejected","Admin rights for all users","Only checking the password length","Deleting the log"],"a":0,"e":"if tasdiqlovchi == yaratuvchi: rad — a simple but effective control."}]
   </script></div>
 </section>
@@ -1569,7 +1569,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

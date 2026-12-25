@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/04_BPMN_Business_Process_Model_and_Notation_asoslari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "bjld", "title": "BPMN（Business Process Model and Notation）基础", "lead": "Uzum Market 上的一份订单背后，有平台、仓库、快递员和支付系统。有没有一种大家理解完全一致的“流程语言”？有，这就是 <b>BPMN</b>。本节课你将了解 BPMN 是如何产生的、它的主要符号和图的类型，以及如何用 BPMN 把真实流程正确地“讲”出来。你将亲手让<b>令牌（token）</b>在图中运行，快速辨认符号，并修正一张出错的图。", "duration": "2 个学时（80 分钟）", "goals": ["解释 BPMN 是什么、由谁在何时标准化，以及 1.x 与 2.0 版本的区别", "区分 BPMN 元素的 5 大类别（流对象、数据、连接对象、泳道、工件）", "一眼认出事件、活动和网关符号并说出其含义", "选择在什么情况下使用流程图、协作图、编排图和会话图", "借助令牌的概念，观察一张图是如何“执行”的", "遵循命名规则用 BPMN 表达真实的业务流程，并找出典型错误"], "plan": ["BPMN的概念及其发展历史", "BPMN符号的主要元素", "BPMN图的类型", "使用BPMN表示业务流程"], "file": "04_BPMN_Business_Process_Model_and_Notation_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "bjld", "title": "BPMN（Business Process Model and Notation）基础", "lead": "Uzum Market 上的一份订单背后，有平台、仓库、快递员和支付系统。有没有一种大家理解完全一致的“流程语言”？有，这就是 <b>BPMN</b>。本节课你将了解 BPMN 是如何产生的、它的主要符号和图的类型，以及如何用 BPMN 把真实流程正确地“讲”出来。你将亲手让<b>令牌（token）</b>在图中运行，快速辨认符号，并修正一张出错的图。", "duration": "2课时（80分钟）", "goals": ["解释 BPMN 是什么、由谁在何时标准化，以及 1.x 与 2.0 版本的区别", "区分 BPMN 元素的 5 大类别（流对象、数据、连接对象、泳道、工件）", "一眼认出事件、活动和网关符号并说出其含义", "选择在什么情况下使用流程图、协作图、编排图和会话图", "借助令牌的概念，观察一张图是如何“执行”的", "遵循命名规则用 BPMN 表达真实的业务流程，并找出典型错误"], "plan": ["BPMN的概念及其发展历史", "BPMN符号的主要元素", "BPMN图的类型", "使用BPMN表示业务流程"], "file": "04_BPMN_Business_Process_Model_and_Notation_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -659,7 +659,7 @@ code{color:var(--accent)}
    {"t":"顺序流（Sequence Flow）","d":"实线箭头，表示同一个池内各元素的执行顺序。"},
    {"t":"消息流（Message Flow）","d":"两个参与者（池）之间的消息交换。虚线，起点为空心圆，终点为空心三角形。"},
    {"t":"池与泳道（Pool, Lane）","d":"池是流程的参与者（组织、系统）。泳道是池内的角色或部门。"},
-   {"t":"Token","d":"沿流程“行走”的假想标记。图的语义通过令牌如何经过各元素来解释。"}
+   {"t":"记号（Token）","d":"沿流程“行走”的假想标记。图的语义通过令牌如何经过各元素来解释。"}
   ]
   </script></div>
 </section>
@@ -848,7 +848,7 @@ code{color:var(--accent)}
       t1:['任务（Task）','流对象 · Task','不可再分的工作单元。名称为“动词 + 名词”：<b>核对订单</b>。它从数据存储中读取库存。'],
       data:['数据对象','数据 · Data Object','流程中创建或使用的信息——“订单”文档。用点线（数据关联）与任务相连。'],
       store:['数据存储','数据 · Data Store','流程结束后仍然保留的数据——仓库库存数据库。例如 PostgreSQL 表。'],
-      gw:['排他网关（XOR）','流对象 · Exclusive Gateway','菱形内的“X”——在多条出路中<b>只选一条</b>。网关的名称是问题，出去的流是答案（“是”、“否”）。网关本身不做决定：决定已在前一个任务中做出，网关只负责引导。'],
+      gw:['排他网关（XOR）','流对象 · Exclusive Gateway','菱形中的“X”表示从流出路径中<b>只选择一条</b>。网关名称是问题，流出的顺序流是答案（“是”“否”）。网关本身不做决策：决策已在前面的任务中做出，网关只负责分流。'],
       t2:['发送任务（Send Task）','流对象 · Send Task','角上的实心信封——任务向外部参与者<b>发送消息</b>。因此从它引出一条通向客户池的消息流。'],
       end2:['结束事件','流对象 · End Event','粗边框的圆——流程的这条路径结束了。名称是结果：“订单已取消”。'],
       t3:['任务（Task）','流对象 · Task','仓库泳道中的任务：从货架上拣货。在 Korzinka 或 Uzum 的仓库里，这一步用扫描枪确认。'],
@@ -1234,11 +1234,11 @@ code{color:var(--accent)}
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
   [{"q":"BPMN 2.0 发布于哪一年，是哪个组织的标准？","o":["2011 年，OMG","2004 年，ISO","2008 年，IEEE","2016 年，W3C"],"a":0,"e":"BPMN 2.0 由 OMG 于 2011 年 1 月正式发布。"},
    {"q":"从 BPMN 1.x 到 2.0，新增的最重要的功能是什么？","o":["标准 XML 格式和执行语义","调色板","文本注释符号","顺序流"],"a":0,"e":"2.0 中出现了元模型、XML 交换格式和执行语义。"},
-   {"q":"下列哪一项不属于“流对象”类别？","o":["数据对象","事件","Faoliyat","Shlyuz"],"a":0,"e":"数据对象属于“数据”类别。"},
+   {"q":"下列哪一项不属于“流对象”类别？","o":["数据对象","事件","活动","网关"],"a":0,"e":"数据对象属于“数据”类别。"},
    {"q":"粗边框的圆表示什么？","o":["结束事件","开始事件","中间事件","子流程"],"a":0,"e":"细 — 开始，双线 — 中间，粗 — 结束。"},
-   {"q":"两个组织（池）之间的联系用哪种连接对象表示？","o":["消息流","顺序流","Assotsiatsiya","类别"],"a":0,"e":"池与池之间只有消息流。"},
+   {"q":"两个组织（池）之间的联系用哪种连接对象表示？","o":["消息流","顺序流","关联","类别"],"a":0,"e":"池与池之间只有消息流。"},
    {"q":"内部带“+”的菱形如何工作？","o":["所有出路并行激活","只选择一条路径","选择一条或多条路径","最先到达的事件选择路径"],"a":0,"e":"并行（AND）网关向所有路径发送令牌。"},
-   {"q":"只展示参与者之间消息交换顺序的图是：","o":["Xoreografiya","进程","Hamkorlik","公开流程"],"a":0,"e":"编排图对消息建模，而不是对内部工作建模。"},
+   {"q":"只展示参与者之间消息交换顺序的图是：","o":["编排图","进程","协作","公开流程"],"a":0,"e":"编排图对消息建模，而不是对内部工作建模。"},
    {"q":"哪个任务名称符合 BPMN 规则？","o":["登记申请","申请","登记员","申请在登记簿中"],"a":0,"e":"任务名称是动词（动作）+ 名词。"},
    {"q":"XOR 网关出去的流上应该写什么？","o":["条件（问题的答案）","角色名称","时间期限","什么也不写"],"a":0,"e":"网关名称是问题，流是答案。"},
    {"q":"录入贷款和批准贷款的员工位于不同泳道，体现了哪项安全原则？","o":["职责分离（segregation of duties）","加密","备份","双因素认证"],"a":0,"e":"同一个人不能既录入又批准 — SoD 原则。"}]
@@ -1469,7 +1469,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1483,7 +1483,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

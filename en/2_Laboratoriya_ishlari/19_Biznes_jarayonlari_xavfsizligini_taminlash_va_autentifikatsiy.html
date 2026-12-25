@@ -649,7 +649,7 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"A one-way function that computes a fixed-length “fingerprint” from data of any length: SHA-256."},
+   {"t":"Hash function","d":"A one-way function that computes a fixed-length “fingerprint” from data of any length: SHA-256."},
    {"t":"Salt","d":"A unique random string for each password. It is stored openly next to the hash and turns identical passwords into different hashes."},
    {"t":"PBKDF2","d":"Password-Based Key Derivation Function 2: repeats HMAC many times to deliberately slow down password hashing."},
    {"t":"HMAC","d":"A keyed hash: <code>HMAC(kalit, xabar)</code>. Someone who does not know the key cannot compute the correct value. The basis of JWT HS256 and TOTP."},
@@ -832,7 +832,7 @@ print("6 xonali kod:", str(son % 10**6).zfill(6))
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"The same password, a different salt","task":"<pre class=\"code\">import hashlib\nh1 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-1\", 1000)\nh2 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-2\", 1000)\nprint(h1 == h2)</pre>","predict":{"q":"What is printed?","o":["True","False","Error","None"],"a":1},"result":"<code>False</code>","why":"The salt is part of the hash input: if the salt changes, the hash changes completely.","more":"That is why verification uses exactly the stored salt."},
    {"t":"Number of iterations","task":"<p>The same password and salt, but hashed with 1000 and 1001 iterations.</p>","predict":{"q":"Are the hashes the same?","o":["Ha","No","Only their first bytes","Error"],"a":1},"result":"<b>No</b>","why":"The number of iterations is an algorithm parameter; that is why it is also written in the stored record (<code>pbkdf2_sha256$1000$tuz$xesh</code>).","more":"Storing the parameter makes it possible to raise the iterations later (migration)."},
-   {"t":"Base64url and the signature","task":"<p>In the JWT payload you replaced <code>\"role\":\"inspektor\"</code> with <code>\"role\":\"admin\"</code> and sent the token without changing the signature.</p>","predict":{"q":"What does a correctly configured server do?","o":["Accepts it","Rejects it — the signature does not match","Automatically corrects the role","Refreshes the token"],"a":1},"result":"<b>Rejects it</b>","why":"The signature is computed with the key from the header and payload: if a single character changes, the signature no longer matches.","more":"Only a server that does not verify the signature, or accepts alg: none, is fooled."},
+   {"t":"Base64url and the signature","task":"<p>In the JWT payload you replaced <code>\"role\":\"inspektor\"</code> with <code>\"role\":\"admin\"</code> and sent the token without changing the signature.</p>","predict":{"q":"What does a correctly configured server do?","o":["It accepts them","Rejects it — the signature does not match","Automatically corrects the role","Refreshes the token"],"a":1},"result":"<b>Rejects it</b>","why":"The signature is computed with the key from the header and payload: if a single character changes, the signature no longer matches.","more":"Only a server that does not verify the signature, or accepts alg: none, is fooled."},
    {"t":"TOTP window","task":"<p>The phone’s clock is 40 seconds behind the server. The server accepts only the current step.</p>","predict":{"q":"Will the code be accepted?","o":["Always","Most likely not — the T step differs","Only at night","The code does not depend on time at all"],"a":1},"result":"<b>Most likely not</b>","why":"A 40 s difference is at least one 30 s step. In practice the server accepts ±1 step, and synchronizing the device clock is recommended.","more":"But making the window too wide increases the risk of code reuse."}]
   </script></div>
 </section>
@@ -848,7 +848,7 @@ login = input()
 parol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nAndijon2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nKeng tarqalgan parol"},{"in":"aziz\nKitob-Daryo-2026!","out":"Parol mos"},{"in":"malika\nmalika_2026_PAROL","out":"Parolda login bor","nom":"login ichida"},{"in":"bobur\nqisqa","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q"},{"in":"x\nP@SSW0RD123!","out":"Kichik harf yo‘q\nKeng tarqalgan parol","nom":"qora ro‘yxat (registrsiz)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nAndijon2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nKeng tarqalgan parol"},{"in":"aziz\nKitob-Daryo-2026!","out":"Parol mos"},{"in":"malika\nmalika_2026_PAROL","out":"Parolda login bor","nom":"inside the login"},{"in":"bobur\nqisqa","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q"},{"in":"x\nP@SSW0RD123!","out":"Kichik harf yo‘q\nKeng tarqalgan parol","nom":"blacklist (case-insensitive)"}]</script>
   <script type="text/plain" class="yechim">
 QORA = {"123456", "qwerty", "password", "parol123", "salom123", "andijon2026", "p@ssw0rd123!"}
 login = input()
@@ -879,7 +879,7 @@ tuz = input()
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijon#2026\na1b2c3d4e5f60718\n1000","out":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4"},{"in":"Andijon#2026\nffffffffffffffff\n1000","out":"pbkdf2_sha256$1000$ffffffffffffffff$6c5a2058c1bd1d646b6f1c55ab3e5164204cbe5f682063e2414c482618b56cd7","nom":"boshqa tuz — boshqa xesh"},{"in":"Salom123!\n0123456789abcdef\n2000","out":"pbkdf2_sha256$2000$0123456789abcdef$58b1139a6f95ab427f0f945c0102e262e7a7c4c3686adef9821a1ef6ef820f2b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijon#2026\na1b2c3d4e5f60718\n1000","out":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4"},{"in":"Andijon#2026\nffffffffffffffff\n1000","out":"pbkdf2_sha256$1000$ffffffffffffffff$6c5a2058c1bd1d646b6f1c55ab3e5164204cbe5f682063e2414c482618b56cd7","nom":"different salt — different hash"},{"in":"Salom123!\n0123456789abcdef\n2000","out":"pbkdf2_sha256$2000$0123456789abcdef$58b1139a6f95ab427f0f945c0102e262e7a7c4c3686adef9821a1ef6ef820f2b"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 parol = input()
@@ -896,7 +896,7 @@ yozuv = input()
 parol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026","out":"TO‘G‘RI"},{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nandijon#2026","out":"NOTO‘G‘RI","nom":"bitta harf farqi"},{"in":"md5$5f4dcc3b5aa765d61d8327deb882cf99\npassword","out":"FORMAT XATO","nom":"eski MD5 yozuv"},{"in":"pbkdf2_sha256$1000$00ff00ff00ff00ff$6b8a5a301d7b1b9e71614ea84446ccddec28bba14713e94703e3013f8bd1cc9c\nqwerty","out":"TO‘G‘RI"}]</script>
+  <script type="application/json" class="testlar">[{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026","out":"TO‘G‘RI"},{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nandijon#2026","out":"NOTO‘G‘RI","nom":"a one-letter difference"},{"in":"md5$5f4dcc3b5aa765d61d8327deb882cf99\npassword","out":"FORMAT XATO","nom":"old MD5 record"},{"in":"pbkdf2_sha256$1000$00ff00ff00ff00ff$6b8a5a301d7b1b9e71614ea84446ccddec28bba14713e94703e3013f8bd1cc9c\nqwerty","out":"TO‘G‘RI"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib, hmac
 yozuv = input()
@@ -915,7 +915,7 @@ else:
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1","out":"0 aziz FAIL\n10 aziz FAIL\n20 aziz FAIL\n30 aziz FAIL\n40 aziz FAIL BLOKLANDI\n50 aziz BLOK\n1000 aziz OK\n60 malika OK","nom":"5 xato → blok"},{"in":"7\n0 bobur 0\n100 bobur 0\n200 bobur 0\n310 bobur 0\n400 bobur 0\n420 bobur 0\n450 bobur 0","out":"0 bobur FAIL\n100 bobur FAIL\n200 bobur FAIL\n310 bobur FAIL\n400 bobur FAIL\n420 bobur FAIL\n450 bobur FAIL BLOKLANDI","nom":"300 s oynasi: eski xatolar unutiladi"},{"in":"5\n0 sardor 0\n5 sardor 0\n6 sardor 1\n7 sardor 0\n8 sardor 0","out":"0 sardor FAIL\n5 sardor FAIL\n6 sardor OK\n7 sardor FAIL\n8 sardor FAIL","nom":"OK hisoblagichni nolga tushiradi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1","out":"0 aziz FAIL\n10 aziz FAIL\n20 aziz FAIL\n30 aziz FAIL\n40 aziz FAIL BLOKLANDI\n50 aziz BLOK\n1000 aziz OK\n60 malika OK","nom":"5 errors → lock"},{"in":"7\n0 bobur 0\n100 bobur 0\n200 bobur 0\n310 bobur 0\n400 bobur 0\n420 bobur 0\n450 bobur 0","out":"0 bobur FAIL\n100 bobur FAIL\n200 bobur FAIL\n310 bobur FAIL\n400 bobur FAIL\n420 bobur FAIL\n450 bobur FAIL BLOKLANDI","nom":"300 s window: old errors are forgotten"},{"in":"5\n0 sardor 0\n5 sardor 0\n6 sardor 1\n7 sardor 0\n8 sardor 0","out":"0 sardor FAIL\n5 sardor FAIL\n6 sardor OK\n7 sardor FAIL\n8 sardor FAIL","nom":"OK resets the counter to zero"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xatolar = {}
@@ -948,7 +948,7 @@ vaqt = int(input())
 d = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12345678901234567890\n59\n8","out":"94287082","nom":"RFC: T=59"},{"in":"12345678901234567890\n1111111109\n8","out":"07081804","nom":"RFC: oldida 0"},{"in":"12345678901234567890\n1234567890\n8","out":"89005924"},{"in":"12345678901234567890\n2000000000\n8","out":"69279037"},{"in":"12345678901234567890\n1111111111\n6","out":"050471","nom":"6 xonali"},{"in":"ANDIJON2026SECRET\n1795852800\n6","out":"730194"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12345678901234567890\n59\n8","out":"94287082","nom":"RFC: T=59"},{"in":"12345678901234567890\n1111111109\n8","out":"07081804","nom":"RFC: leading 0"},{"in":"12345678901234567890\n1234567890\n8","out":"89005924"},{"in":"12345678901234567890\n2000000000\n8","out":"69279037"},{"in":"12345678901234567890\n1111111111\n6","out":"050471","nom":"6 digits"},{"in":"ANDIJON2026SECRET\n1795852800\n6","out":"730194"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib, struct
 kalit = input().encode()
@@ -974,7 +974,7 @@ def b64e(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100","out":"YAROQLI: sub=u1024, role=inspektor"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.J-tUZ6gao78akvi-gtEvuyyWqhhisdNLr4RjYbYTGIo\nlab-sir-19\n1795853100","out":"RAD: imzo","nom":"boshqa kalit bilan imzolangan «admin»"},{"in":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.\nlab-sir-19\n1795853100","out":"RAD: alg","nom":"alg: none"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NzciLCJyb2xlIjoia2Fzc2lyIiwiZXhwIjoxNzk1ODUwMDAwfQ.UQPSH4MvNV2zANoi4iWQA4-peNudgqPtvcVpQcLFo_c\nlab-sir-19\n1795853100","out":"RAD: muddati o‘tgan"},{"in":"abc.def\nlab-sir-19\n1","out":"RAD: format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100","out":"YAROQLI: sub=u1024, role=inspektor"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.J-tUZ6gao78akvi-gtEvuyyWqhhisdNLr4RjYbYTGIo\nlab-sir-19\n1795853100","out":"RAD: imzo","nom":"an “admin” token signed with a different key"},{"in":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.\nlab-sir-19\n1795853100","out":"RAD: alg","nom":"alg: none"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NzciLCJyb2xlIjoia2Fzc2lyIiwiZXhwIjoxNzk1ODUwMDAwfQ.UQPSH4MvNV2zANoi4iWQA4-peNudgqPtvcVpQcLFo_c\nlab-sir-19\n1795853100","out":"RAD: muddati o‘tgan"},{"in":"abc.def\nlab-sir-19\n1","out":"RAD: format"}]</script>
   <script type="text/plain" class="yechim">
 import base64, json, hmac, hashlib
 token = input()
@@ -1010,7 +1010,7 @@ import hashlib
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Jurnal butun"},{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;772|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Buzilgan: 3-yozuv","nom":"matn o‘zgartirilgan"},{"in":"2\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|0000000000000000000000000000000000000000000000000000000000000000","out":"Buzilgan: 2-yozuv","nom":"xesh almashtirilgan"},{"in":"1\n09:01;aziz;logout|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c","out":"Buzilgan: 1-yozuv"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Jurnal butun"},{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;772|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Buzilgan: 3-yozuv","nom":"the text was altered"},{"in":"2\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|0000000000000000000000000000000000000000000000000000000000000000","out":"Buzilgan: 2-yozuv","nom":"the hash was replaced"},{"in":"1\n09:01;aziz;logout|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c","out":"Buzilgan: 1-yozuv"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 n = int(input())
@@ -1082,7 +1082,7 @@ for _ in range(k):
     q = input().split()
     # buyruqlarni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK","out":"XATO: zaif parol\nOK\nXATO: login band\nXATO: login yoki parol\nOK\nXATO: login yoki parol\nXATO: eski parol\nOK\nOchiq parol yo‘q","nom":"asosiy ssenariy"},{"in":"8\nREG malika Kitob2026kitob\nLOGIN malika x 0\nLOGIN malika y 10\nLOGIN malika z 20\nLOGIN malika Kitob2026kitob 30\nLOGIN malika Kitob2026kitob 79\nLOGIN malika Kitob2026kitob 80\nLOGIN malika z 81","out":"OK\nXATO: login yoki parol\nXATO: login yoki parol\nXATO: login yoki parol\nBLOK\nBLOK\nOK\nXATO: login yoki parol","nom":"bloklash va blokdan chiqish"},{"in":"5\nREG b uzunparolsiz\nREG b Uzunparol1\nPASS b Uzunparol1 qisqa\nPASS b xato Yangiparol2\nLOGIN b Uzunparol1 3","out":"XATO: zaif parol\nOK\nXATO: zaif parol\nXATO: login yoki parol\nOK"}]</script>
+    <script type="application/json" class="testlar">[{"in":"9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK","out":"XATO: zaif parol\nOK\nXATO: login band\nXATO: login yoki parol\nOK\nXATO: login yoki parol\nXATO: eski parol\nOK\nOchiq parol yo‘q","nom":"main scenario"},{"in":"8\nREG malika Kitob2026kitob\nLOGIN malika x 0\nLOGIN malika y 10\nLOGIN malika z 20\nLOGIN malika Kitob2026kitob 30\nLOGIN malika Kitob2026kitob 79\nLOGIN malika Kitob2026kitob 80\nLOGIN malika z 81","out":"OK\nXATO: login yoki parol\nXATO: login yoki parol\nXATO: login yoki parol\nBLOK\nBLOK\nOK\nXATO: login yoki parol","nom":"locking and unlocking"},{"in":"5\nREG b uzunparolsiz\nREG b Uzunparol1\nPASS b Uzunparol1 qisqa\nPASS b xato Yangiparol2\nLOGIN b Uzunparol1 3","out":"XATO: zaif parol\nOK\nXATO: zaif parol\nXATO: login yoki parol\nOK"}]</script>
     <script type="text/plain" class="yechim">
 import hashlib, hmac, secrets
 baza = {}
@@ -1157,7 +1157,7 @@ for _ in range(k):
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Why is the number of iterations also written in the password-hash storage format?","o":["To be able to raise the parameter later and still verify old records correctly","To shorten the hash","To recover the password","It is not required and it is harmful"],"a":0,"e":"Each record is verified with its own parameters; migration becomes possible."},
    {"q":"According to RFC 6238, what is the 8-digit TOTP for T = 59 s and the key 12345678901234567890?","o":["94287082","07081804","89005924","00000059"],"a":0,"e":"This is the standard’s official test vector."},
-   {"q":"Where should alg come from in JWT verification?","o":["From the server configuration (the expected algorithm)","From the token header","Foydalanuvchidan","From the payload"],"a":0,"e":"Trusting the header opens the way to alg: none and algorithm-switching attacks."},
+   {"q":"Where should alg come from in JWT verification?","o":["From the server configuration (the expected algorithm)","From the token header","From the user","From the payload"],"a":0,"e":"Trusting the header opens the way to alg: none and algorithm-switching attacks."},
    {"q":"What is the danger of the message “No such user exists” on a login form?","o":["An attacker discovers which logins exist (enumeration)","There is no danger at all","The password becomes visible","The server slows down"],"a":0,"e":"A generic message: “Login or password is wrong”."},
    {"q":"The text of record 3 was changed in a hash-chained log. At which record does verification fail first?","o":["At record 3","At record 1","At the last record","Nowhere"],"a":0,"e":"The recomputed hash of record 3 does not match the stored one."}]
   </script></div>
@@ -1541,7 +1541,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

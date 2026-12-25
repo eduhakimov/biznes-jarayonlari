@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "bjld", "title": "信息系统在业务流程设计中的作用", "lead": "当你在 Uzum Market 点击“提交订单”时，一两秒之内至少有五个信息系统在彼此“对话”：商品目录、仓库、支付、CRM、物流、短信。业务流程是<b>做什么</b>，信息系统是<b>在哪里、如何记录</b>。本节课你将学会把流程和系统放在同一张图上，绘制数据流图（DFD），并判断哪一步可以交给系统。", "duration": "2 个学时（80 分钟）", "goals": ["结合示例解释信息系统的组成及其与业务流程的联系", "把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上", "在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵", "阅读并绘制数据流图（DFD），并标出其安全边界", "比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换", "论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性"], "plan": ["信息系统与业务流程之间的关联", "基于信息系统对业务流程建模", "组织数据流与信息流", "在信息系统中实现业务流程自动化"], "file": "06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "bjld", "title": "信息系统在业务流程设计中的作用", "lead": "当你在 Uzum Market 点击“提交订单”时，一两秒之内至少有五个信息系统在彼此“对话”：商品目录、仓库、支付、CRM、物流、短信。业务流程是<b>做什么</b>，信息系统是<b>在哪里、如何记录</b>。本节课你将学会把流程和系统放在同一张图上，绘制数据流图（DFD），并判断哪一步可以交给系统。", "duration": "2课时（80分钟）", "goals": ["结合示例解释信息系统的组成及其与业务流程的联系", "把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上", "在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵", "阅读并绘制数据流图（DFD），并标出其安全边界", "比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换", "论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性"], "plan": ["信息系统与业务流程之间的关联", "基于信息系统对业务流程建模", "组织数据流与信息流", "在信息系统中实现业务流程自动化"], "file": "06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -950,13 +950,13 @@ print("Tekshiruv tugadi")
     function move(a,b,lab,dur,cb){var A=N[a],B=N[b],t=null;lbl.textContent=lab;
       function f(ts){if(t===null)t=ts;var p=Math.min(1,(ts-t)/dur),x=A[0]+(B[0]-A[0])*p,y=A[1]+(B[1]-A[1])*p;tok.setAttribute('cx',x);tok.setAttribute('cy',y);lbl.setAttribute('x',x);lbl.setAttribute('y',y-14);if(p<1)requestAnimationFrame(f);else cb();}
       requestAnimationFrame(f);}
-    function run(sc,name){if(busy)return;busy=true;clear();logEl.innerHTML='';t0=Date.now();st.textContent='场景：'+name;
+    function run(sc,name){if(busy)return;busy=true;clear();logEl.innerHTML='';t0=Date.now();st.textContent='场景： '+name;
       var dur=w.querySelector('.m06-slow').checked?1500:650,i=0;
       function next(){if(i>=sc.length){busy=false;tok.setAttribute('cx',-20);lbl.textContent='';st.textContent=name+' — 已结束。日志中有 '+sc.length+' 条记录。';return;}
         var s=sc[i++],bad=s[3].charAt(0)==='!';nodeEl[s[0]].setAttribute('class','nd on');
         move(s[0],s[1],s[2],dur,function(){nodeEl[s[1]].setAttribute('class',bad?'nd bad':'nd on');addLog('['+N[s[1]][2]+'] '+(bad?s[3].slice(1):s[3]),bad);setTimeout(next,200);});}
       next();}
-    w.querySelector('.m06-ok').addEventListener('click',function(){run(OK,'付款成功');});
+    w.querySelector('.m06-ok').addEventListener('click',function(){run(OK,'支付成功');});
     w.querySelector('.m06-fail').addEventListener('click',function(){run(FAIL,'付款被拒绝');});
   })();
   </script>
@@ -1012,7 +1012,7 @@ print("Tekshiruv tugadi")
 n = int(input())
 # shu yerda hisoblang
   </script>
-  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 ta tizim — teng"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"P2P: 45, Shina: 10"},{"in":"3","out":"P2P: 3, Shina: 3","nom":"3 个系统——持平"},{"in":"25","out":"P2P: 300, Shina: 25"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"P2P: {n * (n - 1) // 2}, Shina: {n}")
@@ -1065,14 +1065,14 @@ for buyurtma, hodisa, daqiqa in jurnal:
 
   <div class="boss">
     <h3>小任务：贷款申请路由器</h3>
-    <p>银行规则：如果信用评分<b>低于 500</b>——<code>Rad etildi (avtomatik)</code>。如果金额<b>不超过 50,000,000 苏姆且评分不低于 700</b>——<code>Tasdiqlandi (avtomatik)</code>。其余情况一律<code>Kredit qo‘mitasiga</code>。先输入金额，再输入评分。请注意边界值！<span class="xp">+40 XP</span></p>
+    <p>银行规则：如果信用评分<b>低于 500</b>——<code>拒绝（自动）</code>。如果金额<b>不超过 50,000,000 苏姆且评分不低于 700</b>——<code>批准（自动）</code>。其余情况一律<code>提交信贷委员会</code>。先输入金额，再输入评分。请注意边界值！<span class="xp">+40 XP</span></p>
     <div class="w-py" id="py-3" data-title="申请路由" data-stdin="20000000\n720">
     <script type="text/plain" class="kod">
 summa = int(input())
 ball = int(input())
 # qoidalarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"ikkala chegara"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"summa 1 so‘m oshdi"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"ball 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"ball 499, summa katta"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"ball 500"}]</script>
+    <script type="application/json" class="testlar">[{"in":"20000000\n720","out":"Tasdiqlandi (avtomatik)"},{"in":"10000000\n450","out":"Rad etildi (avtomatik)"},{"in":"50000000\n700","out":"Tasdiqlandi (avtomatik)","nom":"两个边界值"},{"in":"50000001\n800","out":"Kredit qo‘mitasiga","nom":"金额超出 1 苏姆"},{"in":"20000000\n699","out":"Kredit qo‘mitasiga","nom":"评分 699"},{"in":"90000000\n499","out":"Rad etildi (avtomatik)","nom":"评分 499，金额大"},{"in":"1000000\n500","out":"Kredit qo‘mitasiga","nom":"评分 500"}]</script>
     <script type="text/plain" class="yechim">
 summa = int(input())
 ball = int(input())
@@ -1126,16 +1126,16 @@ else:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 6 结业测试"><script type="application/json">
-  [{"q":"下列哪一项不属于信息系统的经典组成部分？","o":["Raqobatchilar","人员","Protseduralar","数据"],"a":0,"e":"信息系统的组成：硬件、软件、数据、规程和人员。"},
-   {"q":"哪个系统把财务、采购、仓库和人事整合到统一的数据库中？","o":["ERP","CRM","WMS","SMS-shlyuz"],"a":0,"e":"ERP — 企业资源计划。"},
+  [{"q":"下列哪一项不属于信息系统的经典组成部分？","o":["竞争对手","人员","过程","数据"],"a":0,"e":"信息系统的组成：硬件、软件、数据、规程和人员。"},
+   {"q":"哪个系统把财务、采购、仓库和人事整合到统一的数据库中？","o":["ERP","CRM","WMS","短信网关"],"a":0,"e":"ERP — 企业资源计划。"},
    {"q":"在 BPMN 中，“计算评分”这一步由系统自动执行。哪种任务类型合适？","o":["服务任务（service task）","手工任务（manual task）","用户任务（user task）","子流程"],"a":0,"e":"自动的程序步骤 — service task。"},
    {"q":"CRUD 矩阵中字母“U”表示什么？","o":["该步骤修改数据","该步骤创建数据","该步骤只读取数据","用户"],"a":0,"e":"Update — 修改。"},
-   {"q":"在 DFD 中，数据进入了过程却没有出来。这种错误叫什么？","o":["黑洞","奇迹","Muvozanat","信任边界"],"a":0,"e":"Black hole — 有输入，没有输出。"},
+   {"q":"在 DFD 中，数据进入了过程却没有出来。这种错误叫什么？","o":["黑洞","奇迹","均衡","信任边界"],"a":0,"e":"Black hole — 有输入，没有输出。"},
    {"q":"哪种威胁建模方法使用 DFD？","o":["STRIDE","SWOT","PDCA","Kanban"],"a":0,"e":"STRIDE 按 DFD 元素对威胁进行分类。"},
    {"q":"点对点连接 12 个系统需要多少条连接？","o":["66","12","132","24"],"a":0,"e":"12·11/2 = 66."},
    {"q":"对于不等待客户响应的步骤（短信、更新 CRM），哪种集成更合适？","o":["异步消息总线","同步 API 调用链","夜间文件交换","直接写入共享表"],"a":0,"e":"异步总线使系统相互独立，并提高可用性。"},
    {"q":"STP（Straight-Through Processing）表示什么？","o":["申请从头到尾无需人工介入即可处理","申请以纸质形式直接交给领导","仅限同步集成","数据加密"],"a":0,"e":"直通式的自动处理。"},
-   {"q":"付款被拒绝时，把仓库预留退回的操作叫什么？","o":["Kompensatsiya","Eskalatsiya","Replikatsiya","Normallashtirish"],"a":0,"e":"撤销已完成步骤影响的反向操作 — 补偿。"}]
+   {"q":"付款被拒绝时，把仓库预留退回的操作叫什么？","o":["补偿","升级上报","复制","归一化"],"a":0,"e":"撤销已完成步骤影响的反向操作 — 补偿。"}]
   </script></div>
 </section>
 
@@ -1376,7 +1376,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1390,7 +1390,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1522,7 +1522,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

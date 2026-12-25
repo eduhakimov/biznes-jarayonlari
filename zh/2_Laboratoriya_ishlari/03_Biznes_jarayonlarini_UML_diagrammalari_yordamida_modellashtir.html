@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "使用UML图对业务流程建模", "lead": "今天你用开发人员的语言——<b>UML</b>——来画流程。为酒店预订系统画用例图和活动图，为 Payme 支付画一张实时<b>时序图</b>（还带伪造 webhook 攻击！），为 Uzum 订单画一个带角色限制的<b>状态机</b>。图表在 draw.io 和 PlantUML 中创建，状态机则用 Python 编程实现。", "duration": "2 个学时（80 分钟）", "goals": ["为业务流程绘制用例图（参与者、用例、include/extend）", "绘制带分区（partition）和并行分支（fork/join）的活动图", "用时序图表达系统之间的交互，并在其中标出安全控制", "把业务对象的生命周期建模为状态机，并用 Python 编程实现", "把 UML 图“作为代码”（PlantUML）来编写并自动生成"], "plan": ["使用UML图对业务流程建模"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "使用UML图对业务流程建模", "lead": "今天你用开发人员的语言——<b>UML</b>——来画流程。为酒店预订系统画用例图和活动图，为 Payme 支付画一张实时<b>时序图</b>（还带伪造 webhook 攻击！），为 Uzum 订单画一个带角色限制的<b>状态机</b>。图表在 draw.io 和 PlantUML 中创建，状态机则用 Python 编程实现。", "duration": "2课时（80分钟）", "goals": ["为业务流程绘制用例图（参与者、用例、include/extend）", "绘制带分区（partition）和并行分支（fork/join）的活动图", "用时序图表达系统之间的交互，并在其中标出安全控制", "把业务对象的生命周期建模为状态机，并用 Python 编程实现", "把 UML 图“作为代码”（PlantUML）来编写并自动生成"], "plan": ["使用UML图对业务流程建模"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -948,7 +948,7 @@ end
       <g class="st" data-s="Yig‘ilgan"><rect x="350" y="30" width="110" height="40" rx="12"/><text x="405" y="54" text-anchor="middle">已备货</text></g>
       <g class="st" data-s="Yo‘lda"><rect x="510" y="30" width="110" height="40" rx="12"/><text x="565" y="54" text-anchor="middle">配送中</text></g>
       <g class="st" data-s="Yetkazildi"><rect x="510" y="150" width="110" height="40" rx="12"/><text x="565" y="174" text-anchor="middle">Yetkazildi</text></g>
-      <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">Qaytarilgan</text></g>
+      <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">已退回</text></g>
       <g class="st" data-s="Bekor"><rect x="105" y="150" width="110" height="40" rx="12"/><text x="160" y="174" text-anchor="middle">已取消</text></g>
     </svg>
     <div class="row"><span>角色：</span><select class="a03-role"><option value="mijoz">客户</option><option value="tizim">系统（支付服务）</option><option value="omborchi">仓库管理员</option><option value="kuryer">快递员</option></select><button class="btn sm a03-rs2" type="button">:ik-takror: 新订单</button></div>
@@ -964,8 +964,8 @@ end
     function wr(t){ n++; lines.push(('0'+n).slice(-2)+'  '+t); log.textContent=lines.join('\n'); log.scrollTop=1e5; }
     EV.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=e; b.addEventListener('click',function(){
       var r=w.querySelector('.a03-role').value, t=T[s+'|'+e];
-      if(!t) wr('RAD    '+r+': «'+e+'» '+s+' holatida mumkin emas');
-      else if(t[1].indexOf(r)<0) wr('RAD    '+r+': «'+e+'» ga vakolat yo‘q (ruxsat: '+t[1].join(', ')+')  <- xavfsizlik hodisasi');
+      if(!t) wr('RAD    '+r+': «'+e+'» '+s+' 状态下不允许执行');
+      else if(t[1].indexOf(r)<0) wr('RAD    '+r+': «'+e+'»：无权限（允许： '+t[1].join(', ')+')  <- 安全事件');
       else { wr('OK     '+r+': '+s+' -> '+t[0]); s=t[0]; hl(); }
     }); w.querySelector('.a03-ev').appendChild(b); });
     w.querySelector('.a03-rs2').addEventListener('click',function(){ s='Yangi'; n=0; lines=[]; log.textContent='审计日志：已创建新订单（状态：Yangi）。'; hl(); });
@@ -976,9 +976,9 @@ end
   <h3>试验题：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"快递员取消订单","task":"<p>在状态机中，订单处于“Yo‘lda”（运送中）状态。把角色设为<b>快递员</b>，然后点击<code>bekor</code>（取消）按钮。</p>","predict":{"q":"会发生什么？","o":["订单被取消","被拒绝：该状态下没有取消转换","被拒绝：快递员没有权限","状态回到“Yangi”（新建）"],"a":1},"result":"RAD: «bekor» Yo‘lda holatida mumkin emas（RAD = 已拒绝：在“Yo‘lda”状态下不能执行“bekor”）","why":"首先检查转换是否存在。从“Yo‘lda”状态出发的“bekor”转换根本没有建模。","more":"在真实系统中，会为这种情况另行设计流程（退货或投递失败）。"},
-   {"t":"客户自己标记“已支付”","task":"<p>在“Yangi”状态下，把角色设为<b>客户</b>，然后点击<code>tolov</code>（支付）。</p>","predict":{"q":"结果？","o":["已支付","RAD: vakolat yo‘q（已拒绝：无权限）","RAD: o‘tish yo‘q（已拒绝：无此转换）","Bekor"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim)（已拒绝：对“tolov”无权限；允许：系统）","why":"支付这一事实只能由支付服务（带签名的 webhook）确认。否则客户不付款就能改状态——和伪造 webhook 攻击如出一辙。"},
+   {"t":"客户自己标记“已支付”","task":"<p>在“Yangi”状态下，把角色设为<b>客户</b>，然后点击<code>tolov</code>（支付）。</p>","predict":{"q":"结果？","o":["已支付","RAD: vakolat yo‘q（已拒绝：无权限）","RAD: o‘tish yo‘q（已拒绝：无此转换）","已取消"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim)（已拒绝：对“tolov”无权限；允许：系统）","why":"支付这一事实只能由支付服务（带签名的 webhook）确认。否则客户不付款就能改状态——和伪造 webhook 攻击如出一辙。"},
    {"t":"伪造 webhook","task":"<p>在时序模拟器中打开“攻击”模式并走到最后。</p>","predict":{"q":"服务器如何识别伪造的消息？","o":["通过消息文本中的错误","通过加密签名不匹配","无法识别——照单全收","通过应用"],"a":1},"result":"签名无效 → 401 和审计记录","why":"Payme 和服务器之间有共享的密钥（或公钥）。没有密钥，就无法伪造正确的签名。"},
-   {"t":"include 还是 extend？","task":"<p>在电影院售票系统中，“购买电影票”用例<b>有时</b>会包含“使用积分”。</p>","predict":{"q":"哪种关系是正确的？","o":["“购买电影票” —include→ “使用积分”","“使用积分” —extend→ “购买电影票”","Assotsiatsiya","Umumlashtirish"],"a":1},"result":"“extend”，箭头从扩展用例指向基本用例","why":"可选的、有条件的行为是 extend。总会执行的是 include。"}]
+   {"t":"include 还是 extend？","task":"<p>在电影院售票系统中，“购买电影票”用例<b>有时</b>包含“使用会员积分”。</p>","predict":{"q":"哪种关系是正确的？","o":["“购买电影票” —include→ “使用积分”","“使用积分” —extend→ “购买电影票”","关联","泛化"],"a":1},"result":"“extend”，箭头从扩展用例指向基本用例","why":"可选的、有条件的行为是 extend。总会执行的是 include。"}]
   </script></div>
 </section>
 
@@ -991,10 +991,10 @@ end
   </script></div>
 
   <div class="w-quiz" data-title="2. UML 元素"><script type="application/json">
-  [{"q":"在用例图中，“预订”总是包含“支付”。关系类型是：","o":["«include»","«extend»","umumlashtirish","assotsiatsiya"],"a":0,"e":"必选的、总会执行——include。"},
+  [{"q":"在用例图中，“预订”总是包含“支付”。关系类型是：","o":["«include»","«extend»","泛化","关联"],"a":0,"e":"必选的、总会执行——include。"},
    {"q":"活动图中等待两个并行分支并将其汇合的元素：","o":["Join（粗线）","判断（菱形）","合并（merge，菱形）","终止节点"],"a":0,"e":"Join 等待所有进入的分支结束。"},
    {"q":"时序图中的虚线箭头通常表示什么？","o":["返回消息","异步请求","错误","对象创建"],"a":0,"e":"Return message 是虚线。"},
-   {"q":"状态机中的 <code>[summa &lt; 10 mln]</code> 这种写法是什么？","o":["条件（guard）","事件","动作","状态名称"],"a":0,"e":"Guard——只有条件为真时才执行转换。"}]
+   {"q":"状态机中的 <code>[summa &lt; 10 mln]</code> 这种写法是什么？","o":["守卫条件（guard）","事件","动作","状态名称"],"a":0,"e":"Guard——只有条件为真时才执行转换。"}]
   </script></div>
 
   <div class="w-order" data-title="3. 活动图：贷款申请" data-desc="按活动图中的顺序排列这些动作（分区名称在括号中）。"><script type="application/json">
@@ -1016,7 +1016,7 @@ holat = "Yangi"
 n = int(input())
 # hodisalarni o‘qib, holatni o‘zgartiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ntolov\nyigish\nbekor\njonatish","out":"Xato: bekor mumkin emas (Yig‘ilgan)\nYakuniy holat: Yo‘lda"},{"in":"5\ntolov\nyigish\njonatish\nyetkazish\nqaytarish","out":"Yakuniy holat: Qaytarilgan","nom":"to‘liq yo‘l"},{"in":"3\nyigish\nbekor\ntolov","out":"Xato: yigish mumkin emas (Yangi)\nXato: tolov mumkin emas (Bekor)\nYakuniy holat: Bekor","nom":"bekor qilingandan keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov\nyigish\nbekor\njonatish","out":"Xato: bekor mumkin emas (Yig‘ilgan)\nYakuniy holat: Yo‘lda"},{"in":"5\ntolov\nyigish\njonatish\nyetkazish\nqaytarish","out":"Yakuniy holat: Qaytarilgan","nom":"完整路径"},{"in":"3\nyigish\nbekor\ntolov","out":"Xato: yigish mumkin emas (Yangi)\nXato: tolov mumkin emas (Bekor)\nYakuniy holat: Bekor","nom":"取消之后"}]</script>
   <script type="text/plain" class="yechim">
 otish = {
     ("Yangi", "tolov"): "To‘langan",
@@ -1044,7 +1044,7 @@ n = int(input())
 print("@startuml")
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish","out":"@startuml\n|Mehmon|\nstart\n:Xonani tanlash;\n|Bron tizimi|\n:Bo‘sh xonani tekshirish;\n:To‘lovni qabul qilish;\n|Mehmon|\n:Tasdiqni olish;\nstop\n@enduml"},{"in":"2\nKassir;Chekni chop etish\nKassir;Pulni qabul qilish","out":"@startuml\n|Kassir|\nstart\n:Chekni chop etish;\n:Pulni qabul qilish;\nstop\n@enduml","nom":"bitta bo‘lim"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish","out":"@startuml\n|Mehmon|\nstart\n:Xonani tanlash;\n|Bron tizimi|\n:Bo‘sh xonani tekshirish;\n:To‘lovni qabul qilish;\n|Mehmon|\n:Tasdiqni olish;\nstop\n@enduml"},{"in":"2\nKassir;Chekni chop etish\nKassir;Pulni qabul qilish","out":"@startuml\n|Kassir|\nstart\n:Chekni chop etish;\n:Pulni qabul qilish;\nstop\n@enduml","nom":"单个部门"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print("@startuml")
@@ -1066,7 +1066,7 @@ print("@enduml")
 n = int(input())
 ochiq = []   # javob kutilayotgan so‘rovlar
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob","out":"Javobsiz so‘rovlar: 1\nServer -> Bank"},{"in":"4\nA;B;so‘rov\nB;C;so‘rov\nC;B;javob\nB;A;javob","out":"Barcha so‘rovlarga javob berilgan"},{"in":"3\nA;B;so‘rov\nA;C;so‘rov\nA;B;so‘rov","out":"Javobsiz so‘rovlar: 3\nA -> B\nA -> C\nA -> B","nom":"hech qanday javob yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob","out":"Javobsiz so‘rovlar: 1\nServer -> Bank"},{"in":"4\nA;B;so‘rov\nB;C;so‘rov\nC;B;javob\nB;A;javob","out":"Barcha so‘rovlarga javob berilgan"},{"in":"3\nA;B;so‘rov\nA;C;so‘rov\nA;B;so‘rov","out":"Javobsiz so‘rovlar: 3\nA -> B\nA -> C\nA -> B","nom":"没有任何回复"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ochiq = []
@@ -1133,7 +1133,7 @@ holat = "Yangi"
 n = int(input())
 # har bir «rol hodisa» qatorini qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish","out":"RAD: mijoz 'tolov' ga vakolatsiz\nOK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'yigish' ga vakolatsiz\nOK: To‘langan -> Yig‘ilgan (omborchi)\nOK: Yig‘ilgan -> Yo‘lda (omborchi)\nOK: Yo‘lda -> Yetkazildi (kuryer)\nYakuniy holat: Yetkazildi\nRad etilgan amallar: 2","nom":"asosiy ssenariy"},{"in":"4\nmijoz bekor\nmijoz tolov\ntizim tolov\nmijoz qaytarish","out":"OK: Yangi -> Bekor (mijoz)\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'qaytarish' Bekor holatida mumkin emas\nYakuniy holat: Bekor\nRad etilgan amallar: 3","nom":"bekor qilingan buyurtma"},{"in":"3\ntizim tolov\nkuryer bekor\nmijoz bekor","out":"OK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'bekor' ga vakolatsiz\nOK: To‘langan -> Bekor (mijoz)\nYakuniy holat: Bekor\nRad etilgan amallar: 1","nom":"to‘langandan keyin bekor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish","out":"RAD: mijoz 'tolov' ga vakolatsiz\nOK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'yigish' ga vakolatsiz\nOK: To‘langan -> Yig‘ilgan (omborchi)\nOK: Yig‘ilgan -> Yo‘lda (omborchi)\nOK: Yo‘lda -> Yetkazildi (kuryer)\nYakuniy holat: Yetkazildi\nRad etilgan amallar: 2","nom":"主场景"},{"in":"4\nmijoz bekor\nmijoz tolov\ntizim tolov\nmijoz qaytarish","out":"OK: Yangi -> Bekor (mijoz)\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'qaytarish' Bekor holatida mumkin emas\nYakuniy holat: Bekor\nRad etilgan amallar: 3","nom":"已取消的订单"},{"in":"3\ntizim tolov\nkuryer bekor\nmijoz bekor","out":"OK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'bekor' ga vakolatsiz\nOK: To‘langan -> Bekor (mijoz)\nYakuniy holat: Bekor\nRad etilgan amallar: 1","nom":"付款后取消"}]</script>
     <script type="text/plain" class="yechim">
 otish = {
     ("Yangi", "tolov"): ("To‘langan", {"tizim"}),
@@ -1170,8 +1170,8 @@ print("Rad etilgan amallar:", rad)
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"UML（UML 2.5）有多少种图？","o":["14","4","7","23"],"a":0,"e":"7种结构图和7种行为图。"},
-   {"q":"最适合“办理入住”用例的参与者：","o":["管理员","Mehmon","支付系统","银行"],"a":0,"e":"入住由管理员办理。"},
-   {"q":"最适合表示系统之间消息顺序的图：","o":["排序","用例图","Sinf","包图"],"a":0,"e":"Sequence diagram——按时间排列的消息。"},
+   {"q":"最适合“办理入住”用例的参与者：","o":["管理员","顾客","支付系统","银行"],"a":0,"e":"入住由管理员办理。"},
+   {"q":"最适合表示系统之间消息顺序的图：","o":["序列","用例图","类","包图"],"a":0,"e":"Sequence diagram——按时间排列的消息。"},
    {"q":"防御伪造 webhook 攻击的主要办法：","o":["校验消息签名","接收消息两次","更新应用","关闭 webhook"],"a":0,"e":"加密签名证明消息确实来自支付系统。"},
    {"q":"状态机中为什么需要角色检查？","o":["为了防止未经授权的状态变更","为了让图好看","为了减少状态数量","为了提高速度"],"a":0,"e":"谁能执行哪个转换——是访问控制的一部分。"}]
   </script></div>
@@ -1393,7 +1393,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1407,7 +1407,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1539,7 +1539,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

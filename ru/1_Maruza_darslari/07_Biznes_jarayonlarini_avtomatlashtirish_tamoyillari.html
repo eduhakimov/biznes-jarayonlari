@@ -658,7 +658,7 @@ code{color:var(--accent)}
    {"t":"Исключение (exception)","d":"Случай, не укладывающийся в «счастливый путь» (happy path) процесса: неполные данные, системная ошибка, ситуация, которую нельзя решить правилами. Обычно отправляется в очередь для человека."},
    {"t":"Человек в контуре управления (human-in-the-loop)","d":"Автоматическая система готовит или предлагает решение, а окончательное или исключительное решение принимает человек."},
    {"t":"FTE (Full-Time Equivalent)","d":"Эквивалент рабочего времени одного сотрудника на полной ставке (примерно 160–170 часов в месяц). «Бот экономит 2 FTE» — это время, равное работе двух сотрудников."},
-   {"t":"ROI (Return on Investment)","d":"Рентабельность инвестиций: (полученная выгода − затраты) / затраты × 100%. Показывает, на сколько процентов проект себя окупил."},
+   {"t":"ROI (рентабельность инвестиций)","d":"Рентабельность инвестиций: (полученная выгода − затраты) / затраты × 100%. Показывает, на сколько процентов проект себя окупил."},
    {"t":"Срок окупаемости (payback period)","d":"За сколько месяцев начальные инвестиции возвращаются за счёт чистой ежемесячной экономии: инвестиции / (ежемесячная экономия − ежемесячные расходы)."}
   ]
   </script></div>
@@ -979,7 +979,7 @@ tejash = int(input())
 xarajat = int(input())
 # hisoblang va 3 qator chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"zararli loyiha"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"aniq bo‘linadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"убыточный проект"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"делится без остатка"}]</script>
   <script type="text/plain" class="yechim">
 import math
 inv = int(input())
@@ -1019,7 +1019,7 @@ oldin = float(input())
 keyin = float(input())
 narx = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"изменений нет"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 oldin = float(input())
@@ -1078,7 +1078,7 @@ print(f"Tejash: {(x - y) * narx} so‘m")
    {"q":"Какой процесс — худший кандидат на автоматизацию?","o":["Стратегические переговоры, каждый раз разные","Ежедневная сверка платежей","Рассылка расчётных листков по зарплате","Отправка SMS о статусе заказа"],"a":0,"e":"Работа без правил, редко повторяющаяся, опирающаяся на опыт."},
    {"q":"В устаревшей системе нет API, интерфейс стабилен, сотни одинаковых записей в день. Какая технология подходит лучше всего?","o":["RPA","IDP","Chatbot","DMN"],"a":0,"e":"API нет, экран стабилен, повторяющийся ввод — RPA."},
    {"q":"Правила скидок меняются каждый месяц, и аналитик должен сам их редактировать. Что выбрать?","o":["Механизм бизнес-правил (таблицы DMN)","Жёстко вшитые в код if","RPA","OCR"],"a":0,"e":"Правила отделяются от кода и управляются в таблице."},
-   {"q":"RPA-бот не нашёл поле «Сумма», потому что программа обновилась. Какое это исключение?","o":["Системное исключение","Бизнес-исключение","Kompensatsiya","SLA"],"a":0,"e":"Среда изменилась — бота нужно чинить."},
+   {"q":"RPA-бот не нашёл поле «Сумма», потому что программа обновилась. Какое это исключение?","o":["Системное исключение","Бизнес-исключение","Компенсация","SLA"],"a":0,"e":"Среда изменилась — бота нужно чинить."},
    {"q":"Инвестиции 90 млн, ежемесячная экономия 20 млн, ежемесячные расходы 5 млн. Срок окупаемости?","o":["6 oy","4,5 месяца","18 oy","3 oy"],"a":0,"e":"90 / (20 − 5) = 6."},
    {"q":"Из 8000 операций в месяц 6800 завершены без вмешательства человека. Доля STP?","o":["85%","15%","68%","80%"],"a":0,"e":"6800 / 8000 = 0,85."},
    {"q":"Где должен храниться пароль бота?","o":["В хранилище секретов (vault); выдаётся боту только на время работы","Открытым текстом внутри скрипта бота","В файле Excel в общей папке","На стикере сотрудника, под учётной записью которого работает бот"],"a":0,"e":"Секреты хранятся в централизованном зашифрованном хранилище, а обращения к нему журналируются."},
@@ -1346,7 +1346,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1469,7 +1469,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

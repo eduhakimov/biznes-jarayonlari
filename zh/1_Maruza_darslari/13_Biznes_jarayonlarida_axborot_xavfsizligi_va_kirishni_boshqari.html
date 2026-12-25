@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "bjld", "title": "业务流程中的信息安全与访问管理", "lead": "贷款申请、Payme 转账、HEMIS 中的成绩——每一个都是业务流程，而每一个都会提出“谁能做什么？”这个问题。本讲你将学会用安全的眼光解读流程：<b>CIA 三要素</b>、认证因素与 <b>MFA</b>、<b>OAuth 2.0 / OpenID Connect</b> 与 <b>JWT</b>、<b>RBAC/ABAC</b>、最小权限和<b>四眼原则</b>、加盐哈希以及不可篡改的审计日志。所有内容都可以在模拟器中亲手试验。", "duration": "2 个学时（80 分钟）", "goals": ["为业务流程的每个环节识别机密性、完整性和可用性威胁", "区分认证与授权，并选择认证因素和 MFA 方案", "讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构", "运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求", "把密码加盐哈希、审计日志等防护控制措施放入流程模型", "在 BPMN 图中表示流程中的安全控制措施"], "plan": ["信息安全在业务流程中的重要性", "身份认证与授权机制", "用户权限管理", "业务流程的保护方法"], "file": "13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "bjld", "title": "业务流程中的信息安全与访问管理", "lead": "贷款申请、Payme 转账、HEMIS 中的成绩——每一个都是业务流程，而每一个都会提出“谁能做什么？”这个问题。本讲你将学会用安全的眼光解读流程：<b>CIA 三要素</b>、认证因素与 <b>MFA</b>、<b>OAuth 2.0 / OpenID Connect</b> 与 <b>JWT</b>、<b>RBAC/ABAC</b>、最小权限和<b>四眼原则</b>、加盐哈希以及不可篡改的审计日志。所有内容都可以在模拟器中亲手试验。", "duration": "2课时（80分钟）", "goals": ["为业务流程的每个环节识别机密性、完整性和可用性威胁", "区分认证与授权，并选择认证因素和 MFA 方案", "讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构", "运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求", "把密码加盐哈希、审计日志等防护控制措施放入流程模型", "在 BPMN 图中表示流程中的安全控制措施"], "plan": ["信息安全在业务流程中的重要性", "身份认证与授权机制", "用户权限管理", "业务流程的保护方法"], "file": "13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -650,9 +650,9 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回忆术语的含义，再点击卡片核对。接下来的两个实验课也会用到这些术语。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"CIA triadasi","d":"信息安全的三个基本属性：<b>机密性</b>（confidentiality）、<b>完整性</b>（integrity）、<b>可用性</b>（availability）。"},
-   {"t":"Identifikatsiya","d":"用户声明“我是谁”：登录名、电话号码、个人身份号码（JShShIR）。"},
-   {"t":"认证（authentication）","d":"证明这一声明：密码、短信验证码、指纹。问题：“你真的是你自己吗？”"},
+   {"t":"CIA 三要素","d":"信息安全的三个基本属性：<b>机密性</b>（confidentiality）、<b>完整性</b>（integrity）、<b>可用性</b>（availability）。"},
+   {"t":"身份管理","d":"用户声明“我是谁”：登录名、电话号码、个人身份号码（JShShIR）。"},
+   {"t":"身份认证（authentication）","d":"证明这一声明：密码、短信验证码、指纹。问题：“你真的是你自己吗？”"},
    {"t":"授权（authorization）","d":"确定已被证明身份的用户被允许做什么。问题：“你可以这样做吗？”"},
    {"t":"MFA（多因素认证）","d":"至少两个来自<b>不同</b>类别的因素：知识（密码）、持有（手机、密钥）、生物特征（面部、指纹）。"},
    {"t":"OAuth 2.0","d":"委托授权（delegated authorization）框架：应用无需知道用户密码，就能获得权限受限的 <b>access token</b>。"},
@@ -802,7 +802,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">注意</span><p>密码 + 密保问题 <b>不是 MFA</b>：两者都属于“知识”类别。MFA 要求各因素必须来自<b>不同类别</b>。密码 + 短信验证码属于双因素（2FA），但短信是最薄弱的持有因素；条件允许时，优先使用 TOTP 应用或 FIDO2 密钥（passkey）。</p></div>
 
   <h3>一次性密码：TOTP 如何工作？</h3>
-  <p>Google Authenticator 等应用中的 6 位验证码由 <b>TOTP</b> 算法（Time-based One-Time Password，RFC 6238）计算得出。注册时（通过二维码），服务器和应用共享一个<b>密钥</b>。此后双方各自独立地取步数 <code>T = (Unix vaqt) // 30</code>，计算 <code>HMAC-SHA1(kalit, T)</code>，再从中“截取”6 位数字。密钥不会再经网络传输，因此验证码 30 秒后失效，截获它几乎毫无用处。</p>
+  <p>Google Authenticator 等应用中的 6 位验证码由 <b>TOTP</b> 算法（Time-based One-Time Password，RFC 6238）计算得出。注册时（通过二维码），服务器和应用共享一个<b>密钥</b>。此后双方各自独立地取步数 <code>T = (Unix 时间) // 30</code>，计算 <code>HMAC-SHA1(密钥, T)</code>，再从中“截取”6 位数字。密钥不会再经网络传输，因此验证码 30 秒后失效，截获它几乎毫无用处。</p>
 
   <h3>模拟器：登录 + 2FA 流程</h3>
   <p>在这个模拟器中，登录过程被表示为一系列 BPMN 任务。先正确登录一次（测试账号：<code>aziz</code> / <code>Andijon#2026</code>），然后试试“攻击者”场景，并查看审计日志。</p>
@@ -993,7 +993,7 @@ code{color:var(--accent)}
   <div class="callout bad"><span class="ct">典型漏洞</span><p>(1) 服务器接受 <code>alg: none</code> 或意料之外的算法；(2) 不检查 <code>exp</code>、<code>aud</code>、<code>iss</code>；(3) HS256 使用短而易猜的密钥；(4) 把密码或护照信息写进 payload；(5) 把令牌存放在浏览器的 <code>localStorage</code> 中（可能经 XSS 被窃取）——条件允许时使用 <code>HttpOnly; Secure; SameSite</code> cookie。</p></div>
 
   <div class="w-match" data-title="因素及其类别"><script type="application/json">
-  [["密码或 PIN 码","知识"],["TOTP 应用中的 6 位验证码","Egalik"],["人脸识别（Face ID）","Biometriya"],["FIDO2 USB 密钥（passkey）","持有（最能抵御钓鱼）"],["密保问题的答案","知识（与密码一起不构成 MFA）"]]
+  [["密码或 PIN 码","知识"],["TOTP 应用中的 6 位验证码","领属"],["人脸识别（Face ID）","生物识别"],["FIDO2 USB 密钥（passkey）","持有（最能抵御钓鱼）"],["密保问题的答案","知识（与密码一起不构成 MFA）"]]
   </script></div>
 </section>
 
@@ -1084,8 +1084,8 @@ print("malika 80 mln    :", ruxsat("malika", "ariza.tasdiqlash", katta, 11))
 
   <div class="w-quiz" data-title="选择模型和原则"><script type="application/json">
   [{"q":"对于“检查员只能在工作时间查看本分行的申请”这条规则，最合适的模型是？","o":["ABAC（或 RBAC + ABAC）","仅 DAC","仅 MAC","不需要任何模型"],"a":0,"e":"分行和时间都是属性；这类基于上下文的规则用 ABAC 来表达。"},
-   {"q":"在部门间调动的员工保留着旧权限，这叫什么？","o":["Privilege creep（权限累积）","Least privilege","Need-to-know","Federatsiya"],"a":0,"e":"如果 Mover 流程中没有撤销旧角色，权限就会不断累积。"},
-   {"q":"不能让同一名员工同时拥有“添加供应商”和“向供应商付款”权限，这是哪条原则？","o":["职责分离（SoD）","最小权限","Mavjudlik","Autentifikatsiya"],"a":0,"e":"否则员工可以创建一个虚假供应商并向其转账——这是经典的欺诈手法。"},
+   {"q":"在部门间调动的员工保留着旧权限，这叫什么？","o":["Privilege creep（权限累积）","Least privilege","Need-to-know","联邦"],"a":0,"e":"如果 Mover 流程中没有撤销旧角色，权限就会不断累积。"},
+   {"q":"不能让同一名员工同时拥有“添加供应商”和“向供应商付款”权限，这是哪条原则？","o":["职责分离（SoD）","最小权限","是否有货","身份认证"],"a":0,"e":"否则员工可以创建一个虚假供应商并向其转账——这是经典的欺诈手法。"},
    {"q":"动态 SoD（DSD）禁止什么？","o":["在同一个流程实例中同时使用两个互斥的角色","根本不允许分配这两个角色","更改密码","角色层级"],"a":0,"e":"DSD 是运行时（会话/流程实例层面）的限制。"}]
   </script></div>
 </section>
@@ -1188,7 +1188,7 @@ huquqlar = set(input().split(","))
 MOS_KELMAS = [("yaratish", "tasdiqlash"), ("tolov", "audit"), ("yetkazuvchi_qoshish", "tolov")]
 # shu yerdan davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nyaratish,tasdiqlash","out":"KONFLIKT: yaratish + tasdiqlash","nom":"bitta to‘qnashuv"},{"in":"malika\ntasdiqlash,audit","out":"OK: malika","nom":"to‘qnashuvsiz"},{"in":"bobur\nyetkazuvchi_qoshish,tolov,audit","out":"KONFLIKT: tolov + audit\nKONFLIKT: yetkazuvchi_qoshish + tolov","nom":"ikki to‘qnashuv"},{"in":"sardor\nkorish","out":"OK: sardor"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nyaratish,tasdiqlash","out":"KONFLIKT: yaratish + tasdiqlash","nom":"一处冲突"},{"in":"malika\ntasdiqlash,audit","out":"OK: malika","nom":"无冲突"},{"in":"bobur\nyetkazuvchi_qoshish,tolov,audit","out":"KONFLIKT: tolov + audit\nKONFLIKT: yetkazuvchi_qoshish + tolov","nom":"两处冲突"},{"in":"sardor\nkorish","out":"OK: sardor"}]</script>
   <script type="text/plain" class="yechim">
 user = input()
 huquqlar = set(input().split(","))
@@ -1245,14 +1245,14 @@ if not topildi:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第13讲结业测试"><script type="application/json">
-  [{"q":"付款金额被未经授权地修改。违反了 CIA 的哪个属性？","o":["Yaxlitlik","机密性","Mavjudlik","仅真实性"],"a":0,"e":"数据被未经授权地更改——是对完整性的破坏。"},
+  [{"q":"付款金额被未经授权地修改。违反了 CIA 的哪个属性？","o":["完整性","机密性","是否有货","仅真实性"],"a":0,"e":"数据被未经授权地更改——是对完整性的破坏。"},
    {"q":"认证回答哪个问题？","o":["你究竟是谁？","你被允许做什么？","数据存放在哪里？","流程要持续多久？"],"a":0,"e":"AuthN——证明身份；AuthZ——确定许可。"},
-   {"q":"下面哪一对是真正的 MFA？","o":["密码 + TOTP 应用中的验证码","密码 + 密保问题","PIN + 密码","登录名 + 密码"],"a":0,"e":"知识 + 持有——不同类别。"},
+   {"q":"下面哪一对是真正的 MFA？","o":["密码 + TOTP 应用中的验证码","密码 + 密保问题","PIN + 密码","用户名 + 密码"],"a":0,"e":"知识 + 持有——不同类别。"},
    {"q":"OAuth 2.0 中为什么需要“state”参数？","o":["防范 CSRF 攻击","加密令牌","传输密码","返回用户名"],"a":0,"e":"state 把请求与响应关联起来；不属于自己的响应不会被接受。"},
    {"q":"OpenID Connect 给 OAuth 2.0 增加了什么？","o":["认证层和 id_token","数据库","把密码传给应用","加密邮件"],"a":0,"e":"OIDC 通过 id_token 回答“用户是谁”。"},
    {"q":"JWT 中的“exp”声明表示什么？","o":["令牌有效期结束的时间","令牌所有者的姓名","签名算法","应用名称"],"a":0,"e":"expiration time——以 Unix 时间表示。"},
    {"q":"如果服务器接受“alg”: “none”的 JWT，会发生什么？","o":["任何人都可以修改 payload，获得任意角色","令牌运行得更快","什么都不会发生——这是默认情况","令牌会被加密"],"a":0,"e":"没有签名的令牌毫无保证。允许的算法必须在服务器上严格指定。"},
-   {"q":"“创建”和“批准”角色根本不能分配给同一个用户，这叫什么？","o":["静态 SoD","Dinamik SoD","Need-to-know","DAC"],"a":0,"e":"SSD——分配层面的限制。"},
+   {"q":"“创建”和“批准”角色根本不能分配给同一个用户，这叫什么？","o":["静态 SoD","动态职责分离","Need-to-know","DAC"],"a":0,"e":"SSD——分配层面的限制。"},
    {"q":"给密码哈希加盐的主要好处是什么？","o":["相同的密码得到不同的哈希，彩虹表失效","哈希变得更短","可以找回密码","盐会加密密码"],"a":0,"e":"盐使每个哈希都独一无二。"},
    {"q":"在哈希链式审计日志中，如果第 2 条记录被修改，会发生什么？","o":["校验会在第 2 条记录处发现断裂","什么也察觉不到","只有第 1 条记录被破坏","日志会自动恢复"],"a":0,"e":"被修改记录重新计算出的哈希与已保存的哈希不一致。"}]
   </script></div>
@@ -1493,7 +1493,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1507,7 +1507,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1639,7 +1639,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

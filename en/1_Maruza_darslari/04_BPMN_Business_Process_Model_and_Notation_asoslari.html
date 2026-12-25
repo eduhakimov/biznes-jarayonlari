@@ -848,7 +848,7 @@ code{color:var(--accent)}
       t1:['Task','Flow object · Task','An indivisible unit of work. Its name is “verb + noun”: <b>Check the order</b>. It reads the stock from the data store.'],
       data:['Data object','Data · Data Object','Information created or used during the process — the “Order” document. Connected to the task by a dotted line (data association).'],
       store:['Data store','Data · Data Store','Data that remains after the process ends — the warehouse stock database. For example, a PostgreSQL table.'],
-      gw:['Exclusive gateway (XOR)','Flow object · Exclusive Gateway','An “X” inside the diamond — <b>only one</b> of the outgoing paths is chosen. The gateway\'s name is a question, and the outgoing flows are the answers (“Yes”, “No”). The gateway does not make the decision itself: the decision was made in the preceding task, and the gateway only routes.'],
+      gw:['Exclusive gateway (XOR)','Flow object · Exclusive Gateway','An “X” inside a diamond means that <b>exactly one</b> of the outgoing paths is chosen. The gateway name is a question, and the outgoing flows are the answers (“Yes”, “No”). The gateway itself makes no decision: the decision was made in the preceding task, and the gateway only routes.'],
       t2:['Send task','Flow object · Send Task','A filled envelope in the corner — the task <b>sends a message</b> to an external participant. That is why a message flow goes from it to the customer\'s pool.'],
       end2:['End event','Flow object · End Event','A circle with a thick border — this path of the process has ended. The name is the outcome: “Order canceled”.'],
       t3:['Task','Flow object · Task','A task in the warehouse lane: picking the product from the shelf. In Korzinka or Uzum warehouses, this step is confirmed with a scanner.'],
@@ -1234,11 +1234,11 @@ code{color:var(--accent)}
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
   [{"q":"In which year was BPMN 2.0 published, and which organization's standard is it?","o":["2011, OMG","2004, ISO","2008, IEEE","2016, W3C"],"a":0,"e":"BPMN 2.0 was officially released by OMG in January 2011."},
    {"q":"What is the most important capability added in the move from BPMN 1.x to 2.0?","o":["Standard XML format and execution semantics","Color palette","Text annotation symbol","Sequence flow"],"a":0,"e":"2.0 introduced the metamodel, the XML exchange format and execution semantics."},
-   {"q":"Which of these does NOT belong to the “flow objects” category?","o":["Data object","Event","Faoliyat","Shlyuz"],"a":0,"e":"A data object belongs to the “Data” category."},
+   {"q":"Which of these does NOT belong to the “flow objects” category?","o":["Data object","Event","Activity","Gateway"],"a":0,"e":"A data object belongs to the “Data” category."},
    {"q":"What does a circle with a thick border mean?","o":["End event","Start event","Intermediate event","Sub-process"],"a":0,"e":"Thin — start, double line — intermediate, thick — end."},
-   {"q":"Which connecting object shows the link between two organizations (pools)?","o":["Message flow","Sequence flow","Assotsiatsiya","Group"],"a":0,"e":"Between pools there is only a message flow."},
+   {"q":"Which connecting object shows the link between two organizations (pools)?","o":["Message flow","Sequence flow","Association","Group"],"a":0,"e":"Between pools there is only a message flow."},
    {"q":"How does a diamond with a “+” inside work?","o":["All outgoing paths are activated in parallel","Only one path is chosen","One or several paths are chosen","The first event to arrive chooses the path"],"a":0,"e":"The parallel (AND) gateway sends a token to all paths."},
-   {"q":"The diagram that shows only the sequence of message exchange between participants:","o":["Xoreografiya","Process","Hamkorlik","Public process"],"a":0,"e":"A choreography diagram models messages, not internal work."},
+   {"q":"The diagram that shows only the sequence of message exchange between participants:","o":["Choreography","Process","Collaboration","Public process"],"a":0,"e":"A choreography diagram models messages, not internal work."},
    {"q":"Which task name follows BPMN rules?","o":["Register the application","Application","Registrar","Application in the register"],"a":0,"e":"A task name is a verb (action) + a noun."},
    {"q":"What should be written on the flows leaving an XOR gateway?","o":["Conditions (answers to the question)","Role names","Time limit","Nothing"],"a":0,"e":"The gateway's name is a question, the flows are the answers."},
    {"q":"The employees who enter and approve a loan being in different lanes reflects which security principle?","o":["Segregation of duties","Encryption","Backup","Two-factor authentication"],"a":0,"e":"One person must not both enter and approve — the SoD principle."}]
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

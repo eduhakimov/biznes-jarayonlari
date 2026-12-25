@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M01", "kind": "maruza", "num": 1, "prog": "bjld", "title": "业务流程及其设计基础", "lead": "你在 Uzum Market 上点击了“下单”——从这一秒起，几十个人和几个信息系统开始为你工作。这条有序的工作链就叫<b>业务流程</b>。今天你将看到流程由什么构成、分为哪些类型，以及如何有意识地<b>设计</b>它。", "duration": "2 个学时（80 分钟）", "goals": ["用真实的例子说明业务流程的定义及其基本要素（事件、活动、决策、执行者、输入/输出、结果、客户）", "解释流程模型与流程实例（instance）的区别", "把流程划分为核心、支持和管理三类，并按其他特征进行分类", "列举流程设计的目标和任务，包括信息安全要求", "结合实例分析“时间–成本–质量–灵活性”的平衡（魔鬼四边形）", "按顺序说出BPM生命周期的6个阶段，并指出每个阶段的成果"], "plan": ["业务流程的概念及其主要要素", "业务流程的类型与分类", "业务流程设计的目标和任务", "业务流程设计的阶段"], "file": "01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M01", "kind": "maruza", "num": 1, "prog": "bjld", "title": "业务流程及其设计基础", "lead": "你在 Uzum Market 上点击了“下单”——从这一秒起，几十个人和几个信息系统开始为你工作。这条有序的工作链就叫<b>业务流程</b>。今天你将看到流程由什么构成、分为哪些类型，以及如何有意识地<b>设计</b>它。", "duration": "2课时（80分钟）", "goals": ["用真实的例子说明业务流程的定义及其基本要素（事件、活动、决策、执行者、输入/输出、结果、客户）", "解释流程模型与流程实例（instance）的区别", "把流程划分为核心、支持和管理三类，并按其他特征进行分类", "列举流程设计的目标和任务，包括信息安全要求", "结合实例分析“时间–成本–质量–灵活性”的平衡（魔鬼四边形）", "按顺序说出BPM生命周期的6个阶段，并指出每个阶段的成果"], "plan": ["业务流程的概念及其主要要素", "业务流程的类型与分类", "业务流程设计的目标和任务", "业务流程设计的阶段"], "file": "01_Biznes_jarayonlari_va_ularni_loyihalash_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -679,7 +679,7 @@ code{color:var(--accent)}
    {"t":"流程实例 (process instance, case)","d":"模型的一次具体执行：4512号订单、Aziz Karimov 的贷款申请。一个模型可以同时运行成千上万个实例。"},
    {"t":"输入与输出 (input / output)","d":"流程消耗和产生的东西：申请、文件、数据、商品。一个流程的输出可以成为下一个流程的输入。"},
    {"t":"JSON 错误","d":"AS-IS 是流程当前（实际）状态的模型。TO-BE 是改进后的、未来状态的模型。"},
-   {"t":"BPM (Business Process Management)","d":"一种管理方法和学科领域，致力于流程的识别、建模、分析、重新设计、实施与控制。"}
+   {"t":"业务流程管理（BPM，Business Process Management）","d":"一种管理方法和学科领域，致力于流程的识别、建模、分析、重新设计、实施与控制。"}
   ]
   </script></div>
 </section>
@@ -1050,7 +1050,7 @@ for b in buyurtmalar:
 
   <div class="w-quiz" data-title="确定目标"><script type="application/json">
   [{"q":"某银行想把贷款决策从3天缩短到15分钟。这是设计的哪一个目标？","o":["缩短时间","降低成本","确保合规","提高灵活性"],"a":0,"e":"客户等待的周期时间缩短了。"},
-   {"q":"录入付款的会计不能自己批准这笔付款，这是哪项原则？","o":["职责分离 (SoD)","Triaj","并行执行","Standartlashtirish"],"a":0,"e":"一项重要操作的各个环节分配给不同的人。"},
+   {"q":"录入付款的会计不能自己批准这笔付款，这是哪项原则？","o":["职责分离 (SoD)","分诊","并行执行","标准化"],"a":0,"e":"一项重要操作的各个环节分配给不同的人。"},
    {"q":"魔鬼四边形的四个维度是什么？","o":["时间、成本、质量、灵活性","时间、安全、利润、员工","机密性、完整性、可用性、审计","输入、流程、输出、客户"],"a":0,"e":"Brand 和 van der Kolk 的四边形：time, cost, quality, flexibility。"}]
   </script></div>
 </section>
@@ -1107,7 +1107,7 @@ for b in buyurtmalar:
 n = int(input())
 # turlarni o‘qing va sanang
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1\nModel tayyor","nom":"buyurtma jarayoni"},{"in":"3\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 1, Vazifalar: 2, Shlyuzlar: 0\nModel to‘liq emas","nom":"tugash hodisasi yo‘q"},{"in":"5\nhodisa\nshlyuz\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 2, Shlyuzlar: 1\nModel tayyor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nhodisa\nvazifa\nvazifa\nshlyuz\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 3, Shlyuzlar: 1\nModel tayyor","nom":"订单流程"},{"in":"3\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 1, Vazifalar: 2, Shlyuzlar: 0\nModel to‘liq emas","nom":"缺少结束事件"},{"in":"5\nhodisa\nshlyuz\nvazifa\nvazifa\nhodisa","out":"Hodisalar: 2, Vazifalar: 2, Shlyuzlar: 1\nModel tayyor"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 h = v = s = 0
@@ -1169,14 +1169,14 @@ else:
   <div class="w-quiz" data-title="第1讲结业测试"><script type="application/json">
   [{"q":"业务流程的主要目的是什么？","o":["为客户创造有价值的结果","让部门员工有事可做","增加文件数量","出售信息系统"],"a":0,"e":"流程的存在是为了给客户（外部或内部）带来好处。"},
    {"q":"“订单已提交”是流程的哪种要素？","o":["起始事件","任务","决策点","业务规则"],"a":0,"e":"启动流程、没有持续时间的事情——事件。"},
-   {"q":"“金额超过1000万苏姆了吗？”是哪种要素？","o":["决策点（网关）","事件","业务对象","Ijrochi"],"a":0,"e":"选择路径的地方。"},
+   {"q":"“金额超过1000万苏姆了吗？”是哪种要素？","o":["决策点（网关）","事件","业务对象","执行者"],"a":0,"e":"选择路径的地方。"},
    {"q":"4512号这笔具体的订单是……","o":["流程实例 (instance)","流程模型","流程架构","SIPOC 表"],"a":0,"e":"模型的一次具体执行。"},
    {"q":"在大学里，“教学生”这个流程属于哪种类型？","o":["核心","支持","控制","Tasniflanmaydi"],"a":0,"e":"大学的价值主张是教育服务。"},
    {"q":"SIPOC 中的字母“C”代表什么？","o":["客户 (Customers)","控制 (Control)","成本 (Cost)","渠道 (Channel)"],"a":0,"e":"Suppliers, Inputs, Process, Outputs, Customers。"},
-   {"q":"魔鬼四边形不包括哪个维度？","o":["机密性","时间","质量","Moslashuvchanlik"],"a":0,"e":"四个维度：时间、成本、质量、灵活性。"},
-   {"q":"AS-IS 模型是在BPM生命周期的哪个阶段创建的？","o":["发现 (discovery)","Monitoring","实施","重新设计"],"a":0,"e":"发现——记录现行流程。"},
+   {"q":"魔鬼四边形不包括哪个维度？","o":["机密性","时间","质量","灵活性"],"a":0,"e":"四个维度：时间、成本、质量、灵活性。"},
+   {"q":"AS-IS 模型是在BPM生命周期的哪个阶段创建的？","o":["发现 (discovery)","监控","实施","重新设计"],"a":0,"e":"发现——记录现行流程。"},
    {"q":"职责分离 (SoD) 降低哪种风险？","o":["一名员工实施欺诈或掩盖错误","服务器负载增加","网络速度下降","客户数量减少"],"a":0,"e":"如果录入者和批准者是不同的人，一个人就无法在无人监督的情况下完成操作。"},
-   {"q":"涉及 Uzum + Payme + 银行的支付流程，按范围属于哪一种？","o":["Tashkilotlararo","部门内部","一次性","Tuzilmagan"],"a":0,"e":"有多个独立的组织参与。"}]
+   {"q":"涉及 Uzum + Payme + 银行的支付流程，按范围属于哪一种？","o":["跨组织","部门内部","一次性","非结构化"],"a":0,"e":"有多个独立的组织参与。"}]
   </script></div>
 </section>
 
@@ -1404,7 +1404,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1418,7 +1418,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1550,7 +1550,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

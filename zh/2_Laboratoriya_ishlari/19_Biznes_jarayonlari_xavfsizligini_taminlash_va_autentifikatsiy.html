@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "保障业务流程安全与认证", "lead": "今天你要为网上商店和银行应用搭建<b>入口大门</b>。你将亲手编写：检查密码策略的验证器、带盐的 PBKDF2 哈希与安全校验、防暴力破解（锁定）、符合 RFC 6238 的 <b>TOTP</b> 生成器、<b>JWT</b> 签名校验，以及哈希链审计日志。Boss — 把这些整合起来的安全登录服务。", "duration": "2 个学时（80 分钟）", "goals": ["把密码策略（长度、字符类别、黑名单）实现为程序", "用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录", "统计失败尝试次数并编写账户锁定逻辑", "借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证", "编写校验 JWT（HS256）签名、算法和有效期的函数", "用哈希链校验审计日志的完整性"], "plan": ["保障业务流程安全与认证"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "保障业务流程安全与认证", "lead": "今天你要为网上商店和银行应用搭建<b>入口大门</b>。你将亲手编写：检查密码策略的验证器、带盐的 PBKDF2 哈希与安全校验、防暴力破解（锁定）、符合 RFC 6238 的 <b>TOTP</b> 生成器、<b>JWT</b> 签名校验，以及哈希链审计日志。Boss — 把这些整合起来的安全登录服务。", "duration": "2课时（80分钟）", "goals": ["把密码策略（长度、字符类别、黑名单）实现为程序", "用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录", "统计失败尝试次数并编写账户锁定逻辑", "借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证", "编写校验 JWT（HS256）签名、算法和有效期的函数", "用哈希链校验审计日志的完整性"], "plan": ["保障业务流程安全与认证"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -649,7 +649,7 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"一种单向函数，能把任意长度的数据算成固定长度的“指纹”：SHA-256。"},
+   {"t":"哈希函数","d":"一种单向函数，能把任意长度的数据算成固定长度的“指纹”：SHA-256。"},
    {"t":"盐（salt）","d":"每个密码对应的唯一随机字符串。与哈希一起明文保存，能让相同的密码产生不同的哈希。"},
    {"t":"PBKDF2","d":"Password-Based Key Derivation Function 2：重复多次 HMAC，故意放慢密码哈希的速度。"},
    {"t":"HMAC","d":"带密钥的哈希：<code>HMAC(kalit, xabar)</code>。不知道密钥的人无法算出正确的值。是 JWT HS256 和 TOTP 的基础。"},
@@ -832,8 +832,8 @@ print("6 xonali kod:", str(son % 10**6).zfill(6))
   <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"相同的密码，不同的盐","task":"<pre class=\"code\">import hashlib\nh1 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-1\", 1000)\nh2 = hashlib.pbkdf2_hmac(\"sha256\", b\"Salom123!\", b\"tuz-2\", 1000)\nprint(h1 == h2)</pre>","predict":{"q":"会输出什么？","o":["True","False","错误","None"],"a":1},"result":"<code>False</code>","why":"盐是哈希输入的一部分：盐一变，哈希就完全不同。","more":"因此校验时要使用的恰恰是保存下来的那个盐。"},
    {"t":"迭代次数","task":"<p>同样的密码和盐，但分别用 1000 次和 1001 次迭代做了哈希。</p>","predict":{"q":"哈希相同吗？","o":["Ha","不相同","只有前几个字节相同","错误"],"a":1},"result":"<b>不相同</b>","why":"迭代次数是算法的参数；因此它也要写进保存的记录中（<code>pbkdf2_sha256$1000$tuz$xesh</code>）。","more":"保存参数使以后可以提高迭代次数（迁移）。"},
-   {"t":"Base64url 与签名","task":"<p>你把 JWT 的 payload 中的 <code>\"role\":\"inspektor\"</code> 改成了 <code>\"role\":\"admin\"</code>，签名保持不变就发送了。</p>","predict":{"q":"配置正确的服务器会怎么做？","o":["接受","拒绝 — 签名不匹配","自动修正角色","刷新令牌"],"a":1},"result":"<b>拒绝</b>","why":"签名是用密钥对 header 和 payload 计算出来的：改动一个字符，签名就不匹配。","more":"只有不校验签名或接受 alg: none 的服务器才会被骗。"},
-   {"t":"TOTP 窗口","task":"<p>手机时钟比服务器慢 40 秒。服务器只接受当前时间步长。</p>","predict":{"q":"验证码会被接受吗？","o":["总是","多半不会 — T 步长不同","只在夜里","验证码与时间完全无关"],"a":1},"result":"<b>多半不会</b>","why":"40 秒的偏差 — 至少相差一个 30 秒的步长。实际中服务器会接受 ±1 个步长，并建议同步设备时钟。","more":"但把窗口开得太大 — 会增加验证码被重复使用的风险。"}]
+   {"t":"Base64url 与签名","task":"<p>你把 JWT 的 payload 中的 <code>\"role\":\"inspektor\"</code> 改成了 <code>\"role\":\"admin\"</code>，签名保持不变就发送了。</p>","predict":{"q":"配置正确的服务器会怎么做？","o":["接受输入","拒绝 — 签名不匹配","自动修正角色","刷新令牌"],"a":1},"result":"<b>拒绝</b>","why":"签名是用密钥对 header 和 payload 计算出来的：改动一个字符，签名就不匹配。","more":"只有不校验签名或接受 alg: none 的服务器才会被骗。"},
+   {"t":"TOTP 窗口","task":"<p>手机时钟比服务器慢 40 秒。服务器只接受当前时间步长。</p>","predict":{"q":"验证码会被接受吗？","o":["总是","多半不会 — T 步长不同","只有夜里能","验证码与时间完全无关"],"a":1},"result":"<b>多半不会</b>","why":"40 秒的偏差 — 至少相差一个 30 秒的步长。实际中服务器会接受 ±1 个步长，并建议同步设备时钟。","more":"但把窗口开得太大 — 会增加验证码被重复使用的风险。"}]
   </script></div>
 </section>
 
@@ -848,7 +848,7 @@ login = input()
 parol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nAndijon2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nKeng tarqalgan parol"},{"in":"aziz\nKitob-Daryo-2026!","out":"Parol mos"},{"in":"malika\nmalika_2026_PAROL","out":"Parolda login bor","nom":"login ichida"},{"in":"bobur\nqisqa","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q"},{"in":"x\nP@SSW0RD123!","out":"Kichik harf yo‘q\nKeng tarqalgan parol","nom":"qora ro‘yxat (registrsiz)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nAndijon2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nKeng tarqalgan parol"},{"in":"aziz\nKitob-Daryo-2026!","out":"Parol mos"},{"in":"malika\nmalika_2026_PAROL","out":"Parolda login bor","nom":"包含在登录名中"},{"in":"bobur\nqisqa","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q"},{"in":"x\nP@SSW0RD123!","out":"Kichik harf yo‘q\nKeng tarqalgan parol","nom":"黑名单（不区分大小写）"}]</script>
   <script type="text/plain" class="yechim">
 QORA = {"123456", "qwerty", "password", "parol123", "salom123", "andijon2026", "p@ssw0rd123!"}
 login = input()
@@ -879,7 +879,7 @@ tuz = input()
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijon#2026\na1b2c3d4e5f60718\n1000","out":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4"},{"in":"Andijon#2026\nffffffffffffffff\n1000","out":"pbkdf2_sha256$1000$ffffffffffffffff$6c5a2058c1bd1d646b6f1c55ab3e5164204cbe5f682063e2414c482618b56cd7","nom":"boshqa tuz — boshqa xesh"},{"in":"Salom123!\n0123456789abcdef\n2000","out":"pbkdf2_sha256$2000$0123456789abcdef$58b1139a6f95ab427f0f945c0102e262e7a7c4c3686adef9821a1ef6ef820f2b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijon#2026\na1b2c3d4e5f60718\n1000","out":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4"},{"in":"Andijon#2026\nffffffffffffffff\n1000","out":"pbkdf2_sha256$1000$ffffffffffffffff$6c5a2058c1bd1d646b6f1c55ab3e5164204cbe5f682063e2414c482618b56cd7","nom":"盐不同——哈希不同"},{"in":"Salom123!\n0123456789abcdef\n2000","out":"pbkdf2_sha256$2000$0123456789abcdef$58b1139a6f95ab427f0f945c0102e262e7a7c4c3686adef9821a1ef6ef820f2b"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 parol = input()
@@ -896,7 +896,7 @@ yozuv = input()
 parol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026","out":"TO‘G‘RI"},{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nandijon#2026","out":"NOTO‘G‘RI","nom":"bitta harf farqi"},{"in":"md5$5f4dcc3b5aa765d61d8327deb882cf99\npassword","out":"FORMAT XATO","nom":"eski MD5 yozuv"},{"in":"pbkdf2_sha256$1000$00ff00ff00ff00ff$6b8a5a301d7b1b9e71614ea84446ccddec28bba14713e94703e3013f8bd1cc9c\nqwerty","out":"TO‘G‘RI"}]</script>
+  <script type="application/json" class="testlar">[{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nAndijon#2026","out":"TO‘G‘RI"},{"in":"pbkdf2_sha256$1000$a1b2c3d4e5f60718$153b2ac40ddbdf54afbeade8fc1943827f69a305b084ca20a9097774423977b4\nandijon#2026","out":"NOTO‘G‘RI","nom":"相差一个字母"},{"in":"md5$5f4dcc3b5aa765d61d8327deb882cf99\npassword","out":"FORMAT XATO","nom":"旧的 MD5 记录"},{"in":"pbkdf2_sha256$1000$00ff00ff00ff00ff$6b8a5a301d7b1b9e71614ea84446ccddec28bba14713e94703e3013f8bd1cc9c\nqwerty","out":"TO‘G‘RI"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib, hmac
 yozuv = input()
@@ -915,7 +915,7 @@ else:
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1","out":"0 aziz FAIL\n10 aziz FAIL\n20 aziz FAIL\n30 aziz FAIL\n40 aziz FAIL BLOKLANDI\n50 aziz BLOK\n1000 aziz OK\n60 malika OK","nom":"5 xato → blok"},{"in":"7\n0 bobur 0\n100 bobur 0\n200 bobur 0\n310 bobur 0\n400 bobur 0\n420 bobur 0\n450 bobur 0","out":"0 bobur FAIL\n100 bobur FAIL\n200 bobur FAIL\n310 bobur FAIL\n400 bobur FAIL\n420 bobur FAIL\n450 bobur FAIL BLOKLANDI","nom":"300 s oynasi: eski xatolar unutiladi"},{"in":"5\n0 sardor 0\n5 sardor 0\n6 sardor 1\n7 sardor 0\n8 sardor 0","out":"0 sardor FAIL\n5 sardor FAIL\n6 sardor OK\n7 sardor FAIL\n8 sardor FAIL","nom":"OK hisoblagichni nolga tushiradi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n0 aziz 0\n10 aziz 0\n20 aziz 0\n30 aziz 0\n40 aziz 0\n50 aziz 1\n1000 aziz 1\n60 malika 1","out":"0 aziz FAIL\n10 aziz FAIL\n20 aziz FAIL\n30 aziz FAIL\n40 aziz FAIL BLOKLANDI\n50 aziz BLOK\n1000 aziz OK\n60 malika OK","nom":"5 次错误 → 锁定"},{"in":"7\n0 bobur 0\n100 bobur 0\n200 bobur 0\n310 bobur 0\n400 bobur 0\n420 bobur 0\n450 bobur 0","out":"0 bobur FAIL\n100 bobur FAIL\n200 bobur FAIL\n310 bobur FAIL\n400 bobur FAIL\n420 bobur FAIL\n450 bobur FAIL BLOKLANDI","nom":"300 秒窗口：旧错误被清除"},{"in":"5\n0 sardor 0\n5 sardor 0\n6 sardor 1\n7 sardor 0\n8 sardor 0","out":"0 sardor FAIL\n5 sardor FAIL\n6 sardor OK\n7 sardor FAIL\n8 sardor FAIL","nom":"OK 将计数器清零"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xatolar = {}
@@ -948,7 +948,7 @@ vaqt = int(input())
 d = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12345678901234567890\n59\n8","out":"94287082","nom":"RFC: T=59"},{"in":"12345678901234567890\n1111111109\n8","out":"07081804","nom":"RFC: oldida 0"},{"in":"12345678901234567890\n1234567890\n8","out":"89005924"},{"in":"12345678901234567890\n2000000000\n8","out":"69279037"},{"in":"12345678901234567890\n1111111111\n6","out":"050471","nom":"6 xonali"},{"in":"ANDIJON2026SECRET\n1795852800\n6","out":"730194"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12345678901234567890\n59\n8","out":"94287082","nom":"RFC: T=59"},{"in":"12345678901234567890\n1111111109\n8","out":"07081804","nom":"RFC：前导 0"},{"in":"12345678901234567890\n1234567890\n8","out":"89005924"},{"in":"12345678901234567890\n2000000000\n8","out":"69279037"},{"in":"12345678901234567890\n1111111111\n6","out":"050471","nom":"6 位数"},{"in":"ANDIJON2026SECRET\n1795852800\n6","out":"730194"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib, struct
 kalit = input().encode()
@@ -974,7 +974,7 @@ def b64e(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100","out":"YAROQLI: sub=u1024, role=inspektor"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.J-tUZ6gao78akvi-gtEvuyyWqhhisdNLr4RjYbYTGIo\nlab-sir-19\n1795853100","out":"RAD: imzo","nom":"boshqa kalit bilan imzolangan «admin»"},{"in":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.\nlab-sir-19\n1795853100","out":"RAD: alg","nom":"alg: none"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NzciLCJyb2xlIjoia2Fzc2lyIiwiZXhwIjoxNzk1ODUwMDAwfQ.UQPSH4MvNV2zANoi4iWQA4-peNudgqPtvcVpQcLFo_c\nlab-sir-19\n1795853100","out":"RAD: muddati o‘tgan"},{"in":"abc.def\nlab-sir-19\n1","out":"RAD: format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJpbnNwZWt0b3IiLCJleHAiOjE3OTU4NTM3MDB9.p-jWqYGBzKWjCe7LNONOdH06mTWv_DmYqadat7vLMsY\nlab-sir-19\n1795853100","out":"YAROQLI: sub=u1024, role=inspektor"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.J-tUZ6gao78akvi-gtEvuyyWqhhisdNLr4RjYbYTGIo\nlab-sir-19\n1795853100","out":"RAD: imzo","nom":"用另一密钥签名的“admin”"},{"in":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MTAyNCIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTg1MzcwMH0.\nlab-sir-19\n1795853100","out":"RAD: alg","nom":"alg: none"},{"in":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1NzciLCJyb2xlIjoia2Fzc2lyIiwiZXhwIjoxNzk1ODUwMDAwfQ.UQPSH4MvNV2zANoi4iWQA4-peNudgqPtvcVpQcLFo_c\nlab-sir-19\n1795853100","out":"RAD: muddati o‘tgan"},{"in":"abc.def\nlab-sir-19\n1","out":"RAD: format"}]</script>
   <script type="text/plain" class="yechim">
 import base64, json, hmac, hashlib
 token = input()
@@ -1010,7 +1010,7 @@ import hashlib
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Jurnal butun"},{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;772|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Buzilgan: 3-yozuv","nom":"matn o‘zgartirilgan"},{"in":"2\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|0000000000000000000000000000000000000000000000000000000000000000","out":"Buzilgan: 2-yozuv","nom":"xesh almashtirilgan"},{"in":"1\n09:01;aziz;logout|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c","out":"Buzilgan: 1-yozuv"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;771|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Jurnal butun"},{"in":"4\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|9ccbd42e8c6e27c006043018f8c7a48c7bc3d01920c439a07b34395e0c48348c\n10:15;bobur;xulosa;772|46749762eaaf5717785e02a954b87a56413d9fb7a8f96e4d83071d80677b1b20\n11:40;malika;tasdiqlash;771|dfb71412abc7f42d1c23f772dac3ffa274ca254eed9a0884b6c27e90aec77fc8","out":"Buzilgan: 3-yozuv","nom":"文本被篡改"},{"in":"2\n09:01;aziz;login|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c\n09:05;aziz;ariza.yaratish;771|0000000000000000000000000000000000000000000000000000000000000000","out":"Buzilgan: 2-yozuv","nom":"哈希被替换"},{"in":"1\n09:01;aziz;logout|d62debc0581feb70c68f454ceb7c15dafd0121d4325bae534a68b281a586be5c","out":"Buzilgan: 1-yozuv"}]</script>
   <script type="text/plain" class="yechim">
 import hashlib
 n = int(input())
@@ -1082,7 +1082,7 @@ for _ in range(k):
     q = input().split()
     # buyruqlarni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK","out":"XATO: zaif parol\nOK\nXATO: login band\nXATO: login yoki parol\nOK\nXATO: login yoki parol\nXATO: eski parol\nOK\nOchiq parol yo‘q","nom":"asosiy ssenariy"},{"in":"8\nREG malika Kitob2026kitob\nLOGIN malika x 0\nLOGIN malika y 10\nLOGIN malika z 20\nLOGIN malika Kitob2026kitob 30\nLOGIN malika Kitob2026kitob 79\nLOGIN malika Kitob2026kitob 80\nLOGIN malika z 81","out":"OK\nXATO: login yoki parol\nXATO: login yoki parol\nXATO: login yoki parol\nBLOK\nBLOK\nOK\nXATO: login yoki parol","nom":"bloklash va blokdan chiqish"},{"in":"5\nREG b uzunparolsiz\nREG b Uzunparol1\nPASS b Uzunparol1 qisqa\nPASS b xato Yangiparol2\nLOGIN b Uzunparol1 3","out":"XATO: zaif parol\nOK\nXATO: zaif parol\nXATO: login yoki parol\nOK"}]</script>
+    <script type="application/json" class="testlar">[{"in":"9\nREG aziz qisqa1\nREG aziz Andijon2026x\nREG aziz Boshqa12345\nLOGIN aziz andijon2026x 0\nLOGIN aziz Andijon2026x 5\nLOGIN vali Andijon2026x 6\nPASS aziz Andijon2026x Andijon2026x\nPASS aziz Andijon2026x YangiParol77\nCHECK","out":"XATO: zaif parol\nOK\nXATO: login band\nXATO: login yoki parol\nOK\nXATO: login yoki parol\nXATO: eski parol\nOK\nOchiq parol yo‘q","nom":"主场景"},{"in":"8\nREG malika Kitob2026kitob\nLOGIN malika x 0\nLOGIN malika y 10\nLOGIN malika z 20\nLOGIN malika Kitob2026kitob 30\nLOGIN malika Kitob2026kitob 79\nLOGIN malika Kitob2026kitob 80\nLOGIN malika z 81","out":"OK\nXATO: login yoki parol\nXATO: login yoki parol\nXATO: login yoki parol\nBLOK\nBLOK\nOK\nXATO: login yoki parol","nom":"锁定与解锁"},{"in":"5\nREG b uzunparolsiz\nREG b Uzunparol1\nPASS b Uzunparol1 qisqa\nPASS b xato Yangiparol2\nLOGIN b Uzunparol1 3","out":"XATO: zaif parol\nOK\nXATO: zaif parol\nXATO: login yoki parol\nOK"}]</script>
     <script type="text/plain" class="yechim">
 import hashlib, hmac, secrets
 baza = {}
@@ -1157,9 +1157,9 @@ for _ in range(k):
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么在密码哈希的存储格式中还要写入迭代次数？","o":["为了以后可以提高参数，并正确校验旧记录","为了缩短哈希","为了找回密码","这不是必需的，而且有害"],"a":0,"e":"每条记录都按自己的参数校验；这样就可以进行迁移。"},
    {"q":"按 RFC 6238，T = 59 s、密钥 12345678901234567890 时，8 位 TOTP 是？","o":["94287082","07081804","89005924","00000059"],"a":0,"e":"这是标准给出的官方测试向量。"},
-   {"q":"校验 JWT 时，alg 应当从哪里获取？","o":["来自服务器配置（期望的算法）","来自令牌的 header","Foydalanuvchidan","来自 payload"],"a":0,"e":"信任 header — 会给 alg: none 和算法替换攻击留下可乘之机。"},
+   {"q":"校验 JWT 时，alg 应当从哪里获取？","o":["来自服务器配置（期望的算法）","来自令牌的 header","来自用户","来自 payload"],"a":0,"e":"信任 header — 会给 alg: none 和算法替换攻击留下可乘之机。"},
    {"q":"在登录表单中提示“该用户不存在”有什么风险？","o":["攻击者可以确定哪些登录名存在（枚举）","没有任何风险","密码会显示出来","服务器会变慢"],"a":0,"e":"统一的提示：“登录名或密码错误”。"},
-   {"q":"在哈希链日志中，第 3 条记录的文本被修改了。校验最先会在哪一条记录处报错？","o":["第 3 条","第 1 条","最后一条","哪里都不会"],"a":0,"e":"第 3 条记录重新计算出的哈希与保存的不一致。"}]
+   {"q":"在哈希链日志中，第 3 条记录的文本被修改了。校验最先会在哪一条记录处报错？","o":["第 3 条","第 1 条","最后一条","任何地方都不"],"a":0,"e":"第 3 条记录重新计算出的哈希与保存的不一致。"}]
   </script></div>
 </section>
 
@@ -1395,7 +1395,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1409,7 +1409,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1541,7 +1541,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

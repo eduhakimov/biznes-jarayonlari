@@ -662,7 +662,7 @@ code{color:var(--accent)}
    {"t":"Value chain","d":"The sequential chain of core processes from customer demand to customer satisfaction. On the map it is drawn left to right with chevron arrows."},
    {"t":"Process registry","d":"A table of all processes: name, type, owner, level, data processed, level of automation."},
    {"t":"Process boundary","d":"Where the process starts (the start event) and where it ends (the result). A wrong boundary means a wrong analysis."},
-   {"t":"Dekompozitsiya","d":"Splitting processes into levels: L0 map → L1 group → L2 process → L3 tasks."},
+   {"t":"Decomposition","d":"Splitting processes into levels: L0 map → L1 group → L2 process → L3 tasks."},
    {"t":"Priority matrix","d":"A tool for choosing what to improve first by rating processes on strategic importance, dysfunction and feasibility."},
    {"t":"SIPOC","d":"A Supplier – Input – Process – Output – Customer table: a quick way to define process boundaries."},
    {"t":"draw.io (diagrams.net)","d":"A free online and desktop diagram editor. It has ready-made shape libraries for BPMN, UML, flowcharts and process maps."}
@@ -854,7 +854,7 @@ code{color:var(--accent)}
         g.innerHTML+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" style="fill:'+C[i]+';fill-opacity:.55;stroke:'+C[i]+'"/>'; });
       S.sort(function(a,b){return b[0]-a[0];});
       var top=R[S[0][1]][0];
-      w.querySelector('.a01-out').innerHTML='Ranking: '+S.map(function(s,k){return (k+1)+'. '+R[s[1]][0]+' ('+s[0]+')';}).join(' · ')+'<br>First candidate: <b>'+top+'</b>.'+(top==='Managing access rights'?' Note: the security process can also be a priority — if its dysfunction is high, the risk is high too.':'');
+      w.querySelector('.a01-out').innerHTML='Rating: '+S.map(function(s,k){return (k+1)+'. '+R[s[1]][0]+' ('+s[0]+')';}).join(' · ')+'<br>First candidate: <b>'+top+'</b>.'+(top==='Managing access rights'?' Note: the security process can also be a priority — if its dysfunction is high, the risk is high too.':'');
     }
     tb.addEventListener('change',function(e){ var s=e.target; R[+s.dataset.i][+s.dataset.j]=+s.value; upd(); });
     upd();
@@ -888,7 +888,7 @@ n = int(input())
 for _ in range(n):
     nom, tur = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"yaxlitlash"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nXarid;asosiy\nHR;yordamchi\nSotish;asosiy\nAudit;boshqaruv\nIT xizmati;yordamchi","out":"Asosiy: 2\nYordamchi: 2\nBoshqaruv: 1\nAsosiy ulushi: 40%"},{"in":"3\nKredit berish;asosiy\nOmonat ochish;asosiy\nStrategiya;boshqaruv","out":"Asosiy: 2\nYordamchi: 0\nBoshqaruv: 1\nAsosiy ulushi: 67%","nom":"rounding"},{"in":"4\nA;yordamchi\nB;yordamchi\nC;boshqaruv\nD;yordamchi","out":"Asosiy: 0\nYordamchi: 3\nBoshqaruv: 1\nAsosiy ulushi: 0%"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 s = {"asosiy": 0, "yordamchi": 0, "boshqaruv": 0}
@@ -908,7 +908,7 @@ royxat = []
 for _ in range(n):
     q = input().split(";")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"teng ballar tartibi"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nOmborga qabul;4;4;4\nYetkazish;5;4;3\nKassa;5;2;3\nHR;2;3;4\nKirish huquqlari;4;5;3","out":"1. Omborga qabul (64)\n2. Yetkazish (60)\n3. Kirish huquqlari (60)","nom":"order of equal scores"},{"in":"3\nA;1;1;1\nB;5;5;5\nC;2;2;2","out":"1. B (125)\n2. C (8)\n3. A (1)"},{"in":"4\nX;3;3;3\nY;3;3;3\nZ;5;5;1\nW;1;5;5","out":"1. X (27)\n2. Y (27)\n3. Z (25)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 royxat = []
@@ -1006,7 +1006,7 @@ for _ in range(n):
     jarayonlar.append((nom, kirish, chiqish))
 # zanjirni «mijoz ehtiyoji» dan boshlab yig‘ing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum misoli"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"hammasi zanjirda"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"uzilgan zanjir"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nYetkazish|qadoqlangan buyurtma|topshirilgan tovar\nBuyurtma qabul|mijoz ehtiyoji|to‘langan buyurtma\nHR|vakansiya|yangi xodim\nYig‘ish|to‘langan buyurtma|qadoqlangan buyurtma\nServis|topshirilgan tovar|qoniqqan mijoz\nAudit|hisobotlar|audit xulosasi","out":"Buyurtma qabul -> Yig‘ish -> Yetkazish -> Servis\nBo‘g‘inlar: 4\nZanjirdan tashqari: HR, Audit","nom":"Uzum example"},{"in":"3\nB|x|y\nA|mijoz ehtiyoji|x\nC|y|natija","out":"A -> B -> C\nBo‘g‘inlar: 3\nZanjirdan tashqari: yo‘q","nom":"all in the chain"},{"in":"4\nXarid|mijoz ehtiyoji|tovar\nQabul|tovar|ombordagi tovar\nTaqsimlash|javondagi tovar|sotuv\nIT|so‘rov|yechim","out":"Xarid -> Qabul\nBo‘g‘inlar: 2\nZanjirdan tashqari: Taqsimlash, IT","nom":"broken chain"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 jarayonlar = []
@@ -1036,7 +1036,7 @@ print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
   [{"q":"What sits in the middle layer of a process map?","o":["Core processes — the value chain","Support processes","Management processes","The organizational structure"],"a":0,"e":"Management at the top, core in the middle, support at the bottom."},
    {"q":"The two parts of the process identification stage:","o":["Designation and evaluation","Modeling and simulation","Implementation and monitoring","Interviews and observation"],"a":0,"e":"Designation (listing) and evaluation (prioritizing)."},
    {"q":"Importance 4, dysfunction 5, feasibility 2. What is the priority score?","o":["40","11","20","100"],"a":0,"e":"4 × 5 × 2 = 40."},
-   {"q":"Which name is correct for a process?","o":["Making a payment to the supplier","Buxgalteriya","Finance department work","Payments"],"a":0,"e":"Object + action, named by result."},
+   {"q":"Which name is correct for a process?","o":["Making a payment to the supplier","Accounting","Finance department work","Payments"],"a":0,"e":"Object + action, named by result."},
    {"q":"How many core processes does an L0 process map usually have?","o":["4–8","1","30–50","More than 100"],"a":0,"e":"The top level has few, large processes; details come at the next levels."}]
   </script></div>
 </section>
@@ -1403,7 +1403,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

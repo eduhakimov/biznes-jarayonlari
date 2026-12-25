@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "业务流程编程与算法化基础", "lead": "当你在 Payme 中点击“支付”按钮时，应用会依次问一连串问题：余额够不够？是否超过了每日限额？短信验证码对不对——如果连错三次呢？这就是<b>算法</b>。任何业务流程在自动化之前，都必须先转化为精确、无歧义的算法。在这节课中，你将学习把流程转化为算法的各个阶段，用 Python 编写条件步骤和重复步骤，并用<b>状态机</b>来管理订单之类的对象。", "duration": "2 个学时（80 分钟）", "goals": ["解释业务流程算法化的概念，以及算法各项性质在业务中的含义", "用文字、流程图、伪代码、决策表和状态图来表达一个流程", "运用流程算法开发的各个阶段（从提出问题到监控）", "用 if…elif、决策表和循环（for、while、重试）来编写业务规则", "把订单的生命周期设计为状态机，并控制不允许的转换和角色", "论证幂等性、事务和审计日志在流程程序中的重要性"], "plan": ["业务流程算法化的概念", "流程算法的开发阶段", "条件流程与重复流程的编程", "通过软件实现业务流程"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "业务流程编程与算法化基础", "lead": "当你在 Payme 中点击“支付”按钮时，应用会依次问一连串问题：余额够不够？是否超过了每日限额？短信验证码对不对——如果连错三次呢？这就是<b>算法</b>。任何业务流程在自动化之前，都必须先转化为精确、无歧义的算法。在这节课中，你将学习把流程转化为算法的各个阶段，用 Python 编写条件步骤和重复步骤，并用<b>状态机</b>来管理订单之类的对象。", "duration": "2课时（80分钟）", "goals": ["解释业务流程算法化的概念，以及算法各项性质在业务中的含义", "用文字、流程图、伪代码、决策表和状态图来表达一个流程", "运用流程算法开发的各个阶段（从提出问题到监控）", "用 if…elif、决策表和循环（for、while、重试）来编写业务规则", "把订单的生命周期设计为状态机，并控制不允许的转换和角色", "论证幂等性、事务和审计日志在流程程序中的重要性"], "plan": ["业务流程算法化的概念", "流程算法的开发阶段", "条件流程与重复流程的编程", "通过软件实现业务流程"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -650,16 +650,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想一下这个术语，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Algoritm","d":"为解决问题而设计的、执行者能理解的、明确且有限的一系列步骤。在业务中，它是流程的“机器可理解”形态。"},
+   {"t":"算法","d":"为解决问题而设计的、执行者能理解的、明确且有限的一系列步骤。在业务中，它是流程的“机器可理解”形态。"},
    {"t":"流程图（flowchart）","d":"算法的图形表示：椭圆表示开始/结束，矩形表示动作，菱形表示条件，平行四边形表示输入/输出（ISO 5807）。"},
-   {"t":"Psevdokod","d":"用人类语言书写算法的方式，接近编程语言，但不拘泥于其语法：“如果 余额 < 金额 则 拒绝”。"},
-   {"t":"决策表（decision table）","d":"条件组合及其对应结果的表格。它把复杂的 if 链整理成有序而完整的形式（DMN 标准的基础）。"},
+   {"t":"伪代码","d":"用人类语言书写算法的方式，接近编程语言，但不拘泥于其语法：“如果 余额 < 金额 则 拒绝”。"},
+   {"t":"判定表（decision table）","d":"条件组合及其对应结果的表格。它把复杂的 if 链整理成有序而完整的形式（DMN 标准的基础）。"},
    {"t":"状态机（state machine）","d":"对象可能的状态，以及在事件作用下被允许的转换的集合：YANGI → TO‘LANDI → YIG‘ILDI → YETKAZILDI。"},
-   {"t":"Tarmoqlanish","d":"根据条件在多条路径中选择一条（if…elif…else）。BPMN 中排他网关的代码形式。"},
+   {"t":"分支","d":"根据条件在多条路径中选择一条（if…elif…else）。BPMN 中排他网关的代码形式。"},
    {"t":"重复（循环）","d":"对列表逐项重复步骤（for），或在条件满足之前一直重复（while）：批量处理订单、重试。"},
    {"t":"校验（validation）","d":"在流程开始时检查输入数据是否正确：金额是否为正、电话格式是否对、必填字段是否存在。"},
-   {"t":"Idempotentlik","d":"即使同一个请求到达多次，结果也如同只执行了一次。如果付款消息到了两次，钱也不能被扣两次。"},
-   {"t":"Tranzaksiya","d":"按“要么全做，要么全不做”原则执行的一组操作：扣款和减少库存余量要么一起完成，要么一起撤销。"}
+   {"t":"幂等律","d":"即使同一个请求到达多次，结果也如同只执行了一次。如果付款消息到了两次，钱也不能被扣两次。"},
+   {"t":"事务","d":"按“要么全做，要么全不做”原则执行的一组操作：扣款和减少库存余量要么一起完成，要么一起撤销。"}
   ]
   </script></div>
 </section>
@@ -797,7 +797,7 @@ zona = input().strip().lower()
 ogirlik = float(input())
 # qaror jadvalini kodga aylantiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"6-qoida"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"3-qoida"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"4-qoida, chegara"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"2-qoida, chegara"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"5-qoida, katta harf, 10 kg"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"1-qoida birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"250000\nviloyat\n12","out":"Yetkazish: 35000 so‘m","nom":"规则 6"},{"in":"100000\nshahar\n3","out":"Yetkazish: 15000 so‘m","nom":"规则 3"},{"in":"299999\nshahar\n10.5","out":"Yetkazish: 25000 so‘m","nom":"规则 4，边界值"},{"in":"300000\nviloyat\n40","out":"Yetkazish: 0 so‘m","nom":"规则 2，边界值"},{"in":"50000\nViloyat\n10","out":"Yetkazish: 25000 so‘m","nom":"规则 5，大写字母，10 公斤"},{"in":"500000\nqozog‘iston\n1","out":"Noma’lum zona","nom":"先检查规则 1"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 zona = input().strip().lower()
@@ -882,8 +882,8 @@ print("Natija:", holat, "| urinishlar:", urinish)
   </script></div>
 
   <div class="w-trials" data-title="先预测，再验证"><script type="application/json">
-  [{"t":"break 会把你带到哪里？","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"会输出什么？","o":["topildi 300","topildi 300 va topildi 700","否","topildi 300 va yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break 会跳出循环；for…else 块只在循环没有被 break 中断而正常结束时才会执行。","more":"for…else 能很漂亮地表达“找过了，没找到”这种情形。"},
-   {"t":"while 条件有误","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"重试会有多少次（输出的数值）？","o":["3","4","5","cheksiz"],"a":1},"result":"<code>4</code>","why":"条件 &lt;= 3：尝试次数为 0、1、2、3 时循环都会执行 → 共 4 次。“3 次尝试”的规则被破坏了。","more":"业务规则中的“3 次”在代码里是 < 3（如果从 0 开始计数）。要用测试检查边界。"},
+  [{"t":"break 会把你带到哪里？","task":"<pre class=\"code\">for q in [100, 300, 700]:\n    if q &gt; 200:\n        print(\"topildi\", q)\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"会输出什么？","o":["topildi 300","topildi 300 和 topildi 700","否","topildi 300 和 yo‘q"],"a":0},"result":"<code>topildi 300</code>","why":"break 会跳出循环；for…else 块只在循环没有被 break 中断而正常结束时才会执行。","more":"for…else 能很漂亮地表达“找过了，没找到”这种情形。"},
+   {"t":"while 条件有误","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt;= 3:\n    urinish += 1\nprint(urinish)</pre>","predict":{"q":"重试会有多少次（输出的数值）？","o":["3","4","5","无限"],"a":1},"result":"<code>4</code>","why":"条件为 &lt;= 3 时，循环在 urinish 为 0、1、2、3 时执行 → 共 4 次。“尝试 3 次”的规则被破坏。","more":"业务规则中的“3 次”在代码里是 < 3（如果从 0 开始计数）。要用测试检查边界。"},
    {"t":"批量中的一个错误","task":"<pre class=\"code\">summalar = [\"100\", \"abc\", \"300\"]\njami = 0\nfor s in summalar:\n    jami += int(s)\nprint(jami)</pre>","predict":{"q":"会发生什么？","o":["400","ValueError——整个批处理停止","100","abc 被忽略"],"a":1},"result":"在第二条记录处出现 <b>ValueError</b>","why":"一条错误记录就会让整个晚间批处理停下来。","more":"用 try…except 包住每条记录，把出错的记录写入“异常清单”——其余的继续处理。"}]
   </script></div>
 
@@ -893,7 +893,7 @@ print("Natija:", holat, "| urinishlar:", urinish)
 TOGRI = "4821"
 # sikl yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"birinchi urinishda"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 xato"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"oxirgi urinishda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1111\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nTo‘lov tasdiqlandi"},{"in":"4821","out":"To‘lov tasdiqlandi","nom":"第一次尝试"},{"in":"0000\n1234\n9999","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nNoto‘g‘ri kod. Qoldi: 0\nKarta 24 soatga bloklandi","nom":"3 次错误"},{"in":"1\n2\n4821","out":"Noto‘g‘ri kod. Qoldi: 2\nNoto‘g‘ri kod. Qoldi: 1\nTo‘lov tasdiqlandi","nom":"最后一次尝试"}]</script>
   <script type="text/plain" class="yechim">
 TOGRI = "4821"
 tasdiq = False
@@ -939,7 +939,7 @@ while True:
     q = input().strip()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"bo‘sh chek"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"12000\n8500\n-300\nabc\n4000\nSTOP","out":"Xato qiymat: -300\nXato qiymat: abc\nJami: 24500 so‘m"},{"in":"STOP","out":"Jami: 0 so‘m","nom":"空收据"},{"in":"5000\n5000\nSTOP","out":"Jami: 10000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 jami = 0
 while True:
@@ -1082,7 +1082,7 @@ for i in range(n):
     # o‘tishlarni tekshiring
 print("Yakuniy holat:", holat)
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"bekor qilingandan keyin to‘lov"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"to‘liq hayot sikli"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"begona rol"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish","out":"YANGI -> TOLANDI\nRAD: mijoz uchun ruxsat yo‘q\nTOLANDI -> YIGILDI\nRAD: qaytarish YIGILDI holatida mumkin emas\nYakuniy holat: YIGILDI"},{"in":"2\nmijoz bekor_qilish\ntizim tolash","out":"YANGI -> BEKOR\nRAD: tolash BEKOR holatida mumkin emas\nYakuniy holat: BEKOR","nom":"取消后付款"},{"in":"6\ntizim tolash\nomborchi yigish\nkuryer jonatish\nkuryer yetkazish\nmijoz qaytarish\noperator qaytarish","out":"YANGI -> TOLANDI\nTOLANDI -> YIGILDI\nYIGILDI -> YOLDA\nYOLDA -> YETKAZILDI\nRAD: mijoz uchun ruxsat yo‘q\nYETKAZILDI -> QAYTARILDI\nYakuniy holat: QAYTARILDI","nom":"完整生命周期"},{"in":"1\nkuryer tolash","out":"RAD: kuryer uchun ruxsat yo‘q\nYakuniy holat: YANGI","nom":"无权角色"}]</script>
     <script type="text/plain" class="yechim">
 OTISHLAR = {
     ("YANGI", "tolash"): ("TOLANDI", {"tizim"}),
@@ -1134,7 +1134,7 @@ elif summa >= 1000000:
 tolov = summa - summa * foiz // 100
 print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"chegirmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600000","out":"Chegirma: 7%, to‘lov: 558000 so‘m"},{"in":"1000000","out":"Chegirma: 10%, to‘lov: 900000 so‘m"},{"in":"200000","out":"Chegirma: 3%, to‘lov: 194000 so‘m"},{"in":"150000","out":"Chegirma: 0%, to‘lov: 150000 so‘m","nom":"无折扣"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 if summa >= 1000000:
@@ -1166,22 +1166,22 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
     <div><span class="e">:ik-kalendar:</span><b>酒店</b>预订：新建 → 已确认 → 已入住 → 已退房；若未按时付款——取消（定时器事件）。</div>
   </div>
   <div class="w-match" data-title="业务情形 → 结构"><script type="application/json">
-  [["为单个订单选择配送价格","if…elif…else"],["夜间查看所有未付款的订单","for 循环"],["如果网关没有响应，最多重新请求 3 次","chekli while"],["在收银台读取商品，直到收到“STOP”","while True + break"],["订单只能转入被允许的状态","状态机"],["即使付款消息到了两次，也只计一次","idempotentlik"]]
+  [["为单个订单选择配送价格","if…elif…else"],["夜间查看所有未付款的订单","for 循环"],["如果网关没有响应，最多重新请求 3 次","有界 while"],["在收银台读取商品，直到收到“STOP”","while True + break"],["订单只能转入被允许的状态","状态机"],["即使付款消息到了两次，也只计一次","幂等性"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第8讲的结业测试"><script type="application/json">
-  [{"q":"两个分支机构给同一位客户的折扣不同。算法的哪条性质被违反了？","o":["确定性（determinism）","Cheklilik","Diskretlik","Ommaviylik"],"a":0,"e":"相同的输入必须得到相同的结果。"},
-   {"q":"流程图中用什么形状表示条件？","o":["Romb","椭圆形","Parallelogramm","矩形"],"a":0,"e":"菱形表示条件（判断）；椭圆表示开始/结束；平行四边形表示输入/输出。"},
+  [{"q":"两个分支机构给同一位客户的折扣不同。算法的哪条性质被违反了？","o":["确定性（determinism）","有穷性","离散性","通用性"],"a":0,"e":"相同的输入必须得到相同的结果。"},
+   {"q":"流程图中用什么形状表示条件？","o":["菱形","椭圆","平行四边形","矩形"],"a":0,"e":"菱形表示条件（判断）；椭圆表示开始/结束；平行四边形表示输入/输出。"},
    {"q":"BPMN 中的排他网关在代码中对应什么？","o":["if…elif…else","for 循环","try…except","return"],"a":0,"e":"在多条路径中选择一条。"},
    {"q":"开发算法时，在哪个阶段发现业务规则中的矛盾代价最低？","o":["把规则写入决策表的阶段","上线之后","编码期间","监控阶段"],"a":0,"e":"错误发现得越早，修复得越便宜。"},
    {"q":"对于“最多 3 次”重试，正确的循环是哪个（尝试次数从 0 开始）？","o":["while urinish < 3","while urinish <= 3","while True","while urinish > 3"],"a":0,"e":"0、1、2——共三次。"},
    {"q":"如果晚间批处理中有一条记录出错，最合适的做法是什么？","o":["把出错的记录写入异常清单，其余的继续处理","停止整个批处理","悄悄删除出错的记录","重新启动程序"],"a":0,"e":"每条记录单独受到保护，错误交由人工复核。"},
    {"q":"状态机能保证什么？","o":["对象只能通过被允许的转换来改变状态","程序运行得更快","数据被加密","所有状态同时处于激活"],"a":0,"e":"错误的转换（例如给未付款订单打包）会被拒绝。"},
-   {"q":"当付款消息到了两次时，钱不会被重复计入，这叫什么？","o":["Idempotentlik","Tranzaksiya","Normallashtirish","Kompensatsiya"],"a":0,"e":"重复的请求不会改变结果。"},
-   {"q":"“要么全做，要么全不做”原则属于哪种机制？","o":["Tranzaksiya","Sikl","决策表","Backoff"],"a":0,"e":"事务把各项操作一起提交（COMMIT）或一起撤销（ROLLBACK）。"},
+   {"q":"当付款消息到了两次时，钱不会被重复计入，这叫什么？","o":["幂等律","事务","归一化","补偿"],"a":0,"e":"重复的请求不会改变结果。"},
+   {"q":"“要么全做，要么全不做”原则属于哪种机制？","o":["事务","循环","决策表","退避重试（Backoff）"],"a":0,"e":"事务把各项操作一起提交（COMMIT）或一起撤销（ROLLBACK）。"},
    {"q":"职责分离（SoD）的要求在代码中如何体现？","o":["如果批准者与创建者是同一个人，操作就被拒绝","所有用户都有管理员权限","只检查密码长度","删除日志"],"a":0,"e":"if tasdiqlovchi == yaratuvchi: rad——简单但有效的控制。"}]
   </script></div>
 </section>
@@ -1423,7 +1423,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1437,7 +1437,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1569,7 +1569,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

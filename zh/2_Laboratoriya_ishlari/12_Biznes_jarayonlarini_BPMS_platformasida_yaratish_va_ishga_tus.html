@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "bjld", "title": "在BPMS平台上创建并启动业务流程", "lead": "今天，流程图将“活”起来。首先在浏览器中的迷你BPMS里<b>部署（deploy）</b>酒店预订和银行贷款申请流程，启动实例，以不同员工的身份完成任务，处理事件（incident），并看看“四眼”原则是如何保护流程的。然后在真实平台——Camunda Modeler和Camunda 7 Run中重复同样的工作。", "duration": "2 个学时（80 分钟）", "goals": ["让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型", "把流程部署到BPMS，并解释版本与实例之间的关系", "带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环", "在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）", "验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用", "借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制"], "plan": ["在BPMS平台上创建并启动业务流程"], "file": "12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "bjld", "title": "在BPMS平台上创建并启动业务流程", "lead": "今天，流程图将“活”起来。首先在浏览器中的迷你BPMS里<b>部署（deploy）</b>酒店预订和银行贷款申请流程，启动实例，以不同员工的身份完成任务，处理事件（incident），并看看“四眼”原则是如何保护流程的。然后在真实平台——Camunda Modeler和Camunda 7 Run中重复同样的工作。", "duration": "2课时（80分钟）", "goals": ["让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型", "把流程部署到BPMS，并解释版本与实例之间的关系", "带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环", "在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）", "验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用", "借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制"], "plan": ["在BPMS平台上创建并启动业务流程"], "file": "12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -653,10 +653,10 @@ code{color:var(--accent)}
    {"t":"业务键（business key）","d":"把实例与外部世界联系起来的编号：BRN-1024（预订）、ARZ-17（申请）。"},
    {"t":"候选组（candidate group）","d":"可以领取任务的角色：moliya（财务）、resepshn（前台）、kredit（信贷）。组内任何成员都能看到该任务。"},
    {"t":"Claim / Complete","d":"Claim——把任务领到自己名下（其他人就不能再领了）。Complete——填写表单并完成；令牌进入下一步。"},
-   {"t":"Insident","d":"服务任务在多次重试后仍然出错的状态。管理员排除原因后点击“Retry”。"},
+   {"t":"事件","d":"服务任务在多次重试后仍然出错的状态。管理员排除原因后点击“Retry”。"},
    {"t":"Cockpit / Operate","d":"管理员控制台：实例、令牌位置、变量、事件。Camunda 7是Cockpit，Camunda 8是Operate。"},
    {"t":"职责分离（SoD）","d":"同一个人不能执行同一流程中两个“相互冲突”的步骤：审核过文件的检查员不能给出最终批准。"},
-   {"t":"External task","d":"一种服务任务类型：引擎把工作放入队列，由外部工作程序（例如Python）领取并执行。"}
+   {"t":"外部任务（External task）","d":"一种服务任务类型：引擎把工作放入队列，由外部工作程序（例如Python）领取并执行。"}
   ]
   </script></div>
 </section>
@@ -800,7 +800,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a12-bpms'); if(!w) return;
     var $=function(s){return w.querySelector(s);};
-    var USERS={kamol:['Kamol (moliya)',['moliya']],aziza:['Aziza (resepshn)',['resepshn']],dilshod:['Dilshod（信贷检查员）',['kredit']],malika:['Malika（信贷检查员）',['kredit']],nigora:['Nigora（风险经理）',['risk']],admin:['Admin（管理员）',['admin']]};
+    var USERS={kamol:['Kamol（财务）',['moliya']],aziza:['Aziza（前台）',['resepshn']],dilshod:['Dilshod（信贷检查员）',['kredit']],malika:['Malika（信贷检查员）',['kredit']],nigora:['Nigora（风险经理）',['risk']],admin:['Admin（管理员）',['admin']]};
     var EXT={c1:true,abs:true}, ROOMS={standart:3,lyuks:1};
     function so(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
     var DEFS={
@@ -809,10 +809,10 @@ code{color:var(--accent)}
         nodes:{
           s:{t:'start',x:22,y:60,name:'预订请求',next:'chk'},
           chk:{t:'service',x:110,y:60,name:'检查空房',next:'g1',run:function(v){ v.bor=ROOMS[v.xona]>0; if(v.bor) ROOMS[v.xona]--; return 'xona = '+v.xona+', bor = '+v.bor; }},
-          g1:{t:'xor',x:190,y:60,name:'有房吗？',out:[{c:function(v){return v.bor;},to:'narx',l:'bor'},{to:'uzr',l:'yo‘q'}]},
+          g1:{t:'xor',x:190,y:60,name:'有房吗？',out:[{c:function(v){return v.bor;},to:'narx',l:'bor'},{to:'uzr',l:'否'}]},
           narx:{t:'service',x:275,y:60,name:'计算价格',next:'tol',run:function(v){ v.narx=v.kechalar*(v.xona==='lyuks'?900000:400000); return 'narx = '+so(v.narx); }},
           tol:{t:'user',x:395,y:60,name:'确认付款',g:'moliya',form:[['tolov','付款',['tushdi','tushmadi']]],next:'g2'},
-          g2:{t:'xor',x:485,y:60,name:'已付款？',out:[{c:function(v){return v.tolov==='tushdi';},to:'chkin',l:'tushdi'},{to:'bekor',l:'yo‘q'}]},
+          g2:{t:'xor',x:485,y:60,name:'已付款？',out:[{c:function(v){return v.tolov==='tushdi';},to:'chkin',l:'tushdi'},{to:'bekor',l:'否'}]},
           chkin:{t:'user',x:570,y:60,name:'安排客人入住',g:'resepshn',form:[['pasport','护照已核验',['ha']]],next:'inv'},
           inv:{t:'service',x:690,y:60,name:'发票（1C）',ext:'c1',next:'e1',run:function(v,i){ v.faktura='INV-'+(500+i.n); return 'faktura = '+v.faktura; }},
           e1:{t:'end',x:775,y:60,name:'已完成'},
@@ -825,9 +825,9 @@ code{color:var(--accent)}
         form:[['mijoz','text','Mijoz','Malika Karimova'],['summa','number','金额（苏姆）','30000000'],['ball','number','评分（300–850）','720']],
         nodes:{
           s:{t:'start',x:22,y:60,name:'申请',next:'skor'},
-          skor:{t:'service',x:110,y:60,name:'评分（自动）',next:'g1',run:function(v){ v.risk=v.ball>=700?'past':(v.ball>=500?'o‘rta':'yuqori'); return 'risk = '+v.risk; }},
-          g1:{t:'xor',x:190,y:60,name:'分数 ≥ 500？',out:[{c:function(v){return v.ball>=500;},to:'hujjat',l:'ha'},{to:'rad',l:'yo‘q'}]},
-          hujjat:{t:'user',x:275,y:60,name:'审核文件',g:'kredit',form:[['hujjatlar','文件',['to‘liq']]],next:'g2'},
+          skor:{t:'service',x:110,y:60,name:'评分（自动）',next:'g1',run:function(v){ v.risk=v.ball>=700?'past':(v.ball>=500?'中':'yuqori'); return 'risk = '+v.risk; }},
+          g1:{t:'xor',x:190,y:60,name:'分数 ≥ 500？',out:[{c:function(v){return v.ball>=500;},to:'hujjat',l:'ha'},{to:'rad',l:'否'}]},
+          hujjat:{t:'user',x:275,y:60,name:'审核文件',g:'kredit',form:[['hujjatlar','文件',['完全控制']]],next:'g2'},
           g2:{t:'xor',x:365,y:60,name:'金额 > 5000万？',out:[{c:function(v){return v.summa>50000000;},to:'risk',l:'> 50 mln'},{to:'tasdiq',l:'≤ 50 mln'}]},
           risk:{t:'user',x:450,y:150,name:'风险意见',g:'risk',form:[['xulosa','小结',['ijobiy','salbiy']]],next:'tasdiq'},
           tasdiq:{t:'user',x:540,y:60,name:'最终批准',g:'kredit',sod:'hujjat',form:[['qaror','决策',['tasdiq','rad']]],next:'g3'},
@@ -950,11 +950,11 @@ code{color:var(--accent)}
           h+='<div class="a12-task"><b>'+t.id+' · '+t.name+'</b> — '+i.bk+' ('+DEFS[i.k].name+'）<br><small>组：'+t.g+' · 负责人：'+(t.as||'—')+' · 变量：'+Object.keys(i.vars).map(function(x){return x+'='+i.vars[x];}).join(', ')+'</small><br>';
           if(!t.as) h+='<button class="btn sm" data-cl="'+t.id+'" type="button">Claim（领取）</button>';
           else if(t.as===u){ h+=n.form.map(function(f){return '<label style="font-size:.82rem">'+f[1]+': <select data-tf="'+t.id+'-'+f[0]+'">'+f[2].map(function(o){return '<option>'+o+'</option>';}).join('')+'</select></label> ';}).join('')+'<br><button class="btn sm primary" data-co="'+t.id+'" type="button">Complete（完成）</button><button class="btn sm" data-un="'+t.id+'" type="button">Unclaim</button>'; }
-          else h+='<span style="color:var(--muted);font-size:.82rem">已占用：'+t.as+' 领取了</span>';
+          else h+='<span style="color:var(--muted);font-size:.82rem">已占用： '+t.as+' 领取了</span>';
           h+='</div>'; });
       } else if(S.tab==='cock'){
         var act=S.inst.filter(function(i){return i.st!=='done';}).length, ic=S.inst.filter(function(i){return i.st==='incident';}).length;
-        h+='<p style="margin:0 0 8px;font-size:.86rem">实例：<b>'+S.inst.length+'</b> · 活动：<b>'+act+'</b> · insidentlar: <b style="color:'+(ic?'var(--bad)':'inherit')+'">'+ic+'</b> · 未完成任务：<b>'+S.tasks.length+'</b></p>';
+        h+='<p style="margin:0 0 8px;font-size:.86rem">实例：<b>'+S.inst.length+'</b> · 活动：<b>'+act+'</b> · 事故：<b style="color:'+(ic?'var(--bad)':'inherit')+'">'+ic+'</b> · 未完成任务：<b>'+S.tasks.length+'</b></p>';
         if(!S.inst.length) h+='<p style="color:var(--muted)">暂无实例。</p>';
         else { h+='<div class="table-wrap"><table><tr><th>业务键</th><th>定义</th><th>状态 / 令牌</th><th>变量</th><th></th></tr>';
           S.inst.slice().reverse().forEach(function(i){ h+='<tr data-ri="'+i.id+'"'+(S.sel===i.id?' class="sel"':'')+'><td><b>'+i.bk+'</b></td><td>'+DEFS[i.k].key+' <b>v'+i.ver+'</b></td><td>'+(i.st==='incident'?'<span style="color:var(--bad)">事件</span><br><small>'+i.inc+'</small>':stLabel(i))+'</td><td><small>'+Object.keys(i.vars).map(function(x){return x+'='+i.vars[x];}).join(', ')+'</small></td><td>'+(i.st==='incident'?'<button class="btn sm" data-re="'+i.id+'" type="button">Retry</button>':'')+'<button class="btn sm" data-hi="'+i.id+'" type="button">历史</button></td></tr>'; });
@@ -975,8 +975,8 @@ code{color:var(--accent)}
     }
     var us=$('.a12-user'); us.innerHTML=Object.keys(USERS).map(function(k){return '<option value="'+k+'">'+USERS[k][0]+'</option>';}).join('');
     us.addEventListener('change',function(){ log('LOGIN  '+U()); draw(); });
-    $('.a12-c1').addEventListener('change',function(e){ EXT.c1=e.target.checked; log('TIZIM  1C '+(EXT.c1?'ishga tushdi':'已停止'),EXT.c1?'g':'d'); draw(); });
-    $('.a12-abs').addEventListener('change',function(e){ EXT.abs=e.target.checked; log('TIZIM  ABS '+(EXT.abs?'ishga tushdi':'已停止'),EXT.abs?'g':'d'); draw(); });
+    $('.a12-c1').addEventListener('change',function(e){ EXT.c1=e.target.checked; log('系统  1C '+(EXT.c1?'ishga tushdi':'已停止'),EXT.c1?'g':'d'); draw(); });
+    $('.a12-abs').addEventListener('change',function(e){ EXT.abs=e.target.checked; log('系统  ABS '+(EXT.abs?'ishga tushdi':'已停止'),EXT.abs?'g':'d'); draw(); });
     w.querySelectorAll('.a12-tabs button').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a12-tabs button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); S.tab=b.dataset.t; draw(); }); });
     msg('开始：请在“仓库”标签页中部署两个流程。');
     draw();
@@ -1045,19 +1045,19 @@ curl <span class="ts">"http://localhost:8080/engine-rest/task?candidateGroup=mol
   </script></div>
 
   <div class="w-match" data-title="2. 设置及其含义" data-desc="把Camunda Modeler中的设置与其作用对应起来。"><script type="application/json">
-  [["Candidate groups: moliya","moliya（财务）组的任何成员都可以领取该任务"],["Implementation: External, Topic: faktura-1c","订阅了该topic的工作程序执行此任务"],["Condition: ${tolov == 'tushdi'}","根据变量的值选择网关出口"],["Executable: true","模型可以在引擎中执行"],["Process ID: hotel-booking","REST中process-definition/key/...所用的键"],["businessKey: BRN-1001","把实例与外部预订编号关联起来"]]
+  [["Candidate groups: moliya","moliya（财务）组的任何成员都可以领取该任务"],["Implementation: External, Topic: faktura-1c","订阅了该topic的工作程序执行此任务"],["条件：${tolov == 'tushdi'}","根据变量的值选择网关出口"],["Executable: true","模型可以在引擎中执行"],["Process ID: hotel-booking","REST中process-definition/key/...所用的键"],["businessKey: BRN-1001","把实例与外部预订编号关联起来"]]
   </script></div>
 
   <div class="w-quiz" data-title="3. 条件与表达式"><script type="application/json">
   [{"q":"在Camunda 7中，贷款金额超过5000万时把流程导向风险经理的流条件是哪一个？","o":["${summa > 50000000}","= summa > 50000000","summa > 50000000（纯文本，不带大括号）","{{summa}} > 50 mln"],"a":0,"e":"Camunda 7——JUEL表达式<code>${…}</code>。Camunda 8中的FEEL：<code>= summa &gt; 50000000</code>。"},
    {"q":"如果排他网关上没有任何条件为真，并且没有设置默认流，会怎样？","o":["出错（事件）——引擎找不到路径","选择第一个出口","随机选择一个出口","流程悄悄结束"],"a":0,"e":"所以每个排他网关都应有默认流或“否则”条件。"},
    {"q":"在Camunda 8（FEEL）中，“付款已到账”这个条件怎么写？","o":["= tolov = \"tushdi\"","${tolov == 'tushdi'}","tolov === 'tushdi'","IF(tolov,'tushdi')"],"a":0,"e":"在FEEL中，相等是单个<code>=</code>，表达式开头也有<code>=</code>符号。"},
-   {"q":"网关条件所用的变量来自哪里？","o":["来自实例启动时或任务/服务完成时设置的流程变量","来自Modeler设置","来自浏览器cookie","每次都向用户询问"],"a":0,"e":"例如，财务人员填写表单时会设置<code>tolov</code>。"}]
+   {"q":"网关条件所用的变量来自哪里？","o":["来自实例启动时或任务/服务完成时设置的流程变量","来自Modeler设置","来自浏览器cookie","每次都向用户询问"],"a":0,"e":"例如，<code>tolov</code> 是在财务人员填写表单时设置的。"}]
   </script></div>
 
   <div class="w-quiz" data-title="4. 角色、SoD与事件"><script type="application/json">
   [{"q":"Dilshod在ARZ-1005上执行了“审核文件”。“最终批准”应由谁执行？","o":["信贷组的另一名检查员（Malika）","Dilshod本人——他很熟悉这份申请","管理员","客户本人"],"a":0,"e":"四眼原则：审核者和批准者必须是不同的人。"},
-   {"q":"应该由谁处理事件？","o":["管理员（排除原因后Retry）","酒店前台","Mijoz","没有人——它会自己过去"],"a":0,"e":"事件是技术问题，由运维角色（admin）处理。"},
+   {"q":"应该由谁处理事件？","o":["管理员（排除原因后Retry）","酒店前台","客户端","没有人——它会自己过去"],"a":0,"e":"事件是技术问题，由运维角色（admin）处理。"},
    {"q":"为什么管理员不应执行业务任务（确认付款）？","o":["职责分离：技术权限和业务决定不应集中在一个人手里","管理员会很忙","Tasklist对管理员不起作用","这会降低速度"],"a":0,"e":"如果一个人既有配置系统的权限，又有批准资金的权限，欺诈和掩盖痕迹的风险就会增大。"}]
   </script></div>
 
@@ -1084,7 +1084,7 @@ v = {"ball": int(input()), "summa": int(input()), "qaror": input()}
 tok = "start"
 # token yurgizuvchi siklni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"720\n80000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Risk xulosasi -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3","nom":"katta summa, tasdiq"},{"in":"650\n20000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3"},{"in":"450\n10000000\ntasdiq","out":"Ariza -> Skoring -> Rad xati -> Rad etildi\nShlyuzlar: 1","nom":"ball past"},{"in":"500\n50000000\nrad","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Rad etildi\nShlyuzlar: 3","nom":"chegaralar va rad"}]</script>
+  <script type="application/json" class="testlar">[{"in":"720\n80000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Risk xulosasi -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3","nom":"大额，审批通过"},{"in":"650\n20000000\ntasdiq","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Pul o'tkazish -> Kredit berildi\nShlyuzlar: 3"},{"in":"450\n10000000\ntasdiq","out":"Ariza -> Skoring -> Rad xati -> Rad etildi\nShlyuzlar: 1","nom":"评分偏低"},{"in":"500\n50000000\nrad","out":"Ariza -> Skoring -> Hujjatlarni tekshirish -> Yakuniy tasdiq -> Rad etildi\nShlyuzlar: 3","nom":"边界值与拒绝"}]</script>
   <script type="text/plain" class="yechim">
 JARAYON = {
     "start":   {"nom": "Ariza", "tur": "start", "keyingi": "skoring"},
@@ -1137,7 +1137,7 @@ VAZIFALAR = [
 TEKSHIRGAN = {"ARZ-10": "dilshod", "ARZ-13": "malika"}
 u = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"dilshod","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10) - SoD: mumkin emas\nT4 Yakuniy tasdiq (ARZ-13)\nJami: 3 ta"},{"in":"malika","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10)\nT4 Yakuniy tasdiq (ARZ-13) - SoD: mumkin emas\nJami: 3 ta"},{"in":"nigora","out":"T2 Risk xulosasi (ARZ-12)\nJami: 1 ta"},{"in":"kamol","out":"T5 To'lovni tasdiqlash (BRN-7)\nJami: 1 ta"},{"in":"admin","out":"Foydalanuvchi topilmadi","nom":"noma’lum foydalanuvchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"dilshod","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10) - SoD: mumkin emas\nT4 Yakuniy tasdiq (ARZ-13)\nJami: 3 ta"},{"in":"malika","out":"T1 Hujjatlarni tekshirish (ARZ-11)\nT3 Yakuniy tasdiq (ARZ-10)\nT4 Yakuniy tasdiq (ARZ-13) - SoD: mumkin emas\nJami: 3 ta"},{"in":"nigora","out":"T2 Risk xulosasi (ARZ-12)\nJami: 1 ta"},{"in":"kamol","out":"T5 To'lovni tasdiqlash (BRN-7)\nJami: 1 ta"},{"in":"admin","out":"Foydalanuvchi topilmadi","nom":"未知用户"}]</script>
   <script type="text/plain" class="yechim">
 GURUH = {"dilshod": ["kredit"], "malika": ["kredit"], "nigora": ["risk"], "kamol": ["moliya"]}
 VAZIFALAR = [
@@ -1200,7 +1200,7 @@ else:
 n = int(input())
 # yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod","out":"BUZILISH: ARZ-10 (dilshod)\nOGOH: ARZ-12 tekshiruvsiz tasdiqlangan (malika)\nArizalar: 3 ta, buzilishlar: 1, ogohlantirishlar: 1"},{"in":"2\nARZ-1 hujjat aziz\nARZ-1 tasdiq bobur","out":"Arizalar: 1 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"toza jurnal"},{"in":"4\nARZ-5 hujjat ali\nARZ-6 hujjat ali\nARZ-6 tasdiq ali\nARZ-5 tasdiq ali","out":"BUZILISH: ARZ-6 (ali)\nBUZILISH: ARZ-5 (ali)\nArizalar: 2 ta, buzilishlar: 2, ogohlantirishlar: 0","nom":"tasdiq tartibi bo‘yicha"},{"in":"0","out":"Arizalar: 0 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"bo‘sh jurnal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod","out":"BUZILISH: ARZ-10 (dilshod)\nOGOH: ARZ-12 tekshiruvsiz tasdiqlangan (malika)\nArizalar: 3 ta, buzilishlar: 1, ogohlantirishlar: 1"},{"in":"2\nARZ-1 hujjat aziz\nARZ-1 tasdiq bobur","out":"Arizalar: 1 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"无违规日志"},{"in":"4\nARZ-5 hujjat ali\nARZ-6 hujjat ali\nARZ-6 tasdiq ali\nARZ-5 tasdiq ali","out":"BUZILISH: ARZ-6 (ali)\nBUZILISH: ARZ-5 (ali)\nArizalar: 2 ta, buzilishlar: 2, ogohlantirishlar: 0","nom":"按审批顺序"},{"in":"0","out":"Arizalar: 0 ta, buzilishlar: 0, ogohlantirishlar: 0","nom":"空日志"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 tekshirgan = {}
@@ -1467,7 +1467,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1481,7 +1481,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1613,7 +1613,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

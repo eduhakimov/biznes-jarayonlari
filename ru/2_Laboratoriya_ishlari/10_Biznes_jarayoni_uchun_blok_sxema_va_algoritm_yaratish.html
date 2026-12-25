@@ -716,7 +716,7 @@ code{color:var(--accent)}
     <tr><td>Каждый цикл конечен</td><td>Условие выхода из цикла должно быть видно</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Фигура → значение"><script type="application/json">
-  [["Овал","Начало / конец"],["Прямоугольник","Вычисление, присваивание"],["Romb","Условие (да / нет)"],["Parallelogramm","Ввод или вывод данных"],["Oltiburchak","Начало цикла (повторение)"],["Прямоугольник с двойными линиями","Предопределённый процесс (функция)"]]
+  [["Овал","Начало / конец"],["Прямоугольник","Вычисление, присваивание"],["Ромб","Условие (да / нет)"],["Параллелограмм","Ввод или вывод данных"],["Шестиугольник","Начало цикла (повторение)"],["Прямоугольник с двойными линиями","Предопределённый процесс (функция)"]]
   </script></div>
 </section>
 
@@ -825,7 +825,7 @@ code{color:var(--accent)}
   </script>
 
   <div class="table-wrap"><div class="cap">Таблица 10.2. Образец таблицы трассировки (заполните для отчёта)</div>
-  <table><thead><tr><th>Сценарий</th><th>balans</th><th>сумма</th><th>sarf</th><th>коды</th><th>Результат</th><th>Шаги</th></tr></thead><tbody>
+  <table><thead><tr><th>Сценарий</th><th>balans</th><th>сумма</th><th>расход</th><th>коды</th><th>Результат</th><th>Шаги</th></tr></thead><tbody>
     <tr><td>успех</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>Неверный код → Платёж прошёл. Баланс: 750 000</td><td>…</td></tr>
     <tr><td>нет средств</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
     <tr><td>лимит</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
@@ -943,7 +943,7 @@ balans = int(input())
 summa = int(input())
 sarf = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n250000\n0\n7350","out":"To‘lov o‘tdi. Balans: 750000 so‘m"},{"in":"100000\n250000\n0","out":"Mablag‘ yetarli emas"},{"in":"9000000\n2000000\n3500000","out":"Kunlik limit oshdi"},{"in":"1000000\n300000\n100000\n1111\n2222\n3333","out":"Kod xato\nKod xato\nKarta bloklandi","nom":"bloklash"},{"in":"500000\n500000\n4500000\n1\n7350","out":"Kod xato\nTo‘lov o‘tdi. Balans: 0 so‘m","nom":"chegaralar: summa = balans, sarf + summa = LIMIT"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n250000\n0\n7350","out":"To‘lov o‘tdi. Balans: 750000 so‘m"},{"in":"100000\n250000\n0","out":"Mablag‘ yetarli emas"},{"in":"9000000\n2000000\n3500000","out":"Kunlik limit oshdi"},{"in":"1000000\n300000\n100000\n1111\n2222\n3333","out":"Kod xato\nKod xato\nKarta bloklandi","nom":"блокировка"},{"in":"500000\n500000\n4500000\n1\n7350","out":"Kod xato\nTo‘lov o‘tdi. Balans: 0 so‘m","nom":"границы: сумма = баланс, расход + сумма = LIMIT"}]</script>
   <script type="text/plain" class="yechim">
 LIMIT = 5000000
 TOGRI = "7350"
@@ -976,7 +976,7 @@ n = int(input())
 for i in range(n):
     nom, qoldiq, mn, mx = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80","out":"Buyurtma: sut 88\nBuyurtma: shakar 60\nBuyurtma: guruch 55\nJami buyurtmalar: 3","nom":"guruch — chegara (25 = 25)"},{"in":"1\nyog 40 10 50","out":"Jami buyurtmalar: 0","nom":"buyurtmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80","out":"Buyurtma: sut 88\nBuyurtma: shakar 60\nBuyurtma: guruch 55\nJami buyurtmalar: 3","nom":"рис — граница (25 = 25)"},{"in":"1\nyog 40 10 50","out":"Jami buyurtmalar: 0","nom":"без заказа"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 k = 0
@@ -994,7 +994,7 @@ print("Jami buyurtmalar:", k)
 sigim = int(input())
 paketlar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"20\n5 8 9 3 12 4 20","out":"Reyslar: 4"},{"in":"10\n12 3 3 3","out":"Paket 12 kg — alohida transport kerak\nReyslar: 1"},{"in":"15\n15 15 1","out":"Reyslar: 3","nom":"aynan sig‘imga teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"20\n5 8 9 3 12 4 20","out":"Reyslar: 4"},{"in":"10\n12 3 3 3","out":"Paket 12 kg — alohida transport kerak\nReyslar: 1"},{"in":"15\n15 15 1","out":"Reyslar: 3","nom":"ровно равно вместимости"}]</script>
   <script type="text/plain" class="yechim">
 sigim = int(input())
 paketlar = list(map(int, input().split()))
@@ -1020,7 +1020,7 @@ ishlangan = int(input())
 ish_kunlari = int(input())
 ustama = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000000\n22\n22\n0","out":"Hisoblandi: 6000000 so‘m\nSoliq (12%): 720000 so‘m\nQo‘lga: 5280000 so‘m","nom":"to‘liq oy"},{"in":"5000000\n15\n22\n20","out":"Hisoblandi: 4090908 so‘m\nSoliq (12%): 490908 so‘m\nQo‘lga: 3600000 so‘m"},{"in":"8800000\n20\n22\n10","out":"Hisoblandi: 8800000 so‘m\nSoliq (12%): 1056000 so‘m\nQo‘lga: 7744000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000000\n22\n22\n0","out":"Hisoblandi: 6000000 so‘m\nSoliq (12%): 720000 so‘m\nQo‘lga: 5280000 so‘m","nom":"полный месяц"},{"in":"5000000\n15\n22\n20","out":"Hisoblandi: 4090908 so‘m\nSoliq (12%): 490908 so‘m\nQo‘lga: 3600000 so‘m"},{"in":"8800000\n20\n22\n10","out":"Hisoblandi: 8800000 so‘m\nSoliq (12%): 1056000 so‘m\nQo‘lga: 7744000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 oklad = int(input())
 ishlangan = int(input())
@@ -1035,9 +1035,9 @@ print(f"Qo‘lga: {hisob - soliq} so‘m")
   </script></div>
 
   <div class="w-quiz" data-title="6. Прочитайте блок-схему"><script type="application/json">
-  [{"q":"На блок-схеме из ромба выходит только одна стрелка. Что это значит?","o":["Ошибка: пропала вторая ветвь (да или нет)","Нормальная ситуация","Sikl","Алгоритм завершился"],"a":0,"e":"У блока решения должны быть оба выхода, и они должны быть подписаны."},
+  [{"q":"На блок-схеме из ромба выходит только одна стрелка. Что это значит?","o":["Ошибка: пропала вторая ветвь (да или нет)","Нормальная ситуация","Цикл","Алгоритм завершился"],"a":0,"e":"У блока решения должны быть оба выхода, и они должны быть подписаны."},
    {"q":"Где должен находиться блок обнуления счётчика цикла?","o":["Перед циклом, стрелка возврата приходит в следующий за ним блок","Внутри цикла, на каждом проходе","После цикла","Нигде"],"a":0,"e":"Иначе счётчик обнуляется на каждом проходе, и цикл становится бесконечным."},
-   {"q":"Какой фигурой рисуется «Создать EDI-заказ поставщику» (описано в другом документе)?","o":["Предопределённый процесс (прямоугольник с двойными линиями)","Romb","Овал","Parallelogramm"],"a":0,"e":"Небольшой процесс, описанный отдельно, — predefined process."},
+   {"q":"Какой фигурой рисуется «Создать EDI-заказ поставщику» (описано в другом документе)?","o":["Предопределённый процесс (прямоугольник с двойными линиями)","Ромб","Овал","Параллелограмм"],"a":0,"e":"Небольшой процесс, описанный отдельно, — predefined process."},
    {"q":"В один блок блок-схемы должны войти две стрелки. Как правильно?","o":["Сначала объединить стрелки и подать в блок один поток","Подключить обе стрелки к разным сторонам блока","Нарисовать блок дважды","Пересечь стрелки"],"a":0,"e":"Правило: один входящий поток на блок."},
    {"q":"Какие три структуры достаточны для построения любого алгоритма?","o":["Следование, ветвление, повторение","Ввод, вывод, хранение","Ромб, овал, прямоугольник","Функция, класс, модуль"],"a":0,"e":"Основа структурного программирования (Бём — Якопини)."}]
   </script></div>
@@ -1081,7 +1081,7 @@ for i in range(n):
         jami += miqdor
 print(f"Jami: {jami} dona")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60","out":"sut 88\nshakar 60\nJami: 148 dona"},{"in":"2\na 5 5 10\nb 9 3 9","out":"a 5\nJami: 5 dona","nom":"chegara qoldiq = min"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60","out":"sut 88\nshakar 60\nJami: 148 dona"},{"in":"2\na 5 5 10\nb 9 3 9","out":"a 5\nJami: 5 dona","nom":"граница: остаток = min"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -1117,7 +1117,7 @@ soni = list(map(int, input().split()))
 NOM = [200000, 100000, 50000]
 # blok-sxemangiz bo‘yicha davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1234\n450000\n1000000\n5 5 5","out":"Berildi: 200000x2, 50000x1\nBalans: 550000"},{"in":"1111 1234\n300000\n200000\n5 5 5","out":"PIN xato\nMablag‘ yetarli emas","nom":"ikkinchi urinishda PIN"},{"in":"1 2 3\n100000\n500000\n1 1 1","out":"PIN xato\nPIN xato\nPIN xato\nKarta bloklandi"},{"in":"1234\n120000\n500000\n5 5 5","out":"Summa 50 000 ga karrali bo‘lishi kerak"},{"in":"1234\n400000\n900000\n1 0 3","out":"Bankomatda kupyura yetarli emas","nom":"kassetada yetmaydi"},{"in":"1234\n300000\n900000\n1 0 6","out":"Berildi: 200000x1, 50000x2\nBalans: 600000","nom":"100 000 lik yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1234\n450000\n1000000\n5 5 5","out":"Berildi: 200000x2, 50000x1\nBalans: 550000"},{"in":"1111 1234\n300000\n200000\n5 5 5","out":"PIN xato\nMablag‘ yetarli emas","nom":"PIN со второй попытки"},{"in":"1 2 3\n100000\n500000\n1 1 1","out":"PIN xato\nPIN xato\nPIN xato\nKarta bloklandi"},{"in":"1234\n120000\n500000\n5 5 5","out":"Summa 50 000 ga karrali bo‘lishi kerak"},{"in":"1234\n400000\n900000\n1 0 3","out":"Bankomatda kupyura yetarli emas","nom":"в кассете не хватает"},{"in":"1234\n300000\n900000\n1 0 6","out":"Berildi: 200000x1, 50000x2\nBalans: 600000","nom":"купюр по 100 000 нет"}]</script>
     <script type="text/plain" class="yechim">
 urinishlar = input().split()
 summa = int(input())
@@ -1537,7 +1537,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

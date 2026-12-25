@@ -780,7 +780,7 @@ code{color:var(--accent)}
       identity:['Identity and permissions','Users, groups (roles), authorization rules. Often connected to the organization\'s directory (LDAP/Active Directory, SSO such as Keycloak). In Camunda 7 — the <code>ACT_ID_*</code> tables, in Camunda 8 — the Identity component.','Security: segregation of duties (SoD) — that the person who created an application cannot approve it — is ensured at this layer and in the model.'],
       api:['API and integration layer','External applications start an instance, complete a task and query the state through the REST API. For automatic steps: internal code, <b>external task</b> (an external worker program picks up the task itself) or ready-made <b>connectors</b> (REST, e-mail, Kafka, etc.).','Security: never leave the API without authentication; external workers should see only their own topics.'],
       ext:['External systems','Systems the process calls: HEMIS, bank processing (Payme/Click), an SMS gateway, ERP, the interagency integration services of my.gov.uz. A BPMS does not replace them — it manages the order of work among them.','Security: external calls should go through an encrypted channel (TLS), and secret keys should sit in a secure store, not in the model.'],
-      db:['Database','Two parts: <b>runtime</b> (currently running instances, tasks, variables — for example, <code>ACT_RU_TASK</code>, <code>ACT_RU_VARIABLE</code> in Camunda 7) and <b>history</b> (completed steps, who did what — <code>ACT_HI_PROCINST</code>, <code>ACT_HI_TASKINST</code>, <code>ACT_HI_OP_LOG</code>). Camunda 8 keeps its state in Zeebe\'s own log and exports history to Elasticsearch/OpenSearch.','Security: history tables are investigation evidence. Nobody should get the right to delete or edit them in the normal course of work; define a retention policy.']
+      db:['Database','Two parts: <b>runtime</b> (currently running instances, tasks, variables — for example, <code>ACT_RU_TASK</code> and <code>ACT_RU_VARIABLE</code> in Camunda 7) and <b>history</b> (completed steps and who did what — <code>ACT_HI_PROCINST</code>, <code>ACT_HI_TASKINST</code>, <code>ACT_HI_OP_LOG</code>). Camunda 8 keeps state in Zeebe’s own log and exports history to Elasticsearch/OpenSearch.','Security: history tables are investigation evidence. Nobody should get the right to delete or edit them in the normal course of work; define a retention policy.']
     };
     var info=w.querySelector('.m09a-info'), seen={};
     w.querySelectorAll('g[data-k]').forEach(function(g){
@@ -815,7 +815,7 @@ code{color:var(--accent)}
   </tbody></table></div>
 
   <div class="w-match" data-title="Component and its role"><script type="application/json">
-  [["Process engine","Moves the token and stores the instance's state"],["Tasklist","Shows the tasks assigned to an employee"],["Repozitoriy","Stores definitions and their versions"],["DMN dvigateli","Returns a result according to a decision table"],["Cockpit / Operate","Monitors instances and incidents"],["Identifikatsiya","Manages users, groups and permissions"]]
+  [["Process engine","Moves the token and stores the instance's state"],["Tasklist","Shows the tasks assigned to an employee"],["Repository","Stores definitions and their versions"],["DMN engine","Returns a result according to a decision table"],["Cockpit / Operate","Monitors instances and incidents"],["Identity","Manages users, groups and permissions"]]
   </script></div>
 </section>
 
@@ -942,7 +942,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   (function(){
     var w=document.getElementById('m09-sim'); if(!w) return;
     var ISM=['Aziz Valiyev','Malika Karimova','Sardor Aliyev','Nodira Yusupova','Bekzod Ergashev','Laylo Rahimova','Jasur Tojiyev','Dilnoza Qodirova','Shohruh Nazarov','Madina Saidova'];
-    var VIL=['Xorazm','Surxondaryo','Qoraqalpog‘iston','Namangan','Andijon','Jizzax','Navoiy','Farg‘ona'];
+    var VIL=['Xorazm','Surxondaryo','Karakalpakstan','Namangan','Andijan','Jizzax','Navoiy','Fergana'];
     var COL=[['tek','HEMIS check (auto)'],['dek','Dekanat'],['mud','TTJ mudiri'],['ok','End: allocated'],['rad','End: rejected']];
     var S={t:0,seq:1427,beds:3,list:[],log:[],ms:{}};
     var role=w.querySelector('.m09-role'), kb=w.querySelector('.m09-kb'), lg=w.querySelector('.m09-log'), st=w.querySelector('.m09-st');
@@ -1113,13 +1113,13 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   [{"q":"What is the main difference of a BPMS from a workflow system?","o":["It combines an executable model based on a standard (BPMN), integration, monitoring and analysis on one platform","It only scans documents","It only does accounting","It only sends e-mail"],"a":0,"e":"Workflow is mainly routing; a BPMS supports the entire BPM life cycle."},
    {"q":"Which component is the “heart” of the BPMS architecture?","o":["Process engine","Modeler","Tasklist","Report generator"],"a":0,"e":"The engine stores the state of instances and moves the token."},
    {"q":"What is the relationship between a “process definition” and a “process instance”?","o":["Many instances are created from one definition","A separate definition is deployed for each instance","They are the same thing","A definition is created from an instance"],"a":0,"e":"It is like the relationship between a class and an object."},
-   {"q":"What does a gateway base its choice of path on?","o":["On the values of process variables","Randomly","On the dean's mood","On the server time"],"a":0,"e":"For example, the <code>${qaror == 'tasdiq'}</code> condition checks a variable's value."},
+   {"q":"What does a gateway base its choice of path on?","o":["On the values of process variables","Random","On the dean's mood","On the server time"],"a":0,"e":"For example, the condition <code>${qaror == 'tasdiq'}</code> checks the value of a variable."},
    {"q":"In which table are the running tasks in the Camunda 7 database?","o":["ACT_RU_TASK","ACT_HI_TASKINST","ACT_RE_PROCDEF","ACT_ID_USER"],"a":0,"e":"RU — runtime. HI — history, RE — repository, ID — identity."},
    {"q":"What is the process engine of Camunda 8 called?","o":["Zeebe","Activiti","Cockpit","Optimize"],"a":0,"e":"Zeebe is the Camunda 8 engine; Operate is monitoring, Optimize is analysis."},
    {"q":"What is DMN used for?","o":["For modeling and executing business decisions in the form of tables","For backing up a database","For web page design","For encrypting network traffic"],"a":0,"e":"Decision Model and Notation — an OMG standard."},
    {"q":"What is the main benefit of assigning the dean's-office task to the “dekanat” group rather than to one particular employee?","o":["The process does not stop even if an employee is absent, and the load is distributed","Security goes down","An audit is not needed","The process is deployed faster"],"a":0,"e":"A candidate group — resilience and flexibility."},
-   {"q":"Which principle says that the employee who created an application cannot approve it?","o":["Segregation of duties","A one-time password","Keshlash","Normalizatsiya"],"a":0,"e":"SoD is the “four eyes” principle, the main control against fraud."},
-   {"q":"Which of the following is a limitation (risk) of a BPMS?","o":["Getting locked in to the vendor (vendor lock-in)","Process transparency","An audit log","Automatic escalation"],"a":0,"e":"Forms and scripts specific to a platform do not move easily to another one."}]
+   {"q":"Which principle says that the employee who created an application cannot approve it?","o":["Segregation of duties","A one-time password","Caching","Normalization"],"a":0,"e":"SoD is the “four eyes” principle, the main control against fraud."},
+   {"q":"Which of the following is a limitation (risk) of a BPMS?","o":["Getting locked in to the vendor (vendor lock-in)","Process transparency","Audit log","Automatic escalation"],"a":0,"e":"Forms and scripts specific to a platform do not move easily to another one."}]
   </script></div>
 </section>
 
@@ -1503,7 +1503,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "bjld", "title": "创建业务流程的流程图和算法", "lead": "流程图是业务分析师与程序员之间的“合同”：每个条件、每个循环和每个结束点都清晰可见。今天你将一步步“运行”类似Payme的支付流程图，用标准图形在draw.io中画出自己的流程图，在构建器中拼装Korzinka仓库的补货算法，并把流程图转换为Python代码。Boss level——ATM取现算法。", "duration": "2 个学时（80 分钟）", "goals": ["运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则", "从业务流程描述中区分顺序、分支和循环结构", "用给定的输入数据逐步执行流程图（跟踪）并预测结果", "在draw.io中按标准绘制业务流程流程图", "把流程图转换为Python代码，也能把代码转换为流程图", "在流程图中表示有限次重试、校验和安全结束"], "plan": ["创建业务流程的流程图和算法"], "file": "10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "bjld", "title": "创建业务流程的流程图和算法", "lead": "流程图是业务分析师与程序员之间的“合同”：每个条件、每个循环和每个结束点都清晰可见。今天你将一步步“运行”类似Payme的支付流程图，用标准图形在draw.io中画出自己的流程图，在构建器中拼装Korzinka仓库的补货算法，并把流程图转换为Python代码。Boss level——ATM取现算法。", "duration": "2课时（80分钟）", "goals": ["运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则", "从业务流程描述中区分顺序、分支和循环结构", "用给定的输入数据逐步执行流程图（跟踪）并预测结果", "在draw.io中按标准绘制业务流程流程图", "把流程图转换为Python代码，也能把代码转换为流程图", "在流程图中表示有限次重试、校验和安全结束"], "plan": ["创建业务流程的流程图和算法"], "file": "10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -716,7 +716,7 @@ code{color:var(--accent)}
     <tr><td>每个循环都是有限的</td><td>循环的退出条件必须清晰可见</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="图形 → 含义"><script type="application/json">
-  [["椭圆","开始 / 结束"],["矩形","计算、赋值"],["Romb","条件（是 / 否）"],["Parallelogramm","数据输入或输出"],["Oltiburchak","循环开始（重复）"],["双线矩形","预定义处理（函数）"]]
+  [["椭圆","开始 / 结束"],["矩形","计算、赋值"],["菱形","条件（是 / 否）"],["平行四边形","数据输入或输出"],["六边形","循环开始（重复）"],["双线矩形","预定义处理（函数）"]]
   </script></div>
 </section>
 
@@ -825,7 +825,7 @@ code{color:var(--accent)}
   </script>
 
   <div class="table-wrap"><div class="cap">表10.2. 跟踪表示例（请在报告中填写）</div>
-  <table><thead><tr><th>场景</th><th>balans</th><th>金额</th><th>sarf</th><th>验证码</th><th>结果</th><th>步骤</th></tr></thead><tbody>
+  <table><thead><tr><th>场景</th><th>balans</th><th>金额</th><th>消耗</th><th>验证码</th><th>结果</th><th>步骤</th></tr></thead><tbody>
     <tr><td>成功</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>代码错误 → 支付成功。余额：750 000</td><td>…</td></tr>
     <tr><td>余额不足</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
     <tr><td>上限</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
@@ -943,7 +943,7 @@ balans = int(input())
 summa = int(input())
 sarf = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n250000\n0\n7350","out":"To‘lov o‘tdi. Balans: 750000 so‘m"},{"in":"100000\n250000\n0","out":"Mablag‘ yetarli emas"},{"in":"9000000\n2000000\n3500000","out":"Kunlik limit oshdi"},{"in":"1000000\n300000\n100000\n1111\n2222\n3333","out":"Kod xato\nKod xato\nKarta bloklandi","nom":"bloklash"},{"in":"500000\n500000\n4500000\n1\n7350","out":"Kod xato\nTo‘lov o‘tdi. Balans: 0 so‘m","nom":"chegaralar: summa = balans, sarf + summa = LIMIT"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n250000\n0\n7350","out":"To‘lov o‘tdi. Balans: 750000 so‘m"},{"in":"100000\n250000\n0","out":"Mablag‘ yetarli emas"},{"in":"9000000\n2000000\n3500000","out":"Kunlik limit oshdi"},{"in":"1000000\n300000\n100000\n1111\n2222\n3333","out":"Kod xato\nKod xato\nKarta bloklandi","nom":"锁定"},{"in":"500000\n500000\n4500000\n1\n7350","out":"Kod xato\nTo‘lov o‘tdi. Balans: 0 so‘m","nom":"边界值：金额 = 余额，已支出 + 金额 = LIMIT"}]</script>
   <script type="text/plain" class="yechim">
 LIMIT = 5000000
 TOGRI = "7350"
@@ -976,7 +976,7 @@ n = int(input())
 for i in range(n):
     nom, qoldiq, mn, mx = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80","out":"Buyurtma: sut 88\nBuyurtma: shakar 60\nBuyurtma: guruch 55\nJami buyurtmalar: 3","nom":"guruch — chegara (25 = 25)"},{"in":"1\nyog 40 10 50","out":"Jami buyurtmalar: 0","nom":"buyurtmasiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60\nguruch 25 25 80","out":"Buyurtma: sut 88\nBuyurtma: shakar 60\nBuyurtma: guruch 55\nJami buyurtmalar: 3","nom":"大米——边界值（25 = 25）"},{"in":"1\nyog 40 10 50","out":"Jami buyurtmalar: 0","nom":"没有订单"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 k = 0
@@ -994,7 +994,7 @@ print("Jami buyurtmalar:", k)
 sigim = int(input())
 paketlar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"20\n5 8 9 3 12 4 20","out":"Reyslar: 4"},{"in":"10\n12 3 3 3","out":"Paket 12 kg — alohida transport kerak\nReyslar: 1"},{"in":"15\n15 15 1","out":"Reyslar: 3","nom":"aynan sig‘imga teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"20\n5 8 9 3 12 4 20","out":"Reyslar: 4"},{"in":"10\n12 3 3 3","out":"Paket 12 kg — alohida transport kerak\nReyslar: 1"},{"in":"15\n15 15 1","out":"Reyslar: 3","nom":"恰好等于容量"}]</script>
   <script type="text/plain" class="yechim">
 sigim = int(input())
 paketlar = list(map(int, input().split()))
@@ -1020,7 +1020,7 @@ ishlangan = int(input())
 ish_kunlari = int(input())
 ustama = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000000\n22\n22\n0","out":"Hisoblandi: 6000000 so‘m\nSoliq (12%): 720000 so‘m\nQo‘lga: 5280000 so‘m","nom":"to‘liq oy"},{"in":"5000000\n15\n22\n20","out":"Hisoblandi: 4090908 so‘m\nSoliq (12%): 490908 so‘m\nQo‘lga: 3600000 so‘m"},{"in":"8800000\n20\n22\n10","out":"Hisoblandi: 8800000 so‘m\nSoliq (12%): 1056000 so‘m\nQo‘lga: 7744000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000000\n22\n22\n0","out":"Hisoblandi: 6000000 so‘m\nSoliq (12%): 720000 so‘m\nQo‘lga: 5280000 so‘m","nom":"整月"},{"in":"5000000\n15\n22\n20","out":"Hisoblandi: 4090908 so‘m\nSoliq (12%): 490908 so‘m\nQo‘lga: 3600000 so‘m"},{"in":"8800000\n20\n22\n10","out":"Hisoblandi: 8800000 so‘m\nSoliq (12%): 1056000 so‘m\nQo‘lga: 7744000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 oklad = int(input())
 ishlangan = int(input())
@@ -1035,9 +1035,9 @@ print(f"Qo‘lga: {hisob - soliq} so‘m")
   </script></div>
 
   <div class="w-quiz" data-title="6. 读懂流程图"><script type="application/json">
-  [{"q":"流程图中菱形只引出一个箭头。这说明什么？","o":["错误：缺少了第二个分支（是或否）","正常情况","Sikl","算法已结束"],"a":0,"e":"判断块必须有两个出口，并且都要标注。"},
-   {"q":"清零循环计数器的块应放在哪里？","o":["在循环之前，回退箭头指向它后面的块","在循环内部，每次循环都执行","在循环之后","哪里都不放"],"a":0,"e":"否则计数器会在每次循环被清零，循环就变成无限循环。"},
-   {"q":"“向供应商创建EDI订单”（在另一份文档中描述）用哪种图形画？","o":["预定义处理（双线矩形）","Romb","椭圆","Parallelogramm"],"a":0,"e":"单独描述的小流程——predefined process。"},
+  [{"q":"流程图中菱形只引出一个箭头。这说明什么？","o":["错误：缺少了第二个分支（是或否）","正常情况","循环","算法已结束"],"a":0,"e":"判断块必须有两个出口，并且都要标注。"},
+   {"q":"清零循环计数器的块应放在哪里？","o":["在循环之前，回退箭头指向它后面的块","在循环内部，每次循环都执行","在循环之后","任何地方都不"],"a":0,"e":"否则计数器会在每次循环被清零，循环就变成无限循环。"},
+   {"q":"“向供应商创建EDI订单”（在另一份文档中描述）用哪种图形画？","o":["预定义处理（双线矩形）","菱形","椭圆","平行四边形"],"a":0,"e":"单独描述的小流程——predefined process。"},
    {"q":"流程图中有两个箭头要进入同一个块。正确的做法是？","o":["先合并箭头，再向块接入一条流","把两个箭头接到块的不同边","把这个块画两次","让箭头交叉"],"a":0,"e":"规则：每个块只有一条入口流。"},
    {"q":"哪三种结构足以构建任何算法？","o":["顺序、分支、循环","输入、输出、存储","菱形、椭圆、矩形","函数、类、模块"],"a":0,"e":"结构化程序设计的基础（Böhm–Jacopini）。"}]
   </script></div>
@@ -1081,7 +1081,7 @@ for i in range(n):
         jami += miqdor
 print(f"Jami: {jami} dona")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60","out":"sut 88\nshakar 60\nJami: 148 dona"},{"in":"2\na 5 5 10\nb 9 3 9","out":"a 5\nJami: 5 dona","nom":"chegara qoldiq = min"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60","out":"sut 88\nshakar 60\nJami: 148 dona"},{"in":"2\na 5 5 10\nb 9 3 9","out":"a 5\nJami: 5 dona","nom":"边界值：余量 = min"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -1117,7 +1117,7 @@ soni = list(map(int, input().split()))
 NOM = [200000, 100000, 50000]
 # blok-sxemangiz bo‘yicha davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"1234\n450000\n1000000\n5 5 5","out":"Berildi: 200000x2, 50000x1\nBalans: 550000"},{"in":"1111 1234\n300000\n200000\n5 5 5","out":"PIN xato\nMablag‘ yetarli emas","nom":"ikkinchi urinishda PIN"},{"in":"1 2 3\n100000\n500000\n1 1 1","out":"PIN xato\nPIN xato\nPIN xato\nKarta bloklandi"},{"in":"1234\n120000\n500000\n5 5 5","out":"Summa 50 000 ga karrali bo‘lishi kerak"},{"in":"1234\n400000\n900000\n1 0 3","out":"Bankomatda kupyura yetarli emas","nom":"kassetada yetmaydi"},{"in":"1234\n300000\n900000\n1 0 6","out":"Berildi: 200000x1, 50000x2\nBalans: 600000","nom":"100 000 lik yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in":"1234\n450000\n1000000\n5 5 5","out":"Berildi: 200000x2, 50000x1\nBalans: 550000"},{"in":"1111 1234\n300000\n200000\n5 5 5","out":"PIN xato\nMablag‘ yetarli emas","nom":"第二次才输对 PIN"},{"in":"1 2 3\n100000\n500000\n1 1 1","out":"PIN xato\nPIN xato\nPIN xato\nKarta bloklandi"},{"in":"1234\n120000\n500000\n5 5 5","out":"Summa 50 000 ga karrali bo‘lishi kerak"},{"in":"1234\n400000\n900000\n1 0 3","out":"Bankomatda kupyura yetarli emas","nom":"钞箱里不够"},{"in":"1234\n300000\n900000\n1 0 6","out":"Berildi: 200000x1, 50000x2\nBalans: 600000","nom":"没有 100000 面额"}]</script>
     <script type="text/plain" class="yechim">
 urinishlar = input().split()
 summa = int(input())
@@ -1159,7 +1159,7 @@ else:
   [{"q":"平行四边形在流程图中表示什么？","o":["数据输入或输出","条件","起点","循环开始"],"a":0,"e":"输入/输出（Data）。"},
    {"q":"什么是跟踪？","o":["用具体的输入值逐步执行流程图或代码，并观察变量","把流程图涂得好看","把代码翻译成另一种语言","把图表导出为PNG"],"a":0,"e":"每一步都把变量的值记入表格。"},
    {"q":"ATM算法中3次尝试的限制可以防范哪种风险？","o":["猜测PIN码（brute force）","钞票不足","余额为负","停电"],"a":0,"e":"限制尝试次数是防范猜测的主要控制措施。"},
-   {"q":"BPMN与流程图之间正确的关系是什么？","o":["BPMN展示流程参与者和任务，流程图展示任务内部的算法","它们是同一个东西","流程图是BPMN的旧名称","BPMN只供程序员使用"],"a":0,"e":"两者服务于不同的详细程度。"},
+   {"q":"BPMN与流程图之间正确的关系是什么？","o":["BPMN展示流程参与者和任务，流程图展示任务内部的算法","它们是同一回事","流程图是BPMN的旧名称","BPMN只供程序员使用"],"a":0,"e":"两者服务于不同的详细程度。"},
    {"q":"在条件“sarf + summa &gt; LIMIT”中，如果sarf + summa = LIMIT会怎样？","o":["条件为假——支付继续","条件为真——超出限额","出现错误","银行卡被锁定"],"a":0,"e":"使用严格的“&gt;”时允许相等；边界测试检查的正是这一点。"}]
   </script></div>
 </section>
@@ -1391,7 +1391,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1405,7 +1405,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1537,7 +1537,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

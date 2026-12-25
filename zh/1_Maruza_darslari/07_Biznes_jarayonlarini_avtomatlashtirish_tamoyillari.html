@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "bjld", "title": "业务流程自动化的原则", "lead": "仓库员工每天要把几百张发票从 Excel 手工搬到会计软件里；银行经理在每份申请上重复同样的五项检查。把这类工作交给机器人的诱惑很大。但是，<b>如果你把糟糕的流程自动化，只会更快地得到糟糕的结果</b>。在这节课中，你将学习：该自动化哪个流程、什么时候自动化、用什么技术自动化，以及如何用数字（ROI、投资回收期、错误率）来论证这一决策。", "duration": "2 个学时（80 分钟）", "goals": ["解释业务流程自动化的概念、层次和基本原则", "按照各项标准（业务量、规则性、数据结构化程度、稳定性、异常）评估一个流程是否适合自动化", "根据任务在脚本、API 集成、BPMS、业务规则引擎、RPA、IDP 和人工智能技术之间做出选择", "论证 RPA 机器人的优缺点及其安全要求（服务账户、密码库、审计）", "计算周期时间、错误率、STP 占比、FTE、ROI 和投资回收期", "用 Python 计算来论证一个自动化项目"], "plan": ["业务流程自动化的概念", "待自动化流程的选择标准", "业务流程自动化技术", "自动化的效率指标"], "file": "07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "bjld", "title": "业务流程自动化的原则", "lead": "仓库员工每天要把几百张发票从 Excel 手工搬到会计软件里；银行经理在每份申请上重复同样的五项检查。把这类工作交给机器人的诱惑很大。但是，<b>如果你把糟糕的流程自动化，只会更快地得到糟糕的结果</b>。在这节课中，你将学习：该自动化哪个流程、什么时候自动化、用什么技术自动化，以及如何用数字（ROI、投资回收期、错误率）来论证这一决策。", "duration": "2课时（80分钟）", "goals": ["解释业务流程自动化的概念、层次和基本原则", "按照各项标准（业务量、规则性、数据结构化程度、稳定性、异常）评估一个流程是否适合自动化", "根据任务在脚本、API 集成、BPMS、业务规则引擎、RPA、IDP 和人工智能技术之间做出选择", "论证 RPA 机器人的优缺点及其安全要求（服务账户、密码库、审计）", "计算周期时间、错误率、STP 占比、FTE、ROI 和投资回收期", "用 Python 计算来论证一个自动化项目"], "plan": ["业务流程自动化的概念", "待自动化流程的选择标准", "业务流程自动化技术", "自动化的效率指标"], "file": "07_Biznes_jarayonlarini_avtomatlashtirish_tamoyillari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -658,7 +658,7 @@ code{color:var(--accent)}
    {"t":"异常（exception）","d":"不符合流程“理想路径”（happy path）的情形：数据不完整、系统错误、规则无法解决的状况。通常会送入人工队列。"},
    {"t":"人在回路（human-in-the-loop）","d":"自动化系统准备或提出决定，最终决定或特殊情况下的决定由人来做。"},
    {"t":"FTE（Full-Time Equivalent）","d":"相当于一名全职员工的工作时间（每月约 160–170 小时）。“机器人节省 2 FTE”即相当于两名员工的工作时间。"},
-   {"t":"ROI（Return on Investment）","d":"投资回报率：（获得的收益 − 成本）/ 成本 × 100%。它显示项目回本了百分之多少。"},
+   {"t":"ROI（投资回报率）","d":"投资回报率：（获得的收益 − 成本）/ 成本 × 100%。它显示项目回本了百分之多少。"},
    {"t":"投资回收期（payback period）","d":"初始投资靠每月净节省多少个月能收回：投资 /（每月节省 − 每月成本）。"}
   ]
   </script></div>
@@ -979,7 +979,7 @@ tejash = int(input())
 xarajat = int(input())
 # hisoblang va 3 qator chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"zararli loyiha"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"aniq bo‘linadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"亏损项目"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"可以整除"}]</script>
   <script type="text/plain" class="yechim">
 import math
 inv = int(input())
@@ -1019,7 +1019,7 @@ oldin = float(input())
 keyin = float(input())
 narx = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"没有变化"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 oldin = float(input())
@@ -1078,7 +1078,7 @@ print(f"Tejash: {(x - y) * narx} so‘m")
    {"q":"哪个流程最不适合自动化？","o":["每次都不一样的战略谈判","每日付款对账","发放工资条","发送订单状态短信"],"a":0,"e":"没有规则、很少重复、依赖经验的工作。"},
    {"q":"老旧系统没有 API，界面稳定，每天有几百条相同的记录。最合适的技术是什么？","o":["RPA","IDP","Chatbot","DMN"],"a":0,"e":"没有 API、界面稳定、重复录入——RPA。"},
    {"q":"折扣规则每月都会变，而且分析师要能自己修改。该选什么？","o":["业务规则引擎（DMN 表）","硬编码在代码里的 if 语句","RPA","OCR"],"a":0,"e":"规则与代码分离，在表格中管理。"},
-   {"q":"RPA 机器人找不到“金额”字段，因为软件更新了。这属于哪种异常？","o":["系统异常","业务异常","Kompensatsiya","SLA"],"a":0,"e":"环境变了——必须修复机器人。"},
+   {"q":"RPA 机器人找不到“金额”字段，因为软件更新了。这属于哪种异常？","o":["系统异常","业务异常","补偿","SLA"],"a":0,"e":"环境变了——必须修复机器人。"},
    {"q":"投资 9000 万，每月节省 2000 万，每月成本 500 万。投资回收期是多少？","o":["6 oy","4.5 个月","18 oy","3 oy"],"a":0,"e":"90 / (20 − 5) = 6."},
    {"q":"每月 8000 次操作中，有 6800 次无需人工干预即完成。STP 占比是多少？","o":["85%","15%","68%","80%"],"a":0,"e":"6800 / 8000 = 0,85."},
    {"q":"机器人的密码应该存放在哪里？","o":["存放在保密库（vault）中，仅在运行期间提供给机器人","以明文写在机器人脚本里","存在共享文件夹里的 Excel 文件中","贴在机器人所用账户的那位员工的便签上"],"a":0,"e":"机密信息集中存放在加密的保管库中，访问会被记录。"},
@@ -1323,7 +1323,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1337,7 +1337,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1469,7 +1469,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "bjld", "title": "使用BPMN网关对条件流程和并行流程建模", "lead": "流程很少是一条直线：银行里三项检查并行进行，在 Uzum 上客户选择支付方式，通知会发往多个渠道，而 Payme 的回复我们要与计时器“赛跑”着等待。今天你将用<b>网关</b>为条件流程和并行流程建模：在“网关工坊”里修复出错的图，并让它们通过自动场景测试；在 Python 中编写能够路由、计算并行时间并检测 <b>deadlock</b> 的令牌引擎。", "duration": "2 个学时（80 分钟）", "goals": ["根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）", "正确配对分支网关与汇聚网关，避免 deadlock 和重复执行", "为条件流写出完整且互不重叠的条件，并标出默认流", "计算并行分支如何影响流程时长（关键路径）", "用一组场景测试网关配置并发现错误", "用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎"], "plan": ["使用BPMN网关对条件流程和并行流程建模"], "file": "07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "bjld", "title": "使用BPMN网关对条件流程和并行流程建模", "lead": "流程很少是一条直线：银行里三项检查并行进行，在 Uzum 上客户选择支付方式，通知会发往多个渠道，而 Payme 的回复我们要与计时器“赛跑”着等待。今天你将用<b>网关</b>为条件流程和并行流程建模：在“网关工坊”里修复出错的图，并让它们通过自动场景测试；在 Python 中编写能够路由、计算并行时间并检测 <b>deadlock</b> 的令牌引擎。", "duration": "2课时（80分钟）", "goals": ["根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）", "正确配对分支网关与汇聚网关，避免 deadlock 和重复执行", "为条件流写出完整且互不重叠的条件，并标出默认流", "计算并行分支如何影响流程时长（关键路径）", "用一组场景测试网关配置并发现错误", "用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎"], "plan": ["使用BPMN网关对条件流程和并行流程建模"], "file": "07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"汇聚（join, merge）","d":"把多条进入的路径合并为一条出去的流的网关。AND/OR join 会同步，XOR merge 不等待。"},
    {"t":"条件流的条件","d":"从 XOR/OR 网关出去的流上的逻辑表达式：${ball >= 700}。条件必须完整，并且（对 XOR 而言）互不重叠。"},
    {"t":"默认流（default）","d":"当没有任何条件为真时选择的流。它使 XOR 和 OR 网关免于异常。"},
-   {"t":"Deadlock","d":"由于汇聚网关在等待一个永远不会到来的令牌而导致流程停滞。"},
+   {"t":"死锁（Deadlock）","d":"由于汇聚网关在等待一个永远不会到来的令牌而导致流程停滞。"},
    {"t":"缺少同步","d":"并行路径不等待就被汇聚，导致下一个任务被执行多次。"},
    {"t":"关键路径","d":"并行路径中最长的一条；AND 汇聚恰好等待它结束。"},
    {"t":"竞速（race）","d":"基于事件的网关之后会等待多个事件；最先发生的那个选定路径，其余被取消。"}
@@ -764,16 +764,16 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a07-gw'); if(!w) return;
     var PZ=[
-      {n:'银行贷款',req:'<b>需求：</b>申请检查完毕后，<b>KATM 查询</b>、<b>收入核查</b>和<b>安全部门检查</b>同时开始。只有在<b>三项都</b>完成之后才计算评分。',
+      {n:'银行贷款',req:'<b>需求：</b>申请审核完成后，<b>KATM 查询</b>、<b>收入核查</b>和<b>安全部门审查</b>同时开始。只有这<b>三项全部</b>完成后才计算评分。',
        st:'收到申请',pre:['文件','tekshirish'],br:[['KATM','查询'],['Daromadni','tekshirish'],['安全','tekshiruvi']],cs:['','',''],af:['Skoringni','hisoblash'],dflt:-1,ans:['A','A'],
        sc:[{n:'任何申请',c:[1,1,1],e:null,x:[0,1,2]}]},
-      {n:'支付方式',req:'<b>需求：</b>客户在结账时选择<b>一种</b>支付方式：Payme、Click，或（都没选时）向快递员付现金。然后订单被确认——<b>一次</b>。',
+      {n:'支付方式',req:'<b>需求：</b>客户在结账时选择<b>一种</b>支付方式：Payme、Click，或（两者都未选时）向快递员付现金。然后确认订单——<b>只确认一次</b>。',
        st:'购物车已装满',pre:['支付方式','tanlash'],br:[['用 Payme','支付'],['用 Click','支付'],['现金支付','belgilash']],cs:['Payme','Click','standart'],af:['Buyurtmani','tasdiqlash'],dflt:2,ans:['X','X'],
        sc:[{n:'选择了 Payme',c:[1,0,0],e:null,x:[0]},{n:'选择了 Click',c:[0,1,0],e:null,x:[1]},{n:'都没选（现金）',c:[0,0,0],e:null,x:[2]}]},
-      {n:'通知',req:'<b>需求：</b>向客户设置中启用的渠道发送消息：SMS 和/或 Telegram 和/或 email（至少始终启用一个）。当<b>所有启用的渠道</b>都发送完毕后，订单关闭——仅一次。',
+      {n:'通知',req:'<b>需求：</b>向客户在设置中启用的渠道发送通知：短信和/或 Telegram 和/或 email（至少有一个始终启用）。在<b>所有已启用的渠道</b>都发送完毕后，订单关闭——只关闭一次。',
        st:'订单已送达',pre:['客户设置','读取'],br:[['SMS','yuborish'],['发到 Telegram','yuborish'],['Email','yuborish']],cs:['SMS 已启用','Telegram 已启用','Email 已启用'],af:['Buyurtmani','yopish'],dflt:-1,ans:['O','O'],
        sc:[{n:'仅 SMS',c:[1,0,0],e:null,x:[0]},{n:'SMS + Telegram',c:[1,1,0],e:null,x:[0,1]},{n:'Telegram + Email',c:[0,1,1],e:null,x:[1,2]},{n:'三个渠道全部',c:[1,1,1],e:null,x:[0,1,2]}]},
-      {n:'等待 Payme',req:'<b>需求：</b>发出付款请求后流程等待：若<b>付款确认</b>到达——准备订单；若过了<b>15 分钟</b>——取消订单；若客户<b>取消</b>——退款。哪个先发生，就只走哪条路径。',
+      {n:'等待 Payme',req:'<b>需求：</b>发出支付请求后流程进入等待：收到<b>支付确认</b>则备货；超过<b>15 分钟</b>则取消订单；客户<b>主动取消</b>则退款。哪个事件先发生，就只执行哪条路径。',
        st:'订单已创建',pre:['付款请求','yuborish'],br:[['Buyurtmani','tayyorlash'],['Buyurtmani','取消'],['资金','qaytarish']],cs:['付款到账','15 分钟','客户已取消'],af:['向客户通知结果','yuborish'],dflt:-1,ans:['E','X'],
        sc:[{n:'付款先到',c:[0,0,0],e:0,x:[0]},{n:'已过 15 分钟',c:[0,0,0],e:1,x:[1]},{n:'客户已取消',c:[0,0,0],e:2,x:[2]}]}
     ];
@@ -817,7 +817,7 @@ code{color:var(--accent)}
     w.querySelector('.run').addEventListener('click',function(){
       var p=PZ[cur], res=w.querySelector('.res');
       if(!s1||!s2){ res.innerHTML='<div class="vd">请先选择两个菱形的类型。</div>'; return; }
-      var allok=true, h='<table><thead><tr><th>场景</th><th>激活的路径</th><th>“'+p.af.join(' ')+'”</th><th>结果</th></tr></thead><tbody>';
+      var allok=true, h='<table><thead><tr><th>场景</th><th>激活的路径</th><th>«'+p.af.join(' ')+'»</th><th>结果</th></tr></thead><tbody>';
       p.sc.forEach(function(sc){ var r=sim(p,sc), ok=false, why='';
         if(r.err){ why=':ik-xato: '+r.err; }
         else if(r.status==='dead'){ why=':ik-taqiq: Deadlock——AND 在等待 3 个令牌，已到达'+r.act.length+' ta'; }
@@ -879,7 +879,7 @@ code{color:var(--accent)}
   <div class="w-trials" data-title="预测一下"><script type="application/json">
   [{"t":"没有网关的并行","task":"<p>从任务“检查文件”出发，没有网关，直接引出两条普通流：“KATM 查询”和“核查收入”。</p>","predict":{"q":"它们会如何执行？","o":["只执行一条（像 XOR）","两条并行执行（隐含的 AND）","都不执行——错误","先第一条，再第二条"],"a":1},"result":"两条并行执行。","why":"如果一个活动无条件地引出多条流，这就是隐含的并行分支。","more":"为清晰起见，建议画出 AND 网关。"},
    {"t":"相互重叠的条件","task":"<p>XOR 条件：<code>${ball &gt;= 500}</code> →“委员会”，<code>${ball &gt;= 700}</code> →“自动批准”（按此顺序）。客户的评分是 750。</p>","predict":{"q":"会选哪条路径？","o":["自动批准","委员会","两条都选","异常"],"a":1},"result":"<b>委员会</b>——按顺序第一个为真的条件。","why":"XOR 取第一个为真的条件。由于条件重叠，750 分也去了委员会。","more":"互不重叠的条件：<code>ball &gt;= 700</code>和<code>ball &gt;= 500 &amp;&amp; ball &lt; 700</code>。"},
-   {"t":"OR → AND","task":"<p>通知用 OR 分支（只启用了 SMS），却用 AND 汇聚。</p>","predict":{"q":"会发生什么？","o":["订单关闭","Deadlock","订单关闭 3 次","OR 自己变成 AND"],"a":1},"result":"<b>Deadlock</b>。","why":"AND join 等待 3 个令牌，却只来了 1 个。","more":"用 OR 分支，就用 OR 汇聚。"}]
+   {"t":"OR → AND","task":"<p>通知用 OR 分支（只启用了 SMS），却用 AND 汇聚。</p>","predict":{"q":"会发生什么？","o":["订单关闭","死锁（Deadlock）","订单关闭 3 次","OR 自己变成 AND"],"a":1},"result":"<b>Deadlock</b>。","why":"AND join 等待 3 个令牌，却只来了 1 个。","more":"用 OR 分支，就用 OR 汇聚。"}]
   </script></div>
 </section>
 
@@ -891,7 +891,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 ball = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"chegara 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"边界值 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"边界值 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"边界值 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
   <script type="text/plain" class="yechim">
 ball = int(input())
 if ball < 0 or ball > 1000:
@@ -910,7 +910,7 @@ sms = input().strip().lower()
 tg = input().strip().lower()
 email = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"standart oqim"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"标准流程"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
   <script type="text/plain" class="yechim">
 sms = input().strip().lower()
 tg = input().strip().lower()
@@ -930,7 +930,7 @@ print("Faollashgan yo‘llar:", n)
   <script type="text/plain" class="kod">
 qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"teng uzunliklar"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"长度相等"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
   <script type="text/plain" class="yechim">
 yollar = []
 qator = input()
@@ -953,7 +953,7 @@ print(f"Tejaldi: {jami - eng[1]} daqiqa")
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"teng vaqt"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"时间相等"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
   <script type="text/plain" class="yechim">
 hodisalar = [input().split() for _ in range(3)]
 golib = None
@@ -993,7 +993,7 @@ for _ in range(n):
 summa = int(input())
 azo = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"chegara 500 000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"边界值 500000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 azo = input().strip().lower()
@@ -1061,7 +1061,7 @@ for _ in range(n):
 tanlov = dict(x.split("=") for x in input().split())
 # kiruvchi oqimlar sonini hisoblang va tokenlarni yurgizing
     </script>
-    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"to‘g‘ri AND juftligi"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"ichma-ich XOR"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"正确的 AND 成对"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"嵌套的 XOR"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1343,7 +1343,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1357,7 +1357,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

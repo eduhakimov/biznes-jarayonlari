@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"Happy path","d":"The main sequence when everything succeeds. Modeling starts with it."},
    {"t":"Alternative path","d":"A path that appears as a result of a decision or exception: rejection, rework, cancellation."},
    {"t":"Process owner","d":"The person or department responsible for the process result. The model is reviewed together with them."},
-   {"t":"Rol","d":"The position or department that performs the task (not a person): operator, accountant, dean. In BPMN — a lane."},
+   {"t":"Role","d":"The position or department that performs the task (not a person): operator, accountant, dean. In BPMN — a lane."},
    {"t":"Level of detail","d":"The “granularity” of the tasks in a model. A single diagram usually has 5–15 activities; any more are grouped into a subprocess."},
    {"t":"Segregation of Duties (SoD)","d":"Segregation of Duties — a security principle: the same employee must not both enter and approve."},
    {"t":"Process duration (cycle time)","d":"The time from the start of the process to its end. In a linear process — the sum of task times (including waiting)."}
@@ -843,7 +843,7 @@ code{color:var(--accent)}
   ["Collect a verbal description or documents from the process owner","Define the trigger and final outcomes (the boundaries)","Identify the participants and roles (pool, lanes)","Draw the happy path as a sequence of tasks","Add decisions (gateways) and alternative paths","Connect data objects and message flows","Check names, end events and the SoD requirement","Validate the model with the process owner by “walking a token” through it"]
   </script></div>
   <div class="w-match" data-title="Text fragment → BPMN element"><script type="application/json">
-  [["“On the 25th of every month…”","Timer start event"],["“…the accountant checks the invoice”","User task (lane: Accountant)"],["“Does the amount exceed 10 million soum?”","XOR shlyuz"],["“…the system sends a request to Click”","Service task"],["“…the contract was filed in the archive”","End event"],["“The company was founded in 2015”","Not part of the model"],["“…data is taken from the customer database”","Data store"]]
+  [["“On the 25th of every month…”","Timer start event"],["“…the accountant checks the invoice”","User task (lane: Accountant)"],["“Does the amount exceed 10 million soum?”","XOR gateway"],["“…the system sends a request to Click”","Service task"],["“…the contract was filed in the archive”","End event"],["“The company was founded in 2015”","Not part of the model"],["“…data is taken from the customer database”","Data store"]]
   </script></div>
 
   <h3>Practice: predict first, then check</h3>
@@ -865,7 +865,7 @@ for _ in range(n):
     nom = input().strip()
     # shu yerda turini aniqlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nArizani tekshirish\nAriza kelib tushdi\nHujjatlar to‘liqmi?\nOperator","out":"Arizani tekshirish — Vazifa\nAriza kelib tushdi — Hodisa\nHujjatlar to‘liqmi? — Shlyuz\nOperator — Noma’lum","nom":"aralash"},{"in":"3\nTo‘lovni qabul qilish\nTo‘lov qabul qilindi\nXona bormi?","out":"To‘lovni qabul qilish — Vazifa\nTo‘lov qabul qilindi — Hodisa\nXona bormi? — Shlyuz","nom":"to‘lov"},{"in":"2\nHisobot\nShartnomani imzolash","out":"Hisobot — Noma’lum\nShartnomani imzolash — Vazifa","nom":"noto‘g‘ri nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nArizani tekshirish\nAriza kelib tushdi\nHujjatlar to‘liqmi?\nOperator","out":"Arizani tekshirish — Vazifa\nAriza kelib tushdi — Hodisa\nHujjatlar to‘liqmi? — Shlyuz\nOperator — Noma’lum","nom":"mixed"},{"in":"3\nTo‘lovni qabul qilish\nTo‘lov qabul qilindi\nXona bormi?","out":"To‘lovni qabul qilish — Vazifa\nTo‘lov qabul qilindi — Hodisa\nXona bormi? — Shlyuz","nom":"pay"},{"in":"2\nHisobot\nShartnomani imzolash","out":"Hisobot — Noma’lum\nShartnomani imzolash — Vazifa","nom":"wrong name"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 for _ in range(n):
@@ -886,7 +886,7 @@ for _ in range(n):
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nArizani ro‘yxatga olish;5\nHujjatlarni tekshirish;20\nArizani imzolash;15\nBuyruq yaratish;10","out":"Jami: 50 daqiqa\nEng uzun: Hujjatlarni tekshirish (20 daqiqa)","nom":"HEMIS"},{"in":"3\nXonani tekshirish;3\nTo‘lov so‘rash;7\nTasdiq yuborish;7","out":"Jami: 17 daqiqa\nEng uzun: To‘lov so‘rash (7 daqiqa)","nom":"teng qiymatlar"},{"in":"1\nKitobni berish;4","out":"Jami: 4 daqiqa\nEng uzun: Kitobni berish (4 daqiqa)","nom":"bitta vazifa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nArizani ro‘yxatga olish;5\nHujjatlarni tekshirish;20\nArizani imzolash;15\nBuyruq yaratish;10","out":"Jami: 50 daqiqa\nEng uzun: Hujjatlarni tekshirish (20 daqiqa)","nom":"HEMIS"},{"in":"3\nXonani tekshirish;3\nTo‘lov so‘rash;7\nTasdiq yuborish;7","out":"Jami: 17 daqiqa\nEng uzun: To‘lov so‘rash (7 daqiqa)","nom":"equal values"},{"in":"1\nKitobni berish;4","out":"Jami: 4 daqiqa\nEng uzun: Kitobni berish (4 daqiqa)","nom":"a single task"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -906,7 +906,7 @@ print(f"Eng uzun: {eng_nom} ({eng_vaqt} daqiqa)")
 togri = input().strip().lower()
 yozuv = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"yo‘q\nyo‘q","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"ma’lumot xato"},{"in":"ha\nyo‘q","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"toza"},{"in":"Ha\nHA","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Yozuvlarni ma’lumotnomaga kiritish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"yozuv bor (katta harf)"},{"in":"yo‘q\nha","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"ikkinchi savolga yetib bormaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"yo‘q\nyo‘q","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"data error"},{"in":"ha\nyo‘q","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"clean"},{"in":"Ha\nHA","out":"Arizani ro‘yxatga olish -> Bazadan qidirish -> Yozuvlarni ma’lumotnomaga kiritish -> Ma’lumotnomani imzolash -> Ma’lumotnoma berildi","nom":"a record exists (capital letter)"},{"in":"yo‘q\nha","out":"Arizani ro‘yxatga olish -> Rad javobini yuborish -> Ariza rad etildi","nom":"never reaches the second question"}]</script>
   <script type="text/plain" class="yechim">
 togri = input().strip().lower()
 yozuv = input().strip().lower()
@@ -928,7 +928,7 @@ while qator != "tamom":
     # davom ettiring
     qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Operator;Arizani ro‘yxatga olish\nOperator;Ma’lumotlarni tekshirish\nMutaxassis;Bazadan qidirish\nMutaxassis;Ma’lumotnomani imzolash\nOperator;Rad javobini yuborish\ntamom","out":"Operator: 3 ta vazifa\nMutaxassis: 2 ta vazifa\nYo‘laklar soni: 2","nom":"my.gov.uz"},{"in":"Administrator;Bandlikni tekshirish\nBuxgalter;To‘lovni tasdiqlash\nAdministrator;Tasdiq xatini yuborish\nFarrosh;Xonani tayyorlash\ntamom","out":"Administrator: 2 ta vazifa\nBuxgalter: 1 ta vazifa\nFarrosh: 1 ta vazifa\nYo‘laklar soni: 3","nom":"mehmonxona"},{"in":"tamom","out":"Yo‘laklar soni: 0","nom":"bo‘sh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Operator;Arizani ro‘yxatga olish\nOperator;Ma’lumotlarni tekshirish\nMutaxassis;Bazadan qidirish\nMutaxassis;Ma’lumotnomani imzolash\nOperator;Rad javobini yuborish\ntamom","out":"Operator: 3 ta vazifa\nMutaxassis: 2 ta vazifa\nYo‘laklar soni: 2","nom":"my.gov.uz"},{"in":"Administrator;Bandlikni tekshirish\nBuxgalter;To‘lovni tasdiqlash\nAdministrator;Tasdiq xatini yuborish\nFarrosh;Xonani tayyorlash\ntamom","out":"Administrator: 2 ta vazifa\nBuxgalter: 1 ta vazifa\nFarrosh: 1 ta vazifa\nYo‘laklar soni: 3","nom":"hotel"},{"in":"tamom","out":"Yo‘laklar soni: 0","nom":"empty"}]</script>
   <script type="text/plain" class="yechim">
 rollar = {}
 qator = input()
@@ -945,7 +945,7 @@ print("Yo‘laklar soni:", len(rollar))
   <script type="text/plain" class="kod">
 qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"A1;Ali;kiritish\nA1;Vali;tasdiqlash\nA2;Gulnora;kiritish\nA2;Gulnora;tasdiqlash\ntamom","out":"XAVF: ariza A2 — Gulnora ham kiritdi, ham tasdiqladi","nom":"bitta buzilish"},{"in":"K7;Aziz;kiritish\nK7;Malika;tasdiqlash\nK8;Malika;kiritish\nK8;Aziz;tasdiqlash\ntamom","out":"Vakolatlar ajratilgan","nom":"toza"},{"in":"B2;Sardor;tasdiqlash\nB1;Lola;kiritish\nB2;Sardor;kiritish\nB1;Lola;tasdiqlash\ntamom","out":"XAVF: ariza B2 — Sardor ham kiritdi, ham tasdiqladi\nXAVF: ariza B1 — Lola ham kiritdi, ham tasdiqladi","nom":"ikki buzilish, tartib"}]</script>
+  <script type="application/json" class="testlar">[{"in":"A1;Ali;kiritish\nA1;Vali;tasdiqlash\nA2;Gulnora;kiritish\nA2;Gulnora;tasdiqlash\ntamom","out":"XAVF: ariza A2 — Gulnora ham kiritdi, ham tasdiqladi","nom":"one violation"},{"in":"K7;Aziz;kiritish\nK7;Malika;tasdiqlash\nK8;Malika;kiritish\nK8;Aziz;tasdiqlash\ntamom","out":"Vakolatlar ajratilgan","nom":"clean"},{"in":"B2;Sardor;tasdiqlash\nB1;Lola;kiritish\nB2;Sardor;kiritish\nB1;Lola;tasdiqlash\ntamom","out":"XAVF: ariza B2 — Sardor ham kiritdi, ham tasdiqladi\nXAVF: ariza B1 — Lola ham kiritdi, ham tasdiqladi","nom":"two violations, order"}]</script>
   <script type="text/plain" class="yechim">
 kiritgan = {}
 tasdiqlagan = {}
@@ -974,7 +974,7 @@ if not topildi:
   <script type="text/plain" class="kod">
 turlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"start task task xor task task end end","out":"Vazifalar: 4\nShlyuzlar: 1\nModel hajmi me’yorida","nom":"me’yorda"},{"in":"start task task task task task task task task task task xor and and end","out":"Vazifalar: 10\nShlyuzlar: 3\nTavsiya: kichik jarayonlarga bo‘ling","nom":"katta model"},{"in":"task task xor task end","out":"Vazifalar: 3\nShlyuzlar: 1\nXato: boshlanish yoki yakun yo‘q","nom":"boshlanishsiz"},{"in":"start task task task task task task task task task task task","out":"Vazifalar: 11\nShlyuzlar: 0\nXato: boshlanish yoki yakun yo‘q","nom":"katta va yakunsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"start task task xor task task end end","out":"Vazifalar: 4\nShlyuzlar: 1\nModel hajmi me’yorida","nom":"normal"},{"in":"start task task task task task task task task task task xor and and end","out":"Vazifalar: 10\nShlyuzlar: 3\nTavsiya: kichik jarayonlarga bo‘ling","nom":"large model"},{"in":"task task xor task end","out":"Vazifalar: 3\nShlyuzlar: 1\nXato: boshlanish yoki yakun yo‘q","nom":"boshlanishsiz"},{"in":"start task task task task task task task task task task task","out":"Vazifalar: 11\nShlyuzlar: 0\nXato: boshlanish yoki yakun yo‘q","nom":"large and unfinished"}]</script>
   <script type="text/plain" class="yechim">
 turlar = input().split()
 v = turlar.count("task")
@@ -1039,7 +1039,7 @@ for _ in range(n):
 javoblar = input().split()
 # tokenni boshlang‘ich hodisadan yurgizing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Bronni tasdiqlash -> So‘rov yopildi\nVazifalar: 2","nom":"xona bor"},{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nyo‘q","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Muqobil taklif yuborish -> So‘rov yopildi\nVazifalar: 2","nom":"xona yo‘q"},{"in":"6\nb;start;Parol kiritildi;t\nt;task;Parolni tekshirish;g\ng;xor;Parol to‘g‘rimi?;ok|q\nq;task;Qayta so‘rash;t\nok;task;Tizimga kiritish;e\ne;end;Kirish bajarildi;\nyo‘q yo‘q ha","out":"Parol kiritildi -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Tizimga kiritish -> Kirish bajarildi\nVazifalar: 6","nom":"sikl: 3-urinishda"},{"in":"4\nx;start;Buyurtma keldi;y\ny;task;Buyurtmani qadoqlash;z\nz;task;Kuryerga topshirish;w\nw;end;Jo‘natildi;\n","out":"Buyurtma keldi -> Buyurtmani qadoqlash -> Kuryerga topshirish -> Jo‘natildi\nVazifalar: 2","nom":"shlyuzsiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Bronni tasdiqlash -> So‘rov yopildi\nVazifalar: 2","nom":"a room is available"},{"in":"6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nyo‘q","out":"Bron so‘rovi keldi -> Bandlikni tekshirish -> Xona bormi? -> Muqobil taklif yuborish -> So‘rov yopildi\nVazifalar: 2","nom":"no room available"},{"in":"6\nb;start;Parol kiritildi;t\nt;task;Parolni tekshirish;g\ng;xor;Parol to‘g‘rimi?;ok|q\nq;task;Qayta so‘rash;t\nok;task;Tizimga kiritish;e\ne;end;Kirish bajarildi;\nyo‘q yo‘q ha","out":"Parol kiritildi -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Qayta so‘rash -> Parolni tekshirish -> Parol to‘g‘rimi? -> Tizimga kiritish -> Kirish bajarildi\nVazifalar: 6","nom":"loop: on the 3rd attempt"},{"in":"4\nx;start;Buyurtma keldi;y\ny;task;Buyurtmani qadoqlash;z\nz;task;Kuryerga topshirish;w\nw;end;Jo‘natildi;\n","out":"Buyurtma keldi -> Buyurtmani qadoqlash -> Kuryerga topshirish -> Jo‘natildi\nVazifalar: 2","nom":"no gateways"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 model = {}
@@ -1077,7 +1077,7 @@ print("Vazifalar:", vazifa)
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"The description says “If the amount exceeds 5 million soum, the manager approves.” What happens in the model?","o":["An XOR gateway “Does the amount exceed 5 million?” and conditional flows","A task called Manager","A timer event","A data object"],"a":0,"e":"“If…” is a decision, i.e. a gateway; “the manager approves” is a task in the manager’s lane."},
-   {"q":"Which name suits an event best?","o":["Contract signed","Sign the contract","Is the contract signed?","Yurist"],"a":0,"e":"An event is a state that has occurred: subject + past-tense verb."},
+   {"q":"Which name suits an event best?","o":["Contract signed","Sign the contract","Is the contract signed?","Lawyer"],"a":0,"e":"An event is a state that has occurred: subject + past-tense verb."},
    {"q":"What is it recommended to start modeling with?","o":["The boundaries and the happy path","All the exceptions","Colors and fonts","The database schema"],"a":0,"e":"First the trigger, outcomes and main path; then the alternative paths."},
    {"q":"Why are lanes named after roles rather than persons?","o":["The model stays stable and access rights are tied to the role","The BPMN standard forbids writing names","A name would be long","The engine cannot read Cyrillic letters"],"a":0,"e":"A role-based model does not change when an employee changes; RBAC also works with roles."},
    {"q":"Under the SoD principle, which pair must not be in the same lane?","o":["Entering a payment and approving a payment","Accepting an application and registering it","Packing and sticking a label","Writing a message and sending a message"],"a":0,"e":"Entering and approving — the classic control pair."}]
@@ -1450,7 +1450,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

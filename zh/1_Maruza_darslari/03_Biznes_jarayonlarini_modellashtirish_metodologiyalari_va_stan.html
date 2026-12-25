@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "bjld", "title": "业务流程建模的方法论和标准", "lead": "同一个流程，分析师用流程图画，开发人员用 UML 画，审计员用 IDEF0 画，而安全专家用 DFD 画——四个人都是对的。这一课你将比较流程建模的主要方法和标准（BPMN、UML、EPC、IDEF0、DFD、Petri 网），学会选择适合任务的符号体系，并学会度量模型的质量。", "duration": "2 个学时（80 分钟）", "goals": ["区分以功能、流程、数据、对象和状态为导向的建模方法", "解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域", "用不同的符号体系解读同一个流程，并说出它们的优缺点", "根据任务和受众，按标准选择建模方法论", "依据 SEQUAL 层次和 7PMG 规则评估模型质量", "计算模型复杂度（CFC）并找出图中的错误"], "plan": ["业务流程建模的主要方法", "UML、BPMN及其他建模标准", "建模方法论的选择标准", "业务流程模型的质量与效率"], "file": "03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "bjld", "title": "业务流程建模的方法论和标准", "lead": "同一个流程，分析师用流程图画，开发人员用 UML 画，审计员用 IDEF0 画，而安全专家用 DFD 画——四个人都是对的。这一课你将比较流程建模的主要方法和标准（BPMN、UML、EPC、IDEF0、DFD、Petri 网），学会选择适合任务的符号体系，并学会度量模型的质量。", "duration": "2课时（80分钟）", "goals": ["区分以功能、流程、数据、对象和状态为导向的建模方法", "解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域", "用不同的符号体系解读同一个流程，并说出它们的优缺点", "根据任务和受众，按标准选择建模方法论", "依据 SEQUAL 层次和 7PMG 规则评估模型质量", "计算模型复杂度（CFC）并找出图中的错误"], "plan": ["业务流程建模的主要方法", "UML、BPMN及其他建模标准", "建模方法论的选择标准", "业务流程模型的质量与效率"], "file": "03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -668,8 +668,8 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Metodologiya","d":"一种完整的建模方式：符号体系＋步骤顺序＋规则＋工具。例如，ARIS 方法论使用 EPC 符号体系。"},
-   {"t":"Notatsiya","d":"用来书写模型的图形符号及其组合规则（语法），以及它们的含义（语义）。"},
+   {"t":"方法论","d":"一种完整的建模方式：符号体系＋步骤顺序＋规则＋工具。例如，ARIS 方法论使用 EPC 符号体系。"},
+   {"t":"建模表示法","d":"用来书写模型的图形符号及其组合规则（语法），以及它们的含义（语义）。"},
    {"t":"BPMN","d":"Business Process Model and Notation——OMG 标准（BPMN 2.0，2011年；ISO/IEC 19510:2013）。面向业务和IT的通用、可执行的流程符号体系。"},
    {"t":"UML","d":"Unified Modeling Language——OMG 标准（UML 2.5.1）。软件系统建模语言；共有14种图，包括活动（activity）图。"},
    {"t":"EPC","d":"Event-driven Process Chain——事件驱动的过程链（1992年，A.-W. Scheer 团队）。事件与功能交替出现；在 ARIS 和 SAP 中被广泛使用。"},
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">命令式与声明式</span><p>大多数建模表示法是<b>命令式</b>的：它们明确画出路径——“先 A，后 B，如果 X，则 C”。<b>声明式</b>模型给出的不是路径，而是边界：“签订合同前必须完成 KYC”“录入付款的人和审批付款的人不能是同一人”。信息安全要求往往正是以这种声明式形式写成的。</p></div>
 
   <div class="w-match" data-title="问题与方法" data-desc="为每个问题找出相应的建模方法。"><script type="application/json">
-  [["“贷款申请经过哪些步骤、按什么顺序？”","流程导向"],["“客户的护照数据存放在哪些系统里，又会传给谁？”","数据导向"],["“银行履行哪些主要功能？”","功能导向"],["“订单从‘新建’到‘已送达’要经历哪些状态？”","基于状态"],["“在应用中，订单、客户和付款这几个类是如何关联的？”","面向对象"],["“哪些规则绝对不能被违反？”","Deklarativ"]]
+  [["“贷款申请经过哪些步骤、按什么顺序？”","流程导向"],["“客户的护照数据存放在哪些系统里，又会传给谁？”","数据导向"],["“银行履行哪些主要功能？”","功能导向"],["“订单从‘新建’到‘已送达’要经历哪些状态？”","基于状态"],["“在应用中，订单、客户和付款这几个类是如何关联的？”","面向对象"],["“哪些规则绝对不能被违反？”","声明式"]]
   </script></div>
 </section>
 
@@ -739,7 +739,7 @@ code{color:var(--accent)}
       'DFD':[H+box(10,62,100,46,'bx','客户','',0)+A('M110,85 H170')+T(140,78,'账号','sm')+'<circle class="tk" cx="215" cy="85" r="44"/>'+T(215,82,'1. 账户')+T(215,96,'收据')+'<path class="fl" d="M175,170 H260 M175,196 H260"/>'+T(217,188,'D1 用户','sm')+A('M215,168 V131')+T(240,152,'abonent','sm')+A('M259,85 H350')+T(305,78,'已核实的账号','sm')+'<circle class="tk" cx="395" cy="85" r="44"/>'+T(395,82,'2. 办理')+T(395,96,'付款')+A('M439,70 H600')+T(520,63,'扣款请求','sm')+box(600,46,110,46,'bx','银行','（外部）',0)+A('M600,100 H441')+T(520,114,'tasdiq','sm')+A('M395,129 V168')+'<path class="fl" d="M355,170 H440 M355,196 H440"/>'+T(397,188,'D2 交易','sm')+'<path class="tb" d="M560,10 V205"/>'+T(640,200,'信任边界','sm')+'</svg>',
         '<b>DFD</b>——数据流图（20世纪70年代：Yourdon–DeMarco、Gane–Sarson 符号体系）。要素：外部实体（矩形）、流程（圆圈）、数据存储（两条平行线）、数据流（箭头）。优点：对<b>安全</b>最有用——STRIDE 威胁建模正是在 DFD 上进行的；红色虚线是<b>信任边界</b>（trust boundary）：每一条穿过这里的数据流都必须加密并经过身份认证。缺点：看不出顺序和条件。'],
       'Petri 网':[H+'<circle class="bx" cx="40" cy="90" r="18"/><circle class="blk" cx="40" cy="90" r="6"/>'+T(40,124,'p1: 请求','sm')+A('M58,90 H96')+'<rect class="blk" x="96" y="66" width="10" height="48"/>'+T(101,134,'t1 检查','sm')+A('M106,80 L170,40')+A('M106,100 L170,140')+'<circle class="bx" cx="188" cy="36" r="18"/>'+T(188,70,'p2: 正确','sm')+'<circle class="bx" cx="188" cy="144" r="18"/>'+T(188,178,'p3: 错误','sm')+A('M206,36 H262')+'<rect class="blk" x="262" y="12" width="10" height="48"/>'+T(267,78,'t2 扣款','sm')+A('M272,36 H330')+'<circle class="bx" cx="348" cy="36" r="18"/>'+T(348,70,'p4','sm')+A('M366,36 H420')+'<rect class="blk" x="420" y="12" width="10" height="48"/>'+T(425,78,'t3 小票','sm')+A('M430,36 H600')+'<circle class="bx" cx="618" cy="36" r="18"/>'+T(618,70,'p5: 已付款','sm')+A('M206,144 H420')+'<rect class="blk" x="420" y="120" width="10" height="48"/>'+T(425,186,'t4 通知','sm')+A('M430,144 H600')+'<circle class="bx" cx="618" cy="144" r="18"/>'+T(618,178,'p6: 被拒','sm')+'</svg>',
-        '<b>Petri 网</b>（C. A. Petri，1962年）。库所（圆圈）、变迁（黑色矩形）、弧和<b>令牌</b>（黑点）。当变迁的所有输入库所都有令牌时，该变迁就会“触发”。优点：具有严格的数学基础——可以证明流程中不存在死锁（deadlock），并且每个实例都能正确结束（soundness）；BPMN 的语义也是基于令牌的思想。缺点：业务用户难以阅读。']
+        '<b>Petri 网</b>（K. A. Petri，1962）。由库所（圆圈）、变迁（黑色矩形）、弧和<b>令牌</b>（黑点）组成。当所有输入库所中都有令牌时，变迁“触发”。优点：具有严格的数学基础——可以证明流程中不存在死锁（deadlock），且每个实例都能正确结束（soundness）；BPMN 的语义同样基于令牌思想。缺点：业务用户阅读困难。']
     };
     var tabs=w.querySelector('.m03-tabs'), view=w.querySelector('.m03-view'), desc=w.querySelector('.m03-desc');
     Object.keys(V).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.textContent=k; b.addEventListener('click',function(){ tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view.innerHTML=V[k][0]; desc.innerHTML=V[k][1]; }); tabs.appendChild(b); if(i===0) b.click(); });
@@ -763,7 +763,7 @@ code{color:var(--accent)}
 
   <div class="w-quiz" data-title="你能认出这种符号体系吗？"><script type="application/json">
   [{"q":"指向方块上边的箭头表示“控制”（规则、标准）。这是哪种符号体系？","o":["IDEF0","BPMN","DFD","EPC"],"a":0,"e":"ICOM：Control——从上方。"},
-   {"q":"事件和功能严格交替出现的符号体系：","o":["EPC","UML faoliyat","Petri 网","IDEF0"],"a":0,"e":"EPC——Event-driven Process Chain。"},
+   {"q":"事件和功能严格交替出现的符号体系：","o":["EPC","UML 活动图","Petri 网","IDEF0"],"a":0,"e":"EPC——Event-driven Process Chain。"},
    {"q":"信任边界（trust boundary）通常画在哪种图上？","o":["DFD","EPC","IDEF0","UML 用例图"],"a":0,"e":"威胁建模（STRIDE）在 DFD 上进行。"},
    {"q":"哪个标准同时被采纳为 ISO/IEC 19510？","o":["BPMN 2.0","UML 2.5","IDEF0","DMN"],"a":0,"e":"ISO/IEC 19510:2013——BPMN 2.0.1。"}]
   </script></div>
@@ -820,7 +820,7 @@ code{color:var(--accent)}
       Object.keys(N).forEach(function(n){ var s=0; N[n].forEach(function(v,i){ s+=v*wv[i]; }); R.push([n,s]); });
       R.sort(function(a,b){return b[1]-a[1];});
       rs.innerHTML=R.map(function(r,i){ return '<div class="m03-r'+(i===0?' top':'')+'"><b>'+r[0]+'</b><div class="m03-bar"><i style="width:'+Math.round(r[1]*100/mx)+'%"></i></div><span>'+r[1]+'</span></div>'; }).join('');
-      w.querySelector('.m03-out').innerHTML=(sc?'情景：<b>'+sc+'</b>. ':'')+'推荐：<b>'+R[0][0]+'</b>'+(R[1][1]>=R[0][1]*0.9?'，紧随其后——<b>'+R[1][0]+'</b>（两者可以一起使用）':'')+'.';
+      w.querySelector('.m03-out').innerHTML=(sc?'场景：<b>'+sc+'</b>. ':'')+'建议：<b>'+R[0][0]+'</b>'+(R[1][1]>=R[0][1]*0.9?'，紧随其后——<b>'+R[1][0]+'</b>（两者可以一起使用）':'')+'.';
     }
     upd();
   })();
@@ -940,7 +940,7 @@ k = int(input())
 cfc = 0
 # shlyuzlarni o‘qing va CFC ni hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nxor 2\nand 3\nor 3","out":"CFC = 10\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring","nom":"OR bor"},{"in":"2\nxor 3\nand 2","out":"CFC = 4\nG5: bajarildi","nom":"OR yo‘q"},{"in":"1\nor 4","out":"CFC = 15\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring"},{"in":"0","out":"CFC = 0\nG5: bajarildi","nom":"shlyuzsiz model"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nxor 2\nand 3\nor 3","out":"CFC = 10\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring","nom":"有 OR"},{"in":"2\nxor 3\nand 2","out":"CFC = 4\nG5: bajarildi","nom":"没有 OR"},{"in":"1\nor 4","out":"CFC = 15\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring"},{"in":"0","out":"CFC = 0\nG5: bajarildi","nom":"没有网关的模型"}]</script>
     <script type="text/plain" class="yechim">
 k = int(input())
 cfc = 0
@@ -1013,7 +1013,7 @@ else:
    {"q":"威胁建模（STRIDE）通常以哪种图为基础？","o":["DFD","EPC","UML 状态图","IDEF0"],"a":0,"e":"DFD 和信任边界。"},
    {"q":"7PMG 的规则 G5 是：","o":["避免使用 OR 网关","一个开始事件和一个结束事件","按“动词＋对象”命名","拆分元素超过50个的模型"],"a":0,"e":"G5 — avoid OR routing elements。"},
    {"q":"一个 XOR（3条路径）和一个 AND（2条路径）分支。CFC = ?","o":["4","5","3","8"],"a":0,"e":"3 + 1 = 4."},
-   {"q":"“模型是否正确反映了真实流程？”——属于质量的哪个层次？","o":["Semantik","Sintaktik","Pragmatik","Iqtisodiy"],"a":0,"e":"语义质量——与现实相符。"},
+   {"q":"“模型是否正确反映了真实流程？”——属于质量的哪个层次？","o":["语义","句法","语用","经济类"],"a":0,"e":"语义质量——与现实相符。"},
    {"q":"流程需要直接在 BPMS 引擎中运行。最合适的符号体系是：","o":["BPMN 2.0","IDEF0","DFD","EPC"],"a":0,"e":"BPMN 2.0 XML——可执行格式。"}]
   </script></div>
 </section>
@@ -1242,7 +1242,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1256,7 +1256,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1388,7 +1388,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

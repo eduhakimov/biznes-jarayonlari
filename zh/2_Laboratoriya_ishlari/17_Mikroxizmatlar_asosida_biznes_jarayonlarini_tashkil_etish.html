@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "基于微服务组织业务流程", "lead": "今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。你将用 Docker Compose 一条命令启动全部服务，在代理模拟器中“关闭”服务、发送重复消息和“毒消息”，观察 saga 补偿，然后用 Python 编写路由、幂等消费者、circuit breaker 和 saga 逻辑。", "duration": "2 个学时（80 分钟）", "goals": ["按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权", "编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway", "在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念", "设计并编程实现基于编排式（choreography）的 saga 与补偿操作", "实现幂等消费者、circuit breaker 和 health-check 机制", "测试微服务系统的容错能力并分析结果"], "plan": ["基于微服务组织业务流程"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "基于微服务组织业务流程", "lead": "今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。你将用 Docker Compose 一条命令启动全部服务，在代理模拟器中“关闭”服务、发送重复消息和“毒消息”，观察 saga 补偿，然后用 Python 编写路由、幂等消费者、circuit breaker 和 saga 逻辑。", "duration": "2课时（80分钟）", "goals": ["按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权", "编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway", "在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念", "设计并编程实现基于编排式（choreography）的 saga 与补偿操作", "实现幂等消费者、circuit breaker 和 health-check 机制", "测试微服务系统的容错能力并分析结果"], "plan": ["基于微服务组织业务流程"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -654,9 +654,9 @@ code{color:var(--accent)}
    {"t":"Topic exchange","d":"RabbitMQ 中按路由键（<code>order.created</code>）和模式（<code>order.*</code>、<code>#.failed</code>）把消息分发到各队列的节点。"},
    {"t":"队列与绑定（queue, binding）","d":"队列是消费者的消息“信箱”。绑定是规则：“带哪些键的消息进入这个队列”。"},
    {"t":"Ack / nack","d":"消费者向代理发出的确认：“消息已成功处理”（ack）或“我无法处理”（nack）。没有 ack，消息不会丢失。"},
-   {"t":"Dead Letter Queue (DLQ)","d":"用来收集多次尝试后仍无法处理的消息（“毒消息”）的队列。由人工或单独的流程来分析它们。"},
+   {"t":"死信队列（Dead Letter Queue，DLQ）","d":"用来收集多次尝试后仍无法处理的消息（“毒消息”）的队列。由人工或单独的流程来分析它们。"},
    {"t":"幂等消费者","d":"即使收到两次相同的消息（相同的 message_id），结果也只生效一次的消费者。在“至少一次”投递下是必需的。"},
-   {"t":"Circuit breaker","d":"一种“断路器”：对连续报错的服务暂时停止调用：CLOSED → OPEN → HALF_OPEN → CLOSED。"}
+   {"t":"熔断器（Circuit breaker）","d":"一种“断路器”：对连续报错的服务暂时停止调用：CLOSED → OPEN → HALF_OPEN → CLOSED。"}
   ]
   </script></div>
 </section>
@@ -916,10 +916,10 @@ C:\bozor24&gt; docker compose down                <span class="tc"># 停止（�
         var lb=document.createElement('label'); var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=st.on[s]; cb.dataset.s=s; lb.appendChild(cb); lb.appendChild(document.createTextNode(st.on[s]?' 运行中':' 已停止')); c.appendChild(lb);
         st.q[s].slice(0,7).forEach(function(m){ var ch=document.createElement('span'); ch.className='chip'+(m.dup?' dup':'')+(m.psn?' psn':''); ch.textContent=m.key+' #'+m.oid+(m.tries?' ('+m.tries+')':''); c.appendChild(ch); });
         if(st.q[s].length>7){ var mr=document.createElement('div'); mr.className='cnt'; mr.textContent='… 还有 '+(st.q[s].length-7); c.appendChild(mr); }
-        var cn=document.createElement('div'); cn.className='cnt'; cn.textContent='队列中：'+st.q[s].length+' · 已完成：'+st.n[s]; c.appendChild(cn); box.appendChild(c); });
+        var cn=document.createElement('div'); cn.className='cnt'; cn.textContent='队列中：'+st.q[s].length+' · 已完成： '+st.n[s]; c.appendChild(cn); box.appendChild(c); });
       var tb=Q('.ob'); tb.innerHTML='';
       Object.keys(st.o).forEach(function(k){ var o=st.o[k], tr=document.createElement('tr');
-        [['#'+o.id+(o.f!=='none'?' (xato: '+o.f+')':''),''],[o.s,o.s==='CONFIRMED'?'ok':o.s==='CANCELLED'?'no':'wt'],[o.p,''],[o.i,''],[o.d,'']].forEach(function(x){ var td=document.createElement('td'); td.textContent=x[0]; if(x[1]) td.className=x[1]; tr.appendChild(td); }); tb.appendChild(tr); });
+        [['#'+o.id+(o.f!=='none'?'（错误：'+o.f+')':''),''],[o.s,o.s==='CONFIRMED'?'ok':o.s==='CANCELLED'?'no':'wt'],[o.p,''],[o.i,''],[o.d,'']].forEach(function(x){ var td=document.createElement('td'); td.textContent=x[0]; if(x[1]) td.className=x[1]; tr.appendChild(td); }); tb.appendChild(tr); });
       Q('.dlq').textContent=st.dlq.length?('DLQ（dead letter queue）：'+st.dlq.map(function(m){return m.key+' #'+m.oid+' ['+m.id+']';}).join('; ')+' — 由运维人员分析'):'';
     }
     function init(){ st={q:{},on:{},seen:{},n:{},o:{},nid:1001,mid:0,dlq:[]}; SV.forEach(function(s){ st.q[s[0]]=[]; st.on[s[0]]=true; st.seen[s[0]]={}; st.n[s[0]]=0; }); Q('.lg').innerHTML=''; log('已声明 exchange “dokon”（topic）和 5 个队列。绑定：'+BIND.map(function(b){return NOM[b[0]]+' ← '+b[1];}).join('; ')); draw(); }
@@ -945,7 +945,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># 停止（�
   <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"没有 ack 的消费者","task":"<p>消费者处理了消息，但忘记调用 <code>basic_ack</code>（自动 ack 也已关闭）。随后消费者被重启。</p>","predict":{"q":"这条消息会怎样？","o":["丢失","代理会重新投递它（回到队列）","进入 DLQ","代理报错并停止"],"a":1},"result":"会被重新投递","why":"未收到 ack 的消息被视为“已投递但未确认”；连接断开时它会回到队列。","more":"结果是该消息被处理两次 — 这也是需要幂等性的原因。"},
    {"t":"容器内的 localhost","task":"<pre class=\"code\"># order 容器内的代码：\nrequests.get(\"http://localhost:5000/api/stock/7\")</pre><p>库存服务运行在单独的 <code>inventory</code> 容器中，端口为 5000。</p>","predict":{"q":"结果是什么？","o":["库存服务会响应","连接被拒绝：localhost 就是 order 容器自身","Docker 会自动转发","404"],"a":1},"result":"Connection refused","why":"每个容器都有自己的网络命名空间。在 Compose 网络中通过名称访问服务：<code>http://inventory:5000</code>。","more":"这是迁移到微服务时最常见的错误之一。"},
-   {"t":"#.failed shabloni","task":"<p>队列绑定的是 <code>#.failed</code>。收到的键：<code>payment.failed</code>、<code>stock.reserve.failed</code>、<code>failed</code>、<code>payment.failed.v2</code>。</p>","predict":{"q":"有几条会进入队列？","o":["1","2","3","4"],"a":2},"result":"3 条（最后一条除外）","why":"<code>#</code> 匹配零个或多个单词，但最后一个单词必须恰好是 <code>failed</code>。<code>payment.failed.v2</code> 以“v2”结尾。","more":"而 <code>*.failed</code> 只匹配两个单词的键：只有 <code>payment.failed</code>。"},
+   {"t":"#.failed 模式","task":"<p>队列以 <code>#.failed</code> 绑定。收到的路由键：<code>payment.failed</code>、<code>stock.reserve.failed</code>、<code>failed</code>、<code>payment.failed.v2</code>。</p>","predict":{"q":"有几条会进入队列？","o":["1","2","3","4"],"a":2},"result":"3 条（最后一条除外）","why":"<code>#</code> 匹配零个或多个单词，但最后一个单词必须恰好是 <code>failed</code>。<code>payment.failed.v2</code> 以“v2”结尾。","more":"而 <code>*.failed</code> 只匹配两个单词的键：只有 <code>payment.failed</code>。"},
    {"t":"没有 volume 的数据库","task":"<p>支付服务把 SQLite 数据库写入容器内的 <code>/app/payment.db</code>，没有挂载 volume。执行了 <code>docker compose down</code>，然后 <code>up</code>。</p>","predict":{"q":"支付历史会怎样？","o":["保留下来","丢失 — 新容器是由干净的镜像创建的","转移到其他服务","Docker 会自动备份"],"a":1},"result":"丢失","why":"<code>down</code> 会删除容器；容器内的数据随之消失。持久数据应放在命名卷（<code>volumes</code>）中。","more":"而 <code>docker compose down -v</code> 还会删除数据卷 — 要小心。"}]
   </script></div>
 </section>
@@ -955,7 +955,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># 停止（�
   <p class="lead-p">9 个任务：拆分与部署顺序（匹配、排序），然后是用 Python 实现代理与服务逻辑。Python 代码不使用真实网络 — 只模拟逻辑；你可以把同样的函数移植到自己的服务中。</p>
 
   <div class="w-match" data-title="1. 数据属于谁？" data-desc="把每项数据或操作与拥有它的服务匹配起来。"><script type="application/json">
-  [["商品余量与预留","库存服务"],["银行卡扣款金额与退款","支付服务"],["订单的总体状态（PENDING、CONFIRMED…）","订单服务"],["快递员与配送路线","配送服务"],["短信模板与发送日志","通知服务"],["外部请求的路由与频率限制","API gateway"]]
+  [["商品余量与预留","库存服务"],["银行卡扣款金额与退款","支付服务"],["订单的总体状态（PENDING、CONFIRMED…）","订单服务"],["快递员与配送路线","配送服务"],["短信模板与发送日志","通知服务"],["外部请求的路由与频率限制","API 网关（API gateway）"]]
   </script></div>
 
   <div class="w-order" data-title="2. 把新服务加入系统的顺序" data-desc="请把添加“积分”（loyalty）服务的步骤排成正确的顺序。"><script type="application/json">
@@ -975,7 +975,7 @@ def mos(shablon, kalit):
     # rekursiya: * — bitta so‘z, # — nol yoki ko‘p so‘z
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login","out":"order.created -> audit, bildirish, tolov\npayment.succeeded -> audit, ombor\norder.created.v2 -> audit\nuser.login -> audit","nom":"aniq, * va #"},{"in":"2\nxatolar #.failed\nxatolar2 *.failed\npayment.failed stock.reserve.failed failed","out":"payment.failed -> xatolar, xatolar2\nstock.reserve.failed -> xatolar\nfailed -> xatolar","nom":"# nol so‘zga ham mos"},{"in":"1\nombor stock.*\norder.created","out":"order.created -> (hech kim)","nom":"obunachi yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login","out":"order.created -> audit, bildirish, tolov\npayment.succeeded -> audit, ombor\norder.created.v2 -> audit\nuser.login -> audit","nom":"精确匹配、* 和 #"},{"in":"2\nxatolar #.failed\nxatolar2 *.failed\npayment.failed stock.reserve.failed failed","out":"payment.failed -> xatolar, xatolar2\nstock.reserve.failed -> xatolar\nfailed -> xatolar","nom":"# 也匹配零个单词"},{"in":"1\nombor stock.*\norder.created","out":"order.created -> (hech kim)","nom":"没有订阅者"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 boglash = []
@@ -1015,7 +1015,7 @@ for _ in range(n):
     summa = int(summa)
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000","out":"m1: kirim 100000 -> balans 100000\nm2: chiqim 30000 -> balans 70000\nm1: takroriy — e’tiborsiz\nm3: kirim 5000 -> balans 75000\nm2: takroriy — e’tiborsiz\nBajarildi: 3, balans: 75000","nom":"ikkita dublikat"},{"in":"2\na kirim 10\nb kirim 20","out":"a: kirim 10 -> balans 10\nb: kirim 20 -> balans 30\nBajarildi: 2, balans: 30","nom":"dublikatsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000","out":"m1: kirim 100000 -> balans 100000\nm2: chiqim 30000 -> balans 70000\nm1: takroriy — e’tiborsiz\nm3: kirim 5000 -> balans 75000\nm2: takroriy — e’tiborsiz\nBajarildi: 3, balans: 75000","nom":"两个重复消息"},{"in":"2\na kirim 10\nb kirim 20","out":"a: kirim 10 -> balans 10\nb: kirim 20 -> balans 30\nBajarildi: 2, balans: 30","nom":"没有重复"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 korilgan = set()
@@ -1043,7 +1043,7 @@ qadamlar = input().split(",")
 xato = int(input())
 bajarilgan = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✗ Omborda band qilish\n← To‘lov: bekor qilindi\n← Buyurtma yaratish: bekor qilindi\nSaga: CANCELLED","nom":"3-qadamda xato"},{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n0","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✓ Omborda band qilish\n✓ Kuryer tayinlash\nSaga: COMPLETED","nom":"xatosiz"},{"in":"Ariza, Tekshiruv\n1","out":"✗ Ariza\nSaga: CANCELLED","nom":"birinchi qadamda xato"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✗ Omborda band qilish\n← To‘lov: bekor qilindi\n← Buyurtma yaratish: bekor qilindi\nSaga: CANCELLED","nom":"第 3 步出错"},{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n0","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✓ Omborda band qilish\n✓ Kuryer tayinlash\nSaga: COMPLETED","nom":"无错误"},{"in":"Ariza, Tekshiruv\n1","out":"✗ Ariza\nSaga: CANCELLED","nom":"第一步出错"}]</script>
   <script type="text/plain" class="yechim">
 qadamlar = input().split(",")
 xato = int(input())
@@ -1071,7 +1071,7 @@ ochilgan = 0
 for vaqt, r in enumerate(natijalar):
     pass  # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"ok fail fail fail ok ok ok ok ok","out":"0: CLOSED — ok\n1: CLOSED — xato (1)\n2: CLOSED — xato (2)\n3: CLOSED — xato -> OPEN\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: OPEN — chaqiruv rad etildi (zaxira javob)\n6: HALF_OPEN — ok\n7: CLOSED — ok\n8: CLOSED — ok","nom":"ochilish va tiklanish"},{"in":"fail fail fail ok ok fail ok ok ok ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — xato -> OPEN\n3: OPEN — chaqiruv rad etildi (zaxira javob)\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: HALF_OPEN — xato -> OPEN\n6: OPEN — chaqiruv rad etildi (zaxira javob)\n7: OPEN — chaqiruv rad etildi (zaxira javob)\n8: HALF_OPEN — ok\n9: CLOSED — ok","nom":"HALF_OPEN sinovi muvaffaqiyatsiz"},{"in":"fail fail ok fail fail ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — ok\n3: CLOSED — xato (1)\n4: CLOSED — xato (2)\n5: CLOSED — ok","nom":"ok hisobni nollaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ok fail fail fail ok ok ok ok ok","out":"0: CLOSED — ok\n1: CLOSED — xato (1)\n2: CLOSED — xato (2)\n3: CLOSED — xato -> OPEN\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: OPEN — chaqiruv rad etildi (zaxira javob)\n6: HALF_OPEN — ok\n7: CLOSED — ok\n8: CLOSED — ok","nom":"熔断打开与恢复"},{"in":"fail fail fail ok ok fail ok ok ok ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — xato -> OPEN\n3: OPEN — chaqiruv rad etildi (zaxira javob)\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: HALF_OPEN — xato -> OPEN\n6: OPEN — chaqiruv rad etildi (zaxira javob)\n7: OPEN — chaqiruv rad etildi (zaxira javob)\n8: HALF_OPEN — ok\n9: CLOSED — ok","nom":"HALF_OPEN 试探失败"},{"in":"fail fail ok fail fail ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — ok\n3: CLOSED — xato (1)\n4: CLOSED — xato (2)\n5: CLOSED — ok","nom":"ok 将计数清零"}]</script>
   <script type="text/plain" class="yechim">
 natijalar = input().split()
 holat = "CLOSED"
@@ -1105,7 +1105,7 @@ import json
 holat = json.loads(input())
 MUHIM = {"order", "payment"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"{\"order\":\"UP\",\"payment\":\"UP\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DEGRADED\n- notification: DOWN","nom":"bildirishnoma yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"DOWN\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DOWN\n- notification: DOWN\n- payment: DOWN","nom":"to‘lov yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"UP\"}","out":"Umumiy holat: UP","nom":"hammasi ishlayapti"}]</script>
+  <script type="application/json" class="testlar">[{"in":"{\"order\":\"UP\",\"payment\":\"UP\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DEGRADED\n- notification: DOWN","nom":"通知失败"},{"in":"{\"order\":\"UP\",\"payment\":\"DOWN\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DOWN\n- notification: DOWN\n- payment: DOWN","nom":"支付失败"},{"in":"{\"order\":\"UP\",\"payment\":\"UP\"}","out":"Umumiy holat: UP","nom":"一切正常"}]</script>
   <script type="text/plain" class="yechim">
 import json
 holat = json.loads(input())
@@ -1130,7 +1130,7 @@ OXIRGI = {"order.created": "PENDING", "payment.succeeded": "PAID", "stock.reserv
           "delivery.scheduled": "CONFIRMED", "order.cancelled": "CANCELLED"}
 proyeksiya = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"seq\":3,\"order\":7,\"tur\":\"stock.reserved\"},{\"seq\":1,\"order\":7,\"tur\":\"order.created\"},{\"seq\":2,\"order\":7,\"tur\":\"payment.succeeded\"},{\"seq\":4,\"order\":8,\"tur\":\"order.created\"},{\"seq\":5,\"order\":8,\"tur\":\"order.cancelled\"},{\"seq\":6,\"order\":8,\"tur\":\"payment.succeeded\"},{\"seq\":7,\"order\":7,\"tur\":\"notification.sent\"}]","out":"#7: RESERVED\n#8: CANCELLED","nom":"tartibsiz hodisalar"},{"in":"[{\"seq\":2,\"order\":12,\"tur\":\"delivery.scheduled\"},{\"seq\":1,\"order\":3,\"tur\":\"order.created\"}]","out":"#3: PENDING\n#12: CONFIRMED","nom":"son tartibida saralash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"seq\":3,\"order\":7,\"tur\":\"stock.reserved\"},{\"seq\":1,\"order\":7,\"tur\":\"order.created\"},{\"seq\":2,\"order\":7,\"tur\":\"payment.succeeded\"},{\"seq\":4,\"order\":8,\"tur\":\"order.created\"},{\"seq\":5,\"order\":8,\"tur\":\"order.cancelled\"},{\"seq\":6,\"order\":8,\"tur\":\"payment.succeeded\"},{\"seq\":7,\"order\":7,\"tur\":\"notification.sent\"}]","out":"#7: RESERVED\n#8: CANCELLED","nom":"事件乱序"},{"in":"[{\"seq\":2,\"order\":12,\"tur\":\"delivery.scheduled\"},{\"seq\":1,\"order\":3,\"tur\":\"order.created\"}]","out":"#3: PENDING\n#12: CONFIRMED","nom":"按数值顺序排序"}]</script>
   <script type="text/plain" class="yechim">
 import json
 hodisalar = json.loads(input())
@@ -1196,7 +1196,7 @@ while navbat:
     print(f"{k} #{oid}")
     # xizmatlar reaksiyasini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"2\n1 none\n2 inv","out":"order.created #1\norder.created #2\npayment.succeeded #1\npayment.succeeded #2\nstock.reserved #1\nstock.failed #2\ndelivery.scheduled #1\npayment.refunded #2\norder.confirmed #1\norder.cancelled #2\nNatija:\n#1 CONFIRMED\n#2 CANCELLED","nom":"muvaffaqiyat va ombor xatosi"},{"in":"2\n5 pay\n6 del","out":"order.created #5\norder.created #6\npayment.failed #5\npayment.succeeded #6\norder.cancelled #5\nstock.reserved #6\ndelivery.failed #6\npayment.refunded #6\nstock.released #6\norder.cancelled #6\nNatija:\n#5 CANCELLED\n#6 CANCELLED","nom":"to‘lov va yetkazish xatolari"},{"in":"1\n9 none","out":"order.created #9\npayment.succeeded #9\nstock.reserved #9\ndelivery.scheduled #9\norder.confirmed #9\nNatija:\n#9 CONFIRMED","nom":"bitta buyurtma"}]</script>
+    <script type="application/json" class="testlar">[{"in":"2\n1 none\n2 inv","out":"order.created #1\norder.created #2\npayment.succeeded #1\npayment.succeeded #2\nstock.reserved #1\nstock.failed #2\ndelivery.scheduled #1\npayment.refunded #2\norder.confirmed #1\norder.cancelled #2\nNatija:\n#1 CONFIRMED\n#2 CANCELLED","nom":"成功与仓库错误"},{"in":"2\n5 pay\n6 del","out":"order.created #5\norder.created #6\npayment.failed #5\npayment.succeeded #6\norder.cancelled #5\nstock.reserved #6\ndelivery.failed #6\npayment.refunded #6\nstock.released #6\norder.cancelled #6\nNatija:\n#5 CANCELLED\n#6 CANCELLED","nom":"支付和配送错误"},{"in":"1\n9 none","out":"order.created #9\npayment.succeeded #9\nstock.reserved #9\ndelivery.scheduled #9\norder.confirmed #9\nNatija:\n#9 CONFIRMED","nom":"单个订单"}]</script>
     <script type="text/plain" class="yechim">
 from collections import deque
 n = int(input())
@@ -1477,7 +1477,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1491,7 +1491,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1623,7 +1623,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

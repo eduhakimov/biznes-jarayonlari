@@ -649,12 +649,12 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Endpoint","d":"Пара «метод + путь», одна операция в API: <code>GET /api/v1/orders/{id}</code>."},
+   {"t":"Конечная точка (Endpoint)","d":"Пара «метод + путь», одна операция в API: <code>GET /api/v1/orders/{id}</code>."},
    {"t":"Параметры пути и запроса","d":"Параметр пути определяет ресурс (<code>/orders/1042</code>), а параметр запроса — фильтры и настройки (<code>?status=tolandi&amp;page=2</code>)."},
    {"t":"Пагинация (pagination)","d":"Выдача большого списка по частям: <code>limit</code> и <code>page</code> (или <code>cursor</code>); в ответе — общее число и ссылка на следующую страницу."},
    {"t":"ETag / If-None-Match","d":"Метка версии ответа. Если клиент отправит её снова и данные не изменились — <code>304 Not Modified</code>, тело не передаётся."},
    {"t":"If-Match (оптимистичная блокировка)","d":"«Записывай, только если версия всё ещё эта». Если кто-то изменил раньше — <code>412 Precondition Failed</code>."},
-   {"t":"Webhook","d":"HTTP-запрос (обычно POST), который внешняя система отправляет на ваш URL при наступлении события."},
+   {"t":"Вебхук (Webhook)","d":"HTTP-запрос (обычно POST), который внешняя система отправляет на ваш URL при наступлении события."},
    {"t":"Подпись HMAC-SHA256","d":"Код, вычисляемый из секретного ключа и тела сообщения. Доказывает, что сообщение пришло от владельца ключа и не было изменено."},
    {"t":"Экспоненциальная задержка (backoff)","d":"При временной ошибке паузу между повторными попытками наращивают: 1 с, 2 с, 4 с… Если сервер даёт <code>Retry-After</code> — следуют ему."}
   ]
@@ -790,9 +790,9 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Конструктор запросов — <code>GET /api/v1/orders</code></h4>
     <div class="ctl">
-      <label>status <select class="st"><option value="">(все)</option><option>yangi</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">отмена</option></select></label>
+      <label>status <select class="st"><option value="">(все)</option><option value="yangi">новый</option><option>tolandi</option><option>yetkazildi</option><option value="bekor">отмена</option></select></label>
       <label>min_summa <select class="mn"><option value="">—</option><option>100000</option><option>500000</option><option>2000000</option></select></label>
-      <label>sort <select class="so"><option>-sana</option><option value="sana">дата</option><option>-summa</option><option value="summa">сумма</option></select></label>
+      <label>sort <select class="so"><option value="-sana">-е число</option><option value="sana">дата</option><option>-summa</option><option value="summa">сумма</option></select></label>
       <label>limit <select class="li"><option>5</option><option selected>10</option><option>20</option></select></label>
       <label>page <input class="pg" type="number" value="1" min="1"></label>
     </div>
@@ -905,7 +905,7 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
   <div class="w-trials" data-title="Назовите результат заранее"><script type="application/json">
   [{"t":"DELETE дважды","task":"<pre class=\"code\">DELETE /api/v1/orders/1050   → 204\nDELETE /api/v1/orders/1050   → ?</pre>","predict":{"q":"Каким будет второй ответ?","o":["204","404","500","409"],"a":1},"result":"<code>404 Not Found</code>","why":"Ресурса уже нет. Хотя код ответа отличается, состояние сервера то же самое — DELETE идемпотентен.","more":"Клиент может трактовать 404 как «уже удалено»."},
    {"t":"requests и 500","task":"<pre class=\"code\">r = requests.get(url, timeout=5)   # server 500 qaytardi\ndata = r.json()\nprint(\"OK\", len(data))</pre>","predict":{"q":"Что произойдёт?","o":["Автоматическое исключение — код остановится","Никакого исключения: код считает ответ 500 тоже «успешным»","requests сам повторит запрос","Python превратит 500 в 200"],"a":1},"result":"Исключения не будет (если тело — JSON)","why":"Ни requests, ни fetch сами не выбрасывают исключение при HTTP-кодах ошибок. Нужен <code>r.raise_for_status()</code> или проверка <code>r.ok</code>.","more":"Если тело не JSON, r.json() сам выдаст ошибку — это ещё более запутанный сбой."},
-   {"t":"Подпись и пробел","task":"<pre class=\"code\">tana = '{\"amount\": 5000}'   # to‘lov tizimi shunday imzoladi\n# server: json.loads(tana) -&gt; json.dumps(...) qilib qayta imzoni hisobladi\njson.dumps({\"amount\": 5000}, separators=(\",\", \":\"))  # '{\"amount\":5000}'</pre>","predict":{"q":"Совпадут ли подписи?","o":["Да, смысл один и тот же","Нет, байты разные — подпись не совпадёт","Совпадёт только в Python 3.12","Только при HTTPS"],"a":1},"result":"Не совпадёт","why":"HMAC вычисляется над байтами. Подпись проверяется по <b>сырому телу в том виде, в каком оно пришло</b> (Flask: <code>request.get_data()</code>), а не по заново собранному JSON.","more":"Даже один пробел, порядок ключей или различие в экранировании unicode ломают подпись."},
+   {"t":"Подпись и пробел","task":"<pre class=\"code\">tana = '{\"amount\": 5000}'   # так подписала платёжная система\n# сервер: json.loads(tana) -&gt; json.dumps(...) и заново вычислил подпись\njson.dumps({\"amount\": 5000}, separators=(\",\", \":\"))  # '{\"amount\":5000}'</pre>","predict":{"q":"Совпадут ли подписи?","o":["Да, смысл один и тот же","Нет, байты разные — подпись не совпадёт","Совпадёт только в Python 3.12","Только при HTTPS"],"a":1},"result":"Не совпадёт","why":"HMAC вычисляется над байтами. Подпись проверяется по <b>сырому телу в том виде, в каком оно пришло</b> (Flask: <code>request.get_data()</code>), а не по заново собранному JSON.","more":"Даже один пробел, порядок ключей или различие в экранировании unicode ломают подпись."},
    {"t":"429 и Retry-After","task":"<pre class=\"code\">HTTP/1.1 429 Too Many Requests\nRetry-After: 30</pre><p>Клиент работает с экспоненциальной задержкой: 1 с, 2 с, 4 с.</p>","predict":{"q":"Сколько секунд нужно ждать перед первой повторной попыткой?","o":["1 s","30 s","0 s","4 s"],"a":1},"result":"30 s","why":"Если сервер указал точно (Retry-After), клиент следует указанию сервера, а не своему расписанию. Иначе он снова получит 429 и может быть заблокирован.","more":"Retry-After может быть задан в секундах или в виде даты HTTP."}]
   </script></div>
 </section>
@@ -921,7 +921,7 @@ qator = input()
 metod, manzil, versiya = qator.split()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders?status=tolandi&limit=10&page=2 HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/orders\nlimit = 10\npage = 2\nstatus = tolandi","nom":"filtr va sahifa"},{"in":"DELETE /api/v1/orders/1042 HTTP/1.1","out":"Metod: DELETE\nYo‘l: /api/v1/orders/1042\nParametrlar yo‘q","nom":"parametrsiz"},{"in":"GET /api/v1/products?q=Redmi%20Note&sort=-narx HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/products\nq = Redmi Note\nsort = -narx","nom":"URL-kodlangan probel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders?status=tolandi&limit=10&page=2 HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/orders\nlimit = 10\npage = 2\nstatus = tolandi","nom":"фильтр и страница"},{"in":"DELETE /api/v1/orders/1042 HTTP/1.1","out":"Metod: DELETE\nYo‘l: /api/v1/orders/1042\nParametrlar yo‘q","nom":"без параметров"},{"in":"GET /api/v1/products?q=Redmi%20Note&sort=-narx HTTP/1.1","out":"Metod: GET\nYo‘l: /api/v1/products\nq = Redmi Note\nsort = -narx","nom":"пробел в URL-кодировке"}]</script>
   <script type="text/plain" class="yechim">
 from urllib.parse import urlsplit, parse_qsl
 qator = input()
@@ -952,7 +952,7 @@ def mos(shablon, yol):
     """Mos kelsa parametrlar lug‘ati ({} ham bo‘lishi mumkin), aks holda None."""
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders","out":"200 royxat","nom":"ro‘yxat"},{"in":"GET /api/v1/orders/1042","out":"200 olish id=1042","nom":"bitta buyurtma"},{"in":"DELETE /api/v1/orders","out":"405 Allow: GET, POST","nom":"to‘plamni o‘chirish"},{"in":"PUT /api/v1/orders/7","out":"405 Allow: GET, PATCH, DELETE","nom":"PUT yo‘q"},{"in":"GET /api/v1/orders/abc","out":"404","nom":"id raqam emas"},{"in":"GET /api/v1/orders/15/items","out":"200 tarkib id=15","nom":"ichki resurs"},{"in":"GET /api/v1/users","out":"404","nom":"noma’lum resurs"}]</script>
+  <script type="application/json" class="testlar">[{"in":"GET /api/v1/orders","out":"200 royxat","nom":"список"},{"in":"GET /api/v1/orders/1042","out":"200 olish id=1042","nom":"один заказ"},{"in":"DELETE /api/v1/orders","out":"405 Allow: GET, POST","nom":"удаление коллекции"},{"in":"PUT /api/v1/orders/7","out":"405 Allow: GET, PATCH, DELETE","nom":"нет PUT"},{"in":"GET /api/v1/orders/abc","out":"404","nom":"id не число"},{"in":"GET /api/v1/orders/15/items","out":"200 tarkib id=15","nom":"вложенный ресурс"},{"in":"GET /api/v1/users","out":"404","nom":"неизвестный ресурс"}]</script>
   <script type="text/plain" class="yechim">
 YOLLAR = [
     ("GET", "/api/v1/orders", "royxat"),
@@ -1001,7 +1001,7 @@ n = int(input())
 limit = int(input())
 sahifa = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"37\n10\n1","out":"Elementlar: 1–10\nSahifalar: 4\nKeyingi: ha","nom":"1-sahifa"},{"in":"37\n10\n4","out":"Elementlar: 31–37\nSahifalar: 4\nKeyingi: yo‘q","nom":"oxirgi to‘liq bo‘lmagan sahifa"},{"in":"37\n10\n5","out":"404 Not Found","nom":"mavjud bo‘lmagan sahifa"},{"in":"0\n20\n1","out":"Elementlar: yo‘q\nSahifalar: 0\nKeyingi: yo‘q","nom":"bo‘sh ro‘yxat"},{"in":"50\n0\n1","out":"400 Bad Request","nom":"limit = 0"},{"in":"40\n20\n2","out":"Elementlar: 21–40\nSahifalar: 2\nKeyingi: yo‘q","nom":"aniq bo‘linadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"37\n10\n1","out":"Elementlar: 1–10\nSahifalar: 4\nKeyingi: ha","nom":"1-я страница"},{"in":"37\n10\n4","out":"Elementlar: 31–37\nSahifalar: 4\nKeyingi: yo‘q","nom":"последняя неполная страница"},{"in":"37\n10\n5","out":"404 Not Found","nom":"несуществующая страница"},{"in":"0\n20\n1","out":"Elementlar: yo‘q\nSahifalar: 0\nKeyingi: yo‘q","nom":"пустой список"},{"in":"50\n0\n1","out":"400 Bad Request","nom":"limit = 0"},{"in":"40\n20\n2","out":"Elementlar: 21–40\nSahifalar: 2\nKeyingi: yo‘q","nom":"делится без остатка"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 limit = int(input())
@@ -1031,7 +1031,7 @@ tana = input()
 imzo = input().strip()
 # hmac.new(kalit_baytlari, tana_baytlari, hashlib.sha256).hexdigest()
   </script>
-  <script type="application/json" class="testlar">[{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":5798000,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"200 imzo to‘g‘ri","nom":"haqiqiy xabar"},{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":100,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"401 imzo noto‘g‘ri","nom":"summa o‘zgartirilgan"},{"in":"boshqa\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"200 imzo to‘g‘ri","nom":"boshqa kalit bilan haqiqiy"},{"in":"sir_kalit_2026\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"401 imzo noto‘g‘ri","nom":"kalit mos emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":5798000,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"200 imzo to‘g‘ri","nom":"подлинное сообщение"},{"in":"sir_kalit_2026\n{\"order_id\":1042,\"amount\":100,\"status\":\"paid\"}\n61de6d9a5f877360cdc94d2e0d18dfac80ed99d979111641144d3ab35bbd3c62","out":"401 imzo noto‘g‘ri","nom":"сумма изменена"},{"in":"boshqa\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"200 imzo to‘g‘ri","nom":"подлинное с другим ключом"},{"in":"sir_kalit_2026\n{\"order_id\":7,\"amount\":5000,\"status\":\"paid\"}\n33db6f045718f31fd4ab205ce88255f783235625e943913c8a1872ca11b14d44","out":"401 imzo noto‘g‘ri","nom":"ключ не подходит"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib
 sir = input()
@@ -1053,7 +1053,7 @@ for i, j in enumerate(javoblar[:4], start=1):
     kod, _, ra = j.partition(":")
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"503 503 200","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 503 -> 2 s kutish\n3-urinish: 200\nNatija: 200 (3 urinish, jami kutish 3 s)","nom":"ikki marta 503"},{"in":"429:5 201","out":"1-urinish: 429 -> 5 s kutish\n2-urinish: 201\nNatija: 201 (2 urinish, jami kutish 5 s)","nom":"Retry-After"},{"in":"400","out":"1-urinish: 400\nNatija: 400 — qayta urinilmaydi","nom":"400 qayta urinilmaydi"},{"in":"timeout 502 503 504","out":"1-urinish: timeout -> 1 s kutish\n2-urinish: 502 -> 2 s kutish\n3-urinish: 503 -> 4 s kutish\n4-urinish: 504\nNatija: muvaffaqiyatsiz (504), jami kutish 7 s","nom":"4 urinishdan keyin to‘xtash"},{"in":"503 500","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 500\nNatija: 500 — qayta urinilmaydi","nom":"500 qayta urinilmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"503 503 200","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 503 -> 2 s kutish\n3-urinish: 200\nNatija: 200 (3 urinish, jami kutish 3 s)","nom":"дважды 503"},{"in":"429:5 201","out":"1-urinish: 429 -> 5 s kutish\n2-urinish: 201\nNatija: 201 (2 urinish, jami kutish 5 s)","nom":"Retry-After"},{"in":"400","out":"1-urinish: 400\nNatija: 400 — qayta urinilmaydi","nom":"400 повторно не отправляется"},{"in":"timeout 502 503 504","out":"1-urinish: timeout -> 1 s kutish\n2-urinish: 502 -> 2 s kutish\n3-urinish: 503 -> 4 s kutish\n4-urinish: 504\nNatija: muvaffaqiyatsiz (504), jami kutish 7 s","nom":"остановка после 4 попыток"},{"in":"503 500","out":"1-urinish: 503 -> 1 s kutish\n2-urinish: 500\nNatija: 500 — qayta urinilmaydi","nom":"500 повторно не отправляется"}]</script>
   <script type="text/plain" class="yechim">
 javoblar = input().split()
 QAYTA = {"429", "502", "503", "504", "timeout"}
@@ -1086,7 +1086,7 @@ for _ in range(n):
     q = input().split()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n100\nGET\nPUT \"v1\" 120\nPUT \"v1\" 150\nGET\nPUT - 90","out":"200 ETag: \"v1\" qiymat=100\n200 ETag: \"v2\"\n412 Precondition Failed\n200 ETag: \"v2\" qiymat=120\n428 Precondition Required","nom":"ikki operator bir vaqtda tahrirlaydi"},{"in":"3\nyangi\nPUT \"v2\" a\nPUT \"v1\" b\nPUT \"v2\" c","out":"412 Precondition Failed\n200 ETag: \"v2\"\n200 ETag: \"v3\"","nom":"ketma-ket versiyalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n100\nGET\nPUT \"v1\" 120\nPUT \"v1\" 150\nGET\nPUT - 90","out":"200 ETag: \"v1\" qiymat=100\n200 ETag: \"v2\"\n412 Precondition Failed\n200 ETag: \"v2\" qiymat=120\n428 Precondition Required","nom":"два оператора редактируют одновременно"},{"in":"3\nyangi\nPUT \"v2\" a\nPUT \"v1\" b\nPUT \"v2\" c","out":"412 Precondition Failed\n200 ETag: \"v2\"\n200 ETag: \"v3\"","nom":"последовательные версии"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 versiya = 1
@@ -1249,7 +1249,7 @@ for _ in range(n):
     bolak = yol.strip("/").split("/")
     # marshrutlash va qoidalarni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nPOST /orders {\"mijoz\":\"Aziza\",\"soni\":2}\nPOST /orders {\"mijoz\":\"\",\"soni\":0}\nGET /orders/1\nPATCH /orders/1 {\"status\":\"yetkazildi\"}\nPATCH /orders/1 {\"status\":\"tolandi\"}\nDELETE /orders/1","out":"201 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"mijoz\",\"soni\"]}\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n409\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"tolandi\"}\n409","nom":"hayot tsikli"},{"in":"7\nPOST /orders {\"mijoz\":\"Jasur\",\"soni\":1}\nPOST /orders {mijoz}\nDELETE /orders\nGET /orders/9\nDELETE /orders/1\nGET /orders\nGET /users","out":"201 {\"id\":1,\"mijoz\":\"Jasur\",\"soni\":1,\"status\":\"yangi\"}\n400 {\"xato\":\"JSON\"}\n405\n404\n204\n200 []\n404","nom":"xato kodlari"},{"in":"6\nPOST /orders {\"mijoz\":\"Ali\",\"soni\":3}\nPOST /orders {\"mijoz\":\"Vali\",\"soni\":11}\nPOST /orders {\"mijoz\":\"Gani\",\"soni\":1}\nPATCH /orders/2 {\"status\":\"bekor\"}\nPOST /orders/2\nGET /orders","out":"201 {\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"soni\"]}\n201 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"yangi\"}\n200 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}\n405\n200 [{\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"},{\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}]","nom":"ro‘yxat va bekor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nPOST /orders {\"mijoz\":\"Aziza\",\"soni\":2}\nPOST /orders {\"mijoz\":\"\",\"soni\":0}\nGET /orders/1\nPATCH /orders/1 {\"status\":\"yetkazildi\"}\nPATCH /orders/1 {\"status\":\"tolandi\"}\nDELETE /orders/1","out":"201 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"mijoz\",\"soni\"]}\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"yangi\"}\n409\n200 {\"id\":1,\"mijoz\":\"Aziza\",\"soni\":2,\"status\":\"tolandi\"}\n409","nom":"жизненный цикл"},{"in":"7\nPOST /orders {\"mijoz\":\"Jasur\",\"soni\":1}\nPOST /orders {mijoz}\nDELETE /orders\nGET /orders/9\nDELETE /orders/1\nGET /orders\nGET /users","out":"201 {\"id\":1,\"mijoz\":\"Jasur\",\"soni\":1,\"status\":\"yangi\"}\n400 {\"xato\":\"JSON\"}\n405\n404\n204\n200 []\n404","nom":"коды ошибок"},{"in":"6\nPOST /orders {\"mijoz\":\"Ali\",\"soni\":3}\nPOST /orders {\"mijoz\":\"Vali\",\"soni\":11}\nPOST /orders {\"mijoz\":\"Gani\",\"soni\":1}\nPATCH /orders/2 {\"status\":\"bekor\"}\nPOST /orders/2\nGET /orders","out":"201 {\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"}\n422 {\"xatolar\":[\"soni\"]}\n201 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"yangi\"}\n200 {\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}\n405\n200 [{\"id\":1,\"mijoz\":\"Ali\",\"soni\":3,\"status\":\"yangi\"},{\"id\":2,\"mijoz\":\"Gani\",\"soni\":1,\"status\":\"bekor\"}]","nom":"список и отмена"}]</script>
     <script type="text/plain" class="yechim">
 import json
 OTISH = {"yangi": ["tolandi", "bekor"], "tolandi": ["yetkazildi"]}
@@ -1584,7 +1584,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1707,7 +1707,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

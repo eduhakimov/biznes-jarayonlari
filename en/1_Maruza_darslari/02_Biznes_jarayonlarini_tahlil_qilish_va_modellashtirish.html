@@ -843,7 +843,7 @@ code{color:var(--accent)}
         op.appendChild(b);
       });
     }
-    w.querySelector('.m02-rs').addEventListener('click',function(){ k=0; chain.innerHTML='<div><b>Problem:</b> in the evening hours 30 percent of orders are delivered later than promised.</div>'; draw(); });
+    w.querySelector('.m02-rs').addEventListener('click',function(){ k=0; chain.innerHTML='<div><b>Problem:</b> in the evening hours, 30 percent of orders are delivered later than promised.</div>'; draw(); });
     draw();
   })();
   </script>
@@ -902,7 +902,7 @@ code{color:var(--accent)}
   </div>
 
   <div class="w-match" data-title="A principle and its violation" data-desc="Which GoM principle does each violation go against?"><script type="application/json">
-  [["Correctness","No path in the model leads to the single end event"],["Relevance","A strategic map has a “Click the mouse” task"],["Economic efficiency","A 200-element model was drawn for a holiday event held once a year"],["Clarity","Tasks are named “Process-1”, “Process-2”, and lines cross in dozens of places"],["Taqqoslanuvchanlik","Branches drew the same process in different notations"],["Systematic design","A role in the process model does not exist in the organizational structure"]]
+  [["Correctness","No path in the model leads to the single end event"],["Relevance","A strategic map has a “Click the mouse” task"],["Economic efficiency","A 200-element model was drawn for a holiday event held once a year"],["Clarity","Tasks are named “Process-1”, “Process-2”, and lines cross in dozens of places"],["Comparability","Branches drew the same process in different notations"],["Systematic design","A role in the process model does not exist in the organizational structure"]]
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 2.3"><script type="application/json">
@@ -1021,7 +1021,7 @@ for _ in range(n):
     # har bir blok turi uchun vaqtni hisoblang
 print(f"Sikl vaqti: {jami:.1f} daq")
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\nseq 10\nand 30 45\nxor 0.7 5 60\nloop 20 0.25","out":"Sikl vaqti: 103.2 daq","nom":"to‘rt xil blok"},{"in":"2\nseq 15\nseq 25","out":"Sikl vaqti: 40.0 daq","nom":"faqat ketma-ket"},{"in":"3\nxor 0.5 10 30\nand 12 8\nloop 30 0.5","out":"Sikl vaqti: 92.0 daq"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\nseq 10\nand 30 45\nxor 0.7 5 60\nloop 20 0.25","out":"Sikl vaqti: 103.2 daq","nom":"four kinds of blocks"},{"in":"2\nseq 15\nseq 25","out":"Sikl vaqti: 40.0 daq","nom":"sequence only"},{"in":"3\nxor 0.5 10 30\nand 12 8\nloop 30 0.5","out":"Sikl vaqti: 92.0 daq"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 jami = 0
@@ -1084,11 +1084,11 @@ print(f"Sikl vaqti: {jami:.1f} daq")
   [{"q":"Between which stages of the BPM lifecycle does process analysis sit?","o":["Discovery and redesign","Implementation and monitoring","Identification and discovery","Monitoring and identification"],"a":0,"e":"The AS-IS model is analyzed once it is ready, and then the TO-BE is designed."},
    {"q":"PT = 60 min, CT = 1200 min. What is CTE?","o":["5%","20%","50%","95%"],"a":0,"e":"60 / 1200 = 0,05."},
    {"q":"Which category is “Re-entering questionnaire data into the system”?","o":["NVA","VA","BVA","None"],"a":0,"e":"Repeated entry is waste and a source of errors."},
-   {"q":"Which method automatically reconstructs a process model from system logs?","o":["Process mining","Intervyu","Ishikawa diagram","Seminar"],"a":0,"e":"Process mining — a model and statistics from the event log."},
+   {"q":"Which method automatically reconstructs a process model from system logs?","o":["Process mining","Interview","Ishikawa diagram","Seminar"],"a":0,"e":"Process mining — a model and statistics from the event log."},
    {"q":"An example of the Lean waste “Waiting”:","o":["Waiting for a committee meeting","Carrying a document to another floor","Unnecessary copies","Wrongly entered data"],"a":0,"e":"The others are transport, overproduction and defects."},
    {"q":"An XOR branch: 10 min with probability 0.8, 50 min with probability 0.2. What is the expected time?","o":["18 min","30 min","50 min","60 min"],"a":0,"e":"0,8·10 + 0,2·50 = 8 + 10 = 18."},
    {"q":"A task takes 30 min and is redone in 40 percent of cases. What is the expected time?","o":["50 min","42 min","30 min","70 min"],"a":0,"e":"30 / (1 − 0,4) = 50."},
-   {"q":"Which GoM principle says “a model should contain the elements that matter for its purpose”?","o":["Relevance","Taqqoslanuvchanlik","Systematic design","Correctness"],"a":0,"e":"Relevance — no unnecessary details, the important ones are present."},
+   {"q":"Which GoM principle says “a model should contain the elements that matter for its purpose”?","o":["Relevance","Comparability","Systematic design","Correctness"],"a":0,"e":"Relevance — no unnecessary details, the important ones are present."},
    {"q":"Which indicator compares AS-IS and TO-BE from the security point of view?","o":["Number of SoD violations","Waiting time","Cost of one instance","CTE"],"a":0,"e":"The others are time and cost indicators."},
    {"q":"What is the main purpose of the 5 Whys method?","o":["Getting from the symptom to the root cause","Calculating process time","Assigning roles","Drawing a model"],"a":0,"e":"Finding the deep cause with successive questions."}]
   </script></div>
@@ -1465,7 +1465,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

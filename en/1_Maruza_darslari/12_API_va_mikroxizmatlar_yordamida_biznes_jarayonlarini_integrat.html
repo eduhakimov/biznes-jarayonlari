@@ -664,10 +664,10 @@ code{color:var(--accent)}
    {"t":"API (Application Programming Interface)","d":"A contract that defines how programs call each other: addresses, methods, data format, errors."},
    {"t":"REST","d":"Representational State Transfer — an architectural style based on resources, URIs, HTTP methods and statelessness (R. Fielding, 2000)."},
    {"t":"Resource","d":"An object managed through an API: an order, a payment, a student. Its address is a URI: <code>/api/v1/orders/1042</code>."},
-   {"t":"Idempotentlik","d":"Sending the same request once or many times has the same effect on the server state. PUT and DELETE are idempotent, POST is not."},
+   {"t":"Idempotence","d":"Sending the same request once or many times has the same effect on the server state. PUT and DELETE are idempotent, POST is not."},
    {"t":"Web service","d":"A software component that provides a function over the network using standard protocols (HTTP, SOAP, gRPC)."},
    {"t":"Microservice","d":"A small service that handles one business capability, is launched independently and has its own data."},
-   {"t":"Monolit","d":"An application in which all modules are assembled as one program and started together."},
+   {"t":"Monolith","d":"An application in which all modules are assembled as one program and started together."},
    {"t":"API gateway","d":"A single entry point for clients: routing, authentication, rate limit, logging."},
    {"t":"Message broker","d":"A system that delivers messages between services asynchronously through queues: RabbitMQ, Apache Kafka."},
    {"t":"Saga","d":"A sequence of local transactions in several services; if any step fails, the previous ones are undone with compensating actions."}
@@ -829,7 +829,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
     <div class="r">
       <select class="m" aria-label="Method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
       <input class="p" value="/api/v1/orders" aria-label="Way">
-      <select class="k" aria-label="API key"><option value="full">X-API-Key: demo_full (read+write)</option><option value="read">X-API-Key: demo_read (read only)</option><option value="">no key</option></select>
+      <select class="k" aria-label="API key"><option value="full">X-API-Key: demo_full (read+write)</option><option value="read">X-API-Key: demo_read (read only)</option><option value="">without a key</option></select>
     </div>
     <textarea class="b" aria-label="JSON body" placeholder="JSON body (for POST, PUT, PATCH)"></textarea>
     <div class="r" style="margin-top:6px"><button class="btn sm primary go" type="button">▶ Send</button><button class="btn sm rs" type="button">Reset database</button><span class="lim"></span></div>
@@ -846,7 +846,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
     var Q=function(s){return w.querySelector(s);};
     var db, nid, hits=[], LIM=15, WIN=30000;
     var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
-    function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Chang yutgich",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
+    function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Vacuum cleaner",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
     var PRE=[
       ["Listing","GET","/api/v1/orders","full",""],
       ["Filter: paid","GET","/api/v1/orders?status=tolandi","full",""],
@@ -881,7 +881,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
       var write=m!=='GET';
       if(mc){
         if(m==='GET'){ var l=Object.keys(db).map(function(k){return db[k];}); if(qs.status) l=l.filter(function(o){return o.status===qs.status;}); return res(200,{jami:l.length,buyurtmalar:l}); }
-        if(m!=='POST') return res(405,{xato:"This address does not allow"+m+" is not allowed"},{"Allow":"GET, POST"});
+        if(m!=='POST') return res(405,{xato:"This address does not allow"+m+" not allowed"},{"Allow":"GET, POST"});
       } else if(m==='POST') return res(405,{xato:"POST is not allowed for this address"},{"Allow":"GET, PUT, PATCH, DELETE"});
       if(write&&key==='read') return res(403,{xato:"This key’s permission: read only (orders:read)"});
       var d=null; if(m==='POST'||m==='PUT'||m==='PATCH'){ try{ d=JSON.parse(body||''); if(typeof d!=='object'||d===null||Array.isArray(d)) throw 0; }catch(e){ return res(400,{xato:"The body is not a valid JSON object"}); } }
@@ -1126,7 +1126,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
   <script>
   (function(){
     var w=document.getElementById('m12-saga'); if(!w) return;
-    var ST=[["Order service","Create the order (PENDING)","Cancel the order (CANCELLED)"],["Payment service","Charge 2 899 000 soum from the card","Refund the money (refund)"],["Warehouse service","Reserve 1 unit of Redmi Note 13","Cancel the reservation"],["Delivery service","Assign a courier","—"]];
+    var ST=[["Order service","Create the order (PENDING)","Cancel the order (CANCELLED)"],["Payment service","Charge 2 899 000 soum from the card","Refund the money (refund)"],["Warehouse service","Reserve 1 unit of Redmi Note 13","Cancel the reservation"],["Delivery service","Courier assignment","—"]];
     var busy=false;
     function el(i){ return w.querySelectorAll('.s')[i]; }
     function set(i,c,t){ var e=el(i); e.className='s '+c; e.querySelector('.tag').textContent=t; }
@@ -1171,7 +1171,7 @@ for _ in range(n):
     summa = int(summa)
     # mantiqni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nk1 50000\nk2 120000\nk1 50000\nk2 99000","out":"201 yechildi: 50000\n201 yechildi: 120000\n200 takroriy: 50000\n422 kalit boshqa so‘rovda ishlatilgan\nJami yechildi: 170000","nom":"aralash"},{"in":"3\na 1000\na 1000\na 1000","out":"201 yechildi: 1000\n200 takroriy: 1000\n200 takroriy: 1000\nJami yechildi: 1000","nom":"uch marta takror"},{"in":"2\nx 5\ny 5","out":"201 yechildi: 5\n201 yechildi: 5\nJami yechildi: 10","nom":"turli kalitlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nk1 50000\nk2 120000\nk1 50000\nk2 99000","out":"201 yechildi: 50000\n201 yechildi: 120000\n200 takroriy: 50000\n422 kalit boshqa so‘rovda ishlatilgan\nJami yechildi: 170000","nom":"mixed"},{"in":"3\na 1000\na 1000\na 1000","out":"201 yechildi: 1000\n200 takroriy: 1000\n200 takroriy: 1000\nJami yechildi: 1000","nom":"three repeats"},{"in":"2\nx 5\ny 5","out":"201 yechildi: 5\n201 yechildi: 5\nJami yechildi: 10","nom":"different keys"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 saqlangan = {}
@@ -1198,7 +1198,7 @@ import json
 buyurtmalar = json.loads(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"id\":1,\"status\":\"tolandi\",\"summa\":50000},{\"id\":2,\"status\":\"bekor\",\"summa\":30000},{\"id\":3,\"status\":\"yetkazildi\",\"summa\":70000},{\"id\":4,\"status\":\"tolandi\",\"summa\":10000}]","out":"bekor: 1\ntolandi: 2\nyetkazildi: 1\nTushum: 130000","nom":"namuna"},{"in":"[{\"id\":7,\"status\":\"yangi\",\"summa\":9000}]","out":"yangi: 1\nTushum: 0","nom":"tushumsiz"},{"in":"[]","out":"Tushum: 0","nom":"bo‘sh ro‘yxat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"id\":1,\"status\":\"tolandi\",\"summa\":50000},{\"id\":2,\"status\":\"bekor\",\"summa\":30000},{\"id\":3,\"status\":\"yetkazildi\",\"summa\":70000},{\"id\":4,\"status\":\"tolandi\",\"summa\":10000}]","out":"bekor: 1\ntolandi: 2\nyetkazildi: 1\nTushum: 130000","nom":"example"},{"in":"[{\"id\":7,\"status\":\"yangi\",\"summa\":9000}]","out":"yangi: 1\nTushum: 0","nom":"tushumsiz"},{"in":"[]","out":"Tushum: 0","nom":"an empty list"}]</script>
   <script type="text/plain" class="yechim">
 import json
 buyurtmalar = json.loads(input())
@@ -1654,7 +1654,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

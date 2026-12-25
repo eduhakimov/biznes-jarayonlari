@@ -724,7 +724,7 @@ code{color:var(--accent)}
       <text x="22" y="30" class="mu b">КЛИЕНТ</text><text x="22" y="124" class="mu b">СИСТЕМА (сервер)</text><text x="22" y="218" class="mu b">РЕСТОРАН / КУРЬЕР</text>
       <circle cx="50" cy="60" r="13" class="bx" style="stroke:var(--ok);stroke-width:2.5"/>
       <rect x="85" y="38" width="110" height="44" rx="9" class="ac"/><text x="140" y="65" text-anchor="middle" class="sm">Выбор блюда</text>
-      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">Оформление</text><text x="275" y="73" text-anchor="middle" class="sm">заказа (форма)</text>
+      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">Заказ</text><text x="275" y="73" text-anchor="middle" class="sm">заказа (форма)</text>
       <rect x="215" y="128" width="120" height="44" rx="9" class="or"/><text x="275" y="148" text-anchor="middle" class="sm">Валидация +</text><text x="275" y="163" text-anchor="middle" class="sm">расчёт цены</text>
       <rect x="355" y="128" width="100" height="44" rx="9" class="or"/><text x="405" y="148" text-anchor="middle" class="sm">Оплата</text><text x="405" y="163" text-anchor="middle" class="sm">(API)</text>
       <rect x="355" y="222" width="100" height="44" rx="9" class="ac"/><text x="405" y="242" text-anchor="middle" class="sm">Приготовление</text><text x="405" y="257" text-anchor="middle" class="sm">(user task)</text>
@@ -976,7 +976,7 @@ Date: Thu, 26 Nov 2026 09:15:02 GMT
         sum:"401 — «я вас не знаю» (нет аутентификации). Если пользователь опознан, но запрашивает чужой заказ, возвращается 403 Forbidden или 404."},
       kesh:{t:"Кеш (304)",code:304,
         req:"GET /api/products?kategoriya=telefon HTTP/1.1\nHost: shop.example.uz\nIf-None-Match: \"v7\"",
-        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(tana yo‘q)",
+        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(тела нет)",
         hops:[[0,1,"GET + ETag","В браузере есть копия каталога \"v7\". Он спрашивает у сервера: «изменилось ли?»",30],[1,1,"версия = v7","Сервер сравнивает текущую версию — без изменений. Обращаться к базе не нужно (версия в кеше).",1],[1,0,"304","Пустой ответ: «используйте свою копию».",30]],
         sum:"Сэкономлены трафик и нагрузка на сервер: JSON не отправлялся заново. Очень полезно для часто читаемых, редко меняющихся данных, как каталог."},
       ishlamas:{t:"База не работает",code:503,
@@ -1127,7 +1127,7 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>Жизненный цикл заказа — «тень процесса BPMN на стороне данных». Каждый переход состояния либо разрешён, либо запрещён. Сервер отклоняет запрещённый переход ответом <code>409 Conflict</code>.</p>
   <div class="table-wrap"><div class="cap">Таблица 11.7. Допустимые переходы и автоматические реакции</div>
   <table><thead><tr><th>Текущее состояние</th><th>Событие</th><th>Новое состояние</th><th>Автоматическая реакция (триггер)</th></tr></thead><tbody>
-    <tr><td>yangi</td><td>оплата подтверждена</td><td>оплачен</td><td>Клиенту — электронный чек, складу — задание «собрать»</td></tr>
+    <tr><td>новый</td><td>оплата подтверждена</td><td>оплачен</td><td>Клиенту — электронный чек, складу — задание «собрать»</td></tr>
     <tr><td>оплачен</td><td>кладовщик начал сборку</td><td>собирается</td><td>Резервируется запас товара</td></tr>
     <tr><td>собирается</td><td>передан курьеру</td><td>в пути</td><td>Клиенту — имя и номер телефона курьера</td></tr>
     <tr><td>в пути</td><td>клиент получил</td><td>доставлен</td><td>Запрос оценки, запись о доходе для бухгалтерии</td></tr>
@@ -1212,7 +1212,7 @@ OTISHLAR = {
     # qolganlarini qo‘shing
 }
   </script>
-  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"to‘lov"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"to‘langanni bekor qilish"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"to‘lanmaganni jo‘natish"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"yo‘ldagini bekor qilish"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"yakuniy holat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"плат"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"отмена оплаченного"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"отправка неоплаченного"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"отмена заказа в пути"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"конечное состояние"}]</script>
   <script type="text/plain" class="yechim">
 holat = input()
 hodisa = input()
@@ -1395,7 +1395,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 11"><script type="application/json">
-  [{"q":"Чему обычно соответствует «сервисная задача» (service task) BPMN в веб-приложении?","o":["Функции backend или вызову внешнего API","HTML formaga","к стилю CSS","Вкладке браузера"],"a":0,"e":"Service task — автоматический шаг, выполняемый без участия человека: код сервера или API."},
+  [{"q":"Чему обычно соответствует «сервисная задача» (service task) BPMN в веб-приложении?","o":["Функции backend или вызову внешнего API","HTML-форме","к стилю CSS","Вкладке браузера"],"a":0,"e":"Service task — автоматический шаг, выполняемый без участия человека: код сервера или API."},
    {"q":"В каком слое трёхуровневой архитектуры должны находиться бизнес-правила?","o":["В слое бизнес-логики (backend)","В слое представления (браузер)","Только в базе","В конфигурации веб-сервера"],"a":0,"e":"Правила — в backend: там их не может изменить пользователь, и они одинаковы для всех клиентов."},
    {"q":"Какая из них — начальная строка HTTP-запроса?","o":["POST /api/orders HTTP/1.1","HTTP/1.1 201 Created","Content-Type: application/json","{\"soni\":2}"],"a":0,"e":"Строка запроса: метод, путь, версия протокола. «HTTP/1.1 201 Created» — строка ответа."},
    {"q":"Клиент, не вошедший в систему, запросил свои заказы. Какой код подходит?","o":["401 Unauthorized","403 Forbidden","404 Not Found","409 Conflict"],"a":0,"e":"401 — аутентификации нет или она недействительна. 403 — личность известна, но прав нет."},
@@ -1404,7 +1404,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
    {"q":"Если пришёл запрос перевести неоплаченный заказ в «в пути», что правильно сделать серверу?","o":["Отклонить с 409 Conflict","Выполнить с 200 OK","Вернуть 500","Проигнорировать запрос"],"a":0,"e":"Состояние противоречит текущему состоянию ресурса — 409 Conflict; автомат состояний это запрещает."},
    {"q":"Как безопасно вывести в панели оператора текст пользователя из поля комментария?","o":["element.textContent = текст","element.innerHTML = текст","document.write(matn)","eval(matn)"],"a":0,"e":"textContent не воспринимает текст как HTML — XSS невозможен."},
    {"q":"Какой атрибут защищает от кражи cookie сессии через JS?","o":["HttpOnly","Max-Age","Path","Domain"],"a":0,"e":"Cookie HttpOnly не видна через document.cookie; Secure отправляет её только по HTTPS."},
-   {"q":"При автоматизации через веб-приложение «смена состояния → отправка SMS» относится к какому уровню?","o":["Реакции на события (триггер)","Raqamlashtirish","Только валидация","Дизайн"],"a":0,"e":"Смена состояния как событие запускает автоматическое действие — это программная форма события-сообщения BPMN."}]
+   {"q":"При автоматизации через веб-приложение «смена состояния → отправка SMS» относится к какому уровню?","o":["Реакции на события (триггер)","Оцифровка","Только валидация","Дизайн"],"a":0,"e":"Смена состояния как событие запускает автоматическое действие — это программная форма события-сообщения BPMN."}]
   </script></div>
 </section>
 
@@ -1657,7 +1657,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1780,7 +1780,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -916,10 +916,10 @@ C:\bozor24&gt; docker compose down                <span class="tc"># stop (volum
         var lb=document.createElement('label'); var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=st.on[s]; cb.dataset.s=s; lb.appendChild(cb); lb.appendChild(document.createTextNode(st.on[s]?' running':' stopped')); c.appendChild(lb);
         st.q[s].slice(0,7).forEach(function(m){ var ch=document.createElement('span'); ch.className='chip'+(m.dup?' dup':'')+(m.psn?' psn':''); ch.textContent=m.key+' #'+m.oid+(m.tries?' ('+m.tries+')':''); c.appendChild(ch); });
         if(st.q[s].length>7){ var mr=document.createElement('div'); mr.className='cnt'; mr.textContent='… more: '+(st.q[s].length-7); c.appendChild(mr); }
-        var cn=document.createElement('div'); cn.className='cnt'; cn.textContent='in queue: '+st.q[s].length+' · done: '+st.n[s]; c.appendChild(cn); box.appendChild(c); });
+        var cn=document.createElement('div'); cn.className='cnt'; cn.textContent='in queue: '+st.q[s].length+' · completed: '+st.n[s]; c.appendChild(cn); box.appendChild(c); });
       var tb=Q('.ob'); tb.innerHTML='';
       Object.keys(st.o).forEach(function(k){ var o=st.o[k], tr=document.createElement('tr');
-        [['#'+o.id+(o.f!=='none'?' (xato: '+o.f+')':''),''],[o.s,o.s==='CONFIRMED'?'ok':o.s==='CANCELLED'?'no':'wt'],[o.p,''],[o.i,''],[o.d,'']].forEach(function(x){ var td=document.createElement('td'); td.textContent=x[0]; if(x[1]) td.className=x[1]; tr.appendChild(td); }); tb.appendChild(tr); });
+        [['#'+o.id+(o.f!=='none'?' (error: '+o.f+')':''),''],[o.s,o.s==='CONFIRMED'?'ok':o.s==='CANCELLED'?'no':'wt'],[o.p,''],[o.i,''],[o.d,'']].forEach(function(x){ var td=document.createElement('td'); td.textContent=x[0]; if(x[1]) td.className=x[1]; tr.appendChild(td); }); tb.appendChild(tr); });
       Q('.dlq').textContent=st.dlq.length?('DLQ (dead letter queue): '+st.dlq.map(function(m){return m.key+' #'+m.oid+' ['+m.id+']';}).join('; ')+' — the operator analyzes it'):'';
     }
     function init(){ st={q:{},on:{},seen:{},n:{},o:{},nid:1001,mid:0,dlq:[]}; SV.forEach(function(s){ st.q[s[0]]=[]; st.on[s[0]]=true; st.seen[s[0]]={}; st.n[s[0]]=0; }); Q('.lg').innerHTML=''; log('Exchange “dokon” (topic) and 5 queues declared. Bindings: '+BIND.map(function(b){return NOM[b[0]]+' ← '+b[1];}).join('; ')); draw(); }
@@ -945,7 +945,7 @@ C:\bozor24&gt; docker compose down                <span class="tc"># stop (volum
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Consumer without ack","task":"<p>A consumer processes a message but forgot to call <code>basic_ack</code> (auto-ack is off as well). Then the consumer was restarted.</p>","predict":{"q":"What happens to the message?","o":["It is lost","The broker redelivers it (it goes back to the queue)","It goes to the DLQ","The broker raises an error and stops"],"a":1},"result":"Redelivered","why":"A message without an ack counts as “delivered but not acknowledged”; when the connection drops, it returns to the queue.","more":"As a result the message is processed twice — this is one more reason idempotency is needed."},
    {"t":"localhost inside a container","task":"<pre class=\"code\"># code inside the order container:\nrequests.get(\"http://localhost:5000/api/stock/7\")</pre><p>The inventory service runs in a separate <code>inventory</code> container on port 5000.</p>","predict":{"q":"Result?","o":["The inventory service responds","The connection is refused: localhost is the order container itself","Docker redirects it automatically","404"],"a":1},"result":"Connection refused","why":"Each container has its own network namespace. On the Compose network a service is reached by its name: <code>http://inventory:5000</code>.","more":"This is one of the most common mistakes when moving to microservices."},
-   {"t":"#.failed shabloni","task":"<p>The queue is bound with <code>#.failed</code>. Keys that arrived: <code>payment.failed</code>, <code>stock.reserve.failed</code>, <code>failed</code>, <code>payment.failed.v2</code>.</p>","predict":{"q":"How many of them reach the queue?","o":["1","2","3","4"],"a":2},"result":"3 (all except the last)","why":"<code>#</code> matches zero or more words, but the last word must be exactly <code>failed</code>. <code>payment.failed.v2</code> ends with “v2”.","more":"<code>*.failed</code>, on the other hand, matches only two-word keys: only <code>payment.failed</code>."},
+   {"t":"the #.failed pattern","task":"<p>The queue is bound with <code>#.failed</code>. Incoming keys: <code>payment.failed</code>, <code>stock.reserve.failed</code>, <code>failed</code>, <code>payment.failed.v2</code>.</p>","predict":{"q":"How many of them reach the queue?","o":["1","2","3","4"],"a":2},"result":"3 (all except the last)","why":"<code>#</code> matches zero or more words, but the last word must be exactly <code>failed</code>. <code>payment.failed.v2</code> ends with “v2”.","more":"<code>*.failed</code>, on the other hand, matches only two-word keys: only <code>payment.failed</code>."},
    {"t":"A database without a volume","task":"<p>The payment service writes its SQLite database to <code>/app/payment.db</code> inside the container, and no volume is attached. <code>docker compose down</code> was run, then <code>up</code>.</p>","predict":{"q":"What happens to the payment history?","o":["It is preserved","It is lost — the new container is created from a clean image","It moves to another service","Docker backs it up automatically"],"a":1},"result":"It is lost","why":"<code>down</code> removes the container; the records inside the container go with it. Persistent data lives in a named volume (<code>volumes</code>).","more":"<code>docker compose down -v</code> removes the volumes as well — be careful."}]
   </script></div>
 </section>
@@ -975,7 +975,7 @@ def mos(shablon, kalit):
     # rekursiya: * — bitta so‘z, # — nol yoki ko‘p so‘z
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login","out":"order.created -> audit, bildirish, tolov\npayment.succeeded -> audit, ombor\norder.created.v2 -> audit\nuser.login -> audit","nom":"aniq, * va #"},{"in":"2\nxatolar #.failed\nxatolar2 *.failed\npayment.failed stock.reserve.failed failed","out":"payment.failed -> xatolar, xatolar2\nstock.reserve.failed -> xatolar\nfailed -> xatolar","nom":"# nol so‘zga ham mos"},{"in":"1\nombor stock.*\norder.created","out":"order.created -> (hech kim)","nom":"obunachi yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov order.created\nbildirish order.*\naudit #\nombor payment.succeeded\norder.created payment.succeeded order.created.v2 user.login","out":"order.created -> audit, bildirish, tolov\npayment.succeeded -> audit, ombor\norder.created.v2 -> audit\nuser.login -> audit","nom":"exact, * and #"},{"in":"2\nxatolar #.failed\nxatolar2 *.failed\npayment.failed stock.reserve.failed failed","out":"payment.failed -> xatolar, xatolar2\nstock.reserve.failed -> xatolar\nfailed -> xatolar","nom":"# matches zero words too"},{"in":"1\nombor stock.*\norder.created","out":"order.created -> (hech kim)","nom":"no subscriber"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 boglash = []
@@ -1015,7 +1015,7 @@ for _ in range(n):
     summa = int(summa)
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000","out":"m1: kirim 100000 -> balans 100000\nm2: chiqim 30000 -> balans 70000\nm1: takroriy — e’tiborsiz\nm3: kirim 5000 -> balans 75000\nm2: takroriy — e’tiborsiz\nBajarildi: 3, balans: 75000","nom":"ikkita dublikat"},{"in":"2\na kirim 10\nb kirim 20","out":"a: kirim 10 -> balans 10\nb: kirim 20 -> balans 30\nBajarildi: 2, balans: 30","nom":"dublikatsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nm1 kirim 100000\nm2 chiqim 30000\nm1 kirim 100000\nm3 kirim 5000\nm2 chiqim 30000","out":"m1: kirim 100000 -> balans 100000\nm2: chiqim 30000 -> balans 70000\nm1: takroriy — e’tiborsiz\nm3: kirim 5000 -> balans 75000\nm2: takroriy — e’tiborsiz\nBajarildi: 3, balans: 75000","nom":"two duplicates"},{"in":"2\na kirim 10\nb kirim 20","out":"a: kirim 10 -> balans 10\nb: kirim 20 -> balans 30\nBajarildi: 2, balans: 30","nom":"no duplicates"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 korilgan = set()
@@ -1043,7 +1043,7 @@ qadamlar = input().split(",")
 xato = int(input())
 bajarilgan = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✗ Omborda band qilish\n← To‘lov: bekor qilindi\n← Buyurtma yaratish: bekor qilindi\nSaga: CANCELLED","nom":"3-qadamda xato"},{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n0","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✓ Omborda band qilish\n✓ Kuryer tayinlash\nSaga: COMPLETED","nom":"xatosiz"},{"in":"Ariza, Tekshiruv\n1","out":"✗ Ariza\nSaga: CANCELLED","nom":"birinchi qadamda xato"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n3","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✗ Omborda band qilish\n← To‘lov: bekor qilindi\n← Buyurtma yaratish: bekor qilindi\nSaga: CANCELLED","nom":"error at step 3"},{"in":"Buyurtma yaratish, To‘lov, Omborda band qilish, Kuryer tayinlash\n0","out":"✓ Buyurtma yaratish\n✓ To‘lov\n✓ Omborda band qilish\n✓ Kuryer tayinlash\nSaga: COMPLETED","nom":"no errors"},{"in":"Ariza, Tekshiruv\n1","out":"✗ Ariza\nSaga: CANCELLED","nom":"error at the first step"}]</script>
   <script type="text/plain" class="yechim">
 qadamlar = input().split(",")
 xato = int(input())
@@ -1071,7 +1071,7 @@ ochilgan = 0
 for vaqt, r in enumerate(natijalar):
     pass  # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"ok fail fail fail ok ok ok ok ok","out":"0: CLOSED — ok\n1: CLOSED — xato (1)\n2: CLOSED — xato (2)\n3: CLOSED — xato -> OPEN\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: OPEN — chaqiruv rad etildi (zaxira javob)\n6: HALF_OPEN — ok\n7: CLOSED — ok\n8: CLOSED — ok","nom":"ochilish va tiklanish"},{"in":"fail fail fail ok ok fail ok ok ok ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — xato -> OPEN\n3: OPEN — chaqiruv rad etildi (zaxira javob)\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: HALF_OPEN — xato -> OPEN\n6: OPEN — chaqiruv rad etildi (zaxira javob)\n7: OPEN — chaqiruv rad etildi (zaxira javob)\n8: HALF_OPEN — ok\n9: CLOSED — ok","nom":"HALF_OPEN sinovi muvaffaqiyatsiz"},{"in":"fail fail ok fail fail ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — ok\n3: CLOSED — xato (1)\n4: CLOSED — xato (2)\n5: CLOSED — ok","nom":"ok hisobni nollaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ok fail fail fail ok ok ok ok ok","out":"0: CLOSED — ok\n1: CLOSED — xato (1)\n2: CLOSED — xato (2)\n3: CLOSED — xato -> OPEN\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: OPEN — chaqiruv rad etildi (zaxira javob)\n6: HALF_OPEN — ok\n7: CLOSED — ok\n8: CLOSED — ok","nom":"opening and recovery"},{"in":"fail fail fail ok ok fail ok ok ok ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — xato -> OPEN\n3: OPEN — chaqiruv rad etildi (zaxira javob)\n4: OPEN — chaqiruv rad etildi (zaxira javob)\n5: HALF_OPEN — xato -> OPEN\n6: OPEN — chaqiruv rad etildi (zaxira javob)\n7: OPEN — chaqiruv rad etildi (zaxira javob)\n8: HALF_OPEN — ok\n9: CLOSED — ok","nom":"the HALF_OPEN trial failed"},{"in":"fail fail ok fail fail ok","out":"0: CLOSED — xato (1)\n1: CLOSED — xato (2)\n2: CLOSED — ok\n3: CLOSED — xato (1)\n4: CLOSED — xato (2)\n5: CLOSED — ok","nom":"ok resets the count"}]</script>
   <script type="text/plain" class="yechim">
 natijalar = input().split()
 holat = "CLOSED"
@@ -1105,7 +1105,7 @@ import json
 holat = json.loads(input())
 MUHIM = {"order", "payment"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"{\"order\":\"UP\",\"payment\":\"UP\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DEGRADED\n- notification: DOWN","nom":"bildirishnoma yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"DOWN\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DOWN\n- notification: DOWN\n- payment: DOWN","nom":"to‘lov yiqildi"},{"in":"{\"order\":\"UP\",\"payment\":\"UP\"}","out":"Umumiy holat: UP","nom":"hammasi ishlayapti"}]</script>
+  <script type="application/json" class="testlar">[{"in":"{\"order\":\"UP\",\"payment\":\"UP\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DEGRADED\n- notification: DOWN","nom":"notification failed"},{"in":"{\"order\":\"UP\",\"payment\":\"DOWN\",\"inventory\":\"UP\",\"notification\":\"DOWN\"}","out":"Umumiy holat: DOWN\n- notification: DOWN\n- payment: DOWN","nom":"payment failed"},{"in":"{\"order\":\"UP\",\"payment\":\"UP\"}","out":"Umumiy holat: UP","nom":"everything works"}]</script>
   <script type="text/plain" class="yechim">
 import json
 holat = json.loads(input())
@@ -1130,7 +1130,7 @@ OXIRGI = {"order.created": "PENDING", "payment.succeeded": "PAID", "stock.reserv
           "delivery.scheduled": "CONFIRMED", "order.cancelled": "CANCELLED"}
 proyeksiya = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"seq\":3,\"order\":7,\"tur\":\"stock.reserved\"},{\"seq\":1,\"order\":7,\"tur\":\"order.created\"},{\"seq\":2,\"order\":7,\"tur\":\"payment.succeeded\"},{\"seq\":4,\"order\":8,\"tur\":\"order.created\"},{\"seq\":5,\"order\":8,\"tur\":\"order.cancelled\"},{\"seq\":6,\"order\":8,\"tur\":\"payment.succeeded\"},{\"seq\":7,\"order\":7,\"tur\":\"notification.sent\"}]","out":"#7: RESERVED\n#8: CANCELLED","nom":"tartibsiz hodisalar"},{"in":"[{\"seq\":2,\"order\":12,\"tur\":\"delivery.scheduled\"},{\"seq\":1,\"order\":3,\"tur\":\"order.created\"}]","out":"#3: PENDING\n#12: CONFIRMED","nom":"son tartibida saralash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"seq\":3,\"order\":7,\"tur\":\"stock.reserved\"},{\"seq\":1,\"order\":7,\"tur\":\"order.created\"},{\"seq\":2,\"order\":7,\"tur\":\"payment.succeeded\"},{\"seq\":4,\"order\":8,\"tur\":\"order.created\"},{\"seq\":5,\"order\":8,\"tur\":\"order.cancelled\"},{\"seq\":6,\"order\":8,\"tur\":\"payment.succeeded\"},{\"seq\":7,\"order\":7,\"tur\":\"notification.sent\"}]","out":"#7: RESERVED\n#8: CANCELLED","nom":"events out of order"},{"in":"[{\"seq\":2,\"order\":12,\"tur\":\"delivery.scheduled\"},{\"seq\":1,\"order\":3,\"tur\":\"order.created\"}]","out":"#3: PENDING\n#12: CONFIRMED","nom":"sorting by numeric order"}]</script>
   <script type="text/plain" class="yechim">
 import json
 hodisalar = json.loads(input())
@@ -1196,7 +1196,7 @@ while navbat:
     print(f"{k} #{oid}")
     # xizmatlar reaksiyasini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"2\n1 none\n2 inv","out":"order.created #1\norder.created #2\npayment.succeeded #1\npayment.succeeded #2\nstock.reserved #1\nstock.failed #2\ndelivery.scheduled #1\npayment.refunded #2\norder.confirmed #1\norder.cancelled #2\nNatija:\n#1 CONFIRMED\n#2 CANCELLED","nom":"muvaffaqiyat va ombor xatosi"},{"in":"2\n5 pay\n6 del","out":"order.created #5\norder.created #6\npayment.failed #5\npayment.succeeded #6\norder.cancelled #5\nstock.reserved #6\ndelivery.failed #6\npayment.refunded #6\nstock.released #6\norder.cancelled #6\nNatija:\n#5 CANCELLED\n#6 CANCELLED","nom":"to‘lov va yetkazish xatolari"},{"in":"1\n9 none","out":"order.created #9\npayment.succeeded #9\nstock.reserved #9\ndelivery.scheduled #9\norder.confirmed #9\nNatija:\n#9 CONFIRMED","nom":"bitta buyurtma"}]</script>
+    <script type="application/json" class="testlar">[{"in":"2\n1 none\n2 inv","out":"order.created #1\norder.created #2\npayment.succeeded #1\npayment.succeeded #2\nstock.reserved #1\nstock.failed #2\ndelivery.scheduled #1\npayment.refunded #2\norder.confirmed #1\norder.cancelled #2\nNatija:\n#1 CONFIRMED\n#2 CANCELLED","nom":"success and a warehouse error"},{"in":"2\n5 pay\n6 del","out":"order.created #5\norder.created #6\npayment.failed #5\npayment.succeeded #6\norder.cancelled #5\nstock.reserved #6\ndelivery.failed #6\npayment.refunded #6\nstock.released #6\norder.cancelled #6\nNatija:\n#5 CANCELLED\n#6 CANCELLED","nom":"payment and delivery errors"},{"in":"1\n9 none","out":"order.created #9\npayment.succeeded #9\nstock.reserved #9\ndelivery.scheduled #9\norder.confirmed #9\nNatija:\n#9 CONFIRMED","nom":"a single order"}]</script>
     <script type="text/plain" class="yechim">
 from collections import deque
 n = int(input())
@@ -1623,7 +1623,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -764,16 +764,16 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a07-gw'); if(!w) return;
     var PZ=[
-      {n:'Bank loan',req:'<b>Requirement:</b> once the application has been checked, the <b>KATM request</b>, the <b>income check</b> and the <b>security service check</b> start at the same time. Scoring is calculated only after <b>all three</b> have finished.',
+      {n:'Bank loan',req:'<b>Requirement:</b> after the application is checked, the <b>KATM request</b>, the <b>income verification</b> and the <b>security service check</b> start at the same time. Scoring is calculated only after <b>all three</b> have finished.',
        st:'Application received',pre:['Documents','tekshirish'],br:[['KATM','request'],['Daromadni','tekshirish'],['Security','tekshiruvi']],cs:['','',''],af:['Skoringni','hisoblash'],dflt:-1,ans:['A','A'],
        sc:[{n:'Any application',c:[1,1,1],e:null,x:[0,1,2]}]},
-      {n:'Payment method',req:'<b>Requirement:</b> at checkout the customer chooses <b>one</b> payment method: Payme, Click or (if none is chosen) cash to the courier. Then the order is confirmed — <b>once</b>.',
+      {n:'Payment method',req:'<b>Requirement:</b> at checkout the customer chooses <b>one</b> payment method: Payme, Click or (if neither is chosen) cash to the courier. Then the order is confirmed — <b>once</b>.',
        st:'Cart filled',pre:['Payment method','tanlash'],br:[['With Payme','pay'],['With Click','pay'],['Cash payment','belgilash']],cs:['Payme','Click','standart'],af:['Buyurtmani','tasdiqlash'],dflt:2,ans:['X','X'],
        sc:[{n:'Payme chosen',c:[1,0,0],e:null,x:[0]},{n:'Click chosen',c:[0,1,0],e:null,x:[1]},{n:'None (cash)',c:[0,0,0],e:null,x:[2]}]},
-      {n:'Notifications',req:'<b>Requirement:</b> messages are sent over the channels enabled in the customer’s settings: SMS and/or Telegram and/or email (at least one is always enabled). When <b>all enabled channels</b> have sent, the order is closed — once.',
+      {n:'Notifications',req:'<b>Requirement:</b> messages are sent to the channels the customer has enabled in the settings: SMS and/or Telegram and/or email (at least one is always enabled). After <b>all enabled channels</b> have been sent, the order is closed — once.',
        st:'Order delivered',pre:['Customer settings','read'],br:[['SMS','yuborish'],['To Telegram','yuborish'],['Email','yuborish']],cs:['SMS enabled','Telegram enabled','Email enabled'],af:['Buyurtmani','yopish'],dflt:-1,ans:['O','O'],
        sc:[{n:'SMS only',c:[1,0,0],e:null,x:[0]},{n:'SMS + Telegram',c:[1,1,0],e:null,x:[0,1]},{n:'Telegram + Email',c:[0,1,1],e:null,x:[1,2]},{n:'All three channels',c:[1,1,1],e:null,x:[0,1,2]}]},
-      {n:'Waiting for Payme',req:'<b>Requirement:</b> after the payment request is sent the process waits: if the <b>payment confirmation</b> arrives — the order is prepared; if <b>15 minutes</b> pass — the order is cancelled; if the customer <b>cancels</b> — the money is refunded. Whichever happens first, only that path runs.',
+      {n:'Waiting for Payme',req:'<b>Requirement:</b> after the payment request is sent, the process waits: if a <b>payment confirmation</b> arrives, the order is prepared; if <b>15 minutes</b> pass, the order is cancelled; if the customer <b>cancels</b>, the money is refunded. Only the path of whichever happens first is executed.',
        st:'Order created',pre:['Payment request','yuborish'],br:[['Buyurtmani','tayyorlash'],['Buyurtmani','cancel'],['Funds','qaytarish']],cs:['payment received','15 minutes','customer cancelled'],af:['Result to customer','yuborish'],dflt:-1,ans:['E','X'],
        sc:[{n:'Payment came first',c:[0,0,0],e:0,x:[0]},{n:'15 minutes passed',c:[0,0,0],e:1,x:[1]},{n:'Customer cancelled',c:[0,0,0],e:2,x:[2]}]}
     ];
@@ -891,7 +891,7 @@ code{color:var(--accent)}
   <script type="text/plain" class="kod">
 ball = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"chegara 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"chegara 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650","out":"Qo‘mita ko‘rib chiqadi"},{"in":"700","out":"Avtomatik tasdiqlash","nom":"boundary 700"},{"in":"699","out":"Qo‘mita ko‘rib chiqadi","nom":"boundary 699"},{"in":"500","out":"Qo‘mita ko‘rib chiqadi","nom":"boundary 500"},{"in":"499","out":"Rad etish"},{"in":"-5","out":"Xato: noto‘g‘ri ball"},{"in":"1001","out":"Xato: noto‘g‘ri ball"}]</script>
   <script type="text/plain" class="yechim">
 ball = int(input())
 if ball < 0 or ball > 1000:
@@ -910,7 +910,7 @@ sms = input().strip().lower()
 tg = input().strip().lower()
 email = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"standart oqim"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ha\nyo‘q\nha","out":"SMS yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 2"},{"in":"yo‘q\nyo‘q\nyo‘q","out":"Ilova ichida xabar ko‘rsatildi\nFaollashgan yo‘llar: 1","nom":"standard flow"},{"in":"HA\nHa\nha","out":"SMS yuborildi\nTelegram yuborildi\nEmail yuborildi\nFaollashgan yo‘llar: 3"},{"in":"yo‘q\nha\nyo‘q","out":"Telegram yuborildi\nFaollashgan yo‘llar: 1"}]</script>
   <script type="text/plain" class="yechim">
 sms = input().strip().lower()
 tg = input().strip().lower()
@@ -930,7 +930,7 @@ print("Faollashgan yo‘llar:", n)
   <script type="text/plain" class="kod">
 qator = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"teng uzunliklar"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"KATM 4\nDaromad 8\nQora_royxat 2\ntamom","out":"Parallel: 8 daqiqa\nKritik yo‘l: Daromad\nKetma-ket bo‘lganda: 14 daqiqa\nTejaldi: 6 daqiqa"},{"in":"Qadoqlash 10\nChek 1\nKuryer 10\ntamom","out":"Parallel: 10 daqiqa\nKritik yo‘l: Qadoqlash\nKetma-ket bo‘lganda: 21 daqiqa\nTejaldi: 11 daqiqa","nom":"equal lengths"},{"in":"Yagona 7\ntamom","out":"Parallel: 7 daqiqa\nKritik yo‘l: Yagona\nKetma-ket bo‘lganda: 7 daqiqa\nTejaldi: 0 daqiqa"}]</script>
   <script type="text/plain" class="yechim">
 yollar = []
 qator = input()
@@ -953,7 +953,7 @@ print(f"Tejaldi: {jami - eng[1]} daqiqa")
   <script type="text/plain" class="kod">
 hodisalar = [input().split() for _ in range(3)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"teng vaqt"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"tolov 12\ntaymer 15\nbekor -","out":"G‘olib: tolov (12-daqiqa)\nBekor qilindi: taymer, bekor"},{"in":"tolov -\ntaymer 15\nbekor 3","out":"G‘olib: bekor (3-daqiqa)\nBekor qilindi: tolov, taymer"},{"in":"tolov 15\ntaymer 15\nbekor -","out":"G‘olib: tolov (15-daqiqa)\nBekor qilindi: taymer, bekor","nom":"equal time"},{"in":"tolov -\ntaymer -\nbekor -","out":"Jarayon kutmoqda"}]</script>
   <script type="text/plain" class="yechim">
 hodisalar = [input().split() for _ in range(3)]
 golib = None
@@ -993,7 +993,7 @@ for _ in range(n):
 summa = int(input())
 azo = input().strip().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"chegara 500 000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"650000\nyo‘q","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"},{"in":"500000\nha","out":"Chegirmali yetkazishni belgilash\nBuyurtmani jo‘natish","nom":"boundary 500,000"},{"in":"120000\nyo‘q","out":"Pullik yetkazishni belgilash\nBuyurtmani jo‘natish"},{"in":"500001\nha","out":"Bepul yetkazishni belgilash\nSovg‘a qo‘shish\nBuyurtmani jo‘natish"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 azo = input().strip().lower()
@@ -1061,7 +1061,7 @@ for _ in range(n):
 tanlov = dict(x.split("=") for x in input().split())
 # kiruvchi oqimlar sonini hisoblang va tokenlarni yurgizing
     </script>
-    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"to‘g‘ri AND juftligi"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"ichma-ich XOR"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8\nS;start;T1\nT1;task;P1\nP1;and;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\n","out":"Vazifalar: T1 -> A -> B -> T2\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"correct AND pair"},{"in":"8\nS;start;T1\nT1;task;G1\nG1;xor;A,B\nA;task;P2\nB;task;P2\nP2;and;T2\nT2;task;E\nE;end;\nG1=1","out":"Vazifalar: T1 -> B\nDeadlock: P2 (keldi 1 / kerak 2)","nom":"XOR → AND"},{"in":"9\nS;start;P1\nP1;and;A,B,C\nA;task;M\nB;task;M\nC;task;M\nM;xor;D\nD;task;E\nE;end;\nX;task;E\n","out":"Vazifalar: A -> B -> C -> D -> D -> D\nYakunlandi: 3 ta yakuniy hodisaga yetildi","nom":"AND → XOR (takror)"},{"in":"9\nS;start;G1\nG1;xor;T1,T2\nT1;task;G2\nT2;task;G3\nG3;xor;T3,G2\nT3;task;G2\nG2;xor;E\nE;end;\nZ;end;\nG1=1 G3=0","out":"Vazifalar: T2 -> T3\nYakunlandi: 1 ta yakuniy hodisaga yetildi","nom":"nested XOR"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

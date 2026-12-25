@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "bjld", "title": "通过Web应用程序实现业务流程", "lead": "今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。", "duration": "2 个学时（80 分钟）", "goals": ["把BPMN流程拆分为屏幕、API端点和状态的清单", "用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机", "构建带属性验证的HTML表单，并在JS中检查字段", "用fetch()提交订单，并针对响应码（201、422、500）做出相应处理", "根据服务器数据绘制订单状态页面（timeline）", "构建可抵御重复提交、慢速网络和XSS等风险的界面"], "plan": ["通过Web应用程序实现业务流程"], "file": "15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "bjld", "title": "通过Web应用程序实现业务流程", "lead": "今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。", "duration": "2课时（80分钟）", "goals": ["把BPMN流程拆分为屏幕、API端点和状态的清单", "用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机", "构建带属性验证的HTML表单，并在JS中检查字段", "用fetch()提交订单，并针对响应码（201、422、500）做出相应处理", "根据服务器数据绘制订单状态页面（timeline）", "构建可抵御重复提交、慢速网络和XSS等风险的界面"], "plan": ["通过Web应用程序实现业务流程"], "file": "15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -651,7 +651,7 @@ code{color:var(--accent)}
   [
    {"t":"路由（route）","d":"把URL和方法绑定到函数。在Flask中：<code>@app.post(\"/api/orders\")</code>。"},
    {"t":"JSON API","d":"服务器上一组返回JSON而不是HTML的端点。前端通过fetch调用它。"},
-   {"t":"submit hodisasi","d":"表单提交时触发。<code>e.preventDefault()</code>可阻止页面重新加载。"},
+   {"t":"submit 事件","d":"表单提交时触发。<code>e.preventDefault()</code>可阻止页面重新加载。"},
    {"t":"验证（Validation）","d":"检查输入数据是否正确：在浏览器中（方便）和在服务器上（必须）。"},
    {"t":"DOM","d":"可通过JS修改的页面树形模型：<code>document.getElementById</code>、<code>textContent</code>。"},
    {"t":"幂等键","d":"为每次下单尝试生成的唯一ID（<code>Idempotency-Key</code>）。服务器识别出重复请求，不再创建新订单。"},
@@ -691,7 +691,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表15.1. 餐厅订单：从BPMN到Web应用</div>
   <table><thead><tr><th>BPMN元素</th><th>屏幕 / 组件</th><th>端点</th><th>状态</th></tr></thead><tbody>
     <tr><td>顾客查看菜单（user task）</td><td>菜单页面</td><td><code>GET /api/menu</code></td><td>—</td></tr>
-    <tr><td>顾客下单（start event）</td><td>购物车和表单</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
+    <tr><td>顾客下单（start event）</td><td>购物车和表单</td><td><code>POST /api/orders</code></td><td>新</td></tr>
     <tr><td>验证与价格（service task）</td><td>服务器上的 <code>tekshir()</code></td><td>（内部）</td><td>—</td></tr>
     <tr><td>餐厅接单（user task）</td><td>餐厅面板</td><td><code>PATCH /api/orders/{id}/status</code></td><td>已接单</td></tr>
     <tr><td>餐品做好（user task）</td><td>餐厅面板</td><td><code>PATCH …/status</code></td><td>已做好</td></tr>
@@ -947,8 +947,8 @@ HTTP/1.1 409 CONFLICT
   <h3>测试用例：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"不带await的fetch","task":"<pre class=\"code\">const res = fetch(\"/api/menu\");\nconsole.log(res.status);</pre>","predict":{"q":"控制台会输出什么？","o":["200","undefined","错误：fetch is not defined","[object Response]"],"a":1},"result":"<code>undefined</code>","why":"fetch返回Promise；Promise没有<code>status</code>属性。需要<code>await fetch(…)</code>或<code>.then(res =&gt; …)</code>。","more":"这是异步代码中最常见的错误。"},
-   {"t":"忘记了preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", e =&gt; {\n  yubor();          // fetch chaqiradi\n});</pre>","predict":{"q":"点击按钮时会发生什么？","o":["一切正常","页面重新加载，fetch的结果丢失","表单根本不会提交","出现错误"],"a":1},"result":"页面重新加载（或跳转到表单的action地址）","why":"表单的默认行为生效。第一行必须是<code>e.preventDefault()</code>。","more":"在DevTools Network中，请求可能显示为“(canceled)”。"},
-   {"t":"空字段转为数字","task":"<pre class=\"code\">// soni maydoni bo‘sh qoldirildi\nconst soni = Number(document.getElementById(\"soni\").value);\nconsole.log(soni, soni &gt;= 1);</pre>","predict":{"q":"会输出什么？","o":["NaN false","0 false","undefined false","\"\" false"],"a":1},"result":"<code>0 false</code>","why":"<code>Number(\"\")</code> → 0。空值会悄悄变成0；因此验证时要检查范围（soni ≥ 1）。","more":"<code>Number(\"abc\")</code>得到NaN——<code>Number.isInteger</code>能识别NaN，但识别不了0（Number.isInteger(0)为true），所以还需要<code>soni &gt;= 1</code>检查。"},
+   {"t":"忘记了preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", e =&gt; {\n  yubor();          // 调用 fetch\n});</pre>","predict":{"q":"点击按钮时会发生什么？","o":["一切正常","页面重新加载，fetch的结果丢失","表单根本不会提交","出现错误"],"a":1},"result":"页面重新加载（或跳转到表单的action地址）","why":"表单的默认行为生效。第一行必须是<code>e.preventDefault()</code>。","more":"在DevTools Network中，请求可能显示为“(canceled)”。"},
+   {"t":"空字段转为数字","task":"<pre class=\"code\">// soni（数量）字段留空\nconst soni = Number(document.getElementById(\"soni\").value);\nconsole.log(soni, soni &gt;= 1);</pre>","predict":{"q":"会输出什么？","o":["NaN false","0 false","undefined false","\"\" false"],"a":1},"result":"<code>0 false</code>","why":"<code>Number(\"\")</code> → 0。空值会悄悄变成0；因此验证时要检查范围（soni ≥ 1）。","more":"<code>Number(\"abc\")</code>得到NaN——<code>Number.isInteger</code>能识别NaN，但识别不了0（Number.isInteger(0)为true），所以还需要<code>soni &gt;= 1</code>检查。"},
    {"t":"innerHTML与用户姓名","task":"<pre class=\"code\">// ism: &lt;img src=x onerror=alert(1)&gt;\nholat.innerHTML = \"Rahmat, \" + ism;</pre>","predict":{"q":"会发生什么？","o":["作为文本显示","浏览器创建图片标签，onerror中的脚本会运行","出现错误，什么也看不到","浏览器自动拦截"],"a":1},"result":"脚本运行——XSS","why":"innerHTML把字符串当作HTML解析。对用户数据请使用<code>textContent</code>。","more":"如果这个姓名显示在操作员面板中，攻击者就能以操作员会话的身份执行操作。"}]
   </script></div>
 </section>
@@ -1069,7 +1069,7 @@ function yubor(d) {
   </script>
   <script type="application/json" class="talablar">[
     {"js":"window.yubor({ism:'Aziz',taomlar:[{id:1,soni:2}]}); return document.getElementById('btn').disabled===true","nom":"调用时按钮立即被锁定"},
-    {"js":"return /Yuborilmoqda/.test(document.getElementById('holat').textContent)","nom":"#holat: «Yuborilmoqda…»"},
+    {"js":"return /Yuborilmoqda/.test(document.getElementById('holat').textContent)","nom":"#holat: “Yuborilmoqda…”"},
     {"js":"var x=window.__log[window.__log.length-1]; return !!x && x.method==='POST' && x.url==='/api/orders'","nom":"已发送POST /api/orders"},
     {"js":"var x=window.__log[window.__log.length-1]; if(!x) return false; var h={}; Object.keys(x.headers).forEach(function(k){h[k.toLowerCase()]=x.headers[k];}); return /application\\/json/.test(h['content-type']||'') && String(h['idempotency-key']||'').length>0","nom":"Content-Type和Idempotency-Key请求头"},
     {"js":"var x=window.__log[window.__log.length-1]; return !!x && JSON.parse(x.body).taomlar[0].soni===2","nom":"请求体——JSON.stringify(d)"}
@@ -1238,7 +1238,7 @@ xatolar = []
 # 2) taomlar bo‘sh -> "taomlar: savat bo‘sh"
 #    noma’lum id -> "taomlar: noma’lum id X"; soni 1..10 emas -> "taomlar: soni 1–10"
   </script>
-  <script type="application/json" class="testlar">[{"in":"{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":3,\"soni\":3}]}","out":"201\nJami: 94000\nYetkazish: 12000","nom":"94 000"},{"in":"{\"ism\":\"Dilnoza\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":2,\"soni\":1}]}","out":"201\nJami: 100000\nYetkazish: 0","nom":"chegara 100 000"},{"in":"{\"ism\":\" A \",\"taomlar\":[]}","out":"422\nism: kamida 2 ta belgi\ntaomlar: savat bo‘sh","nom":"ikki xato"},{"in":"{\"ism\":\"Jasur\",\"taomlar\":[{\"id\":9,\"soni\":1},{\"id\":2,\"soni\":0}]}","out":"422\ntaomlar: noma’lum id 9\ntaomlar: soni 1–10","nom":"noto‘g‘ri taomlar"},{"in":"{\"taomlar\":[{\"id\":4,\"soni\":1}]}","out":"422\nism: kamida 2 ta belgi","nom":"ism yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":3,\"soni\":3}]}","out":"201\nJami: 94000\nYetkazish: 12000","nom":"94 000"},{"in":"{\"ism\":\"Dilnoza\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":2,\"soni\":1}]}","out":"201\nJami: 100000\nYetkazish: 0","nom":"边界值 100000"},{"in":"{\"ism\":\" A \",\"taomlar\":[]}","out":"422\nism: kamida 2 ta belgi\ntaomlar: savat bo‘sh","nom":"两个错误"},{"in":"{\"ism\":\"Jasur\",\"taomlar\":[{\"id\":9,\"soni\":1},{\"id\":2,\"soni\":0}]}","out":"422\ntaomlar: noma’lum id 9\ntaomlar: soni 1–10","nom":"菜品错误"},{"in":"{\"taomlar\":[{\"id\":4,\"soni\":1}]}","out":"422\nism: kamida 2 ta belgi","nom":"缺少姓名"}]</script>
   <script type="text/plain" class="yechim">
 import json
 MENYU = {1: 35000, 2: 30000, 3: 8000, 4: 5000}
@@ -1276,7 +1276,7 @@ def daqiqa(s):
 
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"12:00\"},{\"holat\":\"qabul\",\"vaqt\":\"12:04\"},{\"holat\":\"tayyor\",\"vaqt\":\"12:31\"},{\"holat\":\"yolda\",\"vaqt\":\"12:35\"},{\"holat\":\"yetkazildi\",\"vaqt\":\"12:58\"}]","out":"yangi: 4 daqiqa\nqabul: 27 daqiqa\ntayyor: 4 daqiqa\nyolda: 23 daqiqa\nJami: 58 daqiqa","nom":"to‘liq jurnal"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"23:50\"},{\"holat\":\"bekor\",\"vaqt\":\"23:59\"}]","out":"yangi: 9 daqiqa\nJami: 9 daqiqa","nom":"bekor qilingan"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"09:15\"}]","out":"Jami: 0 daqiqa","nom":"bitta hodisa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"12:00\"},{\"holat\":\"qabul\",\"vaqt\":\"12:04\"},{\"holat\":\"tayyor\",\"vaqt\":\"12:31\"},{\"holat\":\"yolda\",\"vaqt\":\"12:35\"},{\"holat\":\"yetkazildi\",\"vaqt\":\"12:58\"}]","out":"yangi: 4 daqiqa\nqabul: 27 daqiqa\ntayyor: 4 daqiqa\nyolda: 23 daqiqa\nJami: 58 daqiqa","nom":"完整日志"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"23:50\"},{\"holat\":\"bekor\",\"vaqt\":\"23:59\"}]","out":"yangi: 9 daqiqa\nJami: 9 daqiqa","nom":"已取消"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"09:15\"}]","out":"Jami: 0 daqiqa","nom":"一个事件"}]</script>
   <script type="text/plain" class="yechim">
 import json
 jurnal = json.loads(input())
@@ -1676,7 +1676,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1690,7 +1690,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1822,7 +1822,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

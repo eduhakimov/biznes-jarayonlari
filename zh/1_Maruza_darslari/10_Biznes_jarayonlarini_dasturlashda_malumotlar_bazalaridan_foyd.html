@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "bjld", "title": "在业务流程编程中使用数据库", "lead": "每个业务流程都是一条作用于数据的操作链：Uzum Market 的订单被写入表中，Payme 付款改变订单状态，仓库减少库存，审计日志记住每一步。如果数据库设计不当，即使最漂亮的 BPMN 图也会把同一部手机卖给两个人。今天你将学习为流程设计数据库、用 SQL 管理业务数据，以及把数据库安全地接入流程。", "duration": "2 个学时（80 分钟）", "goals": ["区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）", "建立流程步骤与数据表之间的 CRUD 矩阵", "为流程设计 ER 模型，并正确设定键、约束、状态列和审计表", "用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据", "结合流程示例解释事务、ACID 和“竞态条件”的概念", "选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）", "用参数化查询防御 SQL 注入"], "plan": ["数据在业务流程中的作用", "数据库设计原则", "使用SQL管理业务数据", "将数据库与业务流程集成"], "file": "10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "bjld", "title": "在业务流程编程中使用数据库", "lead": "每个业务流程都是一条作用于数据的操作链：Uzum Market 的订单被写入表中，Payme 付款改变订单状态，仓库减少库存，审计日志记住每一步。如果数据库设计不当，即使最漂亮的 BPMN 图也会把同一部手机卖给两个人。今天你将学习为流程设计数据库、用 SQL 管理业务数据，以及把数据库安全地接入流程。", "duration": "2课时（80分钟）", "goals": ["区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）", "建立流程步骤与数据表之间的 CRUD 矩阵", "为流程设计 ER 模型，并正确设定键、约束、状态列和审计表", "用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据", "结合流程示例解释事务、ACID 和“竞态条件”的概念", "选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）", "用参数化查询防御 SQL 注入"], "plan": ["数据在业务流程中的作用", "数据库设计原则", "使用SQL管理业务数据", "将数据库与业务流程集成"], "file": "10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -653,11 +653,11 @@ code{color:var(--accent)}
    {"t":"业务数据 (case data)","d":"流程处理的对象：订单、申请、付款、合同。流程结束后依然保存。"},
    {"t":"主数据 (master data)","d":"很少变化的基础数据：客户、商品、分店、资费。许多流程共用。"},
    {"t":"状态列 (status)","d":"保存对象处于流程哪个阶段的字段：new → paid → packed → shipped → delivered。"},
-   {"t":"事务 (transaction)","d":"作为一个整体执行的一组操作：要么全部成功 (COMMIT)，要么全部不做 (ROLLBACK)。"},
+   {"t":"事务（transaction）","d":"作为一个整体执行的一组操作：要么全部成功 (COMMIT)，要么全部不做 (ROLLBACK)。"},
    {"t":"ACID","d":"事务的保证：Atomicity（原子性）、Consistency（一致性）、Isolation（隔离性）、Durability（持久性）。"},
-   {"t":"外键 (foreign key)","d":"指向另一张表中记录的引用：orders.customer_id → customers.id。防止出现孤立记录。"},
-   {"t":"Normalizatsiya","d":"把数据拆分到没有重复、没有异常的表中（1NF、2NF、3NF）。"},
-   {"t":"审计日志 (audit log)","d":"只能追加 (append-only) 的记录：谁、何时、改了什么。"},
+   {"t":"外键（foreign key）","d":"指向另一张表中记录的引用：orders.customer_id → customers.id。防止出现孤立记录。"},
+   {"t":"规范化","d":"把数据拆分到没有重复、没有异常的表中（1NF、2NF、3NF）。"},
+   {"t":"审计日志（audit log）","d":"只能追加 (append-only) 的记录：谁、何时、改了什么。"},
    {"t":"事件日志 (event log)","d":"由“案例 ID — 活动 — 时间”三元组构成的表。是流程挖掘 (process mining) 的原材料。"},
    {"t":"SQL 注入 (SQL injection)","d":"用户输入的文本被当作 SQL 查询的一部分执行。防御手段是参数化查询。"}
   ]
@@ -695,7 +695,7 @@ code{color:var(--accent)}
       <marker id="m10d-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent-2)"/></marker></defs>
       <circle cx="30" cy="60" r="16" class="m10d-b"/>
       <path class="m10d-l" d="M46,60 L80,60" marker-end="url(#m10d-ar)"/>
-      <rect class="m10d-b" x="82" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="147" y="58" text-anchor="middle">创建</text><text class="m10d-t" x="147" y="73" text-anchor="middle">订单</text>
+      <rect class="m10d-b" x="82" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="147" y="58" text-anchor="middle">订单</text><text class="m10d-t" x="147" y="73" text-anchor="middle">订单</text>
       <path class="m10d-l" d="M212,60 L262,60" marker-end="url(#m10d-ar)"/>
       <rect class="m10d-b" x="264" y="35" width="130" height="50" rx="10"/><text class="m10d-t" x="329" y="58" text-anchor="middle">接收</text><text class="m10d-t" x="329" y="73" text-anchor="middle">付款</text>
       <path class="m10d-l" d="M394,60 L444,60" marker-end="url(#m10d-ar)"/>
@@ -810,7 +810,7 @@ code{color:var(--accent)}
 
   <div class="w-quiz" data-title="设计决策"><script type="application/json">
   [{"q":"订单金额用哪种类型存储才正确？","o":["INTEGER（以苏姆或 tiyin 为单位）","REAL（精度 0.1）","TEXT ('450 000 苏姆')","BLOB"],"a":0,"e":"金额用整数。REAL 的舍入误差会累积，TEXT 无法用于计算。"},
-   {"q":"客户表的主键，哪种选择最好？","o":["代理 id (INTEGER)","电话号码","护照系列号和号码","姓名"],"a":0,"e":"电话会变，姓名会重复，护照是机密的 PII。代理键稳定且本身没有含义。"},
+   {"q":"客户表的主键，哪种选择最好？","o":["代理 id (INTEGER)","电话号码","护照系列和号码","姓名"],"a":0,"e":"电话会变，姓名会重复，护照是机密的 PII。代理键稳定且本身没有含义。"},
    {"q":"一个订单有多个商品，一个商品出现在多个订单中。这种关系如何表示？","o":["通过 order_items 中间表","在 orders 表的一列中用逗号写入商品","给 products 表添加 order_id","不需要关系"],"a":0,"e":"多对多 (M:N) 关系通过中间表拆分为两个 1:N 关系。"},
    {"q":"如何在数据库层面保证状态列只写入允许的值？","o":["CHECK(status IN (...)) 约束","给开发者留个便条","把该列设为 TEXT","加一个索引"],"a":0,"e":"CHECK 约束会在数据库层面拒绝错误的值。"}]
   </script></div>
@@ -850,8 +850,8 @@ ORDER BY soni DESC;
 
   <div class="w-trials" data-title="练习：业务 SQL 的陷阱"><script type="application/json">
   [{"t":"没有 WHERE 的 UPDATE","task":"<pre class=\"code\">UPDATE orders SET status = 'cancelled';</pre><p>客服只想取消订单 107。</p>","predict":{"q":"会有多少个订单被取消？","o":["1 个","8 个——全部","0 个，会报错","只有状态为 'new' 的"],"a":1},"result":"<b>8 个</b>——所有订单，连已送达的也不例外","why":"没有 WHERE 时，UPDATE 会影响表的所有行。","more":"防护：始终使用 <code>WHERE id = ?</code>；在生产数据库中先用 <code>SELECT</code> 检查；在事务中执行，并查看受影响的行数。"},
-   {"t":"与 NULL 比较","task":"<pre class=\"code\">SELECT COUNT(*) FROM payments\nWHERE paid_at = NULL;</pre>","predict":{"q":"结果？","o":["未付款的数量","0","错误","所有行的数量"],"a":1},"result":"<code>0</code>","why":"用 <code>=</code> 与 NULL 比较永远不为真（结果是 NULL）。","more":"正确写法：<code>WHERE paid_at IS NULL</code>。"},
-   {"t":"状态保护","task":"<pre class=\"code\">UPDATE orders SET status='packed'\nWHERE id = 101 AND status = 'paid';</pre><p>订单 101 已经是 <code>delivered</code>。</p>","predict":{"q":"会发生什么？","o":["101 变为 'packed'","什么也不发生：0 行被修改","报错","所有 'paid' 都变为 'packed'"],"a":1},"result":"0 行被修改","why":"条件 <code>status = 'paid'</code> 不满足——错误的转换被阻止。","more":"应用看到受影响的行数为 0，便返回“状态错误”。"},
+   {"t":"与 NULL 比较","task":"<pre class=\"code\">SELECT COUNT(*) FROM payments\nWHERE paid_at = NULL;</pre>","predict":{"q":"结果？","o":["未付款的数量","0","错误","所有行的数量"],"a":1},"result":"<code>0</code>","why":"用 <code>=</code> 与 NULL 比较永远不会为真（结果为 NULL）。","more":"正确写法：<code>WHERE paid_at IS NULL</code>。"},
+   {"t":"状态保护","task":"<pre class=\"code\">UPDATE orders SET status='packed'\nWHERE id = 101 AND status = 'paid';</pre><p>订单 101 已经是 <code>delivered</code>。</p>","predict":{"q":"会发生什么？","o":["101 变为 'packed'","什么也不发生：0 行被修改","报错","所有 'paid' 都变为 'packed'"],"a":1},"result":"0 行被修改","why":"条件 <code>status = 'paid'</code> 不成立——错误的状态转换被阻止。","more":"应用看到受影响的行数为 0，便返回“状态错误”。"},
    {"t":"CHECK 约束","task":"<pre class=\"code\">UPDATE orders SET status='to‘landi'\nWHERE id = 107;</pre>","predict":{"q":"会发生什么？","o":["状态被更新","CHECK constraint failed 错误","0 行被修改","该列自动变为 'paid'"],"a":1},"result":"<b>错误</b>：CHECK constraint failed","why":"状态列只接受列表中的值。","more":"数据库是最后一道防线：即使应用出错，数据也不会被破坏。"}]
   </script></div>
 
@@ -1024,15 +1024,15 @@ INSERT INTO audit_log(order_id, actor, action, at) VALUES (104, 'ombor#17', 'pai
       ]},
       {nom:'B',stock:3,steps:[
         {t:'下单（开始）',sql:"BEGIN;\nINSERT INTO orders VALUES (202,'Malika',14500000,'new');\nUPDATE products SET stock = stock - 1 WHERE id = 1 AND stock >= 1;\nINSERT INTO audit_log(...) VALUES (202,'app','created','11:00');\nCOMMIT;",run:function(s){s.orders.push({id:202,customer:'Malika',total:14500000,status:'new'});s.products[0].stock--;aud(s,202,'app','created','11:00');return {c:['orders:202:status','products:1:stock','audit_log:1:action'],n:'商品已预留：库存 3 → 2。'};}},
-        {t:'付款尝试：银行卡被拒',sql:"INSERT INTO payments VALUES (1,202,'Click','failed');\nINSERT INTO audit_log(...) VALUES (202,'click','payment_failed','11:01');\n-- orders.status o‘zgarmaydi: 'new'",run:function(s){s.payments.push({id:1,order_id:202,provider:'Click',status:'failed'});aud(s,202,'click','payment_failed','11:01');return {c:['payments:1:status','audit_log:2:action'],n:'失败的尝试同样被记录——对欺诈分析很重要（同一张卡多次尝试）。'};}},
-        {t:'计时器：15 分钟已过——补偿',sql:"BEGIN;\nUPDATE orders SET status = 'cancelled'\n WHERE id = 202 AND status = 'new';\nUPDATE products SET stock = stock + 1 WHERE id = 1;  -- rezervni qaytarish\nINSERT INTO audit_log(...) VALUES (202,'timer','new -> cancelled','11:16');\nCOMMIT;",run:function(s){ord(s,202).status='cancelled';s.products[0].stock++;aud(s,202,'timer','new -> cancelled','11:16');return {c:['orders:202:status','products:1:stock','audit_log:3:action'],ok:1,n:'BPMN 中的计时器边界事件在数据库里变成了补偿事务：订单取消，商品重新上架（库存 2 → 3）。'};}}
+        {t:'付款尝试：银行卡被拒',sql:"INSERT INTO payments VALUES (1,202,'Click','failed');\nINSERT INTO audit_log(...) VALUES (202,'click','payment_failed','11:01');\n-- orders.status 保持不变：'new'",run:function(s){s.payments.push({id:1,order_id:202,provider:'Click',status:'failed'});aud(s,202,'click','payment_failed','11:01');return {c:['payments:1:status','audit_log:2:action'],n:'失败的尝试同样被记录——对欺诈分析很重要（同一张卡多次尝试）。'};}},
+        {t:'计时器：15 分钟已过——补偿',sql:"BEGIN;\nUPDATE orders SET status = 'cancelled'\n WHERE id = 202 AND status = 'new';\nUPDATE products SET stock = stock + 1 WHERE id = 1;  -- 归还预留库存\nINSERT INTO audit_log(...) VALUES (202,'timer','new -> cancelled','11:16');\nCOMMIT;",run:function(s){ord(s,202).status='cancelled';s.products[0].stock++;aud(s,202,'timer','new -> cancelled','11:16');return {c:['orders:202:status','products:1:stock','audit_log:3:action'],ok:1,n:'BPMN 中的计时器边界事件在数据库里变成了补偿事务：订单取消，商品重新上架（库存 2 → 3）。'};}}
       ]},
       {nom:'C',stock:1,steps:[
         {t:'Aziz：读取库存',sql:"-- Aziz sessiyasi\nSELECT stock FROM products WHERE id = 1;   -- natija: 1 → «bor»",run:function(s){return {c:['products:1:stock'],n:'Aziz 以为“还有 1 件”。目前还没有写入任何内容。'};}},
-        {t:'Malika：读取库存',sql:"-- Malika sessiyasi (bir soniya keyin)\nSELECT stock FROM products WHERE id = 1;   -- natija: 1 → «bor»",run:function(s){return {c:['products:1:stock'],n:'Malika 也以为“还有 1 件”。两个会话看到的是同一个旧值。'};}},
-        {t:'Aziz：写入“0”并创建订单',sql:"-- NOTO‘G‘RI: qiymat dasturda hisoblangan (1 - 1 = 0)\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (301,'Aziz',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:301,customer:'Aziz',total:14500000,status:'new'});return {c:['products:1:stock','orders:301:status'],n:'对 Aziz 来说一切正常。'};}},
-        {t:'Malika：写入“0”并创建订单',sql:"-- NOTO‘G‘RI: Malika ham eski qiymatdan hisobladi (1 - 1 = 0)\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (302,'Malika',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:302,customer:'Malika',total:14500000,status:'new'});return {c:['products:1:stock','orders:302:status'],bad:['orders:301:status','orders:302:status'],n:'错误：一部手机两个订单！库存显示 0，实际是 −1。这就是“丢失更新”(lost update) 型竞态条件。'};}},
-        {t:'正确：原子 UPDATE（重试）',sql:"-- Boshlang‘ich holat: stock = 1. Har ikki sessiya bitta atomar buyruq bajaradi:\nUPDATE products SET stock = stock - 1\n WHERE id = 1 AND stock >= 1;\n-- Aziz: 1 ta qator o‘zgardi  → buyurtma 303 yaratiladi\n-- Malika: 0 ta qator o‘zgardi → «Tovar tugadi», buyurtma yaratilmaydi",run:function(s){s.products[0].stock=0;s.orders=[{id:303,customer:'Aziz',total:14500000,status:'new'}];return {c:['products:1:stock','orders:303:status'],ok:1,n:'检查和写入合并为一个原子操作：数据库锁定该行，第二个 UPDATE 看到更新后的值 (0)，不满足条件。额外保护：CHECK(stock >= 0)。'};}}
+        {t:'Malika：读取库存',sql:"-- Malika 的会话（一秒后）\nSELECT stock FROM products WHERE id = 1;   -- 结果：1 → “有货”",run:function(s){return {c:['products:1:stock'],n:'Malika 也以为“还有 1 件”。两个会话看到的是同一个旧值。'};}},
+        {t:'Aziz：写入“0”并创建订单',sql:"-- 错误：数值是在程序中计算的（1 - 1 = 0）\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (301,'Aziz',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:301,customer:'Aziz',total:14500000,status:'new'});return {c:['products:1:stock','orders:301:status'],n:'对 Aziz 来说一切正常。'};}},
+        {t:'Malika：写入“0”并创建订单',sql:"-- 错误：Malika 同样按旧值计算（1 - 1 = 0）\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO orders VALUES (302,'Malika',14500000,'new');",run:function(s){s.products[0].stock=0;s.orders.push({id:302,customer:'Malika',total:14500000,status:'new'});return {c:['products:1:stock','orders:302:status'],bad:['orders:301:status','orders:302:status'],n:'错误：一部手机两个订单！库存显示 0，实际是 −1。这就是“丢失更新”(lost update) 型竞态条件。'};}},
+        {t:'正确：原子 UPDATE（重试）',sql:"-- 初始状态：stock = 1。两个会话都执行同一条原子命令：\nUPDATE products SET stock = stock - 1\n WHERE id = 1 AND stock >= 1;\n-- Aziz：修改了 1 行  → 创建订单 303\n-- Malika：修改了 0 行 → “商品已售罄”，不创建订单",run:function(s){s.products[0].stock=0;s.orders=[{id:303,customer:'Aziz',total:14500000,status:'new'}];return {c:['products:1:stock','orders:303:status'],ok:1,n:'检查和写入合并为一个原子操作：数据库锁定该行，第二个 UPDATE 看到更新后的值 (0)，不满足条件。额外保护：CHECK(stock >= 0)。'};}}
       ]}
     ];
     var cur=0,i=0,S=null,last={c:[],bad:[]};
@@ -1189,7 +1189,7 @@ print("Xavfsiz natija:", xavfsiz)
   [{"s":"<code>UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock &gt;= 1</code> 可以防止竞态条件。","a":true,"e":"检查和写入在同一条原子语句中——第二个会话修改 0 行。"},
    {"s":"事务中出错时，只有出错的那条语句被撤销，其余的会保留。","a":false,"e":"ROLLBACK 会撤销所有语句——原子性。"},
    {"s":"参数化查询是防御 SQL 注入的主要手段。","a":true,"e":"用户文本被当作值，而不是 SQL 命令。"},
-   {"s":"<code>WHERE paid_at = NULL</code> 能找到未付款的记录。","a":false,"e":"与 NULL 比较要用 <code>IS NULL</code>。"},
+   {"s":"<code>WHERE paid_at = NULL</code> 能找到未付款的记录。","a":false,"e":"判断 NULL 要使用 <code>IS NULL</code>。"},
    {"s":"可以用触发器禁止删除 audit_log 中的记录。","a":true,"e":"带 RAISE(ABORT, …) 的 BEFORE DELETE 触发器。"}]
   </script></div>
 </section>
@@ -1198,14 +1198,14 @@ print("Xavfsiz natija:", xavfsiz)
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第10讲结业测试"><script type="application/json">
   [{"q":"关于订单，建议在流程变量中保存什么？","o":["订单 ID 以及网关所需的 1–2 个值","订单的所有字段和客户的护照","什么都不存","整张订单表的副本"],"a":0,"e":"业务数据在业务数据库中，变量里放引用。"},
-   {"q":"CRUD 矩阵中的字母“U”表示什么？","o":["Update——修改","Use——使用","Unique——唯一","Upload——上传"],"a":0,"e":"Create, Read, Update, Delete。"},
+   {"q":"CRUD 矩阵中的字母“U”表示什么？","o":["Update——修改","Use——使用","Unique——唯一","Upload——上传"],"a":0,"e":"Create、Read、Update、Delete。"},
    {"q":"哪种手段能在数据库层面保证状态只能取允许的值？","o":["CHECK 约束","ORDER BY","GROUP BY","LIMIT"],"a":0,"e":"CHECK(status IN (...))。"},
    {"q":"订单与商品之间的多对多关系如何实现？","o":["中间表 (order_items)","把商品列表以文本形式写入 orders","一张共用的表","用触发器"],"a":0,"e":"M:N → 两个 1:N。"},
    {"q":"“要么全部，要么全无”这一特性对应 ACID 的哪个字母？","o":["A — Atomicity","C — Consistency","I — Isolation","D — Durability"],"a":0,"e":"原子性——不可分割。"},
-   {"q":"两位买家同时购买了最后一件商品，两个订单都创建成功了。这是什么？","o":["竞态条件（丢失更新）","SQL 注入","Normalizatsiya","不是死锁，只是普通特性"],"a":0,"e":"两个会话读取了旧值，彼此“丢失”了对方的写入。"},
+   {"q":"两位买家同时购买了最后一件商品，两个订单都创建成功了。这是什么？","o":["竞态条件（丢失更新）","SQL 注入","规范化","不是死锁，只是普通特性"],"a":0,"e":"两个会话读取了旧值，彼此“丢失”了对方的写入。"},
    {"q":"哪条 UPDATE 能保护状态转换？","o":["UPDATE orders SET status='packed' WHERE id=104 AND status='paid'","UPDATE orders SET status='packed'","UPDATE orders SET status='packed' WHERE status='paid'","UPDATE orders SET status='packed' WHERE id>0"],"a":0,"e":"带有明确的 id 和当前状态条件。"},
    {"q":"防御 SQL 注入的主要方法是什么？","o":["参数化查询","用大写字母书写查询","隐藏表名","添加索引"],"a":0,"e":"值与 SQL 文本分开传递。"},
-   {"q":"状态变化时自动添加审计记录，哪种数据库对象最方便？","o":["Trigger","索引","VIEW","PRIMARY KEY"],"a":0,"e":"AFTER UPDATE OF status 触发器。"},
+   {"q":"状态变化时自动添加审计记录，哪种数据库对象最方便？","o":["触发器","索引","VIEW","PRIMARY KEY"],"a":0,"e":"AFTER UPDATE OF status 触发器。"},
    {"q":"面向流程挖掘的事件日志至少要有哪三个字段？","o":["案例 (case) ID、活动名称、时间戳","姓名、密码、电话","商品、价格、折扣","IP 地址、端口、协议"],"a":0,"e":"Case – activity – timestamp：按 van der Aalst 的最小事件日志。"}]
   </script></div>
 </section>
@@ -1445,7 +1445,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1459,7 +1459,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1591,7 +1591,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

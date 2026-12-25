@@ -724,7 +724,7 @@ code{color:var(--accent)}
       <text x="22" y="30" class="mu b">CUSTOMER</text><text x="22" y="124" class="mu b">SYSTEM (server)</text><text x="22" y="218" class="mu b">RESTAURANT / COURIER</text>
       <circle cx="50" cy="60" r="13" class="bx" style="stroke:var(--ok);stroke-width:2.5"/>
       <rect x="85" y="38" width="110" height="44" rx="9" class="ac"/><text x="140" y="65" text-anchor="middle" class="sm">Choose a dish</text>
-      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">Place</text><text x="275" y="73" text-anchor="middle" class="sm">order (form)</text>
+      <rect x="215" y="38" width="120" height="44" rx="9" class="ac"/><text x="275" y="58" text-anchor="middle" class="sm">Order</text><text x="275" y="73" text-anchor="middle" class="sm">order (form)</text>
       <rect x="215" y="128" width="120" height="44" rx="9" class="or"/><text x="275" y="148" text-anchor="middle" class="sm">Validation +</text><text x="275" y="163" text-anchor="middle" class="sm">price calc.</text>
       <rect x="355" y="128" width="100" height="44" rx="9" class="or"/><text x="405" y="148" text-anchor="middle" class="sm">Payment</text><text x="405" y="163" text-anchor="middle" class="sm">(API)</text>
       <rect x="355" y="222" width="100" height="44" rx="9" class="ac"/><text x="405" y="242" text-anchor="middle" class="sm">Prepare</text><text x="405" y="257" text-anchor="middle" class="sm">(user task)</text>
@@ -976,7 +976,7 @@ Date: Thu, 26 Nov 2026 09:15:02 GMT
         sum:"401 — “I don’t know you” (no authentication). If the user is known but requests someone else’s order — 403 Forbidden or 404 is returned."},
       kesh:{t:"Cache (304)",code:304,
         req:"GET /api/products?kategoriya=telefon HTTP/1.1\nHost: shop.example.uz\nIf-None-Match: \"v7\"",
-        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(tana yo‘q)",
+        res:"HTTP/1.1 304 Not Modified\nETag: \"v7\"\nCache-Control: max-age=60\n\n(no body)",
         hops:[[0,1,"GET + ETag","The browser has the \"v7\" copy of the catalog. It asks the server: “has it changed?”",30],[1,1,"version = v7","The server compares the current version — unchanged. There is no need to touch the database (the version is in the cache).",1],[1,0,"304","An empty response: “use your copy”.",30]],
         sum:"Traffic and server load were saved: the JSON was not sent again. Very useful for frequently read, rarely changed data such as a catalog."},
       ishlamas:{t:"The database is down",code:503,
@@ -1127,7 +1127,7 @@ document.getElementById("buz").onclick = () => yukla("/api/xato");
   <p>The order life cycle is the “shadow on the data side” of the BPMN process. Every state transition is either allowed or forbidden. The server rejects a forbidden transition with <code>409 Conflict</code>.</p>
   <div class="table-wrap"><div class="cap">Table 11.7. Allowed transitions and automatic reactions</div>
   <table><thead><tr><th>Current state</th><th>Event</th><th>New state</th><th>Automatic reaction (trigger)</th></tr></thead><tbody>
-    <tr><td>yangi</td><td>payment confirmed</td><td>paid</td><td>An electronic receipt to the customer, a “pick” task to the warehouse</td></tr>
+    <tr><td>new</td><td>payment confirmed</td><td>paid</td><td>An electronic receipt to the customer, a “pick” task to the warehouse</td></tr>
     <tr><td>paid</td><td>the warehouse worker started picking</td><td>being picked</td><td>The product stock is reserved</td></tr>
     <tr><td>being picked</td><td>handed to the courier</td><td>in transit</td><td>The courier’s name and phone number to the customer</td></tr>
     <tr><td>in transit</td><td>the customer received it</td><td>delivered</td><td>A rating request, an income entry for accounting</td></tr>
@@ -1212,7 +1212,7 @@ OTISHLAR = {
     # qolganlarini qo‘shing
 }
   </script>
-  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"to‘lov"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"to‘langanni bekor qilish"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"to‘lanmaganni jo‘natish"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"yo‘ldagini bekor qilish"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"yakuniy holat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"yangi\ntolov","out":"200 OK: tolandi","nom":"pay"},{"in":"tolandi\nyigish","out":"200 OK: yigilmoqda"},{"in":"yigilmoqda\njonatish","out":"200 OK: yolda"},{"in":"yolda\ntopshirish","out":"200 OK: yetkazildi"},{"in":"tolandi\nbekor","out":"200 OK: bekor","nom":"cancelling a paid order"},{"in":"yangi\njonatish","out":"409 Conflict","nom":"shipping an unpaid order"},{"in":"yolda\nbekor","out":"409 Conflict","nom":"cancelling an order in transit"},{"in":"yetkazildi\ntolov","out":"409 Conflict","nom":"final state"}]</script>
   <script type="text/plain" class="yechim">
 holat = input()
 hodisa = input()
@@ -1395,7 +1395,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
-  [{"q":"What does a “service task” in BPMN usually correspond to in a web application?","o":["A backend function or an external API call","HTML formaga","to CSS styling","A browser tab"],"a":0,"e":"A service task is an automatic step performed without a person: server code or an API."},
+  [{"q":"What does a “service task” in BPMN usually correspond to in a web application?","o":["A backend function or an external API call","To an HTML form","to CSS styling","A browser tab"],"a":0,"e":"A service task is an automatic step performed without a person: server code or an API."},
    {"q":"In a three-tier architecture, in which layer should the business rules be?","o":["In the business logic layer (backend)","In the presentation layer (browser)","Only in the database","In the web server configuration"],"a":0,"e":"The rules are in the backend — there a user cannot change them and they are the same for all clients."},
    {"q":"Which is the start line of an HTTP request?","o":["POST /api/orders HTTP/1.1","HTTP/1.1 201 Created","Content-Type: application/json","{\"soni\":2}"],"a":0,"e":"The request line: method, path, protocol version. “HTTP/1.1 201 Created” is a response line."},
    {"q":"A client who is not logged in requested their personal orders. Which code fits?","o":["401 Unauthorized","403 Forbidden","404 Not Found","409 Conflict"],"a":0,"e":"401 — no or invalid authentication. 403 — the identity is known, but there is no permission."},
@@ -1404,7 +1404,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
    {"q":"If a request comes in to move an unpaid order to “on the way”, what is the right thing for the server to do?","o":["Reject it with 409 Conflict","Perform it with 200 OK","Return 500","Ignore the request"],"a":0,"e":"The state contradicts the resource’s current state — 409 Conflict; the state machine forbids this."},
    {"q":"What is the safe way to display a user’s text from a comment field in the operator panel?","o":["element.textContent = text","element.innerHTML = text","document.write(matn)","eval(matn)"],"a":0,"e":"textContent does not interpret the text as HTML — XSS is impossible."},
    {"q":"Which attribute protects against stealing the session cookie via JS?","o":["HttpOnly","Max-Age","Path","Domain"],"a":0,"e":"An HttpOnly cookie is not visible through document.cookie; Secure sends it only over HTTPS."},
-   {"q":"In automation through a web application, “state change → send an SMS” belongs to which level?","o":["Event-driven reactions (trigger)","Raqamlashtirish","Validation only","Design"],"a":0,"e":"A state change as an event triggers an automatic action — this is the program form of the BPMN message event."}]
+   {"q":"In automation through a web application, “state change → send an SMS” belongs to which level?","o":["Event-driven reactions (trigger)","Digitisation","Validation only","Design"],"a":0,"e":"A state change as an event triggers an automatic action — this is the program form of the BPMN message event."}]
   </script></div>
 </section>
 
@@ -1780,7 +1780,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

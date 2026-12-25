@@ -699,7 +699,7 @@ code{color:var(--accent)}
     <tr><td>7</td><td><code>LIMIT</code></td><td>ограничивает число строк</td><td>ТОП-3</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Таблица 14.2. База лабораторной работы: интернет-магазин и процессы</div>
-  <table><thead><tr><th>Таблица</th><th>Содержимое</th><th>Основные столбцы</th></tr></thead><tbody>
+  <table><thead><tr><th>Расписание</th><th>Содержимое</th><th>Основные столбцы</th></tr></thead><tbody>
     <tr><td><code>customers</code></td><td>клиенты (7)</td><td>id, name, region</td></tr>
     <tr><td><code>orders</code></td><td>заказы (12)</td><td>id, customer_id, total, status, created_at, created_by</td></tr>
     <tr><td><code>invoices</code></td><td>счета (1:1 с заказом)</td><td>id, order_id, amount, due_date, status (issued/paid/overdue/void)</td></tr>
@@ -755,7 +755,7 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('a14-pipe'); if(!w) return;
-    var D=[[1,'Andijon',450000,'delivered'],[2,'Toshkent',1250000,'delivered'],[3,'Andijon',89000,'cancelled'],[4,'Andijon',2300000,'shipped'],[5,'Namangan',156000,'paid'],[6,'Farg‘ona',670000,'new'],[7,'Toshkent',99000,'new'],[8,'Andijon',3150000,'paid'],[9,'Toshkent',540000,'delivered'],[10,'Samarqand',1800000,'shipped'],[11,'Toshkent',75000,'new'],[12,'Namangan',1120000,'paid']];
+    var D=[[1,'Андижан',450000,'delivered'],[2,'Ташкент',1250000,'delivered'],[3,'Андижан',89000,'cancelled'],[4,'Андижан',2300000,'shipped'],[5,'Namangan',156000,'paid'],[6,'Фергана',670000,'new'],[7,'Ташкент',99000,'new'],[8,'Андижан',3150000,'paid'],[9,'Ташкент',540000,'delivered'],[10,'Самарканд',1800000,'shipped'],[11,'Ташкент',75000,'new'],[12,'Namangan',1120000,'paid']];
     var ST=['FROM','WHERE','GROUP BY','HAVING','SELECT','ORDER BY','LIMIT'], k=-1;
     function so(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
     function H(){ return +w.querySelector('.a14-h').value; } function L(){ return +w.querySelector('.a14-l').value; }
@@ -1380,7 +1380,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1503,7 +1503,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

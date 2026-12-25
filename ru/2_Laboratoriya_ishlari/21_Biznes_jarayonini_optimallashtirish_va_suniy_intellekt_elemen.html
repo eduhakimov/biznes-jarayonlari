@@ -652,8 +652,8 @@ code{color:var(--accent)}
    {"t":"VA / BVA / NVA","d":"Создающие ценность (за что клиент готов платить), необходимые для бизнеса (закон, контроль), не создающие ценности — потери."},
    {"t":"AS-IS / TO-BE","d":"Модели текущего состояния процесса и улучшенного (целевого) состояния."},
    {"t":"Критический путь","d":"В процессе с параллельными ветвями самый длинный путь — он определяет время цикла."},
-   {"t":"Erlang C","d":"Формула модели очередей M/M/c: вероятность ожидания клиента и среднее время ожидания в системе с c сотрудниками."},
-   {"t":"Naive Bayes","d":"Вероятностный классификатор, основанный на «наивном» предположении о независимости признаков. Быстр и эффективен при классификации текста."},
+   {"t":"Формула Эрланга C (Erlang C)","d":"Формула модели очередей M/M/c: вероятность ожидания клиента и среднее время ожидания в системе с c сотрудниками."},
+   {"t":"Наивный байесовский классификатор (Naive Bayes)","d":"Вероятностный классификатор, основанный на «наивном» предположении о независимости признаков. Быстр и эффективен при классификации текста."},
    {"t":"Сглаживание Лапласа","d":"Добавление 1 к счётчику каждого слова: чтобы слово, не встречавшееся при обучении, не обнуляло вероятность."},
    {"t":"Апостериорная вероятность","d":"Вероятность категории после наблюдения данных: P(категория | текст). Используется как степень уверенности."},
    {"t":"Наименьшие квадраты","d":"Способ нахождения коэффициентов линейной регрессии минимизацией суммы квадратов ошибок."}
@@ -749,7 +749,7 @@ code{color:var(--accent)}
       w.querySelector('.a21-sc').textContent='Результат: '+ok+' / '+D.length;
       var ct=0,va=0,bva=0; D.forEach(function(d){ct+=d[1]; if(d[2][0]==='va')va+=d[1]; if(d[2][0]==='bva')bva+=d[1];});
       var tobe=va+bva+20+15, w1=va/ct*100, w2=va/tobe*100;
-      w.querySelector('.a21-res').innerHTML='<div>Время цикла AS-IS<b>'+fmt(ct)+'</b>13 шагов</div><div>Время, создающее ценность<b>'+fmt(va)+'</b>эффективность потока '+w1.toFixed(1)+'%</div><div>Время цикла TO-BE (оценка)<b>'+fmt(tobe)+'</b>VA + BVA + онлайн-очередь (~20 мин) + автоматическое распределение (~15 мин)</div><div>Эффективность потока TO-BE<b>'+w2.toFixed(0)+'%</b>цикл сократился на '+Math.round((1-tobe/ct)*100)+'%</div>'+
+      w.querySelector('.a21-res').innerHTML='<div>Время цикла AS-IS<b>'+fmt(ct)+'</b>13 шагов</div><div>Время, создающее ценность<b>'+fmt(va)+'</b>эффективность потока '+w1.toFixed(1)+'%</div><div>Время цикла TO-BE (оценка)<b>'+fmt(tobe)+'</b>VA + BVA + онлайн-очередь (~20 мин) + автоматическое распределение (~15 мин)</div><div>Эффективность потока TO-BE<b>'+w2.toFixed(0)+'%</b>цикл '+Math.round((1-tobe/ct)*100)+'%</div>'+
       '<div style="grid-column:1/-1">Структура времени AS-IS<div class="a21-bar"><i style="width:'+w1+'%;background:var(--ok)" title="VA"></i><i  style="width:'+(bva/ct*100)+'%;background:var(--info)" title="BVA"></i><i  style="width:'+(100-w1-bva/ct*100)+'%;background:var(--bad)" title="потери"></i></div><small>зелёный — VA, синий — BVA, красный — потери. Где поможет ИИ: автоматическое чтение справки о доходах (IDP) предотвращает rework на шаге 8; скоринговая модель отправляет простые заявки инспектора по быстрому пути (триаж); чат-бот сокращает очередь на шаге 1.</small></div>';
     });
     w.querySelector('.a21-rs').addEventListener('click',build);
@@ -856,7 +856,7 @@ for xabar in ["kartamni bloklang", "pulim tushmayapti", "kredit foizlari", "salo
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5", "out": "Ishlov: 61 daq\nKutish: 585 daq\nSikl: 646 daq\nOqim samaradorligi: 9.4%\nEng katta kutish: Tekshiruv (480 daq)"}, {"in": "3\nA 5 0\nB 5 0\nC 10 0", "out": "Ishlov: 20 daq\nKutish: 0 daq\nSikl: 20 daq\nOqim samaradorligi: 100.0%\nEng katta kutish: A (0 daq)", "nom": "kutishsiz jarayon"}, {"in": "2\nYigish 15 300\nYetkazish 60 300", "out": "Ishlov: 75 daq\nKutish: 600 daq\nSikl: 675 daq\nOqim samaradorligi: 11.1%\nEng katta kutish: Yigish (300 daq)", "nom": "teng kutish — birinchisi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5", "out": "Ishlov: 61 daq\nKutish: 585 daq\nSikl: 646 daq\nOqim samaradorligi: 9.4%\nEng katta kutish: Tekshiruv (480 daq)"}, {"in": "3\nA 5 0\nB 5 0\nC 10 0", "out": "Ishlov: 20 daq\nKutish: 0 daq\nSikl: 20 daq\nOqim samaradorligi: 100.0%\nEng katta kutish: A (0 daq)", "nom": "процесс без ожидания"}, {"in": "2\nYigish 15 300\nYetkazish 60 300", "out": "Ishlov: 75 daq\nKutish: 600 daq\nSikl: 675 daq\nOqim samaradorligi: 11.1%\nEng katta kutish: Yigish (300 daq)", "nom": "равное ожидание — первое"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ish = kut = 0
@@ -881,7 +881,7 @@ print(f"Eng katta kutish: {eng[0]} ({eng[1]} daq)")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA", "out": "AS-IS: 97 daq\nTO-BE: 45 daq\nTejaldi: 52 daq (53.6%)\nOlib tashlandi: Navbat, QaytaKiritish"}, {"in": "2\nA 10 VA\nB 20 BVA", "out": "AS-IS: 30 daq\nTO-BE: 30 daq\nTejaldi: 0 daq (0.0%)\nOlib tashlandi: yo‘q", "nom": "isrof yo‘q"}, {"in": "3\nKuryer 240 NVA\nImzo 25 NVA\nQaror 20 BVA", "out": "AS-IS: 285 daq\nTO-BE: 20 daq\nTejaldi: 265 daq (93.0%)\nOlib tashlandi: Kuryer, Imzo"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA", "out": "AS-IS: 97 daq\nTO-BE: 45 daq\nTejaldi: 52 daq (53.6%)\nOlib tashlandi: Navbat, QaytaKiritish"}, {"in": "2\nA 10 VA\nB 20 BVA", "out": "AS-IS: 30 daq\nTO-BE: 30 daq\nTejaldi: 0 daq (0.0%)\nOlib tashlandi: yo‘q", "nom": "потерь нет"}, {"in": "3\nKuryer 240 NVA\nImzo 25 NVA\nQaror 20 BVA", "out": "AS-IS: 285 daq\nTO-BE: 20 daq\nTejaldi: 265 daq (93.0%)\nOlib tashlandi: Kuryer, Imzo"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 asis = tobe = 0
@@ -905,7 +905,7 @@ print("Olib tashlandi:", ", ".join(olindi) if olindi else "yo‘q")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0", "out": "Ketma-ket: 690 daq\nParallel bilan: 390 daq\nTejaldi: 300 daq"}, {"in": "6\nA 10 0\nB 20 1\nC 30 1\nD 5 0\nE 40 2\nF 15 2", "out": "Ketma-ket: 120 daq\nParallel bilan: 85 daq\nTejaldi: 35 daq", "nom": "ikki parallel blok"}, {"in": "2\nX 10 0\nY 20 0", "out": "Ketma-ket: 30 daq\nParallel bilan: 30 daq\nTejaldi: 0 daq", "nom": "parallel yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0", "out": "Ketma-ket: 690 daq\nParallel bilan: 390 daq\nTejaldi: 300 daq"}, {"in": "6\nA 10 0\nB 20 1\nC 30 1\nD 5 0\nE 40 2\nF 15 2", "out": "Ketma-ket: 120 daq\nParallel bilan: 85 daq\nTejaldi: 35 daq", "nom": "два параллельных блока"}, {"in": "2\nX 10 0\nY 20 0", "out": "Ketma-ket: 30 daq\nParallel bilan: 30 daq\nTejaldi: 0 daq", "nom": "параллельности нет"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ketma = 0
@@ -933,7 +933,7 @@ xizmat = float(input())
 maqsad = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "60\n4\n1", "out": "Xodimlar: 6\nBandlik: 66.7%\nKutish: 0.57 daq"}, {"in": "120\n5\n0.5", "out": "Xodimlar: 13\nBandlik: 76.9%\nKutish: 0.48 daq", "nom": "katta call-markaz"}, {"in": "10\n12\n10", "out": "Xodimlar: 3\nBandlik: 66.7%\nKutish: 5.33 daq", "nom": "kichik bo‘lim"}]</script>
+  <script type="application/json" class="testlar">[{"in": "60\n4\n1", "out": "Xodimlar: 6\nBandlik: 66.7%\nKutish: 0.57 daq"}, {"in": "120\n5\n0.5", "out": "Xodimlar: 13\nBandlik: 76.9%\nKutish: 0.48 daq", "nom": "крупный call-центр"}, {"in": "10\n12\n10", "out": "Xodimlar: 3\nBandlik: 66.7%\nKutish: 5.33 daq", "nom": "небольшой отдел"}]</script>
   <script type="text/plain" class="yechim">
 import math
 lam = float(input())
@@ -976,7 +976,7 @@ def soz(matn):
 xabar = input()
 # modelni o‘qiting va bashorat qiling
   </script>
-  <script type="application/json" class="testlar">[{"in": "kartam o‘g‘irlandi bloklang", "out": "karta"}, {"in": "pulim tushmadi", "out": "tolov"}, {"in": "kredit foizi qancha", "out": "kredit"}, {"in": "hisobimda qancha qoldi", "out": "balans"}, {"in": "o‘tkazma qaytarib bering", "out": "tolov"}, {"in": "salom", "out": "balans", "nom": "noma’lum so‘z — so‘zlari kamroq toifa ustun"}]</script>
+  <script type="application/json" class="testlar">[{"in": "kartam o‘g‘irlandi bloklang", "out": "karta"}, {"in": "pulim tushmadi", "out": "tolov"}, {"in": "kredit foizi qancha", "out": "kredit"}, {"in": "hisobimda qancha qoldi", "out": "balans"}, {"in": "o‘tkazma qaytarib bering", "out": "tolov"}, {"in": "salom", "out": "balans", "nom": "неизвестное слово — побеждает категория с меньшим числом слов"}]</script>
   <script type="text/plain" class="yechim">
 import math, re
 from collections import Counter
@@ -1016,7 +1016,7 @@ chegara = float(input())
 m = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25", "out": "M1 -> AVTO: karta (0.91)\nM2 -> OPERATOR (0.40)\nM3 -> AVTO: kredit (0.75)\nAvtomatlashtirish: 66.7%"}, {"in": "0.9\n2\nA tolov:0.9 karta:0.1\nB balans:0.5 kredit:0.5", "out": "A -> AVTO: tolov (0.90)\nB -> OPERATOR (0.50)\nAvtomatlashtirish: 50.0%", "nom": "aynan chegarada va teng ehtimollar"}, {"in": "0.99\n1\nX karta:0.98 tolov:0.02", "out": "X -> OPERATOR (0.98)\nAvtomatlashtirish: 0.0%"}]</script>
+  <script type="application/json" class="testlar">[{"in": "0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25", "out": "M1 -> AVTO: karta (0.91)\nM2 -> OPERATOR (0.40)\nM3 -> AVTO: kredit (0.75)\nAvtomatlashtirish: 66.7%"}, {"in": "0.9\n2\nA tolov:0.9 karta:0.1\nB balans:0.5 kredit:0.5", "out": "A -> AVTO: tolov (0.90)\nB -> OPERATOR (0.50)\nAvtomatlashtirish: 50.0%", "nom": "ровно на пороге и равные вероятности"}, {"in": "0.99\n1\nX karta:0.98 tolov:0.02", "out": "X -> OPERATOR (0.98)\nAvtomatlashtirish: 0.0%"}]</script>
   <script type="text/plain" class="yechim">
 chegara = float(input())
 m = int(input())
@@ -1042,7 +1042,7 @@ print(f"Avtomatlashtirish: {avto / m * 100:.1f}%")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12", "out": "a = 0.309\nb = 0.890\nBashorat: 4.59 soat"}, {"in": "3\n0 1\n1 3\n2 5\n10", "out": "a = 2.000\nb = 1.000\nBashorat: 21.00 soat", "nom": "aniq chiziq y = 2x + 1"}, {"in": "2\n5 2\n5 3\n7", "out": "Bashorat qilib bo‘lmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12", "out": "a = 0.309\nb = 0.890\nBashorat: 4.59 soat"}, {"in": "3\n0 1\n1 3\n2 5\n10", "out": "a = 2.000\nb = 1.000\nBashorat: 21.00 soat", "nom": "точная прямая y = 2x + 1"}, {"in": "2\n5 2\n5 3\n7", "out": "Bashorat qilib bo‘lmaydi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xs, ys = [], []
@@ -1136,7 +1136,7 @@ chegara = float(input())
 m = int(input())
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in": "0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul", "out": "1. karta 0.87 AVTO\n2. kredit 0.78 OPERATOR\n3. tolov 0.42 OPERATOR\nAvto: 1/3 (33.3%)\nOperator yuklamasi: 2\nToifalar: balans=0, karta=1, kredit=1, tolov=1", "nom": "namuna"}, {"in": "0.5\n4\npulim tushmadi\nbalansni ko‘rsating\nsalom\nipoteka shartlari", "out": "1. tolov 0.66 AVTO\n2. balans 0.60 AVTO\n3. balans 0.26 OPERATOR\n4. kredit 0.56 AVTO\nAvto: 3/4 (75.0%)\nOperator yuklamasi: 1\nToifalar: balans=2, karta=0, kredit=1, tolov=1", "nom": "noma’lum xabar operatorga"}, {"in": "0.99\n2\nkarta\nqancha", "out": "1. karta 0.49 OPERATOR\n2. balans 0.46 OPERATOR\nAvto: 0/2 (0.0%)\nOperator yuklamasi: 2\nToifalar: balans=1, karta=1, kredit=0, tolov=0", "nom": "juda qattiq chegara"}]</script>
+    <script type="application/json" class="testlar">[{"in": "0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul", "out": "1. karta 0.87 AVTO\n2. kredit 0.78 OPERATOR\n3. tolov 0.42 OPERATOR\nAvto: 1/3 (33.3%)\nOperator yuklamasi: 2\nToifalar: balans=0, karta=1, kredit=1, tolov=1", "nom": "образец"}, {"in": "0.5\n4\npulim tushmadi\nbalansni ko‘rsating\nsalom\nipoteka shartlari", "out": "1. tolov 0.66 AVTO\n2. balans 0.60 AVTO\n3. balans 0.26 OPERATOR\n4. kredit 0.56 AVTO\nAvto: 3/4 (75.0%)\nOperator yuklamasi: 1\nToifalar: balans=2, karta=0, kredit=1, tolov=1", "nom": "неизвестное сообщение — оператору"}, {"in": "0.99\n2\nkarta\nqancha", "out": "1. karta 0.49 OPERATOR\n2. balans 0.46 OPERATOR\nAvto: 0/2 (0.0%)\nOperator yuklamasi: 2\nToifalar: balans=1, karta=1, kredit=0, tolov=0", "nom": "очень строгий порог"}]</script>
     <script type="text/plain" class="yechim">
 import math, re
 from collections import Counter
@@ -1580,7 +1580,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

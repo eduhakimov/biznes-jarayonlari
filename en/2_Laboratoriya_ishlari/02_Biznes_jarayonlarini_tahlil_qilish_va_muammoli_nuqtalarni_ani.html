@@ -871,7 +871,7 @@ for f, v in kutish.items():
   <h3>Experiments: prediction first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Staff in the wrong place","task":"<p>In the simulator's initial state, add 2 staff to the <b>Intake</b> stage (3 in total).</p>","predict":{"q":"How will the average cycle time change?","o":["It will halve","It will barely change","It will double","It will drop to zero"],"a":1},"result":"It will barely change (hundreds of minutes)","why":"The bottleneck is the legal check (ρ = 1.8). Even if intake gets faster, applications keep lying in the lawyer's queue.","more":"This is called the \"bottleneck law\": an hour lost at the bottleneck is an hour lost for the whole system."},
-   {"t":"Waiting at ρ = 0.9","task":"<p>Increase the number of lawyers to 2 (ρ = 0.9).</p>","predict":{"q":"What will the waiting before the legal stage be like?","o":["Almost zero","Noticeable (tens of minutes)","Cheksiz","Negative"],"a":1},"result":"A wait of tens of minutes remains","why":"When ρ is close to 1, random fluctuations create a queue. Compare with ρ = 0.6."},
+   {"t":"Waiting at ρ = 0.9","task":"<p>Increase the number of lawyers to 2 (ρ = 0.9).</p>","predict":{"q":"What will the waiting before the legal stage be like?","o":["Almost zero","Noticeable (tens of minutes)","Unlimited","Negative"],"a":1},"result":"A wait of tens of minutes remains","why":"When ρ is close to 1, random fluctuations create a queue. Compare with ρ = 0.6."},
    {"t":"Little's law","task":"<p>A call center has an average of 30 requests open at any one time, and 60 requests arrive per hour.</p>","predict":{"q":"What is the average \"lifetime\" of a request?","o":["30 minutes","2 hours","30 hours","0.5 minutes"],"a":0},"result":"CT = 30 / 60 = 0.5 hours = 30 minutes","why":"Little's law: CT = WIP / λ. It does not depend on the distribution — it always holds for a stable system."},
    {"t":"Pareto threshold","task":"<p>Lower the threshold on the Pareto chart to 60%.</p>","predict":{"q":"How many causes remain in the \"vital few\"?","o":["1","2","3","5"],"a":1},"result":"2: delay and wrong order (66.9%)","why":"The first cause gives 47.5% — not enough for 60; with the second it is 66.9% — it crosses the threshold."}]
   </script></div>
@@ -886,7 +886,7 @@ for f, v in kutish.items():
 lam = float(input())
 wip = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"40\n240","out":"Sikl vaqti: 6.0 kun\nMe’yordan oshgan"},{"in":"50\n100","out":"Sikl vaqti: 2.0 kun\nMe’yorda"},{"in":"32\n160","out":"Sikl vaqti: 5.0 kun\nMe’yorda","nom":"chegara: aynan 5 kun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"40\n240","out":"Sikl vaqti: 6.0 kun\nMe’yordan oshgan"},{"in":"50\n100","out":"Sikl vaqti: 2.0 kun\nMe’yorda"},{"in":"32\n160","out":"Sikl vaqti: 5.0 kun\nMe’yorda","nom":"boundary: exactly 5 days"}]</script>
   <script type="text/plain" class="yechim">
 lam = float(input())
 wip = float(input())
@@ -907,7 +907,7 @@ for _ in range(n):
     bosqichlar.append((nom, float(t), int(c)))
 lam = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 1.80\nTasdiq: 0.50\nTor joy: Yuridik\nHolat: navbat cheksiz o‘sadi"},{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;3\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 0.60\nTasdiq: 0.50\nTor joy: Qabul\nHolat: barqaror","nom":"yuristlar 3 ta"},{"in":"2\nYig‘ish;6;2\nQadoqlash;3;1\n20","out":"Yig‘ish: 1.00\nQadoqlash: 1.00\nTor joy: Yig‘ish\nHolat: navbat cheksiz o‘sadi","nom":"ρ = 1 va tenglik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 1.80\nTasdiq: 0.50\nTor joy: Yuridik\nHolat: navbat cheksiz o‘sadi"},{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;3\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 0.60\nTasdiq: 0.50\nTor joy: Qabul\nHolat: barqaror","nom":"3 lawyers"},{"in":"2\nYig‘ish;6;2\nQadoqlash;3;1\n20","out":"Yig‘ish: 1.00\nQadoqlash: 1.00\nTor joy: Yig‘ish\nHolat: navbat cheksiz o‘sadi","nom":"ρ = 1 va tenglik"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 bosqichlar = []
@@ -935,7 +935,7 @@ def daqiqa(hhmm):
     h, m = hhmm.split(":")
     return int(h) * 60 + int(m)
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30","out":"C1: 95 daq\nC2: 135 daq\nO‘rtacha: 115.0 daq"},{"in":"3\nB7;Qabul;14:00;14:05\nA3;Qabul;08:30;08:45\nB7;Yopish;14:20;14:22","out":"A3: 15 daq\nB7: 22 daq\nO‘rtacha: 18.5 daq","nom":"tartibsiz jurnal"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30","out":"C1: 95 daq\nC2: 135 daq\nO‘rtacha: 115.0 daq"},{"in":"3\nB7;Qabul;14:00;14:05\nA3;Qabul;08:30;08:45\nB7;Yopish;14:20;14:22","out":"A3: 15 daq\nB7: 22 daq\nO‘rtacha: 18.5 daq","nom":"unordered log"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 def daqiqa(hhmm):
@@ -1068,7 +1068,7 @@ for _ in range(n):
     log.append((c, a, int(s), int(e), r))
 # 1) holatlar bo‘yicha guruhlang  2) har birini vaqt bo‘yicha saralang
     </script>
-    <script type="application/json" class="testlar">[{"in":"9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur","out":"Holatlar: 3\nO‘rtacha sikl vaqti: 141.7 daq\nEng uzoq kutish: Tasdiqlash (81.7 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: C2","nom":"asosiy jurnal"},{"in":"4\nA2;Tasdiqlash;30;35;y\nA1;Kiritish;0;5;x\nA2;Kiritish;10;20;z\nA1;Tasdiqlash;65;70;y","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 47.5 daq\nEng uzoq kutish: Tasdiqlash (35.0 daq)\nQayta ishlash: 0 holat\nSoD buzilishi: yo‘q","nom":"tartibsiz jurnal, buzilishsiz"},{"in":"5\nK2;Kiritish;0;10;vali\nK1;Kiritish;0;10;ali\nK2;Kiritish;30;40;vali\nK1;Tasdiqlash;20;25;ali\nK2;Tasdiqlash;50;55;vali","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 40.0 daq\nEng uzoq kutish: Kiritish (20.0 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: K1, K2","nom":"ikki buzilish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur","out":"Holatlar: 3\nO‘rtacha sikl vaqti: 141.7 daq\nEng uzoq kutish: Tasdiqlash (81.7 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: C2","nom":"main log"},{"in":"4\nA2;Tasdiqlash;30;35;y\nA1;Kiritish;0;5;x\nA2;Kiritish;10;20;z\nA1;Tasdiqlash;65;70;y","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 47.5 daq\nEng uzoq kutish: Tasdiqlash (35.0 daq)\nQayta ishlash: 0 holat\nSoD buzilishi: yo‘q","nom":"unordered log, no violations"},{"in":"5\nK2;Kiritish;0;10;vali\nK1;Kiritish;0;10;ali\nK2;Kiritish;30;40;vali\nK1;Tasdiqlash;20;25;ali\nK2;Tasdiqlash;50;55;vali","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 40.0 daq\nEng uzoq kutish: Kiritish (20.0 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: K1, K2","nom":"two violations"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 log = []
@@ -1478,7 +1478,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

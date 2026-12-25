@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "bjld", "title": "BPMN图：事件、任务、网关和流", "lead": "如果 Payme 的付款在 15 分钟内没有到账，Uzum 就会取消订单。银行里三项检查同时进行，在全部完成之前不会作出决定。这样的逻辑在 BPMN 中该怎么画？今天我们深入学习 BPMN“语法”的核心——<b>事件、任务、网关和流</b>。你将亲手打开事件矩阵，在网关模拟器中运行令牌并看到 <b>deadlock</b>，还会用验证器检查连接规则。", "duration": "2 个学时（80 分钟）", "goals": ["按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件", "从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件", "识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记", "区分子流程、事件子流程、事务和调用活动", "借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义", "运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接"], "plan": ["BPMN事件及其类型", "使用任务和子流程", "网关与决策的建模", "流与流程元素之间的连接"], "file": "05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "bjld", "title": "BPMN图：事件、任务、网关和流", "lead": "如果 Payme 的付款在 15 分钟内没有到账，Uzum 就会取消订单。银行里三项检查同时进行，在全部完成之前不会作出决定。这样的逻辑在 BPMN 中该怎么画？今天我们深入学习 BPMN“语法”的核心——<b>事件、任务、网关和流</b>。你将亲手打开事件矩阵，在网关模拟器中运行令牌并看到 <b>deadlock</b>，还会用验证器检查连接规则。", "duration": "2课时（80分钟）", "goals": ["按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件", "从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件", "识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记", "区分子流程、事件子流程、事务和调用活动", "借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义", "运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接"], "plan": ["BPMN事件及其类型", "使用任务和子流程", "网关与决策的建模", "流与流程元素之间的连接"], "file": "05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -776,7 +776,7 @@ code{color:var(--accent)}
       tb.querySelectorAll('td.on').forEach(function(x){x.classList.remove('on');}); td.classList.add('on');
       var i=+td.dataset.i, j=+td.dataset.j, r=T[i], ok=r[2][j];
       seen[i+'-'+j]=1; cnt.textContent='已查看的单元格： '+Object.keys(seen).length+' / '+(T.length*COLS.length);
-      if(ok){ svgBox.innerHTML=draw(i,j); out.innerHTML='<b class="h">'+r[1]+' 事件 — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--ok)"><b>✓ BPMN 2.0 中允许。</b> '+(j===4||j===7?'标记为<b>实心</b> — 事件抛出触发器（throw）。':(r[0]==='none'||r[0]==='ter')?'':'标记为<b>空心</b> — 事件等待触发器（catch）。')+(j===2||j===6?' 边界：<b>虚线</b> — 非中断。':'')+'</p><p style="margin:0">'+r[3]+'</p>'; }
+      if(ok){ svgBox.innerHTML=draw(i,j); out.innerHTML='<b class="h">'+r[1]+' 事件 — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--ok)"><b>✓ BPMN 2.0 中允许。</b> '+(j===4||j===7?'标记为<b>实心</b> — 事件抛出触发器（throw）。':(r[0]==='none'||r[0]==='ter')?'':'图标为<b>空心</b>时，事件等待触发器（catch）。')+(j===2||j===6?' 边框为<b>虚线</b>时表示非中断型。':'')+'</p><p style="margin:0">'+r[3]+'</p>'; }
       else { svgBox.innerHTML='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="4 6"/><path d="M40 40l40 40M80 40l-40 40" stroke="var(--bad)" stroke-width="5"/></svg>'; out.innerHTML='<b class="h">'+r[1]+' — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--bad)"><b>✕ 标准中没有这样的组合。</b></p><p style="margin:0">'+(r[4]||'')+'</p>'; }
     });
   })();
@@ -786,7 +786,7 @@ code{color:var(--accent)}
   [{"q":"如果 my.gov.uz 的申请在 3 个工作日内未被审核，应向申请人发送“期限已延长”的消息，但审核应继续进行。","o":["非中断定时器边界事件","中断定时器边界事件","定时器开始事件","错误结束事件"],"a":0,"e":"任务不中止，同时打开并行的提醒路径 — 虚线边框（non-interrupting）的定时器。"},
    {"q":"Korzinka 仓库：当商品库存降到设定的最低值时，必须启动向供应商订货的流程。","o":["条件开始事件","信号结束事件","链接事件","空白中间事件"],"a":0,"e":"触发器是基于数据的条件（库存 < 最低值）。"},
    {"q":"发现欺诈时，必须立即停止流程中的所有并行工作。","o":["终止结束事件","空白结束事件","升级中间事件","补偿中间事件"],"a":0,"e":"普通结束只结束一个令牌；终止（terminate）结束所有令牌。"},
-   {"q":"客户已付款，但后来发现商品缺货。必须“撤回”已完成的付款。","o":["Kompensatsiya","取消","定时器","信号"],"a":0,"e":"补偿是撤销已完成活动结果的机制（refund）。"},
+   {"q":"客户已付款，但后来发现商品缺货。必须“撤回”已完成的付款。","o":["补偿","取消","定时器","信号"],"a":0,"e":"补偿是撤销已完成活动结果的机制（refund）。"},
    {"q":"中央银行汇率变动时，多个独立流程（贷款、存款、货币兑换）必须同时作出反应。","o":["信号","消息","错误","链接"],"a":0,"e":"接收者不确定且数量众多 — 这是广播（broadcast），即信号。"}]
   </script></div>
 </section>
@@ -962,7 +962,7 @@ code{color:var(--accent)}
         if(split==='E') out('','基于事件的网关<b>正在等待</b>……最先发生的是“'+LBL.E.cs[ev]+'”——其余两个等待已被取消。');
         act.forEach(function(i,n){ var c=tok(); setTimeout(function(){ walk(c,PATH[i],300+n*90,function(){ w.querySelector(TASK[i]+' rect').classList.add('act'); setTimeout(function(){ w.querySelector(TASK[i]+' rect').classList.remove('act'); walk(c,BACK[i],300,function(){ arrived++; c.remove(); atJoin(); }); },500+n*350); }); },n*120); });
         function finish(){ done++; if(done===passed){ busy=false; verdict(); } }
-        function pass(){ passed++; w.querySelector('.dcnt').textContent='已完成：'+passed+'JSON 错误'; var c=tok(); walk(c,[[490,150],[640,150]],300,function(){ w.querySelector('.tD rect').classList.add('act'); setTimeout(function(){ w.querySelector('.tD rect').classList.remove('act'); walk(c,[[640,150],[800,150]],250,function(){ c.remove(); finish(); }); },350); }); }
+        function pass(){ passed++; w.querySelector('.dcnt').textContent='已完成： '+passed+'JSON 错误'; var c=tok(); walk(c,[[490,150],[640,150]],300,function(){ w.querySelector('.tD rect').classList.add('act'); setTimeout(function(){ w.querySelector('.tD rect').classList.remove('act'); walk(c,[[640,150],[800,150]],250,function(){ c.remove(); finish(); }); },350); }); }
         function atJoin(){
           var J=split==='E'?'X':join;
           w.querySelector('.g2w').textContent='到达：'+arrived+' token';
@@ -972,7 +972,7 @@ code{color:var(--accent)}
         }
         function verdict(){
           var J=split==='E'?'X':join;
-          if(passed>1) out('warn','<b>:ik-ogoh: 缺少同步！</b> 合并网关 '+({X:'XOR'})[J]+' 对每个到达的令牌都不等待直接放行，因此“完成订单”被执行了 <b>'+passed+' 次</b> — 客户将收到 '+passed+' 条“订单已完成”的消息。请用相匹配的网关来合并并行（AND）或包容（OR）分支。');
+          if(passed>1) out('warn','<b>:ik-ogoh: 缺少同步！</b> 合并网关 '+({X:'XOR'})[J]+' 对每个到达的令牌都不等待直接放行，因此“完成订单”被执行了 <b>'+passed+' 次</b> 已完成——向客户 '+passed+' 条“订单已完成”的消息。请用相匹配的网关来合并并行（AND）或包容（OR）分支。');
           else out('ok','<b>:ik-ok: 运行正确。</b> 被激活的路径： '+act.map(function(i){return (i+1)+'号路径';}).join(', ')+'main .sec'+(J==='A'?'等待了全部 3 个令牌，并输出一个令牌':J==='O'?'只等待被激活的 '+need+' 条路径，并输出一个令牌':'让到达的令牌直接通过')+'w-trials JSON 错误');
         }
       });
@@ -1065,7 +1065,7 @@ code{color:var(--accent)}
       if(k==='seq'){
         if(!FLOW[a[2]]||!FLOW[b[2]]) return [0,'顺序流只连接流对象（事件、活动、网关）。它不连接数据、注释或池。'];
         if(a[3]!==b[3]) return [0,'顺序流<b>不能跨越池的边界</b>。Uzum 和 Payme 是独立的参与者，它们只通过消息流相连。'];
-        if(a[2]==='end') return [0,'结束事件<b>不会发出</b>顺序流。'];
+        if(a[2]==='end') return [0,'结束事件<b>没有</b>流出的顺序流。'];
         if(b[2]==='start') return [0,'开始事件<b>不会进入</b>顺序流。'];
         return [1,'正确：同一个池内的执行顺序。'+(a[2]==='gw'?' 别忘了在从网关发出的流上写条件标签。':'')];
       }
@@ -1148,11 +1148,11 @@ code{color:var(--accent)}
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第5讲总测验"><script type="application/json">
   [{"q":"一个带双线虚线边框、内有时钟标记的圆位于任务的边界上。这是什么？","o":["非中断定时器边界事件","中断定时器边界事件","定时器开始事件","定时器结束事件"],"a":0,"e":"两条线 — 中间，虚线 — 非中断，在边界上 — boundary。"},
-   {"q":"哪种触发器只能用作结束事件？","o":["Terminatsiya","消息","信号","Eskalatsiya"],"a":0,"e":"终止只能是结束事件。"},
-   {"q":"撤回已完成的付款应使用哪种机制？","o":["Kompensatsiya","链接事件","条件事件","Eskalatsiya"],"a":0,"e":"补偿撤销已完成工作的结果。"},
+   {"q":"哪种触发器只能用作结束事件？","o":["终止","消息","信号","升级上报"],"a":0,"e":"终止只能是结束事件。"},
+   {"q":"撤回已完成的付款应使用哪种机制？","o":["补偿","链接事件","条件事件","升级上报"],"a":0,"e":"补偿撤销已完成工作的结果。"},
    {"q":"任务自动调用 Click API。这是哪种任务类型？","o":["服务任务（Service）","用户任务（User）","手工任务（Manual）","接收任务（Receive）"],"a":0,"e":"自动的系统/API 调用 — 服务任务。"},
-   {"q":"内部工作按“要么全做，要么全不做”原则执行的子流程是：","o":["Tranzaksiya","事件子流程","Ad-hoc 子流程","调用活动"],"a":0,"e":"Transaction — 双线边框；取消时进行补偿。"},
-   {"q":"用 AND 分成 3 条路径的流用 XOR 合并了。结果是什么？","o":["后续任务被执行 3 次","Deadlock","后续任务被执行 1 次","出错，流程停止"],"a":0,"e":"XOR join 对每个到达的令牌都不等待直接放行。"},
+   {"q":"内部工作按“要么全做，要么全不做”原则执行的子流程是：","o":["事务","事件子流程","Ad-hoc 子流程","调用活动"],"a":0,"e":"Transaction — 双线边框；取消时进行补偿。"},
+   {"q":"用 AND 分成 3 条路径的流用 XOR 合并了。结果是什么？","o":["后续任务被执行 3 次","死锁（Deadlock）","后续任务被执行 1 次","出错，流程停止"],"a":0,"e":"XOR join 对每个到达的令牌都不等待直接放行。"},
    {"q":"用 XOR 分支的流用 AND 合并了。结果是什么？","o":["Deadlock — 流程停住","一切正常","任务被执行两次","AND 重新检查条件"],"a":0,"e":"AND 等待所有路径的令牌，但只有一条被激活。"},
    {"q":"基于事件的网关之后可以是什么？","o":["捕获中间事件或接收任务","任意任务","只有结束事件","只有其他网关"],"a":0,"e":"它们在“竞赛”：哪个先发生，就选哪条路径。"},
    {"q":"哪种连接与 BPMN 规则相矛盾？","o":["两个池之间的顺序流","两个池之间的消息流","注释与任务之间的关联","从数据对象到任务的数据关联"],"a":0,"e":"顺序流不能跨越池的边界。"},
@@ -1384,7 +1384,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1398,7 +1398,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1530,7 +1530,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

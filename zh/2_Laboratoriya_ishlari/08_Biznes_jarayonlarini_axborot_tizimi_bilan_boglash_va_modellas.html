@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "bjld", "title": "将业务流程与信息系统关联并建模", "lead": "今天我们把大学的一个流程变成“系统地图”：<b>安排学生入住学生宿舍（TTJ）</b>。申请在 HEMIS 中发起，床位在 TTJ 系统中分配，费用通过 Payme/Click 支付，合同以电子签名签订，门禁卡则在 SKUD（门禁管理系统）中启用。你将用带系统泳道的 BPMN 绘制流程，填写 CRUD 矩阵，绘制 DFD，并用 Python 和 SQL 自动检查模型。", "duration": "2 个学时（80 分钟）", "goals": ["把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型", "正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储", "填写 CRUD 矩阵，并据此找出模型中的缺口和控制点", "绘制上下文图和 0 层 DFD，并标出信任边界", "用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突", "根据事件日志找出流程的瓶颈（最慢的系统）"], "plan": ["将业务流程与信息系统关联并建模"], "file": "08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "bjld", "title": "将业务流程与信息系统关联并建模", "lead": "今天我们把大学的一个流程变成“系统地图”：<b>安排学生入住学生宿舍（TTJ）</b>。申请在 HEMIS 中发起，床位在 TTJ 系统中分配，费用通过 Payme/Click 支付，合同以电子签名签订，门禁卡则在 SKUD（门禁管理系统）中启用。你将用带系统泳道的 BPMN 绘制流程，填写 CRUD 矩阵，绘制 DFD，并用 Python 和 SQL 自动检查模型。", "duration": "2课时（80分钟）", "goals": ["把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型", "正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储", "填写 CRUD 矩阵，并据此找出模型中的缺口和控制点", "绘制上下文图和 0 层 DFD，并标出信任边界", "用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突", "根据事件日志找出流程的瓶颈（最慢的系统）"], "plan": ["将业务流程与信息系统关联并建模"], "file": "08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -653,7 +653,7 @@ code{color:var(--accent)}
    {"t":"服务任务（service task）","d":"由程序或服务在无人参与的情况下完成的任务。在 Camunda Modeler 中以齿轮图标表示。"},
    {"t":"用户任务（user task）","d":"由人在信息系统界面上完成的任务：宿管选择床位，院系办公室批准。"},
    {"t":"数据存储（data store）","d":"流程结束后仍然保留的数据库：“学生库”、“房间登记簿”。"},
-   {"t":"CRUD matritsasi","d":"“流程步骤 × 数据对象”表：C — 创建，R — 读取，U — 修改，D — 删除。"},
+   {"t":"CRUD 矩阵","d":"“流程步骤 × 数据对象”表：C — 创建，R — 读取，U — 修改，D — 删除。"},
    {"t":"上下文图","d":"DFD 的最高层：整个系统是一个流程，周围是外部实体以及与它们交换的数据流。"},
    {"t":"SKUD","d":"门禁管理与监控系统：电子卡、闸机、门锁。它会记录谁、何时、从哪扇门进入。"},
    {"t":"瓶颈（bottleneck）","d":"流程中耗时最长或排队最长的步骤/系统。整个流程的速度正是由它决定的。"}
@@ -828,7 +828,7 @@ for i in range(n):
     qism = input().split()
     qadam, amallar = qism[0], qism[1:]
   </script>
-  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"teng — birinchisi"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"bo‘shliq yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Talaba Ariza Joy Tolov Shartnoma\n6\nariza R C - - -\ntekshiruv R U - - -\njoy_ajratish - U U - -\ntolov - R - C -\nshartnoma R - - R C\njoylashtirish - U R - R","out":"C yo‘q: Talaba, Joy\nNazorat nuqtalari: 7\nEng ko‘p o‘zgartiriladi: Ariza (3)","nom":"TTJ"},{"in":"Mijoz Buyurtma Tolov\n3\nyaratish R C -\ntolash - U C\nbekor - D U","out":"C yo‘q: Mijoz\nNazorat nuqtalari: 5\nEng ko‘p o‘zgartiriladi: Buyurtma (1)","nom":"相等时取第一个"},{"in":"A B\n2\nx C R\ny R C","out":"C yo‘q: hammasida bor\nNazorat nuqtalari: 2\nEng ko‘p o‘zgartiriladi: A (0)","nom":"没有缺口"}]</script>
   <script type="text/plain" class="yechim">
 obj = input().split()
 n = int(input())
@@ -864,7 +864,7 @@ m = int(input())
 oqimlar = [input().split() for _ in range(m)]
 # tekshiruvlarni yozing
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"to‘g‘ri DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"mo‘jiza va bog‘lanmagan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nMijoz mohiyat\nQabul jarayon\nTolov jarayon\nHisobot jarayon\nD1 ombor\n5\nMijoz Qabul\nQabul D1\nQabul Tolov\nD1 Hisobot\nMijoz D1","out":"Qora tuynuk: Tolov\nQora tuynuk: Hisobot\nJarayonsiz oqim: Mijoz -> D1"},{"in":"3\nMijoz mohiyat\nQabul jarayon\nD1 ombor\n3\nMijoz Qabul\nQabul D1\nQabul Mijoz","out":"Xato topilmadi","nom":"正确的 DFD"},{"in":"4\nGenerator jarayon\nArxiv ombor\nBank mohiyat\nYangi jarayon\n2\nGenerator Arxiv\nArxiv Bank","out":"Mo‘jiza: Generator\nBog‘lanmagan: Yangi\nJarayonsiz oqim: Arxiv -> Bank","nom":"“奇迹”与未连接元素"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 turi = {}
@@ -900,7 +900,7 @@ ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("foydalanuvchi_boshqarish", "audit_tahrirlash")]
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"ziddiyat yo‘q"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"tartib boshqacha yozilgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ndilnoza ariza_yaratish,ariza_korish\nbekzod ariza_yaratish,ariza_tasdiqlash,tolov_yaratish\nadmin foydalanuvchi_boshqarish,audit_tahrirlash,tolov_yaratish,tolov_tasdiqlash","out":"bekzod: ariza_yaratish + ariza_tasdiqlash\nadmin: tolov_yaratish + tolov_tasdiqlash\nadmin: foydalanuvchi_boshqarish + audit_tahrirlash\nZiddiyatlar: 3"},{"in":"1\nali ariza_korish","out":"Ziddiyatlar: 0","nom":"没有矛盾"},{"in":"2\nkomendant joy_ajratish,tolov_tasdiqlash,tolov_yaratish\nkassir tolov_yaratish","out":"komendant: tolov_yaratish + tolov_tasdiqlash\nZiddiyatlar: 1","nom":"书写顺序不同"}]</script>
   <script type="text/plain" class="yechim">
 ZID = [("tolov_yaratish", "tolov_tasdiqlash"),
        ("ariza_yaratish", "ariza_tasdiqlash"),
@@ -979,7 +979,7 @@ for i in range(n):
     ariza, tizim, b, e = input().split()
     b, e = int(b), int(e)
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"yetkazib berish"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"teng o‘rtacha — birinchisi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nA-1 HEMIS 0 5\nA-1 TTJ 5 95\nA-2 HEMIS 10 12\nA-1 Payme 95 97\nA-2 TTJ 12 40\nA-1 EDMS 97 160\nA-2 Payme 40 41","out":"A-1: 160 daqiqa, eng sekin: TTJ (90)\nA-2: 31 daqiqa, eng sekin: TTJ (28)\nTor joy: EDMS (o‘rtacha 63.0 daqiqa)"},{"in":"3\nB-7 Ombor 0 30\nB-7 Kuryer 30 150\nB-7 CRM 150 151","out":"B-7: 151 daqiqa, eng sekin: Kuryer (120)\nTor joy: Kuryer (o‘rtacha 120.0 daqiqa)","nom":"配送"},{"in":"4\nX HEMIS 0 10\nY HEMIS 0 30\nX TTJ 10 30\nY TTJ 30 40","out":"X: 30 daqiqa, eng sekin: TTJ (20)\nY: 40 daqiqa, eng sekin: HEMIS (30)\nTor joy: HEMIS (o‘rtacha 20.0 daqiqa)","nom":"均值相同取第一个"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 tartib = []
@@ -1012,7 +1012,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
    {"q":"在 CRUD 分析中，“申请”有 3 次 U。这要求什么？","o":["明确定义申请的状态序列（状态机）","删除“申请”列","将申请设为 C","什么都不用做"],"a":0,"e":"被多个步骤修改的对象需要明确允许的状态转换。"},
    {"q":"上下文图中有几个流程？","o":["一个 — 整个系统","每个步骤一个","零个","两个"],"a":0,"e":"上下文图是最高层，系统作为单一流程。"},
    {"q":"根据日志，申请 A-1 用了 160 分钟，其中 TTJ 步骤占 90 分钟。第一个优化对象是什么？","o":["TTJ 中的床位分配步骤","Payme 付款（2 分钟）","HEMIS 检查（5 分钟）","短信通知"],"a":0,"e":"瓶颈决定总耗时；缩短它效果最大。"},
-   {"q":"同一个用户同时拥有 “tolov_yaratish” 和 “tolov_tasdiqlash”。这违反了哪个原则？","o":["职责分离（SoD）","Idempotentlik","DFD muvozanati","Ommaviylik"],"a":0,"e":"同一个人不应既创建又确认同一项操作。"}]
+   {"q":"同一个用户同时拥有 “tolov_yaratish” 和 “tolov_tasdiqlash”。这违反了哪个原则？","o":["职责分离（SoD）","幂等律","DFD 平衡","通用性"],"a":0,"e":"同一个人不应既创建又确认同一项操作。"}]
   </script></div>
 </section>
 
@@ -1243,7 +1243,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1257,7 +1257,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1389,7 +1389,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

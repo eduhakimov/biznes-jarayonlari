@@ -907,7 +907,7 @@ code{color:var(--accent)}
       L('[bot-ombor-01] Sessiya ochildi. Parol vault’dan olindi (ekranga chiqmaydi).');
       var trs=tb.querySelectorAll('tr');
       for(var i=0;i<D.length;i++){
-        var r=D[i],tr=trs[i];tr.className='cur';L('Record '+r[0]+': read');
+        var r=D[i],tr=trs[i];tr.className='cur';L('Entry '+r[0]+': read');
         f.forEach(function(x){x.value='';});
         await type(f[0],r[0]);await type(f[1],r[1]);
         var el=find('Amount');
@@ -979,7 +979,7 @@ tejash = int(input())
 xarajat = int(input())
 # hisoblang va 3 qator chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"zararli loyiha"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"aniq bo‘linadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"120\n18\n3","out":"Sof tejash: 15 mln/oy\nQoplash: 8 oy\nROI 1-yil: 38%"},{"in":"100\n30\n5","out":"Sof tejash: 25 mln/oy\nQoplash: 4 oy\nROI 1-yil: 125%"},{"in":"200\n10\n12","out":"Sof tejash: -2 mln/oy\nQoplash: yo‘q\nROI 1-yil: -65%","nom":"loss-making project"},{"in":"90\n20\n5","out":"Sof tejash: 15 mln/oy\nQoplash: 6 oy\nROI 1-yil: 60%","nom":"divides evenly"}]</script>
   <script type="text/plain" class="yechim">
 import math
 inv = int(input())
@@ -1019,7 +1019,7 @@ oldin = float(input())
 keyin = float(input())
 narx = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"o‘zgarish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8000\n2\n0.2\n80000","out":"Oldin: 160 xato\nKeyin: 16 xato\nTejash: 11520000 so‘m"},{"in":"500\n3.5\n0.5\n120000","out":"Oldin: 17 xato\nKeyin: 2 xato\nTejash: 1800000 so‘m"},{"in":"1000\n1\n1\n50000","out":"Oldin: 10 xato\nKeyin: 10 xato\nTejash: 0 so‘m","nom":"no change"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 oldin = float(input())
@@ -1078,7 +1078,7 @@ print(f"Tejash: {(x - y) * narx} so‘m")
    {"q":"Which process is the worst candidate for automation?","o":["Strategic negotiations that are different every time","Daily payment reconciliation","Distributing payslips","Sending SMS about order status"],"a":0,"e":"Work without rules, rarely repeated, relying on experience."},
    {"q":"A legacy system has no API, the interface is stable, hundreds of identical records a day. The most suitable technology?","o":["RPA","IDP","Chatbot","DMN"],"a":0,"e":"No API, a stable screen, repetitive entry — RPA."},
    {"q":"Discount rules change every month and an analyst must be able to edit them. What is chosen?","o":["A business rules engine (DMN tables)","if statements hard-coded into the code","RPA","OCR"],"a":0,"e":"Rules are separated from code and managed in a table."},
-   {"q":"The RPA bot could not find the “Amount” field because the software was updated. What kind of exception is this?","o":["System exception","Business exception","Kompensatsiya","SLA"],"a":0,"e":"The environment has changed — the bot must be fixed."},
+   {"q":"The RPA bot could not find the “Amount” field because the software was updated. What kind of exception is this?","o":["System exception","Business exception","Compensation","SLA"],"a":0,"e":"The environment has changed — the bot must be fixed."},
    {"q":"Investment 90 million, monthly savings 20 million, monthly cost 5 million. Payback period?","o":["6 oy","4.5 months","18 oy","3 oy"],"a":0,"e":"90 / (20 − 5) = 6."},
    {"q":"Of 8000 operations a month, 6800 were completed without human intervention. STP share?","o":["85%","15%","68%","80%"],"a":0,"e":"6800 / 8000 = 0,85."},
    {"q":"Where should the bot's password be stored?","o":["In a secret store (vault); given to the bot only while it runs","In plain text inside the bot script","In an Excel file in a shared folder","On a sticker on the desk of the employee the bot runs under"],"a":0,"e":"Secrets are kept in a centralized, encrypted store, and access is logged."},
@@ -1469,7 +1469,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

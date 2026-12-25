@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "bjld", "title": "业务流程编程：条件与重复操作", "lead": "BPMN中的每个菱形（网关）就是程序代码中的 <code>if</code>，每条回返箭头就是循环。在今天的实验课中，你将把流程图“翻译”成 Python：检查 Payme 支付、银行信用评分、Korzinka 仓库库存控制、支付网关重试以及 SLA 升级。最后，你将编写一个管理订单状态的小型“流程引擎”。", "duration": "2 个学时（80 分钟）", "goals": ["把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构", "用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）", "用 for 循环处理集合中的每个对象（订单、商品、申请）", "用 while 循环编写重试、哨兵值和状态机逻辑", "借助计数器、累加器和标志位模式计算流程指标", "按所有分支和边界值测试程序，并让至少 8 道题通过自动检查"], "plan": ["业务流程编程：条件与重复操作"], "file": "11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "bjld", "title": "业务流程编程：条件与重复操作", "lead": "BPMN中的每个菱形（网关）就是程序代码中的 <code>if</code>，每条回返箭头就是循环。在今天的实验课中，你将把流程图“翻译”成 Python：检查 Payme 支付、银行信用评分、Korzinka 仓库库存控制、支付网关重试以及 SLA 升级。最后，你将编写一个管理订单状态的小型“流程引擎”。", "duration": "2课时（80分钟）", "goals": ["把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构", "用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）", "用 for 循环处理集合中的每个对象（订单、商品、申请）", "用 while 循环编写重试、哨兵值和状态机逻辑", "借助计数器、累加器和标志位模式计算流程指标", "按所有分支和边界值测试程序，并让至少 8 道题通过自动检查"], "plan": ["业务流程编程：条件与重复操作"], "file": "11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -770,7 +770,7 @@ code{color:var(--accent)}
         <path class="a11-l" d="M344,50 L380,50 L380,118" marker-end="url(#a11-ar)"/><text class="a11-lt" x="350" y="44">≥700 且 ≥5</text>
         <path class="a11-l" d="M322,72 L322,180" marker-end="url(#a11-ar)"/><text class="a11-lt" x="328" y="150">≥550</text>
         <path class="a11-l" d="M300,50 L290,50 L290,110 L210,110 L210,236" marker-end="url(#a11-ar)"/><text class="a11-lt" x="215" y="128">欠款 / &lt;550</text>
-        <rect class="a11-n" data-n="avto" x="335" y="120" width="80" height="40" rx="8"/><text class="a11-t" x="375" y="137" text-anchor="middle">自动</text><text class="a11-t" x="375" y="150" text-anchor="middle">批准</text>
+        <rect class="a11-n" data-n="avto" x="335" y="120" width="80" height="40" rx="8"/><text class="a11-t" x="375" y="137" text-anchor="middle">自动</text><text class="a11-t" x="375" y="150" text-anchor="middle">确认</text>
         <rect class="a11-n" data-n="risk" x="275" y="182" width="94" height="40" rx="8"/><text class="a11-t" x="322" y="199" text-anchor="middle">风控经理</text><text class="a11-t" x="322" y="212" text-anchor="middle">（人工）</text>
         <rect class="a11-n" data-n="rad" x="165" y="238" width="90" height="40" rx="8"/><text class="a11-t" x="210" y="262" text-anchor="middle">拒绝通知</text>
         <path class="a11-l" d="M112,72 L112,250 L163,250" marker-end="url(#a11-ar)"/><text class="a11-lt" x="40" y="200">3 次</text><text class="a11-lt" x="40" y="212">不完整</text>
@@ -895,7 +895,7 @@ else:
 
   <h3>测试用例：先预测，再检查</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
-  [{"t":"条件的顺序","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"会输出什么？","o":["Tasdiq","Rad","Tasdiq 和 Rad","什么也不输出"],"a":0},"result":"<code>Tasdiq</code>","why":"在 elif 链中第一个为真的条件起作用，其余不再检查。止损因素排在第二位 — 永远不会起作用。","more":"正确顺序：先 <code>if qarz</code>，再看分数。"},
+  [{"t":"条件的顺序","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"会输出什么？","o":["批准","拒绝","Tasdiq 和 Rad","什么也不输出"],"a":0},"result":"<code>确认</code>","why":"在 elif 链中第一个为真的条件起作用，其余不再检查。止损因素排在第二位 — 永远不会起作用。","more":"正确顺序：先 <code>if qarz</code>，再看分数。"},
    {"t":"包容网关","task":"<pre class=\"code\">summa = 3_000_000\nif summa &gt; 1_000_000:\n    print(\"SMS\")\nif summa &gt; 2_000_000:\n    print(\"E-mail\")</pre>","predict":{"q":"会输出几条消息？","o":["1 条：SMS","2 条：SMS 和 E-mail","1 条：E-mail","0 个"],"a":1},"result":"SMS 和 E-mail","why":"两个独立的 if — 两个都会检查。这就是包容网关的语义。","more":"如果写成 <code>elif</code>，就只会输出 SMS — 即排他网关。"},
    {"t":"无限循环的风险","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"会发生什么？","o":["循环 3 次后停止","死循环","错误","循环一次"],"a":1},"result":"<b>无限循环</b>","why":"<code>urinish</code> 永远不会增加 — 条件始终为真。","more":"循环体中影响停止条件的变量必须发生变化：<code>urinish += 1</code>。"},
    {"t":"for 与剩余的行","task":"<pre class=\"code\">qatorlar = [5, 0, 3]\nfor q in qatorlar:\n    if q == 0:\n        print(\"Yo‘q\")\n        break\n    print(\"Bor\", q)</pre>","predict":{"q":"会输出几行？","o":["2 行：Bor 5、Yo‘q","3 个","4 个","1 个"],"a":0},"result":"<code>Bor 5</code> 和 <code>Yo‘q</code>","why":"<code>break</code> 会彻底终止循环 — 不会检查 3。","more":"如果需要检查所有行，请用计数器代替 <code>break</code>。"}]
@@ -910,7 +910,7 @@ else:
   <script type="text/plain" class="kod">
 summa = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"250000","out":"Yetkazish: bepul"},{"in":"200000","out":"Yetkazish: bepul","nom":"chegara 200000"},{"in":"199999","out":"Yetkazish: 10000 so‘m"},{"in":"100000","out":"Yetkazish: 10000 so‘m","nom":"chegara 100000"},{"in":"99999","out":"Yetkazish: 20000 so‘m"},{"in":"0","out":"Xato"}]</script>
+  <script type="application/json" class="testlar">[{"in":"250000","out":"Yetkazish: bepul"},{"in":"200000","out":"Yetkazish: bepul","nom":"边界值 200000"},{"in":"199999","out":"Yetkazish: 10000 so‘m"},{"in":"100000","out":"Yetkazish: 10000 so‘m","nom":"边界值 100000"},{"in":"99999","out":"Yetkazish: 20000 so‘m"},{"in":"0","out":"Xato"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 if summa <= 0:
@@ -929,7 +929,7 @@ ball = int(input())
 daromad = int(input())
 qarz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"720\n6000000\nyo‘q","out":"Avtomatik tasdiq"},{"in":"820\n9000000\nha","out":"Rad","nom":"qarz bor, ball yuqori"},{"in":"700\n5000000\nyo‘q","out":"Avtomatik tasdiq","nom":"ikkala chegara"},{"in":"760\n4999999\nyo‘q","out":"Risk-menejerga","nom":"daromad yetmaydi"},{"in":"550\n2000000\nyo‘q","out":"Risk-menejerga","nom":"chegara 550"},{"in":"549\n8000000\nyo‘q","out":"Rad"}]</script>
+  <script type="application/json" class="testlar">[{"in":"720\n6000000\nyo‘q","out":"Avtomatik tasdiq"},{"in":"820\n9000000\nha","out":"Rad","nom":"有欠款，评分高"},{"in":"700\n5000000\nyo‘q","out":"Avtomatik tasdiq","nom":"两个边界值"},{"in":"760\n4999999\nyo‘q","out":"Risk-menejerga","nom":"收入不足"},{"in":"550\n2000000\nyo‘q","out":"Risk-menejerga","nom":"边界值 550"},{"in":"549\n8000000\nyo‘q","out":"Rad"}]</script>
   <script type="text/plain" class="yechim">
 ball = int(input())
 daromad = int(input())
@@ -949,7 +949,7 @@ else:
 summa = int(input())
 tur = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6000000\npremium","out":"SMS yuborildi\nShaxsiy menejer xabardor qilindi\nXavfsizlik tekshiruvi","nom":"hammasi"},{"in":"1500000\noddiy","out":"SMS yuborildi"},{"in":"200000\npremium","out":"Shaxsiy menejer xabardor qilindi"},{"in":"200000\noddiy","out":"Xabarnoma yo‘q"},{"in":"5000000\noddiy","out":"SMS yuborildi\nXavfsizlik tekshiruvi","nom":"chegara 5 mln"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6000000\npremium","out":"SMS yuborildi\nShaxsiy menejer xabardor qilindi\nXavfsizlik tekshiruvi","nom":"全部"},{"in":"1500000\noddiy","out":"SMS yuborildi"},{"in":"200000\npremium","out":"Shaxsiy menejer xabardor qilindi"},{"in":"200000\noddiy","out":"Xabarnoma yo‘q"},{"in":"5000000\noddiy","out":"SMS yuborildi\nXavfsizlik tekshiruvi","nom":"边界值 500 万"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 tur = input()
@@ -971,7 +971,7 @@ if not bor:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nnon 30 50\nsut 80 40\nguruch 5 20\nshakar 20 20","out":"Buyurtma: non 70 dona\nBuyurtma: guruch 35 dona\nJami: 2 ta pozitsiya","nom":"shakar — chegara (teng)"},{"in":"2\nyog 100 10\ntuz 50 5","out":"Jami: 0 ta pozitsiya"},{"in":"3\nolma 0 10\nnok 9 10\nanor 1 1","out":"Buyurtma: olma 20 dona\nBuyurtma: nok 11 dona\nJami: 2 ta pozitsiya"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nnon 30 50\nsut 80 40\nguruch 5 20\nshakar 20 20","out":"Buyurtma: non 70 dona\nBuyurtma: guruch 35 dona\nJami: 2 ta pozitsiya","nom":"糖——边界值（相等）"},{"in":"2\nyog 100 10\ntuz 50 5","out":"Jami: 0 ta pozitsiya"},{"in":"3\nolma 0 10\nnok 9 10\nanor 1 1","out":"Buyurtma: olma 20 dona\nBuyurtma: nok 11 dona\nJami: 2 ta pozitsiya"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 k = 0
@@ -988,7 +988,7 @@ print(f"Jami: {k} ta pozitsiya")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n3\n12\n30\n8\n25","out":"1: normal\n2: ogohlantirish\n3: eskalatsiya\n4: normal\n5: eskalatsiya\nEskalatsiya: 2 ta, o‘rtacha kutish: 15 soat"},{"in":"2\n9\n24","out":"1: ogohlantirish\n2: ogohlantirish\nEskalatsiya: 0 ta, o‘rtacha kutish: 16 soat","nom":"chegaralar 9 va 24"},{"in":"1\n1","out":"1: normal\nEskalatsiya: 0 ta, o‘rtacha kutish: 1 soat"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n3\n12\n30\n8\n25","out":"1: normal\n2: ogohlantirish\n3: eskalatsiya\n4: normal\n5: eskalatsiya\nEskalatsiya: 2 ta, o‘rtacha kutish: 15 soat"},{"in":"2\n9\n24","out":"1: ogohlantirish\n2: ogohlantirish\nEskalatsiya: 0 ta, o‘rtacha kutish: 16 soat","nom":"边界值 9 和 24"},{"in":"1\n1","out":"1: normal\nEskalatsiya: 0 ta, o‘rtacha kutish: 1 soat"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 esk = 0
@@ -1011,7 +1011,7 @@ print(f"Eskalatsiya: {esk} ta, o‘rtacha kutish: {jami // n} soat")
   <script type="text/plain" class="kod">
 sotuv = 0
   </script>
-  <script type="application/json" class="testlar">[{"in":"45000\n120000\n-20000\n8000\ntamom","out":"Sotuvlar: 3 ta\nQaytarishlar: 1 ta\nTushum: 153000 so‘m\nEng katta chek: 120000 so‘m"},{"in":"tamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 0 ta\nTushum: 0 so‘m\nEng katta chek: 0 so‘m","nom":"bo‘sh smena"},{"in":"-5000\n-1000\ntamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 2 ta\nTushum: -6000 so‘m\nEng katta chek: 0 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"45000\n120000\n-20000\n8000\ntamom","out":"Sotuvlar: 3 ta\nQaytarishlar: 1 ta\nTushum: 153000 so‘m\nEng katta chek: 120000 so‘m"},{"in":"tamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 0 ta\nTushum: 0 so‘m\nEng katta chek: 0 so‘m","nom":"空班次"},{"in":"-5000\n-1000\ntamom","out":"Sotuvlar: 0 ta\nQaytarishlar: 2 ta\nTushum: -6000 so‘m\nEng katta chek: 0 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 sotuv = 0
 qayt = 0
@@ -1040,7 +1040,7 @@ print(f"Eng katta chek: {eng} so‘m")
 n = int(input())
 tur = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nstandart","out":"Jami: 2240000 so‘m"},{"in":"4\nlyuks","out":"Jami: 3600000 so‘m","nom":"chegaragacha"},{"in":"5\nlyuks","out":"Jami: 4320000 so‘m","nom":"5-kecha arzon"},{"in":"2\nprezident","out":"Xato: xona turi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nstandart","out":"Jami: 2240000 so‘m"},{"in":"4\nlyuks","out":"Jami: 3600000 so‘m","nom":"边界之前"},{"in":"5\nlyuks","out":"Jami: 4320000 so‘m","nom":"第 5 晚更便宜"},{"in":"2\nprezident","out":"Xato: xona turi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 tur = input()
@@ -1066,7 +1066,7 @@ else:
   <script type="text/plain" class="kod">
 h = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n1\n0\n2","out":"1-so‘rov: qoldi 2\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi"},{"in":"2\n5","out":"1-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi","nom":"ortig‘i bilan yubordi"},{"in":"4\n1\n1\n1","out":"1-so‘rov: qoldi 3\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 1\nAriza qaytarildi"},{"in":"0","out":"Ariza ko‘rib chiqishga o‘tdi","nom":"hujjatlar to‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n1\n0\n2","out":"1-so‘rov: qoldi 2\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi"},{"in":"2\n5","out":"1-so‘rov: qoldi 0\nAriza ko‘rib chiqishga o‘tdi","nom":"超额发送"},{"in":"4\n1\n1\n1","out":"1-so‘rov: qoldi 3\n2-so‘rov: qoldi 2\n3-so‘rov: qoldi 1\nAriza qaytarildi"},{"in":"0","out":"Ariza ko‘rib chiqishga o‘tdi","nom":"材料齐全"}]</script>
   <script type="text/plain" class="yechim">
 h = int(input())
 k = 0
@@ -1103,7 +1103,7 @@ elif summa >= 500000:
     summa -= 50000
 print("To‘lov:", summa, "so‘m")
   </script>
-  <script type="application/json" class="testlar">[{"in":"600000\nTALABA","out":"To‘lov: 490000 so‘m","nom":"ikkala chegirma"},{"in":"500000\nTALABA","out":"To‘lov: 450000 so‘m","nom":"faqat 10%"},{"in":"700000\nYOQ","out":"To‘lov: 650000 so‘m","nom":"faqat 50 000"},{"in":"500000\nYOQ","out":"To‘lov: 500000 so‘m","nom":"chegara 500000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600000\nTALABA","out":"To‘lov: 490000 so‘m","nom":"两项折扣"},{"in":"500000\nTALABA","out":"To‘lov: 450000 so‘m","nom":"仅 10%"},{"in":"700000\nYOQ","out":"To‘lov: 650000 so‘m","nom":"仅 50000"},{"in":"500000\nYOQ","out":"To‘lov: 500000 so‘m","nom":"边界值 500000"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 kod = input()
@@ -1128,7 +1128,7 @@ holat = "new"
 rad = 0
 # o‘tishlar jadvali va sikl
     </script>
-    <script type="application/json" class="testlar">[{"in":"pay\nship\npack\nship\ncancel\ndeliver\nend","out":"new -> paid\nRAD: ship (holat: paid)\npaid -> packed\npacked -> shipped\nRAD: cancel (holat: shipped)\nshipped -> delivered\nYakuniy holat: delivered\nRad etilgan: 2 ta","nom":"to‘liq yo‘l + 2 xato"},{"in":"cancel\npay\nend","out":"new -> cancelled\nRAD: pay (holat: cancelled)\nYakuniy holat: cancelled\nRad etilgan: 1 ta","nom":"yakuniy holatdan chiqib bo‘lmaydi"},{"in":"pay\ncancel\nend","out":"new -> paid\npaid -> cancelled\nYakuniy holat: cancelled\nRad etilgan: 0 ta"},{"in":"refund\nend","out":"RAD: refund (holat: new)\nYakuniy holat: new\nRad etilgan: 1 ta","nom":"noma’lum hodisa"},{"in":"end","out":"Yakuniy holat: new\nRad etilgan: 0 ta"}]</script>
+    <script type="application/json" class="testlar">[{"in":"pay\nship\npack\nship\ncancel\ndeliver\nend","out":"new -> paid\nRAD: ship (holat: paid)\npaid -> packed\npacked -> shipped\nRAD: cancel (holat: shipped)\nshipped -> delivered\nYakuniy holat: delivered\nRad etilgan: 2 ta","nom":"完整路径 + 2 个错误"},{"in":"cancel\npay\nend","out":"new -> cancelled\nRAD: pay (holat: cancelled)\nYakuniy holat: cancelled\nRad etilgan: 1 ta","nom":"无法离开终态"},{"in":"pay\ncancel\nend","out":"new -> paid\npaid -> cancelled\nYakuniy holat: cancelled\nRad etilgan: 0 ta"},{"in":"refund\nend","out":"RAD: refund (holat: new)\nYakuniy holat: new\nRad etilgan: 1 ta","nom":"未知事件"},{"in":"end","out":"Yakuniy holat: new\nRad etilgan: 0 ta"}]</script>
     <script type="text/plain" class="yechim">
 holat = "new"
 rad = 0
@@ -1401,7 +1401,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1415,7 +1415,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1547,7 +1547,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

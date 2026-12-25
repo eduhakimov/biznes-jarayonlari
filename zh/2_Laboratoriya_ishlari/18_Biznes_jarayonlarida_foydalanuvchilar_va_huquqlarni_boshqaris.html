@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "业务流程中的用户与权限管理", "lead": "今天你是银行贷款流程的<b>访问权限架构师</b>。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD（职责分离）违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最终成果 — 整合所有规则的访问控制引擎（boss）。", "duration": "2 个学时（80 分钟）", "goals": ["依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵", "在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）", "用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户", "用 Python 编程实现角色层级、ABAC 规则和权限检查", "执行 Joiner–Mover–Leaver 操作和权限复核（access review）"], "plan": ["业务流程中的用户与权限管理"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "业务流程中的用户与权限管理", "lead": "今天你是银行贷款流程的<b>访问权限架构师</b>。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD（职责分离）违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最终成果 — 整合所有规则的访问控制引擎（boss）。", "duration": "2课时（80分钟）", "goals": ["依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵", "在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）", "用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户", "用 Python 编程实现角色层级、ABAC 规则和权限检查", "执行 Joiner–Mover–Leaver 操作和权限复核（access review）"], "plan": ["业务流程中的用户与权限管理"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -655,7 +655,7 @@ code{color:var(--accent)}
    {"t":"角色层级","d":"上级角色继承下级角色的权限：“高级检查员” ⊇ “检查员”。"},
    {"t":"SoD 规则","d":"不应同时属于同一用户的权限（或角色）对。"},
    {"t":"有效权限","d":"用户通过其所有角色（及继承）获得的权限的并集。"},
-   {"t":"Access review","d":"定期复核权限：主管对每位员工的权限予以确认或撤销。"},
+   {"t":"访问权限审查（Access review）","d":"定期复核权限：主管对每位员工的权限予以确认或撤销。"},
    {"t":"孤儿账户（orphan account）","d":"没有所有者或所有者已离职、却仍处于启用状态的账户 — 攻击者最喜欢的入口。"}
   ]
   </script></div>
@@ -688,7 +688,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 18.1。在关系数据库中表示 RBAC</div>
-  <table><thead><tr><th>表格</th><th>内容</th><th>键</th></tr></thead><tbody>
+  <table><thead><tr><th>排班表</th><th>内容</th><th>键</th></tr></thead><tbody>
     <tr><td><code>users</code></td><td>用户：登录名、姓名、部门、启用/停用</td><td>PK id</td></tr>
     <tr><td><code>roles</code></td><td>角色列表</td><td>PK id</td></tr>
     <tr><td><code>permissions</code></td><td>权限：<code>obyekt.amal</code> 代码</td><td>PK id</td></tr>
@@ -771,7 +771,7 @@ code{color:var(--accent)}
       U.forEach(function(u,i){
         if(!UR[i][u[2]]){msgs.push(['e',u[0]+' 缺少与其职位对应的角色（«'+u[1]+'»）']);pen+=8;}
         UR[i].forEach(function(v,r){if(v&&r!==u[2]){msgs.push(['w',u[0]+' 被授予了职位之外的角色：«'+R[r]+'»']);pen+=5;}});
-        RSOD.forEach(function(s){if(UR[i][s[0]]&&UR[i][s[1]]){msgs.push(['e','静态 SoD：'+u[0]+' 同时拥有 «'+R[s[0]]+'» 和 «'+R[s[1]]+'»']);pen+=10;}});
+        RSOD.forEach(function(s){if(UR[i][s[0]]&&UR[i][s[1]]){msgs.push(['e','静态 SoD：'+u[0]+' 同时拥有 «'+R[s[0]]+'”和“'+R[s[1]]+'»']);pen+=10;}});
         var e=eff(i); SOD.forEach(function(s){if(e[s[0]]&&e[s[1]]){msgs.push(['e','有效权限中存在冲突 — '+u[0]+': '+P[s[0]]+' + '+P[s[1]]]);pen+=4;}});
       });
       var h='<table><tr><th>角色 \\ 权限</th>'+P.map(function(p){return '<th class="v">'+p+'</th>';}).join('')+'</tr>';
@@ -823,7 +823,7 @@ ORDER BY u.login;
   [{"t":"两个角色 — 一个冲突？","task":"<p>Malika 拥有 <b>操作员</b>（创建、查看、审批）和 <b>风险经理</b>（查看、审批、转款）角色。SoD 规则：（创建，审批）、（审批，转款）。</p>","predict":{"q":"Malika 的有效权限中有几处 SoD 冲突？","o":["0","1","2","4"],"a":2},"result":"<b>2 处</b>","why":"有效权限：创建、查看、审批、转款。两条规则都被违反。","more":"角色层面的静态 SoD（操作员 ↔ 风险经理）本可以在授予时就阻止这种情况。"},
    {"t":"JOIN 与孤儿账户","task":"<p>示例查询的结果中有 <code>test_user</code> 吗？（没有给它分配任何角色。）</p>","predict":{"q":"结果？","o":["有，权限为空","没有 — INNER JOIN 会丢掉没有角色的用户","报错","有，且带有所有权限"],"a":1},"result":"<b>没有</b>","why":"INNER JOIN 不会输出没有匹配记录的行。要找出孤儿账户，需要 LEFT JOIN … WHERE ur.user_id IS NULL。","more":"这是任务 6 的主题。"},
    {"t":"层级与继承","task":"<p>“高级检查员” → “检查员” → “员工”。员工：<code>ariza.korish</code>；检查员：<code>xulosa.yozish</code>；高级检查员：<code>xulosa.tasdiqlash</code>。</p>","predict":{"q":"高级检查员的有效权限有几项？","o":["1","2","3","0"],"a":2},"result":"<b>3 项</b>","why":"上级角色继承自己以及所有下级角色的权限。","more":"需要限制层级深度，并防止出现环（A → B → A）。"},
-   {"t":"为什么需要 DISTINCT？","task":"<p>用户在两个角色中都有 <code>ariza.korish</code>。<code>GROUP_CONCAT(p.kod)</code> 没有写 DISTINCT。</p>","predict":{"q":"结果中 ariza.korish 会出现几次？","o":["1","2","0","错误"],"a":1},"result":"<b>2 次</b>","why":"每个角色都会带来一行；要去掉重复，需要 DISTINCT。"}]
+   {"t":"为什么需要 DISTINCT？","task":"<p>该用户的两个角色中都有 <code>ariza.korish</code>。<code>GROUP_CONCAT(p.kod)</code> 写的时候没有加 DISTINCT。</p>","predict":{"q":"结果中 ariza.korish 会出现几次？","o":["1","2","0","错误"],"a":1},"result":"<b>2 次</b>","why":"每个角色都会带来一行；要去掉重复，需要 DISTINCT。"}]
   </script></div>
 </section>
 
@@ -999,7 +999,7 @@ login = input()
 huquq = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"aziz\nariza.yaratish","out":"RUXSAT"},{"in":"aziz\nariza.tasdiqlash","out":"RAD: huquq yo‘q"},{"in":"bobur\nxulosa.yozish","out":"RAD: hisob nofaol","nom":"nofaol hisob"},{"in":"malika\nxulosa.yozish","out":"RUXSAT","nom":"ikkinchi rol orqali"},{"in":"jasur\nariza.korish","out":"RAD: foydalanuvchi topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aziz\nariza.yaratish","out":"RUXSAT"},{"in":"aziz\nariza.tasdiqlash","out":"RAD: huquq yo‘q"},{"in":"bobur\nxulosa.yozish","out":"RAD: hisob nofaol","nom":"停用账户"},{"in":"malika\nxulosa.yozish","out":"RUXSAT","nom":"通过第二个角色"},{"in":"jasur\nariza.korish","out":"RAD: foydalanuvchi topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 ROL_HUQUQ = {
     "operator": {"ariza.yaratish", "ariza.korish"},
@@ -1038,7 +1038,7 @@ HUQUQ = {
 rol = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"katta_inspektor","out":"ariza.korish, xulosa.tasdiqlash, xulosa.yozish"},{"in":"xodim","out":"ariza.korish"},{"in":"bolim_boshligi","out":"ariza.korish, ariza.qayta_taqsimlash, hisobot.korish, xulosa.tasdiqlash, xulosa.yozish","nom":"4 pog‘ona"},{"in":"kassir","out":"ariza.korish, tolov.otkazish"},{"in":"direktor","out":"Noma’lum rol"}]</script>
+  <script type="application/json" class="testlar">[{"in":"katta_inspektor","out":"ariza.korish, xulosa.tasdiqlash, xulosa.yozish"},{"in":"xodim","out":"ariza.korish"},{"in":"bolim_boshligi","out":"ariza.korish, ariza.qayta_taqsimlash, hisobot.korish, xulosa.tasdiqlash, xulosa.yozish","nom":"4 级"},{"in":"kassir","out":"ariza.korish, tolov.otkazish"},{"in":"direktor","out":"Noma’lum rol"}]</script>
   <script type="text/plain" class="yechim">
 OTA = {"xodim": None, "inspektor": "xodim", "katta_inspektor": "inspektor", "bolim_boshligi": "katta_inspektor", "kassir": "xodim"}
 HUQUQ = {
@@ -1064,7 +1064,7 @@ else:
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish","out":"aziz: ariza.korish, limit.ozgartirish\nmalika: ortiqcha huquq yo‘q"},{"in":"1\nsardor:tolov.otkazish,jurnal.ochirish\n0","out":"sardor: jurnal.ochirish, tolov.otkazish","nom":"jurnal bo‘sh"},{"in":"3\na:x,y\nb:y\nc:z,x\n4\na x\na y\nc x\nb q","out":"a: ortiqcha huquq yo‘q\nb: y\nc: z","nom":"berilmagan huquq jurnalda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\naziz:ariza.yaratish,ariza.korish,limit.ozgartirish\nmalika:ariza.korish,ariza.tasdiqlash\n3\naziz ariza.yaratish\nmalika ariza.tasdiqlash\nmalika ariza.korish","out":"aziz: ariza.korish, limit.ozgartirish\nmalika: ortiqcha huquq yo‘q"},{"in":"1\nsardor:tolov.otkazish,jurnal.ochirish\n0","out":"sardor: jurnal.ochirish, tolov.otkazish","nom":"日志为空"},{"in":"3\na:x,y\nb:y\nc:z,x\n4\na x\na y\nc x\nb q","out":"a: ortiqcha huquq yo‘q\nb: y\nc: z","nom":"日志中出现未授予的权限"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 berilgan = {}
@@ -1095,7 +1095,7 @@ soat = int(input())
 amal = input()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"inspektor\nAndijon\nAndijon\n10\nkorish","out":"RUXSAT"},{"in":"inspektor\nAndijon\nNamangan\n10\nkorish","out":"RAD: boshqa filial"},{"in":"inspektor\nAndijon\nAndijon\n18\nkorish","out":"RAD: ish vaqtidan tashqari","nom":"18:00"},{"in":"inspektor\nAndijon\nAndijon\n17\neksport","out":"RAD: eksport taqiqlangan"},{"in":"auditor\nToshkent\nAndijon\n22\nkorish","out":"RUXSAT","nom":"auditor tunda boshqa filial"},{"in":"auditor\nToshkent\nAndijon\n11\neksport","out":"RAD: eksport taqiqlangan"},{"in":"kassir\nAndijon\nAndijon\n10\nkorish","out":"RAD: rol mos emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"inspektor\nAndijon\nAndijon\n10\nkorish","out":"RUXSAT"},{"in":"inspektor\nAndijon\nNamangan\n10\nkorish","out":"RAD: boshqa filial"},{"in":"inspektor\nAndijon\nAndijon\n18\nkorish","out":"RAD: ish vaqtidan tashqari","nom":"18:00"},{"in":"inspektor\nAndijon\nAndijon\n17\neksport","out":"RAD: eksport taqiqlangan"},{"in":"auditor\nToshkent\nAndijon\n22\nkorish","out":"RUXSAT","nom":"审计员夜间访问其他分行"},{"in":"auditor\nToshkent\nAndijon\n11\neksport","out":"RAD: eksport taqiqlangan"},{"in":"kassir\nAndijon\nAndijon\n10\nkorish","out":"RAD: rol mos emas"}]</script>
   <script type="text/plain" class="yechim">
 rol = input()
 f_user = input()
@@ -1147,7 +1147,7 @@ for _ in range(n):
 if bor:
     print("Konflikt yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor","out":"aziz: yaratish + tasdiqlash\nsardor: tolov + jurnal"},{"in":"2\nmalika risk\ndilnoza auditor","out":"Konflikt yo‘q"},{"in":"1\njasur operator,inspektor","out":"Konflikt yo‘q","nom":"faqat bitta huquq juftlikdan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\naziz operator,risk\nbobur inspektor\nsardor kassir,auditor","out":"aziz: yaratish + tasdiqlash\nsardor: tolov + jurnal"},{"in":"2\nmalika risk\ndilnoza auditor","out":"Konflikt yo‘q"},{"in":"1\njasur operator,inspektor","out":"Konflikt yo‘q","nom":"仅有成对权限中的一个"}]</script>
   <script type="text/plain" class="yechim">
 ROL = {"operator": {"yaratish", "korish"}, "risk": {"korish", "tasdiqlash"},
        "inspektor": {"korish", "xulosa"}, "kassir": {"tolov"}, "auditor": {"jurnal", "korish"}}
@@ -1186,7 +1186,7 @@ for _ in range(k):
     q = input().split()
     # buyruqlarni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1","out":"OK\nOK\nXATO: SoD operator-risk\nOK\nRAD: xulosa kerak\nOK\nOK","nom":"asosiy ssenariy"},{"in":"6\nROL aziz operator\nROL bobur inspektor\nROL bobur risk\nAMAL aziz yaratish 5 90000000\nAMAL bobur xulosa 5\nAMAL bobur tasdiqlash 5","out":"OK\nOK\nOK\nOK\nOK\nRAD: SoD","nom":"xulosa yozgan tasdiqlay olmaydi"},{"in":"5\nROL malika risk\nAMAL malika tasdiqlash 9\nAMAL malika yaratish 2 100\nROL sardor operator\nAMAL sardor xulosa 3","out":"OK\nRAD: ariza topilmadi\nRAD: rol\nOK\nRAD: rol"},{"in":"6\nROL risk1 risk\nROL op1 operator\nAMAL op1 yaratish 7 30000000\nAMAL risk1 tasdiqlash 7\nROL op1 operator\nAMAL op1 tasdiqlash 7","out":"OK\nOK\nOK\nOK\nOK\nRAD: rol","nom":"kichik summa — xulosasiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nROL aziz operator\nROL malika risk\nROL aziz risk\nAMAL aziz yaratish 1 80000000\nAMAL malika tasdiqlash 1\nROL bobur inspektor\nAMAL bobur xulosa 1","out":"OK\nOK\nXATO: SoD operator-risk\nOK\nRAD: xulosa kerak\nOK\nOK","nom":"主场景"},{"in":"6\nROL aziz operator\nROL bobur inspektor\nROL bobur risk\nAMAL aziz yaratish 5 90000000\nAMAL bobur xulosa 5\nAMAL bobur tasdiqlash 5","out":"OK\nOK\nOK\nOK\nOK\nRAD: SoD","nom":"撰写结论的人不能审批"},{"in":"5\nROL malika risk\nAMAL malika tasdiqlash 9\nAMAL malika yaratish 2 100\nROL sardor operator\nAMAL sardor xulosa 3","out":"OK\nRAD: ariza topilmadi\nRAD: rol\nOK\nRAD: rol"},{"in":"6\nROL risk1 risk\nROL op1 operator\nAMAL op1 yaratish 7 30000000\nAMAL risk1 tasdiqlash 7\nROL op1 operator\nAMAL op1 tasdiqlash 7","out":"OK\nOK\nOK\nOK\nOK\nRAD: rol","nom":"小额——无需结论"}]</script>
     <script type="text/plain" class="yechim">
 rollar = {}
 arizalar = {}
@@ -1232,9 +1232,9 @@ for _ in range(k):
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"查找孤儿账户的正确 SQL 结构是？","o":["LEFT JOIN user_roles … WHERE ur.user_id IS NULL","INNER JOIN user_roles","CROSS JOIN roles","UNION ALL"],"a":0,"e":"LEFT JOIN 也会保留没有匹配角色的用户；NULL 表示没有角色。"},
    {"q":"如何确定用户的有效权限？","o":["其所有角色（及继承）的权限之并集","只有第一个角色的权限","各角色权限的交集","只有直接授予的权限"],"a":0,"e":"并集（union）— 每个角色都带来额外的能力。"},
-   {"q":"对于离职员工，最正确的做法是？","o":["停用账户、收回角色、撤销会话","什么都不做","只修改密码","把账户交给其他员工"],"a":0,"e":"Leaver 流程 — 当天完成。"},
-   {"q":"创建了某份申请的员工不能审批它，这是哪一种控制？","o":["Dinamik SoD","静态 SoD","角色层级","Need-to-know"],"a":0,"e":"该限制作用在流程实例（申请）层面。"},
-   {"q":"access review 发现某用户有一项权限 90 天内未被使用。最正确的决定是？","o":["与主管确认后，收回该权限","也把该权限授予其他员工","什么都不做","删除账户"],"a":0,"e":"最小权限：不需要的权限要收回。"}]
+   {"q":"对于离职员工，最正确的做法是？","o":["停用账户、收回角色、撤销会话","什么也不做","只修改密码","把账户交给其他员工"],"a":0,"e":"Leaver 流程 — 当天完成。"},
+   {"q":"创建了某份申请的员工不能审批它，这是哪一种控制？","o":["动态职责分离","静态 SoD","角色层级","Need-to-know"],"a":0,"e":"该限制作用在流程实例（申请）层面。"},
+   {"q":"access review 发现某用户有一项权限 90 天内未被使用。最正确的决定是？","o":["与主管确认后，收回该权限","也把该权限授予其他员工","什么也不做","删除账户"],"a":0,"e":"最小权限：不需要的权限要收回。"}]
   </script></div>
 </section>
 
@@ -1470,7 +1470,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1484,7 +1484,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1616,7 +1616,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

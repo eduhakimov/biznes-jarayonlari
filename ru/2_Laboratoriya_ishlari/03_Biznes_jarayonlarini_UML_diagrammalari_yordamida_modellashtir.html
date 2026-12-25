@@ -948,7 +948,7 @@ end
       <g class="st" data-s="Yig‘ilgan"><rect x="350" y="30" width="110" height="40" rx="12"/><text x="405" y="54" text-anchor="middle">Собран</text></g>
       <g class="st" data-s="Yo‘lda"><rect x="510" y="30" width="110" height="40" rx="12"/><text x="565" y="54" text-anchor="middle">В пути</text></g>
       <g class="st" data-s="Yetkazildi"><rect x="510" y="150" width="110" height="40" rx="12"/><text x="565" y="174" text-anchor="middle">Yetkazildi</text></g>
-      <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">Qaytarilgan</text></g>
+      <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">Возвращён</text></g>
       <g class="st" data-s="Bekor"><rect x="105" y="150" width="110" height="40" rx="12"/><text x="160" y="174" text-anchor="middle">Отменённый</text></g>
     </svg>
     <div class="row"><span>Роль:</span><select class="a03-role"><option value="mijoz">Клиент</option><option value="tizim">Система (платёжный сервис)</option><option value="omborchi">Кладовщик</option><option value="kuryer">Курьер</option></select><button class="btn sm a03-rs2" type="button">:ik-takror: Новый заказ</button></div>
@@ -964,8 +964,8 @@ end
     function wr(t){ n++; lines.push(('0'+n).slice(-2)+'  '+t); log.textContent=lines.join('\n'); log.scrollTop=1e5; }
     EV.forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=e; b.addEventListener('click',function(){
       var r=w.querySelector('.a03-role').value, t=T[s+'|'+e];
-      if(!t) wr('RAD    '+r+': «'+e+'» '+s+' holatida mumkin emas');
-      else if(t[1].indexOf(r)<0) wr('RAD    '+r+': «'+e+'» ga vakolat yo‘q (ruxsat: '+t[1].join(', ')+')  <- xavfsizlik hodisasi');
+      if(!t) wr('RAD    '+r+': «'+e+'» '+s+' — в этом состоянии недопустимо');
+      else if(t[1].indexOf(r)<0) wr('RAD    '+r+': «'+e+'» — нет прав (разрешено: '+t[1].join(', ')+')  <- событие безопасности');
       else { wr('OK     '+r+': '+s+' -> '+t[0]); s=t[0]; hl(); }
     }); w.querySelector('.a03-ev').appendChild(b); });
     w.querySelector('.a03-rs2').addEventListener('click',function(){ s='Yangi'; n=0; lines=[]; log.textContent='Журнал аудита: создан новый заказ (состояние: Yangi).'; hl(); });
@@ -976,9 +976,9 @@ end
   <h3>Эксперименты: сначала прогноз, потом проверка</h3>
   <div class="w-trials" data-title="Предскажите результат"><script type="application/json">
   [{"t":"Курьер отменяет заказ","task":"<p>В автомате состояний заказ в состоянии «Yo‘lda» (В пути). Установите роль <b>Курьер</b> и нажмите кнопку <code>bekor</code> (отмена).</p>","predict":{"q":"Что произойдёт?","o":["Заказ будет отменён","Отклонено: в этом состоянии нет перехода отмены","Отклонено: у курьера нет полномочий","Состояние вернётся в «Yangi» (Новый)"],"a":1},"result":"RAD: «bekor» Yo‘lda holatida mumkin emas (RAD = отклонено: «bekor» невозможно в состоянии «Yo‘lda»)","why":"Сначала проверяется существование перехода. Переход «bekor» из состояния «Yo‘lda» вообще не смоделирован.","more":"В реальной системе для такой ситуации проектируют отдельный процесс (возврат или недоставка)."},
-   {"t":"Клиент сам ставит «оплачено»","task":"<p>В состоянии «Yangi» установите роль <b>Клиент</b> и нажмите <code>tolov</code> (оплата).</p>","predict":{"q":"Результат?","o":["Оплачен","RAD: vakolat yo‘q (отклонено: нет полномочий)","RAD: o‘tish yo‘q (отклонено: нет перехода)","Bekor"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim) (отклонено: нет полномочий на «tolov»; разрешено: система)","why":"Факт оплаты подтверждает только платёжный сервис (подписанный webhook). Иначе клиент изменил бы состояние, не заплатив, — точно как при атаке поддельным webhook."},
+   {"t":"Клиент сам ставит «оплачено»","task":"<p>В состоянии «Yangi» установите роль <b>Клиент</b> и нажмите <code>tolov</code> (оплата).</p>","predict":{"q":"Результат?","o":["Оплачен","RAD: vakolat yo‘q (отклонено: нет полномочий)","RAD: o‘tish yo‘q (отклонено: нет перехода)","Отменён"],"a":1},"result":"RAD: «tolov» ga vakolat yo‘q (ruxsat: tizim) (отклонено: нет полномочий на «tolov»; разрешено: система)","why":"Факт оплаты подтверждает только платёжный сервис (подписанный webhook). Иначе клиент изменил бы состояние, не заплатив, — точно как при атаке поддельным webhook."},
    {"t":"Поддельный webhook","task":"<p>В симуляторе последовательности включите режим «Атака» и пройдите до конца.</p>","predict":{"q":"Как сервер распознаёт поддельное сообщение?","o":["По ошибкам в тексте сообщения","По несовпадению криптографической подписи","Никак — принимает","Через приложение"],"a":1},"result":"Подпись неверна → 401 и запись аудита","why":"У Payme и сервера есть общий секретный ключ (или открытый ключ). Без ключа верную подпись не подделать."},
-   {"t":"include или extend?","task":"<p>В системе билетов кинотеатра use case «Купить билет» <b>иногда</b> включает «Использовать бонусные баллы».</p>","predict":{"q":"Какая связь верна?","o":["«Купить билет» —include→ «Использовать баллы»","«Использовать баллы» —extend→ «Купить билет»","Assotsiatsiya","Umumlashtirish"],"a":1},"result":"«extend», стрелка от дополнительного use case к основному","why":"Необязательное, условное поведение — extend. Выполняемое всегда — include."}]
+   {"t":"include или extend?","task":"<p>В системе продажи билетов кинотеатра вариант использования «Купить билет» <b>иногда</b> включает в себя «Использовать бонусные баллы».</p>","predict":{"q":"Какая связь верна?","o":["«Купить билет» —include→ «Использовать баллы»","«Использовать баллы» —extend→ «Купить билет»","Ассоциация","Обобщение"],"a":1},"result":"«extend», стрелка от дополнительного use case к основному","why":"Необязательное, условное поведение — extend. Выполняемое всегда — include."}]
   </script></div>
 </section>
 
@@ -991,7 +991,7 @@ end
   </script></div>
 
   <div class="w-quiz" data-title="2. Элементы UML"><script type="application/json">
-  [{"q":"На диаграмме use case «Бронирование» всегда включает «Оплату». Вид связи:","o":["«include»","«extend»","umumlashtirish","assotsiatsiya"],"a":0,"e":"Обязательная, всегда — include."},
+  [{"q":"На диаграмме use case «Бронирование» всегда включает «Оплату». Вид связи:","o":["«include»","«extend»","обобщение","ассоциация"],"a":0,"e":"Обязательная, всегда — include."},
    {"q":"Элемент диаграммы деятельности, который ждёт две параллельные ветви и объединяет их:","o":["Join (толстая линия)","Решение (ромб)","Слияние (merge, ромб)","Конечный узел"],"a":0,"e":"Join ждёт завершения всех входящих ветвей."},
    {"q":"Что обычно означает пунктирная стрелка на диаграмме последовательности?","o":["Ответное сообщение","Асинхронный запрос","Ошибку","Создание объекта"],"a":0,"e":"Return message — пунктирное."},
    {"q":"Что означает запись <code>[summa &lt; 10 mln]</code> в автомате состояний?","o":["Условие (guard)","Событие","Действие","Название состояния"],"a":0,"e":"Guard — переход выполняется только при истинности условия."}]
@@ -1016,7 +1016,7 @@ holat = "Yangi"
 n = int(input())
 # hodisalarni o‘qib, holatni o‘zgartiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ntolov\nyigish\nbekor\njonatish","out":"Xato: bekor mumkin emas (Yig‘ilgan)\nYakuniy holat: Yo‘lda"},{"in":"5\ntolov\nyigish\njonatish\nyetkazish\nqaytarish","out":"Yakuniy holat: Qaytarilgan","nom":"to‘liq yo‘l"},{"in":"3\nyigish\nbekor\ntolov","out":"Xato: yigish mumkin emas (Yangi)\nXato: tolov mumkin emas (Bekor)\nYakuniy holat: Bekor","nom":"bekor qilingandan keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ntolov\nyigish\nbekor\njonatish","out":"Xato: bekor mumkin emas (Yig‘ilgan)\nYakuniy holat: Yo‘lda"},{"in":"5\ntolov\nyigish\njonatish\nyetkazish\nqaytarish","out":"Yakuniy holat: Qaytarilgan","nom":"полный путь"},{"in":"3\nyigish\nbekor\ntolov","out":"Xato: yigish mumkin emas (Yangi)\nXato: tolov mumkin emas (Bekor)\nYakuniy holat: Bekor","nom":"после отмены"}]</script>
   <script type="text/plain" class="yechim">
 otish = {
     ("Yangi", "tolov"): "To‘langan",
@@ -1044,7 +1044,7 @@ n = int(input())
 print("@startuml")
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish","out":"@startuml\n|Mehmon|\nstart\n:Xonani tanlash;\n|Bron tizimi|\n:Bo‘sh xonani tekshirish;\n:To‘lovni qabul qilish;\n|Mehmon|\n:Tasdiqni olish;\nstop\n@enduml"},{"in":"2\nKassir;Chekni chop etish\nKassir;Pulni qabul qilish","out":"@startuml\n|Kassir|\nstart\n:Chekni chop etish;\n:Pulni qabul qilish;\nstop\n@enduml","nom":"bitta bo‘lim"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nMehmon;Xonani tanlash\nBron tizimi;Bo‘sh xonani tekshirish\nBron tizimi;To‘lovni qabul qilish\nMehmon;Tasdiqni olish","out":"@startuml\n|Mehmon|\nstart\n:Xonani tanlash;\n|Bron tizimi|\n:Bo‘sh xonani tekshirish;\n:To‘lovni qabul qilish;\n|Mehmon|\n:Tasdiqni olish;\nstop\n@enduml"},{"in":"2\nKassir;Chekni chop etish\nKassir;Pulni qabul qilish","out":"@startuml\n|Kassir|\nstart\n:Chekni chop etish;\n:Pulni qabul qilish;\nstop\n@enduml","nom":"один отдел"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print("@startuml")
@@ -1066,7 +1066,7 @@ print("@enduml")
 n = int(input())
 ochiq = []   # javob kutilayotgan so‘rovlar
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob","out":"Javobsiz so‘rovlar: 1\nServer -> Bank"},{"in":"4\nA;B;so‘rov\nB;C;so‘rov\nC;B;javob\nB;A;javob","out":"Barcha so‘rovlarga javob berilgan"},{"in":"3\nA;B;so‘rov\nA;C;so‘rov\nA;B;so‘rov","out":"Javobsiz so‘rovlar: 3\nA -> B\nA -> C\nA -> B","nom":"hech qanday javob yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nIlova;Server;so‘rov\nServer;Payme;so‘rov\nPayme;Server;javob\nServer;Bank;so‘rov\nServer;Ilova;javob","out":"Javobsiz so‘rovlar: 1\nServer -> Bank"},{"in":"4\nA;B;so‘rov\nB;C;so‘rov\nC;B;javob\nB;A;javob","out":"Barcha so‘rovlarga javob berilgan"},{"in":"3\nA;B;so‘rov\nA;C;so‘rov\nA;B;so‘rov","out":"Javobsiz so‘rovlar: 3\nA -> B\nA -> C\nA -> B","nom":"ни одного ответа"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ochiq = []
@@ -1133,7 +1133,7 @@ holat = "Yangi"
 n = int(input())
 # har bir «rol hodisa» qatorini qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish","out":"RAD: mijoz 'tolov' ga vakolatsiz\nOK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'yigish' ga vakolatsiz\nOK: To‘langan -> Yig‘ilgan (omborchi)\nOK: Yig‘ilgan -> Yo‘lda (omborchi)\nOK: Yo‘lda -> Yetkazildi (kuryer)\nYakuniy holat: Yetkazildi\nRad etilgan amallar: 2","nom":"asosiy ssenariy"},{"in":"4\nmijoz bekor\nmijoz tolov\ntizim tolov\nmijoz qaytarish","out":"OK: Yangi -> Bekor (mijoz)\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'qaytarish' Bekor holatida mumkin emas\nYakuniy holat: Bekor\nRad etilgan amallar: 3","nom":"bekor qilingan buyurtma"},{"in":"3\ntizim tolov\nkuryer bekor\nmijoz bekor","out":"OK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'bekor' ga vakolatsiz\nOK: To‘langan -> Bekor (mijoz)\nYakuniy holat: Bekor\nRad etilgan amallar: 1","nom":"to‘langandan keyin bekor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish","out":"RAD: mijoz 'tolov' ga vakolatsiz\nOK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'yigish' ga vakolatsiz\nOK: To‘langan -> Yig‘ilgan (omborchi)\nOK: Yig‘ilgan -> Yo‘lda (omborchi)\nOK: Yo‘lda -> Yetkazildi (kuryer)\nYakuniy holat: Yetkazildi\nRad etilgan amallar: 2","nom":"основной сценарий"},{"in":"4\nmijoz bekor\nmijoz tolov\ntizim tolov\nmijoz qaytarish","out":"OK: Yangi -> Bekor (mijoz)\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'tolov' Bekor holatida mumkin emas\nRAD: 'qaytarish' Bekor holatida mumkin emas\nYakuniy holat: Bekor\nRad etilgan amallar: 3","nom":"отменённый заказ"},{"in":"3\ntizim tolov\nkuryer bekor\nmijoz bekor","out":"OK: Yangi -> To‘langan (tizim)\nRAD: kuryer 'bekor' ga vakolatsiz\nOK: To‘langan -> Bekor (mijoz)\nYakuniy holat: Bekor\nRad etilgan amallar: 1","nom":"отмена после оплаты"}]</script>
     <script type="text/plain" class="yechim">
 otish = {
     ("Yangi", "tolov"): ("To‘langan", {"tizim"}),
@@ -1170,8 +1170,8 @@ print("Rad etilgan amallar:", rad)
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Сколько видов диаграмм в UML (UML 2.5)?","o":["14","4","7","23"],"a":0,"e":"7 структурных и 7 поведенческих диаграмм."},
-   {"q":"Наиболее подходящий актор для use case «Заселение гостя»:","o":["Администратор","Mehmon","Платёжная система","Банк"],"a":0,"e":"Заселение выполняет администратор."},
-   {"q":"Наиболее подходящая диаграмма для показа порядка сообщений между системами:","o":["Последовательность","Use case","Sinf","Пакетов"],"a":0,"e":"Sequence diagram — сообщения по времени."},
+   {"q":"Наиболее подходящий актор для use case «Заселение гостя»:","o":["Администратор","Гость","Платёжная система","Банк"],"a":0,"e":"Заселение выполняет администратор."},
+   {"q":"Наиболее подходящая диаграмма для показа порядка сообщений между системами:","o":["Последовательность","Use case","Класс","Пакетов"],"a":0,"e":"Sequence diagram — сообщения по времени."},
    {"q":"Основной способ защиты от атаки поддельным webhook:","o":["Проверка подписи сообщения","Принять сообщение дважды","Обновить приложение","Отключить webhook"],"a":0,"e":"Криптографическая подпись доказывает, что сообщение действительно пришло от платёжной системы."},
    {"q":"Зачем нужна проверка роли в автомате состояний?","o":["Чтобы предотвратить несанкционированное изменение состояния","Чтобы диаграмма выглядела красиво","Чтобы уменьшить число состояний","Чтобы повысить скорость"],"a":0,"e":"Кто какой переход может выполнить — часть контроля доступа."}]
   </script></div>
@@ -1539,7 +1539,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

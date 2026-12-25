@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "优化业务流程并应用人工智能元素", "lead": "最后一次实验课 — 我们把两件武器结合起来：<b>精益优化</b>与<b>人工智能元素</b>。首先，你要在银行贷款流程中找出浪费并计算 TO-BE 模型，用排队论优化并行化和人员数量。然后，你要从零编写对咨询请求分类的<b>朴素贝叶斯（Naive Bayes）</b>模型，构建带置信度阈值的自动分派，并用回归预测延迟。", "duration": "2 个学时（80 分钟）", "goals": ["把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型", "通过流效率、并行化和关键路径评估周期时间的缩短", "用 Erlang C（M/M/c）模型按等待目标选择人员数量", "用纯 Python 编写对文本请求分类的朴素贝叶斯模型", "依据置信度阈值编程实现自动处理与人工处理的分流", "用最小二乘法建立简单的预测模型"], "plan": ["优化业务流程并应用人工智能元素"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "优化业务流程并应用人工智能元素", "lead": "最后一次实验课 — 我们把两件武器结合起来：<b>精益优化</b>与<b>人工智能元素</b>。首先，你要在银行贷款流程中找出浪费并计算 TO-BE 模型，用排队论优化并行化和人员数量。然后，你要从零编写对咨询请求分类的<b>朴素贝叶斯（Naive Bayes）</b>模型，构建带置信度阈值的自动分派，并用回归预测延迟。", "duration": "2课时（80分钟）", "goals": ["把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型", "通过流效率、并行化和关键路径评估周期时间的缩短", "用 Erlang C（M/M/c）模型按等待目标选择人员数量", "用纯 Python 编写对文本请求分类的朴素贝叶斯模型", "依据置信度阈值编程实现自动处理与人工处理的分流", "用最小二乘法建立简单的预测模型"], "plan": ["优化业务流程并应用人工智能元素"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
    {"t":"VA / BVA / NVA","d":"增值（客户愿意为此付费）、对业务必要（法律、控制）、不增值 — 浪费。"},
    {"t":"AS-IS / TO-BE","d":"流程的现状模型和改进后的（目标）模型。"},
    {"t":"关键路径","d":"在有并行分支的流程中最长的那条路径 — 它决定周期时间。"},
-   {"t":"Erlang C","d":"M/M/c 排队模型的公式：在有 c 名员工的系统中，客户需要等待的概率和平均等待时间。"},
-   {"t":"Naive Bayes","d":"基于“特征相互独立”这一“朴素”假设的概率分类器。在文本分类中快速而有效。"},
+   {"t":"爱尔兰 C 公式（Erlang C）","d":"M/M/c 排队模型的公式：在有 c 名员工的系统中，客户需要等待的概率和平均等待时间。"},
+   {"t":"朴素贝叶斯（Naive Bayes）","d":"基于“特征相互独立”这一“朴素”假设的概率分类器。在文本分类中快速而有效。"},
    {"t":"拉普拉斯平滑","d":"给每个词的计数加 1：避免训练时没出现过的词把概率变为零。"},
    {"t":"后验概率","d":"看到数据之后某个类别的概率：P(类别 | 文本)。用作置信度。"},
    {"t":"最小二乘法","d":"通过使误差平方和最小来求线性回归系数的方法。"}
@@ -746,7 +746,7 @@ code{color:var(--accent)}
     w.querySelector('.a21-ch').addEventListener('click',function(){
       var ok=0;
       tb.querySelectorAll('tr').forEach(function(tr){var i=+tr.getAttribute('data-i'),v=tr.querySelector('select').value,d=D[i],good=d[2].indexOf(v)>=0;if(good)ok++;tr.className=good?'ok':'no';var ex=tr.querySelector('.ex');ex.style.display='';ex.textContent=(good?'✓ ':'✗ 正确答案：'+d[2].map(function(k){return O.filter(function(o){return o[0]===k;})[0][1];}).join(' yoki ')+'. ')+d[3];});
-      w.querySelector('.a21-sc').textContent='结果：'+ok+' / '+D.length;
+      w.querySelector('.a21-sc').textContent='结果： '+ok+' / '+D.length;
       var ct=0,va=0,bva=0; D.forEach(function(d){ct+=d[1]; if(d[2][0]==='va')va+=d[1]; if(d[2][0]==='bva')bva+=d[1];});
       var tobe=va+bva+20+15, w1=va/ct*100, w2=va/tobe*100;
       w.querySelector('.a21-res').innerHTML='<div>AS-IS 周期时间<b>'+fmt(ct)+'</b>13 个步骤</div><div>增值时间<b>'+fmt(va)+'</b>流效率 '+w1.toFixed(1)+'%</div><div>TO-BE 周期时间（估算）<b>'+fmt(tobe)+'</b>VA + BVA + 在线排队（约 20 分钟）+ 自动分派（约 15 分钟）</div><div>TO-BE 流效率<b>'+w2.toFixed(0)+'%</b>周期 '+Math.round((1-tobe/ct)*100)+'% 缩短</div>'+
@@ -856,7 +856,7 @@ for xabar in ["kartamni bloklang", "pulim tushmayapti", "kredit foizlari", "salo
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5", "out": "Ishlov: 61 daq\nKutish: 585 daq\nSikl: 646 daq\nOqim samaradorligi: 9.4%\nEng katta kutish: Tekshiruv (480 daq)"}, {"in": "3\nA 5 0\nB 5 0\nC 10 0", "out": "Ishlov: 20 daq\nKutish: 0 daq\nSikl: 20 daq\nOqim samaradorligi: 100.0%\nEng katta kutish: A (0 daq)", "nom": "kutishsiz jarayon"}, {"in": "2\nYigish 15 300\nYetkazish 60 300", "out": "Ishlov: 75 daq\nKutish: 600 daq\nSikl: 675 daq\nOqim samaradorligi: 11.1%\nEng katta kutish: Yigish (300 daq)", "nom": "teng kutish — birinchisi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4\nAriza 10 40\nTekshiruv 30 480\nQaror 20 60\nXabar 1 5", "out": "Ishlov: 61 daq\nKutish: 585 daq\nSikl: 646 daq\nOqim samaradorligi: 9.4%\nEng katta kutish: Tekshiruv (480 daq)"}, {"in": "3\nA 5 0\nB 5 0\nC 10 0", "out": "Ishlov: 20 daq\nKutish: 0 daq\nSikl: 20 daq\nOqim samaradorligi: 100.0%\nEng katta kutish: A (0 daq)", "nom": "没有等待的流程"}, {"in": "2\nYigish 15 300\nYetkazish 60 300", "out": "Ishlov: 75 daq\nKutish: 600 daq\nSikl: 675 daq\nOqim samaradorligi: 11.1%\nEng katta kutish: Yigish (300 daq)", "nom": "等待相同取第一个"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ish = kut = 0
@@ -881,7 +881,7 @@ print(f"Eng katta kutish: {eng[0]} ({eng[1]} daq)")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA", "out": "AS-IS: 97 daq\nTO-BE: 45 daq\nTejaldi: 52 daq (53.6%)\nOlib tashlandi: Navbat, QaytaKiritish"}, {"in": "2\nA 10 VA\nB 20 BVA", "out": "AS-IS: 30 daq\nTO-BE: 30 daq\nTejaldi: 0 daq (0.0%)\nOlib tashlandi: yo‘q", "nom": "isrof yo‘q"}, {"in": "3\nKuryer 240 NVA\nImzo 25 NVA\nQaror 20 BVA", "out": "AS-IS: 285 daq\nTO-BE: 20 daq\nTejaldi: 265 daq (93.0%)\nOlib tashlandi: Kuryer, Imzo"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\nNavbat 40 NVA\nSuhbat 10 VA\nQaytaKiritish 12 NVA\nKreditTarixi 5 BVA\nXulosa 30 VA", "out": "AS-IS: 97 daq\nTO-BE: 45 daq\nTejaldi: 52 daq (53.6%)\nOlib tashlandi: Navbat, QaytaKiritish"}, {"in": "2\nA 10 VA\nB 20 BVA", "out": "AS-IS: 30 daq\nTO-BE: 30 daq\nTejaldi: 0 daq (0.0%)\nOlib tashlandi: yo‘q", "nom": "没有浪费"}, {"in": "3\nKuryer 240 NVA\nImzo 25 NVA\nQaror 20 BVA", "out": "AS-IS: 285 daq\nTO-BE: 20 daq\nTejaldi: 265 daq (93.0%)\nOlib tashlandi: Kuryer, Imzo"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 asis = tobe = 0
@@ -905,7 +905,7 @@ print("Olib tashlandi:", ", ".join(olindi) if olindi else "yo‘q")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0", "out": "Ketma-ket: 690 daq\nParallel bilan: 390 daq\nTejaldi: 300 daq"}, {"in": "6\nA 10 0\nB 20 1\nC 30 1\nD 5 0\nE 40 2\nF 15 2", "out": "Ketma-ket: 120 daq\nParallel bilan: 85 daq\nTejaldi: 35 daq", "nom": "ikki parallel blok"}, {"in": "2\nX 10 0\nY 20 0", "out": "Ketma-ket: 30 daq\nParallel bilan: 30 daq\nTejaldi: 0 daq", "nom": "parallel yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\nAriza 30 0\nKreditTarixi 120 1\nGarovBaholash 300 1\nDaromadTekshiruvi 180 1\nQaror 60 0", "out": "Ketma-ket: 690 daq\nParallel bilan: 390 daq\nTejaldi: 300 daq"}, {"in": "6\nA 10 0\nB 20 1\nC 30 1\nD 5 0\nE 40 2\nF 15 2", "out": "Ketma-ket: 120 daq\nParallel bilan: 85 daq\nTejaldi: 35 daq", "nom": "两个并行块"}, {"in": "2\nX 10 0\nY 20 0", "out": "Ketma-ket: 30 daq\nParallel bilan: 30 daq\nTejaldi: 0 daq", "nom": "没有并行"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ketma = 0
@@ -933,7 +933,7 @@ xizmat = float(input())
 maqsad = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "60\n4\n1", "out": "Xodimlar: 6\nBandlik: 66.7%\nKutish: 0.57 daq"}, {"in": "120\n5\n0.5", "out": "Xodimlar: 13\nBandlik: 76.9%\nKutish: 0.48 daq", "nom": "katta call-markaz"}, {"in": "10\n12\n10", "out": "Xodimlar: 3\nBandlik: 66.7%\nKutish: 5.33 daq", "nom": "kichik bo‘lim"}]</script>
+  <script type="application/json" class="testlar">[{"in": "60\n4\n1", "out": "Xodimlar: 6\nBandlik: 66.7%\nKutish: 0.57 daq"}, {"in": "120\n5\n0.5", "out": "Xodimlar: 13\nBandlik: 76.9%\nKutish: 0.48 daq", "nom": "大型呼叫中心"}, {"in": "10\n12\n10", "out": "Xodimlar: 3\nBandlik: 66.7%\nKutish: 5.33 daq", "nom": "小部门"}]</script>
   <script type="text/plain" class="yechim">
 import math
 lam = float(input())
@@ -976,7 +976,7 @@ def soz(matn):
 xabar = input()
 # modelni o‘qiting va bashorat qiling
   </script>
-  <script type="application/json" class="testlar">[{"in": "kartam o‘g‘irlandi bloklang", "out": "karta"}, {"in": "pulim tushmadi", "out": "tolov"}, {"in": "kredit foizi qancha", "out": "kredit"}, {"in": "hisobimda qancha qoldi", "out": "balans"}, {"in": "o‘tkazma qaytarib bering", "out": "tolov"}, {"in": "salom", "out": "balans", "nom": "noma’lum so‘z — so‘zlari kamroq toifa ustun"}]</script>
+  <script type="application/json" class="testlar">[{"in": "kartam o‘g‘irlandi bloklang", "out": "karta"}, {"in": "pulim tushmadi", "out": "tolov"}, {"in": "kredit foizi qancha", "out": "kredit"}, {"in": "hisobimda qancha qoldi", "out": "balans"}, {"in": "o‘tkazma qaytarib bering", "out": "tolov"}, {"in": "salom", "out": "balans", "nom": "未知词——词数较少的类别胜出"}]</script>
   <script type="text/plain" class="yechim">
 import math, re
 from collections import Counter
@@ -1016,7 +1016,7 @@ chegara = float(input())
 m = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25", "out": "M1 -> AVTO: karta (0.91)\nM2 -> OPERATOR (0.40)\nM3 -> AVTO: kredit (0.75)\nAvtomatlashtirish: 66.7%"}, {"in": "0.9\n2\nA tolov:0.9 karta:0.1\nB balans:0.5 kredit:0.5", "out": "A -> AVTO: tolov (0.90)\nB -> OPERATOR (0.50)\nAvtomatlashtirish: 50.0%", "nom": "aynan chegarada va teng ehtimollar"}, {"in": "0.99\n1\nX karta:0.98 tolov:0.02", "out": "X -> OPERATOR (0.98)\nAvtomatlashtirish: 0.0%"}]</script>
+  <script type="application/json" class="testlar">[{"in": "0.7\n3\nM1 karta:0.91 tolov:0.05 kredit:0.02 balans:0.02\nM2 karta:0.40 tolov:0.35 kredit:0.20 balans:0.05\nM3 kredit:0.75 balans:0.25", "out": "M1 -> AVTO: karta (0.91)\nM2 -> OPERATOR (0.40)\nM3 -> AVTO: kredit (0.75)\nAvtomatlashtirish: 66.7%"}, {"in": "0.9\n2\nA tolov:0.9 karta:0.1\nB balans:0.5 kredit:0.5", "out": "A -> AVTO: tolov (0.90)\nB -> OPERATOR (0.50)\nAvtomatlashtirish: 50.0%", "nom": "恰在阈值上且概率相等"}, {"in": "0.99\n1\nX karta:0.98 tolov:0.02", "out": "X -> OPERATOR (0.98)\nAvtomatlashtirish: 0.0%"}]</script>
   <script type="text/plain" class="yechim">
 chegara = float(input())
 m = int(input())
@@ -1042,7 +1042,7 @@ print(f"Avtomatlashtirish: {avto / m * 100:.1f}%")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12", "out": "a = 0.309\nb = 0.890\nBashorat: 4.59 soat"}, {"in": "3\n0 1\n1 3\n2 5\n10", "out": "a = 2.000\nb = 1.000\nBashorat: 21.00 soat", "nom": "aniq chiziq y = 2x + 1"}, {"in": "2\n5 2\n5 3\n7", "out": "Bashorat qilib bo‘lmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "5\n2 1.5\n5 2.4\n10 4.1\n15 5.4\n20 7.1\n12", "out": "a = 0.309\nb = 0.890\nBashorat: 4.59 soat"}, {"in": "3\n0 1\n1 3\n2 5\n10", "out": "a = 2.000\nb = 1.000\nBashorat: 21.00 soat", "nom": "精确直线 y = 2x + 1"}, {"in": "2\n5 2\n5 3\n7", "out": "Bashorat qilib bo‘lmaydi"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xs, ys = [], []
@@ -1136,7 +1136,7 @@ chegara = float(input())
 m = int(input())
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in": "0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul", "out": "1. karta 0.87 AVTO\n2. kredit 0.78 OPERATOR\n3. tolov 0.42 OPERATOR\nAvto: 1/3 (33.3%)\nOperator yuklamasi: 2\nToifalar: balans=0, karta=1, kredit=1, tolov=1", "nom": "namuna"}, {"in": "0.5\n4\npulim tushmadi\nbalansni ko‘rsating\nsalom\nipoteka shartlari", "out": "1. tolov 0.66 AVTO\n2. balans 0.60 AVTO\n3. balans 0.26 OPERATOR\n4. kredit 0.56 AVTO\nAvto: 3/4 (75.0%)\nOperator yuklamasi: 1\nToifalar: balans=2, karta=0, kredit=1, tolov=1", "nom": "noma’lum xabar operatorga"}, {"in": "0.99\n2\nkarta\nqancha", "out": "1. karta 0.49 OPERATOR\n2. balans 0.46 OPERATOR\nAvto: 0/2 (0.0%)\nOperator yuklamasi: 2\nToifalar: balans=1, karta=1, kredit=0, tolov=0", "nom": "juda qattiq chegara"}]</script>
+    <script type="application/json" class="testlar">[{"in": "0.8\n3\nkartam yo‘qoldi bloklab qo‘ying\nkredit foizi qancha\npul", "out": "1. karta 0.87 AVTO\n2. kredit 0.78 OPERATOR\n3. tolov 0.42 OPERATOR\nAvto: 1/3 (33.3%)\nOperator yuklamasi: 2\nToifalar: balans=0, karta=1, kredit=1, tolov=1", "nom": "示例"}, {"in": "0.5\n4\npulim tushmadi\nbalansni ko‘rsating\nsalom\nipoteka shartlari", "out": "1. tolov 0.66 AVTO\n2. balans 0.60 AVTO\n3. balans 0.26 OPERATOR\n4. kredit 0.56 AVTO\nAvto: 3/4 (75.0%)\nOperator yuklamasi: 1\nToifalar: balans=2, karta=0, kredit=1, tolov=1", "nom": "未知消息转给人工"}, {"in": "0.99\n2\nkarta\nqancha", "out": "1. karta 0.49 OPERATOR\n2. balans 0.46 OPERATOR\nAvto: 0/2 (0.0%)\nOperator yuklamasi: 2\nToifalar: balans=1, karta=1, kredit=0, tolov=0", "nom": "非常严格的阈值"}]</script>
     <script type="text/plain" class="yechim">
 import math, re
 from collections import Counter
@@ -1196,7 +1196,7 @@ print("Toifalar:", ", ".join(f"{t}={soni[t]}" for t in toifalar))
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在精益分析中，信贷委员会的决定（四眼原则）属于哪一类？","o":["必要，但不增值（BVA）","增值（VA）","浪费 — 要去掉","过量生产"],"a":0,"e":"这是控制；客户不会为此付费，但去掉它是危险的。"},
    {"q":"并行块中有 2、5 和 3 小时的步骤。块的时间是多少？","o":["5 小时","10 小时","3.3 小时","2 小时"],"a":0,"e":"最长的分支。"},
-   {"q":"按 Erlang C，增加员工通常会怎样？","o":["繁忙度和等待都会降低","繁忙度升高","等待增加","什么都不变"],"a":0,"e":"ρ = a/c 下降，等待会急剧缩短。"},
+   {"q":"按 Erlang C，增加员工通常会怎样？","o":["繁忙度和等待都会降低","繁忙度升高","等待增加","什么都不改变"],"a":0,"e":"ρ = a/c 下降，等待会急剧缩短。"},
    {"q":"为什么朴素贝叶斯需要拉普拉斯平滑？","o":["避免没出现过的词把概率变为零","为了加快计算","为了给词排序","为了让置信度等于 1"],"a":0,"e":"加上 +1。"},
    {"q":"当模型的置信度低于阈值时，最正确的做法是？","o":["把请求转给操作员，并把人工决定记入日志","无论如何都自动回复","删除请求","要求客户重新提交，然后关闭"],"a":0,"e":"Human-in-the-loop — 安全的智能自动化的基础。"}]
   </script></div>
@@ -1434,7 +1434,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1448,7 +1448,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1580,7 +1580,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -654,7 +654,7 @@ code{color:var(--accent)}
    {"t":"Table completeness","d":"At least one rule matches every allowed combination of inputs. A gap is a situation in which the algorithm is left without an answer."},
    {"t":"Equivalence class","d":"A group of input values for which the program is expected to behave the same way: 3–6 nights is one class. One test per class is enough."},
    {"t":"Boundary value","d":"Values at the edges of classes (2/3, 6/7 nights). Most errors hide here."},
-   {"t":"Skoring","d":"Assessing a customer’s creditworthiness as a score: income, debt burden, credit history, age, etc."},
+   {"t":"Scoring","d":"Assessing a customer’s creditworthiness as a score: income, debt burden, credit history, age, etc."},
    {"t":"Debt burden (DTI/PTI)","d":"The ratio of the sum of monthly debt payments to monthly income, in percent. If it is high, the customer risks being unable to pay."},
    {"t":"Annuity payment","d":"A payment made in the same amount every month throughout the loan term: P·r / (1 − (1 + r)<sup>−n</sup>), where r is the monthly interest rate."}
   ]
@@ -704,7 +704,7 @@ code{color:var(--accent)}
   [{"s":"With the FIRST policy, the order of the rules affects the result.","a":true,"e":"The first matching rule fires — if you change the order, the result may change."},
    {"s":"With the UNIQUE policy, two rules matching at the same time is normal.","a":false,"e":"UNIQUE — rules must not overlap; if two rules match, the table is wrong."},
    {"s":"For the 3–6 night range, you must test 3, 4, 5 and 6 nights separately.","a":false,"e":"This is one equivalence class: one inner value + the boundaries (2/3 and 6/7) are enough."},
-   {"s":"[10;14) va [14;16) sanalardagi ikki bron bir xonada to‘qnashmaydi.","a":true,"e":"A guest checks out on day 14, another checks in that same day: the condition a &lt; d and c &lt; b is not met."}]
+   {"s":"Two bookings for [10;14) and [14;16) in the same room do not clash.","a":true,"e":"A guest checks out on day 14, another checks in that same day: the condition a &lt; d and c &lt; b is not met."}]
   </script></div>
 </section>
 
@@ -745,7 +745,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: Discount decision (DMN)</h4>
     <div class="a09-in">
-      <label>Category <select class="a09-t"><option value="oddiy">regular</option><option value="doimiy">loyal</option><option>korporativ</option></select></label>
+      <label>Category <select class="a09-t"><option value="oddiy">regular</option><option value="doimiy">loyal</option><option value="korporativ">corporate</option></select></label>
       <label>Nights: <b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
       <label>Season <select class="a09-m"><option value="past">low</option><option value="yuqori">high</option></select></label>
       <label>Policy <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
@@ -854,7 +854,7 @@ k = int(input())
 mavsum = input().strip()
 toifa = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"T2 bo‘shliq"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"gap T2"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 xona = input().strip()
 k = int(input())
@@ -893,7 +893,7 @@ bolalar = int(input())
 SIGIM = {"standart": 2, "lyuks": 3, "oilaviy": 4}
 xatolar = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"ikki xato birdan"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"chegara: aynan 30 kecha, aynan 3 kishi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"two errors at once"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"boundary: exactly 30 nights, exactly 3 people"}]</script>
   <script type="text/plain" class="yechim">
 kirish = int(input())
 chiqish = int(input())
@@ -926,7 +926,7 @@ mavjud = int(input())
 soralgan = int(input())
 tarix = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 yosh"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"chegara 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 years old"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"boundary 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
   <script type="text/plain" class="yechim">
 yosh = int(input())
 daromad = int(input())
@@ -966,7 +966,7 @@ n = int(input())
 bronlar = [input().split() for _ in range(n)]
 kirish, chiqish = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"chegaralar tegib turadi"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"chiqish kuni kirish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"boundaries touch each other"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"check-in on the check-out day"}]</script>
   <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -990,7 +990,7 @@ summa = int(input())
 foiz = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"foizsiz muddatli to‘lov"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"interest-free instalments"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 foiz = float(input())
@@ -1032,7 +1032,7 @@ if c <= b or a <= d:
 else:
     print("Bo‘sh")
   </script>
-  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"tegib turadi"},{"in":"10 14 12 13","out":"Band","nom":"ichida"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"oldin"},{"in":"10 14 8 11","out":"Band","nom":"chapdan kesishadi"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"touching"},{"in":"10 14 12 13","out":"Band","nom":"inside"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"before"},{"in":"10 14 8 11","out":"Band","nom":"overlaps from the left"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"after"}]</script>
   <script type="text/plain" class="yechim">
 a, b, c, d = map(int, input().split())
 if c < b and a < d:
@@ -1061,7 +1061,7 @@ for i in range(n):
     q = input().split()
     # BRON va BEKOR buyruqlarini qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"sana xatosi va tegib turgan bronlar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"date error and touching bookings"}]</script>
     <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -1105,7 +1105,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   [{"q":"In the decision table, rules #2, #3 and #4 matched for a permanent customer, 8 nights, low season. With the UNIQUE policy, what is the result?","o":["Error — the table violates the UNIQUE requirement","12%","10%","The sum of all three"],"a":0,"e":"With UNIQUE, exactly one rule must match."},
    {"q":"What is done to check a table’s completeness?","o":["It is checked that for all combinations of the inputs’ equivalence classes there is at least one rule","The number of rules is counted","The largest discount is found","The table is sorted alphabetically"],"a":0,"e":"A gap is a combination for which no rule matches."},
    {"q":"A booking [3; 7) and a request [7; 9) — is the room occupied?","o":["No","Ha","Only on day 7","Cannot be determined"],"a":0,"e":"7 &lt; 7 — False; half-open intervals touch, but do not overlap."},
-   {"q":"What is the main technical cause of double booking (overbooking)?","o":["Checking for a free room and writing the booking are separate and are performed between simultaneous requests","The price is calculated wrongly","The guest’s name is duplicated","SMS kechikadi"],"a":0,"e":"The check and the write must be atomic (a single transaction)."},
+   {"q":"What is the main technical cause of double booking (overbooking)?","o":["Checking for a free room and writing the booking are separate and are performed between simultaneous requests","The price is calculated wrongly","The guest’s name is duplicated","The SMS is delayed"],"a":0,"e":"The check and the write must be atomic (a single transaction)."},
    {"q":"50 million soum, 24% per year, 12-month annuity: roughly how much is the overpayment?","o":["≈ 6.7 million soum","12 million soum","24 million soum","0"],"a":0,"e":"Monthly ≈ 4 727 980; × 12 ≈ 56.7 million; overpayment ≈ 6.7 million. A simple “24% × amount” is wrong, because the debt balance decreases every month."}]
   </script></div>
 </section>
@@ -1483,7 +1483,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

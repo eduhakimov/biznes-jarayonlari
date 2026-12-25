@@ -654,7 +654,7 @@ code{color:var(--accent)}
    {"t":"Полнота таблицы","d":"Для любой допустимой комбинации входов совпадает хотя бы одно правило. Пробел — ситуация, в которой алгоритм остаётся без ответа."},
    {"t":"Класс эквивалентности","d":"Группа входных значений, при которых ожидается одинаковое поведение программы: 3–6 ночей — один класс. Достаточно одного теста на класс."},
    {"t":"Граничное значение","d":"Значения на границах классов (2/3, 6/7 ночей). Большинство ошибок — здесь."},
-   {"t":"Skoring","d":"Оценка кредитоспособности клиента в виде балла: доход, долговая нагрузка, кредитная история, возраст и т. д."},
+   {"t":"Скоринг","d":"Оценка кредитоспособности клиента в виде балла: доход, долговая нагрузка, кредитная история, возраст и т. д."},
    {"t":"Долговая нагрузка (DTI/PTI)","d":"Отношение суммы ежемесячных платежей по долгам к ежемесячному доходу, в процентах. Если оно высокое — есть риск, что клиент не сможет платить."},
    {"t":"Аннуитетный платёж","d":"Платёж, который вносится в одинаковом размере каждый месяц в течение срока кредита: P·r / (1 − (1 + r)<sup>−n</sup>), r — месячная процентная ставка."}
   ]
@@ -704,7 +704,7 @@ code{color:var(--accent)}
   [{"s":"В политике FIRST порядок правил влияет на результат.","a":true,"e":"Срабатывает первое совпавшее правило — если изменить порядок, результат может измениться."},
    {"s":"В политике UNIQUE одновременное совпадение двух правил — нормальная ситуация.","a":false,"e":"UNIQUE — правила не должны пересекаться; если совпали два правила, таблица ошибочна."},
    {"s":"Для диапазона 3–6 ночей нужно отдельно протестировать все значения 3, 4, 5, 6.","a":false,"e":"Это один класс эквивалентности: достаточно одного внутреннего значения + границ (2/3 и 6/7)."},
-   {"s":"[10;14) va [14;16) sanalardagi ikki bron bir xonada to‘qnashmaydi.","a":true,"e":"Гость уезжает 14-го, другой в этот же день заселяется: условие a &lt; d и c &lt; b не выполняется."}]
+   {"s":"Две брони на даты [10;14) и [14;16) в одном номере не конфликтуют.","a":true,"e":"Гость уезжает 14-го, другой в этот же день заселяется: условие a &lt; d и c &lt; b не выполняется."}]
   </script></div>
 </section>
 
@@ -745,7 +745,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: Решение о скидке (DMN)</h4>
     <div class="a09-in">
-      <label>Категория <select class="a09-t"><option value="oddiy">обычный</option><option value="doimiy">постоянный</option><option>korporativ</option></select></label>
+      <label>Категория <select class="a09-t"><option value="oddiy">обычный</option><option value="doimiy">постоянный</option><option value="korporativ">корпоративный</option></select></label>
       <label>Ночей: <b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
       <label>Сезон <select class="a09-m"><option value="past">низкий</option><option value="yuqori">высокий</option></select></label>
       <label>Политика <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
@@ -854,7 +854,7 @@ k = int(input())
 mavsum = input().strip()
 toifa = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"T2 bo‘shliq"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"пробел T2"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 xona = input().strip()
 k = int(input())
@@ -893,7 +893,7 @@ bolalar = int(input())
 SIGIM = {"standart": 2, "lyuks": 3, "oilaviy": 4}
 xatolar = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"ikki xato birdan"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"chegara: aynan 30 kecha, aynan 3 kishi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"две ошибки сразу"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"граница: ровно 30 ночей, ровно 3 человека"}]</script>
   <script type="text/plain" class="yechim">
 kirish = int(input())
 chiqish = int(input())
@@ -926,7 +926,7 @@ mavjud = int(input())
 soralgan = int(input())
 tarix = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 yosh"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"chegara 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 лет"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"граница 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
   <script type="text/plain" class="yechim">
 yosh = int(input())
 daromad = int(input())
@@ -966,7 +966,7 @@ n = int(input())
 bronlar = [input().split() for _ in range(n)]
 kirish, chiqish = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"chegaralar tegib turadi"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"chiqish kuni kirish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"границы соприкасаются"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"заезд в день выезда"}]</script>
   <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -990,7 +990,7 @@ summa = int(input())
 foiz = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"foizsiz muddatli to‘lov"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"рассрочка без процентов"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 foiz = float(input())
@@ -1032,7 +1032,7 @@ if c <= b or a <= d:
 else:
     print("Bo‘sh")
   </script>
-  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"tegib turadi"},{"in":"10 14 12 13","out":"Band","nom":"ichida"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"oldin"},{"in":"10 14 8 11","out":"Band","nom":"chapdan kesishadi"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"соприкасаются"},{"in":"10 14 12 13","out":"Band","nom":"внутри"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"раньше"},{"in":"10 14 8 11","out":"Band","nom":"пересекается слева"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"после"}]</script>
   <script type="text/plain" class="yechim">
 a, b, c, d = map(int, input().split())
 if c < b and a < d:
@@ -1061,7 +1061,7 @@ for i in range(n):
     q = input().split()
     # BRON va BEKOR buyruqlarini qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"sana xatosi va tegib turgan bronlar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"ошибка в дате и соприкасающиеся брони"}]</script>
     <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -1105,7 +1105,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   [{"q":"В таблице решений для постоянного клиента, 8 ночей, низкий сезон совпали правила №2, №3 и №4. Каков результат при политике UNIQUE?","o":["Ошибка — таблица нарушает требование UNIQUE","12%","10%","Сумма всех трёх"],"a":0,"e":"При UNIQUE должно совпадать только одно правило."},
    {"q":"Что делают, чтобы проверить полноту таблицы?","o":["Проверяют, что для всех комбинаций по классам эквивалентности входов есть хотя бы одно правило","Подсчитывают число правил","Находят наибольшую скидку","Сортируют таблицу по алфавиту"],"a":0,"e":"Пробел — комбинация, для которой не совпадает ни одно правило."},
    {"q":"Бронь [3; 7) и запрос [7; 9) — номер занят?","o":["Нет","Ha","Только 7-го числа","Определить нельзя"],"a":0,"e":"7 &lt; 7 — False; полуоткрытые интервалы соприкасаются, но не пересекаются."},
-   {"q":"Какова основная техническая причина двойного бронирования (overbooking)?","o":["Проверка свободы номера и запись брони выполняются раздельно, между одновременными запросами","Цена рассчитывается неверно","Имя гостя дублируется","SMS kechikadi"],"a":0,"e":"Проверка и запись должны быть атомарными (одна транзакция)."},
+   {"q":"Какова основная техническая причина двойного бронирования (overbooking)?","o":["Проверка свободы номера и запись брони выполняются раздельно, между одновременными запросами","Цена рассчитывается неверно","Имя гостя дублируется","SMS задерживается"],"a":0,"e":"Проверка и запись должны быть атомарными (одна транзакция)."},
    {"q":"50 млн сум, 24% годовых, аннуитет на 12 месяцев: примерно сколько составит переплата?","o":["≈ 6,7 млн сум","12 млн сум","24 млн сум","0"],"a":0,"e":"Ежемесячный платёж ≈ 4 727 980; × 12 ≈ 56,7 млн; переплата ≈ 6,7 млн. Простое «24% × сумма» неверно, так как остаток долга уменьшается каждый месяц."}]
   </script></div>
 </section>
@@ -1360,7 +1360,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыт';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1483,7 +1483,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

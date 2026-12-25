@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "bjld", "title": "设计数据库并将其与业务流程集成", "lead": "向院系办公室提交申请——证明、宿舍、学业休学。在纸面上它只是一张纸，而在信息系统中则是几十条相互关联的记录：学生、院系、申请类型和期限、流程实例、任务、角色、审计。今天你将从零开始为“学生申请”流程设计数据库：找出 Excel 表中的异常，把它规范到 3NF，编写带约束的 CREATE TABLE，并通过触发器、VIEW 和 Python 服务函数把数据库接入流程引擎。", "duration": "2 个学时（80 分钟）", "goals": ["从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图", "识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF", "在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束", "把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联", "借助触发器、VIEW 和事务把数据库与流程集成", "用 Python sqlite3 编写带角色检查、审计和事务的服务函数"], "plan": ["设计数据库并将其与业务流程集成"], "file": "13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "bjld", "title": "设计数据库并将其与业务流程集成", "lead": "向院系办公室提交申请——证明、宿舍、学业休学。在纸面上它只是一张纸，而在信息系统中则是几十条相互关联的记录：学生、院系、申请类型和期限、流程实例、任务、角色、审计。今天你将从零开始为“学生申请”流程设计数据库：找出 Excel 表中的异常，把它规范到 3NF，编写带约束的 CREATE TABLE，并通过触发器、VIEW 和 Python 服务函数把数据库接入流程引擎。", "duration": "2课时（80分钟）", "goals": ["从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图", "识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF", "在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束", "把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联", "借助触发器、VIEW 和事务把数据库与流程集成", "用 Python sqlite3 编写带角色检查、审计和事务的服务函数"], "plan": ["设计数据库并将其与业务流程集成"], "file": "13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -656,7 +656,7 @@ code{color:var(--accent)}
    {"t":"参照完整性（referential integrity）","d":"保证外键指向已存在的记录。在 SQLite 中用 <code>PRAGMA foreign_keys = ON</code> 开启。"},
    {"t":"CHECK 约束","d":"在数据库层面强制列值满足条件：<code>CHECK(status IN (...))</code>。"},
    {"t":"视图（VIEW）","d":"保存下来的 SELECT 查询。向角色提供所需的列，并隐藏机密列（护照）。"},
-   {"t":"Trigger","d":"在表发生事件（INSERT/UPDATE/DELETE）时自动执行的 SQL。非常适合做审计。"}
+   {"t":"触发器","d":"在表发生事件（INSERT/UPDATE/DELETE）时自动执行的 SQL。非常适合做审计。"}
   ]
   </script></div>
 </section>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     var V=[
       function(){ return ['<div class="a13-wide">'+T('dekanat_arizalari (Excel)',C,R)+'</div>','一张表里混杂了<b>4 类事实</b>：申请、学生、院系和申请类型。Aziz Valiyev、信息技术系和 A. Karimov 这些名字重复了多次；“电话”单元格里有两个值。接下来的按钮会展示这种设计会带来什么后果。']; },
       function(){ var r=R.map(function(x){return x.slice();}); r[0][4]='X. Rahimov';
-        return ['<div class="a13-wide">'+T('UPDATE：只修改了第 1 行的院长',C,r,function(i,j){ if(j===4&&r[i][3]==='信息技术') return i===0?'chg':'bad'; })+'</div>','<b>更新异常。</b>信息技术系任命了新院长，操作员只改了一行。现在数据库里同一个院系有<b>两位不同的院长</b>（红色单元格）。原因：<code>fakultet → dekan</code> 这个依赖在每个申请行中都重复出现。']; },
+        return ['<div class="a13-wide">'+T('UPDATE：只修改了第 1 行的院长',C,r,function(i,j){ if(j===4&&r[i][3]==='信息技术') return i===0?'chg':'bad'; })+'</div>','<b>更新异常。</b>信息技术学院任命了新院长，操作员只改了一行。现在数据库中同一个学院出现了<b>两个不同的院长</b>（红色单元格）。原因：<code>学院 → 院长</code>的依赖关系在每一条申请记录中重复存储。']; },
       function(){ var r=R.map(function(x){return x.slice();}); r.push([null,null,null,null,null,'学业休学','10 天',null,null]);
         return ['<div class="a13-wide">'+T('INSERT：尝试添加新的申请类型',C,r,function(i,j,v){ if(i===4&&v===null) return 'bad'; if(i===4) return 'chg'; })+'</div>','<b>插入异常。</b>我们想把“学业休学，10 天”这个类型加入系统，但还没有人提交过这类申请。没有申请编号、学生和状态——无法创建这一行（否则会出现带 NULL 的“垃圾”行）。']; },
       function(){ return ['<div class="a13-wide">'+T('DELETE：删除了第 3 号申请',C,R,function(i){ if(i===2) return 'gone'; })+'</div>','<b>删除异常。</b>Sardor Aliyev 唯一的申请被删除了——随之丢失的还有关于<b>这名学生本人</b>、经济学系及其院长 B. Saidova 的唯一信息。']; },
@@ -1139,7 +1139,7 @@ def yakunla(tid, login, qaror):
 print(yakunla(tid, login, qaror))
 print("audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\ndkarimova\ntasdiq","out":"OK: ariza 3 -> approved\naudit: 1","nom":"ochiq vazifa"},{"in":"5\nsbakirov\nrad","out":"OK: ariza 4 -> rejected\naudit: 1","nom":"o‘ziga biriktirilgan"},{"in":"5\ndkarimova\ntasdiq","out":"RAD: vazifa sbakirov da\naudit: 0","nom":"boshqa xodimniki"},{"in":"4\nrtursunov\ntasdiq","out":"RAD: rol yo'q\naudit: 0"},{"in":"6\nrtursunov\ntasdiq","out":"RAD: vazifa allaqachon yakunlangan\naudit: 0"},{"in":"9\nadmin\ntasdiq","out":"RAD: vazifa topilmadi\naudit: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\ndkarimova\ntasdiq","out":"OK: ariza 3 -> approved\naudit: 1","nom":"未完成任务"},{"in":"5\nsbakirov\nrad","out":"OK: ariza 4 -> rejected\naudit: 1","nom":"分配给自己"},{"in":"5\ndkarimova\ntasdiq","out":"RAD: vazifa sbakirov da\naudit: 0","nom":"属于其他员工"},{"in":"4\nrtursunov\ntasdiq","out":"RAD: rol yo'q\naudit: 0"},{"in":"6\nrtursunov\ntasdiq","out":"RAD: vazifa allaqachon yakunlangan\naudit: 0"},{"in":"9\nadmin\ntasdiq","out":"RAD: vazifa topilmadi\naudit: 0"}]</script>
   <script type="text/plain" class="yechim">
 import sqlite3
 con = sqlite3.connect(":memory:")
@@ -1217,7 +1217,7 @@ CREATE TABLE audit_log(id INTEGER PRIMARY KEY, app_id INTEGER, actor TEXT, actio
 """)
 # start(), complete() funksiyalari va komandalar siklini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 2: new, vazifa 2 (dekanat)\nariza 1: review, vazifa 3 (ttj)\nRAD: SoD - sbakirov bu arizada qaror bergan\nRAD: dkarimova da ttj roli yo'q\nariza 1: approved\nRAD: rtursunov da dekanat roli yo'q\nariza 2: rejected\n1: approved\n2: rejected\nAudit: 5","nom":"to‘liq ssenariy"},{"in":"start 3 2\ncomplete 1 dkarimova rad\ncomplete 1 sbakirov tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: rejected\nRAD: vazifa 1 topilmadi yoki yopilgan\n1: rejected\nAudit: 2","nom":"yopilgan vazifa"},{"in":"complete 7 dkarimova tasdiq\nend","out":"RAD: vazifa 7 topilmadi yoki yopilgan\nAudit: 0"},{"in":"start 1 3\ncomplete 1 dkarimova tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: approved\n1: approved\nAudit: 2","nom":"TTJ emas — bir bosqich"}]</script>
+    <script type="application/json" class="testlar">[{"in":"start 1 2\nstart 2 1\ncomplete 1 sbakirov tasdiq\ncomplete 3 sbakirov tasdiq\ncomplete 3 dkarimova tasdiq\ncomplete 3 rtursunov tasdiq\ncomplete 2 rtursunov tasdiq\ncomplete 2 dkarimova rad\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 2: new, vazifa 2 (dekanat)\nariza 1: review, vazifa 3 (ttj)\nRAD: SoD - sbakirov bu arizada qaror bergan\nRAD: dkarimova da ttj roli yo'q\nariza 1: approved\nRAD: rtursunov da dekanat roli yo'q\nariza 2: rejected\n1: approved\n2: rejected\nAudit: 5","nom":"完整场景"},{"in":"start 3 2\ncomplete 1 dkarimova rad\ncomplete 1 sbakirov tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: rejected\nRAD: vazifa 1 topilmadi yoki yopilgan\n1: rejected\nAudit: 2","nom":"已关闭任务"},{"in":"complete 7 dkarimova tasdiq\nend","out":"RAD: vazifa 7 topilmadi yoki yopilgan\nAudit: 0"},{"in":"start 1 3\ncomplete 1 dkarimova tasdiq\nend","out":"ariza 1: new, vazifa 1 (dekanat)\nariza 1: approved\n1: approved\nAudit: 2","nom":"非学生宿舍——一个阶段"}]</script>
     <script type="text/plain" class="yechim">
 import sqlite3
 con = sqlite3.connect(":memory:")
@@ -1522,7 +1522,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1536,7 +1536,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

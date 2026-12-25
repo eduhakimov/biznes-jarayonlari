@@ -652,7 +652,7 @@ code{color:var(--accent)}
    {"t":"Case","d":"One instance of a process: one order, one application. It is identified in the log by case_id."},
    {"t":"Trace","d":"The sequence of one case’s activities ordered by time."},
    {"t":"Variant","d":"A group of cases with the same trace. “Order → Payment → Picking → Delivery” is one variant."},
-   {"t":"Mediana","d":"The middle of the ordered values. Unlike the mean, it is not sensitive to extreme values."},
+   {"t":"Median","d":"The middle of the ordered values. Unlike the mean, it is not sensitive to extreme values."},
    {"t":"Percentile (P90)","d":"The threshold below which 90% of the values lie. “90% of cases finish within 30 hours”."},
    {"t":"SLA","d":"Service Level Agreement: “an order is delivered within 48 hours”."},
    {"t":"Alert rule","d":"In BAM: a condition + an action. “If a case’s age exceeds 80% of the SLA — notify the manager”."},
@@ -816,7 +816,7 @@ for cid, ev in holat.items():
   <h3>Practice quizzes: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result"><script type="application/json">
   [{"t":"Mean and median","task":"<p>Cycle times (hours): 20, 21, 22, 22, 95.</p>","predict":{"q":"Mean and median?","o":["36 and 22","22 and 36","36 and 36","22 and 22"],"a":0},"result":"<b>Mean 36, median 22</b>","why":"A single extreme value pulls the mean a lot; the median does not change.","more":"That is why SLA reports also show the median and P90."},
-   {"t":"SLA ulushi","task":"<p>8 of the 10 delivered orders were within 48 hours. 2 orders have not been delivered yet (aged 50 hours).</p>","predict":{"q":"SLA compliance “over completed cases”?","o":["80%","66,7%","100%","83,3%"],"a":0},"result":"<b>80%</b>","why":"8/10. But the 2 unfinished orders have already breached the SLA — looking only at completed ones makes the indicator look “pretty”.","more":"That is why BAM shows “open cases at SLA risk” separately."},
+   {"t":"SLA share","task":"<p>8 of the 10 delivered orders were within 48 hours. 2 orders have not been delivered yet (aged 50 hours).</p>","predict":{"q":"SLA compliance “over completed cases”?","o":["80%","66,7%","100%","83,3%"],"a":0},"result":"<b>80%</b>","why":"8/10. But the 2 unfinished orders have already breached the SLA — looking only at completed ones makes the indicator look “pretty”.","more":"That is why BAM shows “open cases at SLA risk” separately."},
    {"t":"Rework and variant","task":"<p>B7 trace: Order → Payment → Payment → Picking → Delivery.</p>","predict":{"q":"Does B7 fall into the same group as the main variant (Order → Payment → Picking → Delivery)?","o":["Ha","No — it is a separate variant and a rework case","Only if the SLA is breached","Log error"],"a":1},"result":"<b>No</b>","why":"A variant is an exact sequence; the repeated “Payment” turns it into another variant and gives it a rework flag.","more":"Process mining tools often show repetitions as a “loop”."},
    {"t":"Little’s law","task":"<p>1200 orders arrive per day, and the average cycle time is 1.5 days.</p>","predict":{"q":"How many orders are in progress (WIP) on average?","o":["1800","800","1200","2700"],"a":0},"result":"<b>1800</b>","why":"L = λ·W = 1200 × 1.5.","more":"If 3000 open orders are visible in the warehouse, it means the cycle time has stretched to 2.5 days."}]
   </script></div>
@@ -832,7 +832,7 @@ from datetime import datetime
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "8\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 10:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Tolov,2026-11-02 10:05\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "B1: 26.0 soat\nB2: 30.0 soat\nB3: 7.3 soat\nO‘rtacha: 21.1 soat"}, {"in": "3\nK1,Kiritish,2026-12-01 09:00\nK1,Tasdiqlash,2026-12-05 09:00\nK2,Kiritish,2026-12-02 12:00", "out": "K1: 96.0 soat\nK2: 0.0 soat\nO‘rtacha: 48.0 soat", "nom": "bitta hodisali holat — 0 soat"}]</script>
+  <script type="application/json" class="testlar">[{"in": "8\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 10:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Tolov,2026-11-02 10:05\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "B1: 26.0 soat\nB2: 30.0 soat\nB3: 7.3 soat\nO‘rtacha: 21.1 soat"}, {"in": "3\nK1,Kiritish,2026-12-01 09:00\nK1,Tasdiqlash,2026-12-05 09:00\nK2,Kiritish,2026-12-02 12:00", "out": "K1: 96.0 soat\nK2: 0.0 soat\nO‘rtacha: 48.0 soat", "nom": "a case with one event — 0 hours"}]</script>
   <script type="text/plain" class="yechim">
 from datetime import datetime
 n = int(input())
@@ -853,7 +853,7 @@ print(f"O‘rtacha: {jami / len(holat):.1f} soat")
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "11\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 09:00", "out": "2 ta | Buyurtma > Tolov > Yetkazish\n1 ta | Buyurtma\n1 ta | Buyurtma > Tolov > Tolov > Yetkazish\nVariantlar soni: 3"}, {"in": "4\nA,X,2026-01-01 10:00\nB,Y,2026-01-01 10:00\nA,Y,2026-01-01 11:00\nB,X,2026-01-01 11:00", "out": "1 ta | X > Y\n1 ta | Y > X\nVariantlar soni: 2", "nom": "teng sonli variantlar — alifbo"}]</script>
+  <script type="application/json" class="testlar">[{"in": "11\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 09:00", "out": "2 ta | Buyurtma > Tolov > Yetkazish\n1 ta | Buyurtma\n1 ta | Buyurtma > Tolov > Tolov > Yetkazish\nVariantlar soni: 3"}, {"in": "4\nA,X,2026-01-01 10:00\nB,Y,2026-01-01 10:00\nA,Y,2026-01-01 11:00\nB,X,2026-01-01 11:00", "out": "1 ta | X > Y\n1 ta | Y > X\nVariantlar soni: 2", "nom": "variants with equal counts — alphabetical order"}]</script>
   <script type="text/plain" class="yechim">
 from collections import Counter
 n = int(input())
@@ -873,7 +873,7 @@ from datetime import datetime
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "12\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yigish,2026-11-02 13:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Yigish,2026-11-02 18:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-02 12:00\nB3,Tolov,2026-11-02 12:02\nB3,Yigish,2026-11-03 09:00\nB3,Yetkazish,2026-11-04 10:00", "out": "Yetkazish: 22.8\nYigish: 11.1\nTolov: 0.1\nTor joy: Yetkazish"}, {"in": "6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Tasdiqlash,2026-12-03 10:00\nK2,Kiritish,2026-12-01 11:00\nK2,Tekshiruv,2026-12-02 11:00\nK2,Tasdiqlash,2026-12-02 12:00", "out": "Tasdiqlash: 24.5\nTekshiruv: 12.5\nTor joy: Tasdiqlash", "nom": "kredit jarayoni"}]</script>
+  <script type="application/json" class="testlar">[{"in": "12\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yigish,2026-11-02 13:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Yigish,2026-11-02 18:30\nB2,Yetkazish,2026-11-03 16:00\nB3,Buyurtma,2026-11-02 12:00\nB3,Tolov,2026-11-02 12:02\nB3,Yigish,2026-11-03 09:00\nB3,Yetkazish,2026-11-04 10:00", "out": "Yetkazish: 22.8\nYigish: 11.1\nTolov: 0.1\nTor joy: Yetkazish"}, {"in": "6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Tasdiqlash,2026-12-03 10:00\nK2,Kiritish,2026-12-01 11:00\nK2,Tekshiruv,2026-12-02 11:00\nK2,Tasdiqlash,2026-12-02 12:00", "out": "Tasdiqlash: 24.5\nTekshiruv: 12.5\nTor joy: Tasdiqlash", "nom": "loan process"}]</script>
   <script type="text/plain" class="yechim">
 from datetime import datetime
 n = int(input())
@@ -900,7 +900,7 @@ sla = float(input())
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "48\n6\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "Tugallangan: 3\nSLA bajarilishi: 66.7%\nMediana: 26.0 soat"}, {"in": "24\n5\nA,Buyurtma,2026-11-01 08:00\nA,Yetkazish,2026-11-02 08:00\nB,Buyurtma,2026-11-01 09:00\nB,Tolov,2026-11-01 09:05\nC,Buyurtma,2026-11-01 10:00", "out": "Tugallangan: 1\nSLA bajarilishi: 100.0%\nMediana: 24.0 soat", "nom": "aynan 24 soat — bajarilgan; tugallanmaganlar hisobga olinmaydi"}, {"in": "10\n2\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30", "out": "Tugallangan: 0", "nom": "tugallangan yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in": "48\n6\nB1,Buyurtma,2026-11-02 09:00\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Yetkazish,2026-11-03 15:20", "out": "Tugallangan: 3\nSLA bajarilishi: 66.7%\nMediana: 26.0 soat"}, {"in": "24\n5\nA,Buyurtma,2026-11-01 08:00\nA,Yetkazish,2026-11-02 08:00\nB,Buyurtma,2026-11-01 09:00\nB,Tolov,2026-11-01 09:05\nC,Buyurtma,2026-11-01 10:00", "out": "Tugallangan: 1\nSLA bajarilishi: 100.0%\nMediana: 24.0 soat", "nom": "exactly 24 hours counts as met; unfinished cases are not counted"}, {"in": "10\n2\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30", "out": "Tugallangan: 0", "nom": "none completed"}]</script>
   <script type="text/plain" class="yechim">
 from datetime import datetime
 import statistics
@@ -924,7 +924,7 @@ from collections import Counter
 n = int(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in": "9\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB3,Buyurtma,2026-11-03 08:00\nB3,Yigish,2026-11-03 09:00\nB3,Yigish,2026-11-03 11:00\nB4,Buyurtma,2026-11-03 09:00", "out": "Rework: B2 (Tolov), B3 (Yigish)\nUlushi: 50.0%"}, {"in": "7\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Qaytarish,2026-12-01 11:00\nK1,Tekshiruv,2026-12-01 12:00\nK1,Qaytarish,2026-12-01 13:00\nK1,Tekshiruv,2026-12-01 14:00\nK2,Kiritish,2026-12-01 09:30", "out": "Rework: K1 (Qaytarish, Tekshiruv)\nUlushi: 50.0%", "nom": "bir holatda ikki faoliyat takrorlangan"}, {"in": "2\nA,X,2026-01-01 10:00\nA,Y,2026-01-01 11:00", "out": "Rework: yo‘q\nUlushi: 0.0%", "nom": "rework yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in": "9\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB3,Buyurtma,2026-11-03 08:00\nB3,Yigish,2026-11-03 09:00\nB3,Yigish,2026-11-03 11:00\nB4,Buyurtma,2026-11-03 09:00", "out": "Rework: B2 (Tolov), B3 (Yigish)\nUlushi: 50.0%"}, {"in": "7\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Qaytarish,2026-12-01 11:00\nK1,Tekshiruv,2026-12-01 12:00\nK1,Qaytarish,2026-12-01 13:00\nK1,Tekshiruv,2026-12-01 14:00\nK2,Kiritish,2026-12-01 09:30", "out": "Rework: K1 (Qaytarish, Tekshiruv)\nUlushi: 50.0%", "nom": "two activities repeated in one case"}, {"in": "2\nA,X,2026-01-01 10:00\nA,Y,2026-01-01 11:00", "out": "Rework: yo‘q\nUlushi: 0.0%", "nom": "no rework"}]</script>
   <script type="text/plain" class="yechim">
 from collections import Counter
 n = int(input())
@@ -1086,7 +1086,7 @@ sla = int(input())
 n = int(input())
 # hisobotni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in": "48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40", "out": "Holatlar: 4 (tugallangan: 3)\nO‘rtacha sikl: 29.1 soat\nSLA (48 soat): 66.7%\nEng ko‘p variant: 2 ta | Buyurtma > Tolov > Yetkazish\nRework: 50.0%\nTor joy: Yetkazish (28.8 soat)", "nom": "namuna"}, {"in": "24\n6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Yetkazish,2026-12-01 12:00\nK2,Kiritish,2026-12-01 09:00\nK2,Tekshiruv,2026-12-02 10:00\nK2,Yetkazish,2026-12-02 11:00", "out": "Holatlar: 2 (tugallangan: 2)\nO‘rtacha sikl: 14.5 soat\nSLA (24 soat): 50.0%\nEng ko‘p variant: 2 ta | Kiritish > Tekshiruv > Yetkazish\nRework: 0.0%\nTor joy: Tekshiruv (13.0 soat)", "nom": "bitta variant, SLA 24 soat"}, {"in": "10\n3\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30\nB,Buyurtma,2026-11-01 09:00", "out": "Holatlar: 2 (tugallangan: 0)\nO‘rtacha sikl: —\nSLA (10 soat): —\nEng ko‘p variant: 1 ta | Buyurtma\nRework: 0.0%\nTor joy: Tolov (0.5 soat)", "nom": "tugallangan yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in": "48\n13\nB1,Buyurtma,2026-11-02 09:00\nB1,Tolov,2026-11-02 09:10\nB1,Yetkazish,2026-11-03 11:00\nB2,Buyurtma,2026-11-02 10:00\nB2,Tolov,2026-11-02 10:05\nB2,Tolov,2026-11-02 10:30\nB2,Yetkazish,2026-11-04 16:00\nB3,Buyurtma,2026-11-03 08:00\nB3,Tolov,2026-11-03 08:20\nB3,Yetkazish,2026-11-03 15:20\nB4,Buyurtma,2026-11-03 21:00\nB4,Tolov,2026-11-03 21:05\nB4,Tolov,2026-11-03 21:40", "out": "Holatlar: 4 (tugallangan: 3)\nO‘rtacha sikl: 29.1 soat\nSLA (48 soat): 66.7%\nEng ko‘p variant: 2 ta | Buyurtma > Tolov > Yetkazish\nRework: 50.0%\nTor joy: Yetkazish (28.8 soat)", "nom": "example"}, {"in": "24\n6\nK1,Kiritish,2026-12-01 09:00\nK1,Tekshiruv,2026-12-01 10:00\nK1,Yetkazish,2026-12-01 12:00\nK2,Kiritish,2026-12-01 09:00\nK2,Tekshiruv,2026-12-02 10:00\nK2,Yetkazish,2026-12-02 11:00", "out": "Holatlar: 2 (tugallangan: 2)\nO‘rtacha sikl: 14.5 soat\nSLA (24 soat): 50.0%\nEng ko‘p variant: 2 ta | Kiritish > Tekshiruv > Yetkazish\nRework: 0.0%\nTor joy: Tekshiruv (13.0 soat)", "nom": "one variant, SLA 24 hours"}, {"in": "10\n3\nA,Buyurtma,2026-11-01 08:00\nA,Tolov,2026-11-01 08:30\nB,Buyurtma,2026-11-01 09:00", "out": "Holatlar: 2 (tugallangan: 0)\nO‘rtacha sikl: —\nSLA (10 soat): —\nEng ko‘p variant: 1 ta | Buyurtma\nRework: 0.0%\nTor joy: Tolov (0.5 soat)", "nom": "none completed"}]</script>
     <script type="text/plain" class="yechim">
 from datetime import datetime
 from collections import Counter
@@ -1126,9 +1126,9 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the correct way to get hours from a timedelta?","o":["td.total_seconds() / 3600","td.seconds / 3600","td.hours","td.days * 24"],"a":0,"e":".seconds faqat kun ichidagi qismni beradi; .days esa soatlarni tashlaydi."},
+  [{"q":"What is the correct way to get hours from a timedelta?","o":["td.total_seconds() / 3600","td.seconds / 3600","td.hours","td.days * 24"],"a":0,"e":".seconds gives only the part within a day, while .days drops the hours."},
    {"q":"How do you get the hours between two times in SQLite?","o":["(julianday(t2) - julianday(t1)) * 24","t2 - t1","DATEDIFF(hour, t1, t2)","strftime('%H', t2 - t1)"],"a":0,"e":"julianday returns days as a fractional number."},
-   {"q":"If “Tolov” occurs twice in a case, what is it?","o":["Rework and a separate variant","Parallel work","Bottleneck","SLA bajarilishi"],"a":0,"e":"A repeated activity is a trace of rework."},
+   {"q":"If “Tolov” occurs twice in a case, what is it?","o":["Rework and a separate variant","Parallel work","Bottleneck","SLA compliance"],"a":0,"e":"A repeated activity is a trace of rework."},
    {"q":"Which indicator is considered leading?","o":["The queue length before the picking stage","Last month’s SLA compliance","Annual revenue","The number of closed complaints"],"a":0,"e":"A queue shows the problem before the SLA is breached."},
    {"q":"The log shows that in one case “Kiritish” and “Tasdiqlash” were performed by the same employee. What is this a sign of?","o":["An SoD (four-eyes) violation — a conformance deviation","High productivity","Bottleneck","The normal state"],"a":0,"e":"Monitoring also works as a security control."}]
   </script></div>
@@ -1512,7 +1512,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

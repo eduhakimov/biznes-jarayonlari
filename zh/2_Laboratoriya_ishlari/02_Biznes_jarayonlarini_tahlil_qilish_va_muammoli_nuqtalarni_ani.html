@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "laboratoriya", "num": 2, "prog": "bjld", "title": "分析业务流程并识别问题点", "lead": "今天你是流程“侦探”。银行网点的贷款申请越积越多，配送服务的投诉也增加了——问题出在哪里？在排队模拟器中找出<b>瓶颈</b>，用利特尔法则和利用率公式计算，用帕累托分析分离出主要原因，在 Python 和 SQL 中“挖掘”事件日志，找出返工以及<b>职责分离被破坏</b>的情况。", "duration": "2 个学时（80 分钟）", "goals": ["借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈", "在排队模拟器中通过重新分配资源消除瓶颈", "从事件日志中计算周期时间、等待时间和返工案例", "用帕累托分析找出问题中的“关键少数”", "用 SQL 查询在日志中找出职责分离（SoD）违规", "建立问题登记表并按影响为问题排定优先级"], "plan": ["分析业务流程并识别问题点"], "file": "02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "laboratoriya", "num": 2, "prog": "bjld", "title": "分析业务流程并识别问题点", "lead": "今天你是流程“侦探”。银行网点的贷款申请越积越多，配送服务的投诉也增加了——问题出在哪里？在排队模拟器中找出<b>瓶颈</b>，用利特尔法则和利用率公式计算，用帕累托分析分离出主要原因，在 Python 和 SQL 中“挖掘”事件日志，找出返工以及<b>职责分离被破坏</b>的情况。", "duration": "2课时（80分钟）", "goals": ["借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈", "在排队模拟器中通过重新分配资源消除瓶颈", "从事件日志中计算周期时间、等待时间和返工案例", "用帕累托分析找出问题中的“关键少数”", "用 SQL 查询在日志中找出职责分离（SoD）违规", "建立问题登记表并按影响为问题排定优先级"], "plan": ["分析业务流程并识别问题点"], "file": "02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -770,7 +770,7 @@ code{color:var(--accent)}
         list.appendChild(d);
       });
       var staff=S.reduce(function(a,s){return a+s[2];},0);
-      var k=[['平均周期时间',Math.round(acc.ct)+' 分钟'],['吞吐量',acc.th.toFixed(1)+' 件/小时'],['瓶颈',S[mx][0].split(' (')[0]],['总人数',staff+' ta'],['月度经费（每人 600 万）',(staff*6)+' 百万苏姆']];
+      var k=[['平均周期时间',Math.round(acc.ct)+' 分钟'],['吞吐量',acc.th.toFixed(1)+' 件/小时'],['瓶颈',S[mx][0].split(/ \(|（/)[0]],['总人数',staff+' ta'],['月度经费（每人 600 万）',(staff*6)+' 百万苏姆']];
       w.querySelector('.a02-kpi').innerHTML=k.map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join('');
       var m=w.querySelector('.a02-msg');
       if(rho[mx]>=1) m.innerHTML=':ik-ogoh: <b>'+S[mx][0]+'</b>跟不上（ρ = '+rho[mx].toFixed(2)+' ≥ 1）：队列每天都在增长。给其他环节增加员工没有帮助。';
@@ -786,7 +786,7 @@ code{color:var(--accent)}
   <h3>示例任务2. 从事件日志计算时间</h3>
   <p>信息系统把每项活动都记入日志。下面的代码按案例（case）对日志分组，为每个案例计算周期时间，并计算每项活动之前的等待。运行并分析结果：哪项活动之前等待最久？</p>
   <ol class="steps">
-    <li><div class="st-title">分组</div><p>字典：<code>holat → [(boshlanish, tugash, faoliyat), …]</code>。</p></li>
+    <li><div class="st-title">分组</div><p>字典：<code>案例 → [(开始, 结束, 活动), …]</code>。</p></li>
     <li><div class="st-title">排序</div><p>在每个案例内，活动按开始时间排序——日志可能是乱序的。</p></li>
     <li><div class="st-title">计算</div><p>CT = 最后结束 − 最初开始；等待 = 开始 − 上一个结束。</p></li>
   </ol>
@@ -871,7 +871,7 @@ for f, v in kutish.items():
   <h3>试验题：先预测，再验证</h3>
   <div class="w-trials" data-title="预测结果"><script type="application/json">
   [{"t":"人手放错了地方","task":"<p>在模拟器初始状态下，给<b>受理</b>环节增加 2 名员工（共 3 名）。</p>","predict":{"q":"平均周期时间会如何变化？","o":["减少一半","几乎不变","增加一倍","降到零"],"a":1},"result":"几乎不变（几百分钟）","why":"瓶颈是法务审核（ρ = 1.8）。即使受理加快，申请仍会堆在律师的队列里。","more":"这被称为“瓶颈法则”：在瓶颈处损失的一小时，就是整个系统损失的一小时。"},
-   {"t":"ρ = 0.9 时的等待","task":"<p>把律师人数增加到 2（ρ = 0.9）。</p>","predict":{"q":"法务环节之前的等待会怎样？","o":["几乎为零","明显（几十分钟）","Cheksiz","为负"],"a":1},"result":"仍保持几十分钟的等待","why":"ρ 接近 1 时，随机波动会形成队列。与 ρ = 0.6 作对比。"},
+   {"t":"ρ = 0.9 时的等待","task":"<p>把律师人数增加到 2（ρ = 0.9）。</p>","predict":{"q":"法务环节之前的等待会怎样？","o":["几乎为零","明显（几十分钟）","无限","为负"],"a":1},"result":"仍保持几十分钟的等待","why":"ρ 接近 1 时，随机波动会形成队列。与 ρ = 0.6 作对比。"},
    {"t":"利特尔法则","task":"<p>呼叫中心同时平均有 30 个请求处于未结状态，每小时来 60 个请求。</p>","predict":{"q":"请求的平均“寿命”是多少？","o":["30 分钟","2 小时","30 小时","0.5 分钟"],"a":0},"result":"CT = 30 / 60 = 0.5 小时 = 30 分钟","why":"利特尔法则：CT = WIP / λ。它与分布无关——对稳定系统始终成立。"},
    {"t":"帕累托阈值","task":"<p>把帕累托图上的阈值降到 60%。</p>","predict":{"q":"“关键少数”中还剩几个原因？","o":["1","2","3","5"],"a":1},"result":"2个：延误和订单错误（66.9%）","why":"第一个原因占 47.5%——不到 60；加上第二个是 66.9%——超过了阈值。"}]
   </script></div>
@@ -886,7 +886,7 @@ for f, v in kutish.items():
 lam = float(input())
 wip = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"40\n240","out":"Sikl vaqti: 6.0 kun\nMe’yordan oshgan"},{"in":"50\n100","out":"Sikl vaqti: 2.0 kun\nMe’yorda"},{"in":"32\n160","out":"Sikl vaqti: 5.0 kun\nMe’yorda","nom":"chegara: aynan 5 kun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"40\n240","out":"Sikl vaqti: 6.0 kun\nMe’yordan oshgan"},{"in":"50\n100","out":"Sikl vaqti: 2.0 kun\nMe’yorda"},{"in":"32\n160","out":"Sikl vaqti: 5.0 kun\nMe’yorda","nom":"边界值：恰好 5 天"}]</script>
   <script type="text/plain" class="yechim">
 lam = float(input())
 wip = float(input())
@@ -907,7 +907,7 @@ for _ in range(n):
     bosqichlar.append((nom, float(t), int(c)))
 lam = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 1.80\nTasdiq: 0.50\nTor joy: Yuridik\nHolat: navbat cheksiz o‘sadi"},{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;3\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 0.60\nTasdiq: 0.50\nTor joy: Qabul\nHolat: barqaror","nom":"yuristlar 3 ta"},{"in":"2\nYig‘ish;6;2\nQadoqlash;3;1\n20","out":"Yig‘ish: 1.00\nQadoqlash: 1.00\nTor joy: Yig‘ish\nHolat: navbat cheksiz o‘sadi","nom":"ρ = 1 va tenglik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;1\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 1.80\nTasdiq: 0.50\nTor joy: Yuridik\nHolat: navbat cheksiz o‘sadi"},{"in":"4\nQabul;8;1\nSkoring;12;2\nYuridik;18;3\nTasdiq;5;1\n6","out":"Qabul: 0.80\nSkoring: 0.60\nYuridik: 0.60\nTasdiq: 0.50\nTor joy: Qabul\nHolat: barqaror","nom":"3 名法务"},{"in":"2\nYig‘ish;6;2\nQadoqlash;3;1\n20","out":"Yig‘ish: 1.00\nQadoqlash: 1.00\nTor joy: Yig‘ish\nHolat: navbat cheksiz o‘sadi","nom":"ρ = 1 va tenglik"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 bosqichlar = []
@@ -935,7 +935,7 @@ def daqiqa(hhmm):
     h, m = hhmm.split(":")
     return int(h) * 60 + int(m)
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30","out":"C1: 95 daq\nC2: 135 daq\nO‘rtacha: 115.0 daq"},{"in":"3\nB7;Qabul;14:00;14:05\nA3;Qabul;08:30;08:45\nB7;Yopish;14:20;14:22","out":"A3: 15 daq\nB7: 22 daq\nO‘rtacha: 18.5 daq","nom":"tartibsiz jurnal"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nC1;Qabul;09:00;09:10\nC1;Tekshirish;09:40;10:05\nC2;Qabul;09:15;09:20\nC1;Tasdiq;10:30;10:35\nC2;Tekshirish;11:00;11:30","out":"C1: 95 daq\nC2: 135 daq\nO‘rtacha: 115.0 daq"},{"in":"3\nB7;Qabul;14:00;14:05\nA3;Qabul;08:30;08:45\nB7;Yopish;14:20;14:22","out":"A3: 15 daq\nB7: 22 daq\nO‘rtacha: 18.5 daq","nom":"乱序日志"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 def daqiqa(hhmm):
@@ -1068,7 +1068,7 @@ for _ in range(n):
     log.append((c, a, int(s), int(e), r))
 # 1) holatlar bo‘yicha guruhlang  2) har birini vaqt bo‘yicha saralang
     </script>
-    <script type="application/json" class="testlar">[{"in":"9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur","out":"Holatlar: 3\nO‘rtacha sikl vaqti: 141.7 daq\nEng uzoq kutish: Tasdiqlash (81.7 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: C2","nom":"asosiy jurnal"},{"in":"4\nA2;Tasdiqlash;30;35;y\nA1;Kiritish;0;5;x\nA2;Kiritish;10;20;z\nA1;Tasdiqlash;65;70;y","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 47.5 daq\nEng uzoq kutish: Tasdiqlash (35.0 daq)\nQayta ishlash: 0 holat\nSoD buzilishi: yo‘q","nom":"tartibsiz jurnal, buzilishsiz"},{"in":"5\nK2;Kiritish;0;10;vali\nK1;Kiritish;0;10;ali\nK2;Kiritish;30;40;vali\nK1;Tasdiqlash;20;25;ali\nK2;Tasdiqlash;50;55;vali","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 40.0 daq\nEng uzoq kutish: Kiritish (20.0 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: K1, K2","nom":"ikki buzilish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"9\nC1;Kiritish;0;10;aziz\nC1;Tekshirish;40;60;malika\nC1;Tasdiqlash;100;105;bobur\nC2;Kiritish;5;15;aziz\nC2;Tekshirish;30;50;malika\nC2;Tekshirish;80;95;malika\nC2;Tasdiqlash;120;125;aziz\nC3;Kiritish;10;20;dilshod\nC3;Tasdiqlash;200;210;bobur","out":"Holatlar: 3\nO‘rtacha sikl vaqti: 141.7 daq\nEng uzoq kutish: Tasdiqlash (81.7 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: C2","nom":"主日志"},{"in":"4\nA2;Tasdiqlash;30;35;y\nA1;Kiritish;0;5;x\nA2;Kiritish;10;20;z\nA1;Tasdiqlash;65;70;y","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 47.5 daq\nEng uzoq kutish: Tasdiqlash (35.0 daq)\nQayta ishlash: 0 holat\nSoD buzilishi: yo‘q","nom":"乱序日志，无违规"},{"in":"5\nK2;Kiritish;0;10;vali\nK1;Kiritish;0;10;ali\nK2;Kiritish;30;40;vali\nK1;Tasdiqlash;20;25;ali\nK2;Tasdiqlash;50;55;vali","out":"Holatlar: 2\nO‘rtacha sikl vaqti: 40.0 daq\nEng uzoq kutish: Kiritish (20.0 daq)\nQayta ishlash: 1 holat\nSoD buzilishi: K1, K2","nom":"两处违规"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 log = []
@@ -1110,7 +1110,7 @@ print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"λ = 12/小时，t = 10 分钟，c = 3。ρ = ？","o":["0,67","2,0","0,4","1,2"],"a":0,"e":"12/60 · 10 / 3 = 0,2 · 10 / 3 ≈ 0,67."},
    {"q":"什么决定流程的吞吐量？","o":["最慢（负荷最重）的环节","最快的环节","环节的数量","第一个环节"],"a":0,"e":"链条在最薄弱的一环断裂。"},
-   {"q":"系统中平均有 90 个订单，每天来 30 个。平均周期时间是多少？","o":["3 天","2700天","0.33天","60天"],"a":0,"e":"CT = WIP / λ = 90 / 30。"},
+   {"q":"系统中平均有 90 个订单，每天来 30 个。平均周期时间是多少？","o":["3 天","2700天","0.33天","60 天"],"a":0,"e":"CT = WIP / λ = 90 / 30。"},
    {"q":"日志中某个案例的“Kiritish”（录入）和“Tasdiqlash”（批准）员工是同一个人。这是什么？","o":["职责分离（SoD）违规","返工","瓶颈","帕累托原因"],"a":0,"e":"同一个人既录入又批准了该操作。"},
    {"q":"帕累托分析的目的：","o":["找出影响最大的少数原因","对所有原因一视同仁地处理","计算流程时间","评价员工"],"a":0,"e":"聚焦“关键少数”。"}]
   </script></div>
@@ -1332,7 +1332,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1346,7 +1346,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1478,7 +1478,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

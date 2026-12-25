@@ -776,7 +776,7 @@ code{color:var(--accent)}
       tb.querySelectorAll('td.on').forEach(function(x){x.classList.remove('on');}); td.classList.add('on');
       var i=+td.dataset.i, j=+td.dataset.j, r=T[i], ok=r[2][j];
       seen[i+'-'+j]=1; cnt.textContent='Cells viewed: '+Object.keys(seen).length+' / '+(T.length*COLS.length);
-      if(ok){ svgBox.innerHTML=draw(i,j); out.innerHTML='<b class="h">'+r[1]+' event — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--ok)"><b>✓ Allowed in BPMN 2.0.</b> '+(j===4||j===7?'The marker is <b>filled</b> — the event throws the trigger (throw).':(r[0]==='none'||r[0]==='ter')?'':'The marker is <b>empty</b> — the event waits for the trigger (catch).')+(j===2||j===6?' Boundary: <b>dashed</b> — non-interrupting.':'')+'</p><p style="margin:0">'+r[3]+'</p>'; }
+      if(ok){ svgBox.innerHTML=draw(i,j); out.innerHTML='<b class="h">'+r[1]+' event — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--ok)"><b>✓ Allowed in BPMN 2.0.</b> '+(j===4||j===7?'The marker is <b>filled</b> — the event throws the trigger (throw).':(r[0]==='none'||r[0]==='ter')?'':'A <b>hollow</b> icon means the event waits for a trigger (catch).')+(j===2||j===6?' A <b>dashed</b> border means non-interrupting.':'')+'</p><p style="margin:0">'+r[3]+'</p>'; }
       else { svgBox.innerHTML='<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="4 6"/><path d="M40 40l40 40M80 40l-40 40" stroke="var(--bad)" stroke-width="5"/></svg>'; out.innerHTML='<b class="h">'+r[1]+' — '+CN[j]+'</b><p style="margin:.3em 0 .4em;color:var(--bad)"><b>✕ This combination does not exist in the standard.</b></p><p style="margin:0">'+(r[4]||'')+'</p>'; }
     });
   })();
@@ -786,7 +786,7 @@ code{color:var(--accent)}
   [{"q":"If a my.gov.uz application is not reviewed within 3 working days, the applicant should be sent an “deadline extended” message, but the review should continue.","o":["Non-interrupting timer boundary event","Interrupting timer boundary event","Timer start event","Error end event"],"a":0,"e":"The task does not stop and a parallel reminder path opens — a dashed-border (non-interrupting) timer."},
    {"q":"Korzinka warehouse: when the product stock drops to the set minimum, the ordering process with the supplier must start.","o":["Conditional start event","Signal end event","Link event","Plain intermediate event"],"a":0,"e":"The trigger is a condition based on data (stock < minimum)."},
    {"q":"When fraud is detected, ALL parallel work in the process must be stopped immediately.","o":["Terminate end event","Plain end event","Escalation intermediate event","Compensation intermediate event"],"a":0,"e":"A plain end finishes only one token; terminate — all tokens."},
-   {"q":"The customer paid, but it later turned out the product is unavailable. The completed payment must be “reversed”.","o":["Kompensatsiya","Cancel","Timer","Signal"],"a":0,"e":"Compensation is the mechanism that undoes the result of a completed activity (refund)."},
+   {"q":"The customer paid, but it later turned out the product is unavailable. The completed payment must be “reversed”.","o":["Compensation","Cancel","Timer","Signal"],"a":0,"e":"Compensation is the mechanism that undoes the result of a completed activity (refund)."},
    {"q":"When the Central Bank rate changes, several independent processes (loan, deposit, currency exchange) must react at once.","o":["Signal","Message","Error","Link"],"a":0,"e":"The receivers are not specific and many — a broadcast, that is, a signal."}]
   </script></div>
 </section>
@@ -959,7 +959,7 @@ code{color:var(--accent)}
       busy=true; var start=tok(); out('','The token arrived at the splitting gateway…');
       walk(start,[[50,150],[150,150]],300,function(){
         start.remove(); var arrived=0, passed=0, done=0, need=act.length;
-        if(split==='E') out('','The event-based gateway is <b>waiting</b>… the first to occur was “'+LBL.E.cs[ev]+'” — the other two waits were canceled.');
+        if(split==='E') out('','The event-based gateway is <b>waiting</b>… first to happen was “'+LBL.E.cs[ev]+'” — the other two waits were canceled.');
         act.forEach(function(i,n){ var c=tok(); setTimeout(function(){ walk(c,PATH[i],300+n*90,function(){ w.querySelector(TASK[i]+' rect').classList.add('act'); setTimeout(function(){ w.querySelector(TASK[i]+' rect').classList.remove('act'); walk(c,BACK[i],300,function(){ arrived++; c.remove(); atJoin(); }); },500+n*350); }); },n*120); });
         function finish(){ done++; if(done===passed){ busy=false; verdict(); } }
         function pass(){ passed++; w.querySelector('.dcnt').textContent='completed: '+passed+'JSON error'; var c=tok(); walk(c,[[490,150],[640,150]],300,function(){ w.querySelector('.tD rect').classList.add('act'); setTimeout(function(){ w.querySelector('.tD rect').classList.remove('act'); walk(c,[[640,150],[800,150]],250,function(){ c.remove(); finish(); }); },350); }); }
@@ -972,7 +972,7 @@ code{color:var(--accent)}
         }
         function verdict(){
           var J=split==='E'?'X':join;
-          if(passed>1) out('warn','<b>:ik-ogoh: No synchronization!</b> The join '+({X:'XOR'})[J]+' passed every arriving token through without waiting, so “Complete the order” was executed <b>'+passed+' times</b> — the customer will receive '+passed+' “order completed” messages. Merge a parallel (AND) or inclusive (OR) branch with the matching gateway.');
+          if(passed>1) out('warn','<b>:ik-ogoh: No synchronization!</b> The join '+({X:'XOR'})[J]+' passed every arriving token through without waiting, so “Complete the order” was executed <b>'+passed+' times</b> completed — to the customer '+passed+' “order completed” messages. Merge a parallel (AND) or inclusive (OR) branch with the matching gateway.');
           else out('ok','<b>:ik-ok: Worked correctly.</b> Activated paths: '+act.map(function(i){return (i+1)+'-path';}).join(', ')+'main .sec'+(J==='A'?'waited for all 3 tokens and emitted one token':J==='O'?'waited only for the activated '+need+' paths and emitted one token':'passed the arriving token through')+'w-trials JSON error');
         }
       });
@@ -1065,7 +1065,7 @@ code{color:var(--accent)}
       if(k==='seq'){
         if(!FLOW[a[2]]||!FLOW[b[2]]) return [0,'A sequence flow connects only flow objects (event, activity, gateway). It does not connect to data, an annotation or a pool.'];
         if(a[3]!==b[3]) return [0,'A sequence flow <b>does not cross a pool boundary</b>. Uzum and Payme are separate participants; they are connected only by a message flow.'];
-        if(a[2]==='end') return [0,'A sequence flow does <b>not leave</b> an end event.'];
+        if(a[2]==='end') return [0,'No sequence flow <b>leaves</b> an end event.'];
         if(b[2]==='start') return [0,'A sequence flow does <b>not enter</b> a start event.'];
         return [1,'Correct: execution order within one pool.'+(a[2]==='gw'?' Do not forget to write the condition label on a flow leaving a gateway.':'')];
       }
@@ -1148,10 +1148,10 @@ code{color:var(--accent)}
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"A circle with a double dashed border and a clock marker inside sits on the border of a task. What is it?","o":["Non-interrupting timer boundary event","Interrupting timer boundary event","Timer start event","Timer end event"],"a":0,"e":"Two lines — intermediate, dashed — non-interrupting, on the border — boundary."},
-   {"q":"Which trigger is used only as an end event?","o":["Terminatsiya","Message","Signal","Eskalatsiya"],"a":0,"e":"Terminate is an end event only."},
-   {"q":"Which mechanism is used to reverse a completed payment?","o":["Kompensatsiya","Link event","Conditional event","Eskalatsiya"],"a":0,"e":"Compensation undoes the result of work already done."},
+   {"q":"Which trigger is used only as an end event?","o":["Termination","Message","Signal","Escalation"],"a":0,"e":"Terminate is an end event only."},
+   {"q":"Which mechanism is used to reverse a completed payment?","o":["Compensation","Link event","Conditional event","Escalation"],"a":0,"e":"Compensation undoes the result of work already done."},
    {"q":"A task calls the Click API automatically. What task type is it?","o":["Service task (Service)","User task (User)","Manual task (Manual)","Receive task (Receive)"],"a":0,"e":"An automatic system/API call — a service task."},
-   {"q":"A sub-process whose inner work is performed on an “all or nothing” principle:","o":["Tranzaksiya","Event sub-process","Ad-hoc sub-process","Call activity"],"a":0,"e":"Transaction — double-line border; if canceled, compensation."},
+   {"q":"A sub-process whose inner work is performed on an “all or nothing” principle:","o":["Transaction","Event sub-process","Ad-hoc sub-process","Call activity"],"a":0,"e":"Transaction — double-line border; if canceled, compensation."},
    {"q":"A flow split into 3 paths with AND was merged with XOR. Result?","o":["The next task is executed 3 times","Deadlock","The next task is executed 1 time","An error occurs and the process stops"],"a":0,"e":"An XOR join passes every arriving token through without waiting."},
    {"q":"A flow split with XOR was merged with AND. Result?","o":["Deadlock — the process stalls","Everything works correctly","The task is executed twice","AND rechecks the conditions"],"a":0,"e":"AND waits for tokens from all paths, but only one was activated."},
    {"q":"What can follow an event-based gateway?","o":["Catching intermediate events or receive tasks","Any tasks","Only end events","Only other gateways"],"a":0,"e":"They “race”: whichever happens first, that path is chosen."},
@@ -1530,7 +1530,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

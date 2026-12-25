@@ -651,7 +651,7 @@ code{color:var(--accent)}
   [
    {"t":"Route","d":"Binding a URL and a method to a function. In Flask: <code>@app.post(\"/api/orders\")</code>."},
    {"t":"JSON API","d":"A set of endpoints that return JSON, not HTML, from the server. The frontend calls it with fetch."},
-   {"t":"submit hodisasi","d":"Fires when a form is submitted. <code>e.preventDefault()</code> stops the page from reloading."},
+   {"t":"submit event","d":"Fires when a form is submitted. <code>e.preventDefault()</code> stops the page from reloading."},
    {"t":"Validation","d":"Checking that the entered data is correct: in the browser (convenience) and on the server (mandatory)."},
    {"t":"DOM","d":"The tree model of a page that JS can change: <code>document.getElementById</code>, <code>textContent</code>."},
    {"t":"Idempotency key","d":"A unique ID for each order attempt (<code>Idempotency-Key</code>). The server recognizes a repeated request and does not create a new order."},
@@ -691,7 +691,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Table 15.1. Restaurant order: from BPMN to a web application</div>
   <table><thead><tr><th>BPMN element</th><th>Screen / component</th><th>Endpoint</th><th>Status</th></tr></thead><tbody>
     <tr><td>Customer views the menu (user task)</td><td>Menu page</td><td><code>GET /api/menu</code></td><td>—</td></tr>
-    <tr><td>Customer places an order (start event)</td><td>Cart and form</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
+    <tr><td>Customer places an order (start event)</td><td>Cart and form</td><td><code>POST /api/orders</code></td><td>new</td></tr>
     <tr><td>Validation and price (service task)</td><td><code>tekshir()</code> on the server</td><td>(internal)</td><td>—</td></tr>
     <tr><td>Restaurant accepts (user task)</td><td>Restaurant panel</td><td><code>PATCH /api/orders/{id}/status</code></td><td>accepted</td></tr>
     <tr><td>Food is ready (user task)</td><td>Restaurant panel</td><td><code>PATCH …/status</code></td><td>ready</td></tr>
@@ -947,8 +947,8 @@ HTTP/1.1 409 CONFLICT
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the result in advance"><script type="application/json">
   [{"t":"fetch without await","task":"<pre class=\"code\">const res = fetch(\"/api/menu\");\nconsole.log(res.status);</pre>","predict":{"q":"What will be printed to the console?","o":["200","undefined","Error: fetch is not defined","[object Response]"],"a":1},"result":"<code>undefined</code>","why":"fetch returns a Promise; a Promise has no <code>status</code> property. You need <code>await fetch(…)</code> or <code>.then(res =&gt; …)</code>.","more":"This is the most common mistake in async code."},
-   {"t":"preventDefault forgotten","task":"<pre class=\"code\">form.addEventListener(\"submit\", e =&gt; {\n  yubor();          // fetch chaqiradi\n});</pre>","predict":{"q":"What happens when the button is clicked?","o":["Everything works correctly","The page reloads and the fetch result is lost","The form is not submitted at all","An error appears"],"a":1},"result":"The page reloads (or goes to the form's action address)","why":"The form's default behavior runs. The first line must contain <code>e.preventDefault()</code>.","more":"In DevTools Network the request may end up as \"(canceled)\"."},
-   {"t":"An empty field to a number","task":"<pre class=\"code\">// soni maydoni bo‘sh qoldirildi\nconst soni = Number(document.getElementById(\"soni\").value);\nconsole.log(soni, soni &gt;= 1);</pre>","predict":{"q":"What is printed?","o":["NaN false","0 false","undefined false","\"\" false"],"a":1},"result":"<code>0 false</code>","why":"<code>Number(\"\")</code> → 0. An empty value silently turns into 0; that is why validation must check the bounds (soni ≥ 1).","more":"<code>Number(\"abc\")</code> gives NaN — <code>Number.isInteger</code> catches NaN, but not 0 (Number.isInteger(0) is true), so the <code>soni &gt;= 1</code> check is also needed."},
+   {"t":"preventDefault forgotten","task":"<pre class=\"code\">form.addEventListener(\"submit\", e =&gt; {\n  yubor();          // calls fetch\n});</pre>","predict":{"q":"What happens when the button is clicked?","o":["Everything works correctly","The page reloads and the fetch result is lost","The form is not submitted at all","An error appears"],"a":1},"result":"The page reloads (or goes to the form's action address)","why":"The form's default behavior runs. The first line must contain <code>e.preventDefault()</code>.","more":"In DevTools Network the request may end up as \"(canceled)\"."},
+   {"t":"An empty field to a number","task":"<pre class=\"code\">// the soni (quantity) field was left empty\nconst soni = Number(document.getElementById(\"soni\").value);\nconsole.log(soni, soni &gt;= 1);</pre>","predict":{"q":"What is printed?","o":["NaN false","0 false","undefined false","\"\" false"],"a":1},"result":"<code>0 false</code>","why":"<code>Number(\"\")</code> → 0. An empty value silently turns into 0; that is why validation must check the bounds (soni ≥ 1).","more":"<code>Number(\"abc\")</code> gives NaN — <code>Number.isInteger</code> catches NaN, but not 0 (Number.isInteger(0) is true), so the <code>soni &gt;= 1</code> check is also needed."},
    {"t":"innerHTML and the user's name","task":"<pre class=\"code\">// ism: &lt;img src=x onerror=alert(1)&gt;\nholat.innerHTML = \"Rahmat, \" + ism;</pre>","predict":{"q":"What happens?","o":["It is shown as text","The browser creates an image tag and the script in onerror runs","An error appears, nothing is visible","The browser blocks it automatically"],"a":1},"result":"The script runs — XSS","why":"innerHTML interprets the string as HTML. For user data use <code>textContent</code>.","more":"If this name is shown in the operator panel, an attacker can perform actions in the operator's session."}]
   </script></div>
 </section>
@@ -1238,7 +1238,7 @@ xatolar = []
 # 2) taomlar bo‘sh -> "taomlar: savat bo‘sh"
 #    noma’lum id -> "taomlar: noma’lum id X"; soni 1..10 emas -> "taomlar: soni 1–10"
   </script>
-  <script type="application/json" class="testlar">[{"in":"{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":3,\"soni\":3}]}","out":"201\nJami: 94000\nYetkazish: 12000","nom":"94 000"},{"in":"{\"ism\":\"Dilnoza\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":2,\"soni\":1}]}","out":"201\nJami: 100000\nYetkazish: 0","nom":"chegara 100 000"},{"in":"{\"ism\":\" A \",\"taomlar\":[]}","out":"422\nism: kamida 2 ta belgi\ntaomlar: savat bo‘sh","nom":"ikki xato"},{"in":"{\"ism\":\"Jasur\",\"taomlar\":[{\"id\":9,\"soni\":1},{\"id\":2,\"soni\":0}]}","out":"422\ntaomlar: noma’lum id 9\ntaomlar: soni 1–10","nom":"noto‘g‘ri taomlar"},{"in":"{\"taomlar\":[{\"id\":4,\"soni\":1}]}","out":"422\nism: kamida 2 ta belgi","nom":"ism yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"{\"ism\":\"Aziz\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":3,\"soni\":3}]}","out":"201\nJami: 94000\nYetkazish: 12000","nom":"94 000"},{"in":"{\"ism\":\"Dilnoza\",\"taomlar\":[{\"id\":1,\"soni\":2},{\"id\":2,\"soni\":1}]}","out":"201\nJami: 100000\nYetkazish: 0","nom":"boundary 100,000"},{"in":"{\"ism\":\" A \",\"taomlar\":[]}","out":"422\nism: kamida 2 ta belgi\ntaomlar: savat bo‘sh","nom":"two errors"},{"in":"{\"ism\":\"Jasur\",\"taomlar\":[{\"id\":9,\"soni\":1},{\"id\":2,\"soni\":0}]}","out":"422\ntaomlar: noma’lum id 9\ntaomlar: soni 1–10","nom":"wrong dishes"},{"in":"{\"taomlar\":[{\"id\":4,\"soni\":1}]}","out":"422\nism: kamida 2 ta belgi","nom":"no name"}]</script>
   <script type="text/plain" class="yechim">
 import json
 MENYU = {1: 35000, 2: 30000, 3: 8000, 4: 5000}
@@ -1276,7 +1276,7 @@ def daqiqa(s):
 
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"12:00\"},{\"holat\":\"qabul\",\"vaqt\":\"12:04\"},{\"holat\":\"tayyor\",\"vaqt\":\"12:31\"},{\"holat\":\"yolda\",\"vaqt\":\"12:35\"},{\"holat\":\"yetkazildi\",\"vaqt\":\"12:58\"}]","out":"yangi: 4 daqiqa\nqabul: 27 daqiqa\ntayyor: 4 daqiqa\nyolda: 23 daqiqa\nJami: 58 daqiqa","nom":"to‘liq jurnal"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"23:50\"},{\"holat\":\"bekor\",\"vaqt\":\"23:59\"}]","out":"yangi: 9 daqiqa\nJami: 9 daqiqa","nom":"bekor qilingan"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"09:15\"}]","out":"Jami: 0 daqiqa","nom":"bitta hodisa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"12:00\"},{\"holat\":\"qabul\",\"vaqt\":\"12:04\"},{\"holat\":\"tayyor\",\"vaqt\":\"12:31\"},{\"holat\":\"yolda\",\"vaqt\":\"12:35\"},{\"holat\":\"yetkazildi\",\"vaqt\":\"12:58\"}]","out":"yangi: 4 daqiqa\nqabul: 27 daqiqa\ntayyor: 4 daqiqa\nyolda: 23 daqiqa\nJami: 58 daqiqa","nom":"full log"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"23:50\"},{\"holat\":\"bekor\",\"vaqt\":\"23:59\"}]","out":"yangi: 9 daqiqa\nJami: 9 daqiqa","nom":"cancelled"},{"in":"[{\"holat\":\"yangi\",\"vaqt\":\"09:15\"}]","out":"Jami: 0 daqiqa","nom":"one event"}]</script>
   <script type="text/plain" class="yechim">
 import json
 jurnal = json.loads(input())
@@ -1822,7 +1822,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

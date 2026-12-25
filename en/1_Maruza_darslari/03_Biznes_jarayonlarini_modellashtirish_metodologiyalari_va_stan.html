@@ -668,8 +668,8 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Metodologiya","d":"A holistic way of modeling: notation + order of steps + rules + tools. For example, the ARIS methodology uses the EPC notation."},
-   {"t":"Notatsiya","d":"The graphic symbols for writing a model and the rules for combining them (syntax), as well as their meaning (semantics)."},
+   {"t":"Methodology","d":"A holistic way of modeling: notation + order of steps + rules + tools. For example, the ARIS methodology uses the EPC notation."},
+   {"t":"Notation","d":"The graphic symbols for writing a model and the rules for combining them (syntax), as well as their meaning (semantics)."},
    {"t":"BPMN","d":"Business Process Model and Notation — an OMG standard (BPMN 2.0, 2011; ISO/IEC 19510:2013). A common, executable process notation for business and IT."},
    {"t":"UML","d":"Unified Modeling Language — an OMG standard (UML 2.5.1). A language for modeling software systems; 14 kinds of diagrams, including the activity diagram."},
    {"t":"EPC","d":"Event-driven Process Chain (1992, the group of A.-W. Scheer). Events and functions alternate; widely used in ARIS and SAP."},
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Imperative and declarative</span><p>Most notations are <b>imperative</b>: they show the path explicitly — “first A, then B, and if X, then C”. <b>Declarative</b> models give not the path but the boundaries: “KYC must be completed before the contract is signed”, “The person who enters a payment must not be the one who approves it”. Information security requirements are often written in exactly this declarative form.</p></div>
 
   <div class="w-match" data-title="Question and approach" data-desc="Find the modeling approach that matches each question."><script type="application/json">
-  [["“Through which steps, and in what order, does a loan application pass?”","Flow-oriented"],["“In which systems is the customer’s passport data stored, and to whom is it passed?”","Data-oriented"],["“What main functions does the bank perform?”","Functional"],["“What states does an order go through, from ‘New’ to ‘Delivered’?”","State-based"],["“How are the Order, Customer and Payment classes related in the app?”","Object-oriented"],["“Which rules must never be broken?”","Deklarativ"]]
+  [["“Through which steps, and in what order, does a loan application pass?”","Flow-oriented"],["“In which systems is the customer’s passport data stored, and to whom is it passed?”","Data-oriented"],["“What main functions does the bank perform?”","Functional"],["“What states does an order go through, from ‘New’ to ‘Delivered’?”","State-based"],["“How are the Order, Customer and Payment classes related in the app?”","Object-oriented"],["“Which rules must never be broken?”","Declarative"]]
   </script></div>
 </section>
 
@@ -739,7 +739,7 @@ code{color:var(--accent)}
       'DFD':[H+box(10,62,100,46,'bx','Customer','',0)+A('M110,85 H170')+T(140,78,'account No.','sm')+'<circle class="tk" cx="215" cy="85" r="44"/>'+T(215,82,'1. Account')+T(215,96,'the receipt')+'<path class="fl" d="M175,170 H260 M175,196 H260"/>'+T(217,188,'D1 Subscribers','sm')+A('M215,168 V131')+T(240,152,'abonent','sm')+A('M259,85 H350')+T(305,78,'verified account','sm')+'<circle class="tk" cx="395" cy="85" r="44"/>'+T(395,82,'2. Process')+T(395,96,'the payment')+A('M439,70 H600')+T(520,63,'charge request','sm')+box(600,46,110,46,'bx','Bank','(external)',0)+A('M600,100 H441')+T(520,114,'tasdiq','sm')+A('M395,129 V168')+'<path class="fl" d="M355,170 H440 M355,196 H440"/>'+T(397,188,'D2 Transactions','sm')+'<path class="tb" d="M560,10 V205"/>'+T(640,200,'trust boundary','sm')+'</svg>',
         '<b>DFD</b> — data flow diagram (1970s: the Yourdon–DeMarco and Gane–Sarson notations). Elements: external entity (rectangle), process (circle), data store (two parallel lines), flow (arrow). Strength: the most useful for <b>security</b> — STRIDE threat modeling is carried out exactly on a DFD; the red dashed line is the <b>trust boundary</b>: every flow that crosses it must be encrypted and authenticated. Weakness: sequence and conditions are not visible.'],
       'Petri net':[H+'<circle class="bx" cx="40" cy="90" r="18"/><circle class="blk" cx="40" cy="90" r="6"/>'+T(40,124,'p1: request','sm')+A('M58,90 H96')+'<rect class="blk" x="96" y="66" width="10" height="48"/>'+T(101,134,'t1 check','sm')+A('M106,80 L170,40')+A('M106,100 L170,140')+'<circle class="bx" cx="188" cy="36" r="18"/>'+T(188,70,'p2: valid','sm')+'<circle class="bx" cx="188" cy="144" r="18"/>'+T(188,178,'p3: error','sm')+A('M206,36 H262')+'<rect class="blk" x="262" y="12" width="10" height="48"/>'+T(267,78,'t2 withdraw','sm')+A('M272,36 H330')+'<circle class="bx" cx="348" cy="36" r="18"/>'+T(348,70,'p4','sm')+A('M366,36 H420')+'<rect class="blk" x="420" y="12" width="10" height="48"/>'+T(425,78,'t3 receipt','sm')+A('M430,36 H600')+'<circle class="bx" cx="618" cy="36" r="18"/>'+T(618,70,'p5: paid','sm')+A('M206,144 H420')+'<rect class="blk" x="420" y="120" width="10" height="48"/>'+T(425,186,'t4 notify','sm')+A('M430,144 H600')+'<circle class="bx" cx="618" cy="144" r="18"/>'+T(618,178,'p6: declined','sm')+'</svg>',
-        '<b>Petri net</b> (C. A. Petri, 1962). Places (circles), transitions (black rectangles), arcs and <b>tokens</b> (black dots). A transition “fires” when all of its input places hold a token. Strength: a strict mathematical basis — you can prove that a process has no deadlock and that every instance ends correctly (soundness); the semantics of BPMN is also based on the token idea. Weakness: hard to read for business users.']
+        '<b>Petri net</b> (C. A. Petri, 1962). Places (circles), transitions (black rectangles), arcs and <b>tokens</b> (black dots). A transition “fires” when there is a token in every input place. Strength: a rigorous mathematical foundation — you can prove that the process has no deadlock and that every instance finishes properly (soundness); BPMN semantics is also based on the token idea. Weakness: hard to read for business users.']
     };
     var tabs=w.querySelector('.m03-tabs'), view=w.querySelector('.m03-view'), desc=w.querySelector('.m03-desc');
     Object.keys(V).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.textContent=k; b.addEventListener('click',function(){ tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); view.innerHTML=V[k][0]; desc.innerHTML=V[k][1]; }); tabs.appendChild(b); if(i===0) b.click(); });
@@ -763,7 +763,7 @@ code{color:var(--accent)}
 
   <div class="w-quiz" data-title="Can you recognize the notation?"><script type="application/json">
   [{"q":"An arrow entering the top side of a block means “control” (rules, standards). Which notation is this?","o":["IDEF0","BPMN","DFD","EPC"],"a":0,"e":"ICOM: Control — from above."},
-   {"q":"The notation in which events and functions strictly alternate:","o":["EPC","UML faoliyat","Petri net","IDEF0"],"a":0,"e":"EPC — Event-driven Process Chain."},
+   {"q":"The notation in which events and functions strictly alternate:","o":["EPC","UML activity","Petri net","IDEF0"],"a":0,"e":"EPC — Event-driven Process Chain."},
    {"q":"On which diagram is a trust boundary usually drawn?","o":["DFD","EPC","IDEF0","UML use case"],"a":0,"e":"Threat modeling (STRIDE) is done on a DFD."},
    {"q":"Which standard was also adopted as ISO/IEC 19510?","o":["BPMN 2.0","UML 2.5","IDEF0","DMN"],"a":0,"e":"ISO/IEC 19510:2013 — BPMN 2.0.1."}]
   </script></div>
@@ -940,7 +940,7 @@ k = int(input())
 cfc = 0
 # shlyuzlarni o‘qing va CFC ni hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nxor 2\nand 3\nor 3","out":"CFC = 10\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring","nom":"OR bor"},{"in":"2\nxor 3\nand 2","out":"CFC = 4\nG5: bajarildi","nom":"OR yo‘q"},{"in":"1\nor 4","out":"CFC = 15\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring"},{"in":"0","out":"CFC = 0\nG5: bajarildi","nom":"shlyuzsiz model"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nxor 2\nand 3\nor 3","out":"CFC = 10\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring","nom":"OR is present"},{"in":"2\nxor 3\nand 2","out":"CFC = 4\nG5: bajarildi","nom":"no OR"},{"in":"1\nor 4","out":"CFC = 15\nG5: OR shlyuzlarini XOR yoki AND bilan almashtiring"},{"in":"0","out":"CFC = 0\nG5: bajarildi","nom":"a model without gateways"}]</script>
     <script type="text/plain" class="yechim">
 k = int(input())
 cfc = 0
@@ -1013,7 +1013,7 @@ else:
    {"q":"Which diagram usually serves as the basis for threat modeling (STRIDE)?","o":["DFD","EPC","UML state diagram","IDEF0"],"a":0,"e":"A DFD and trust boundaries."},
    {"q":"Rule G5 of 7PMG:","o":["Avoid OR gateways","One start and one end event","Naming with verb + object","Split models of more than 50 elements"],"a":0,"e":"G5 — avoid OR routing elements."},
    {"q":"One XOR (3 paths) and one AND (2 paths) split. CFC = ?","o":["4","5","3","8"],"a":0,"e":"3 + 1 = 4."},
-   {"q":"“Does the model reflect the real process correctly?” — which level of quality?","o":["Semantik","Sintaktik","Pragmatik","Iqtisodiy"],"a":0,"e":"Semantic quality — fit with reality."},
+   {"q":"“Does the model reflect the real process correctly?” — which level of quality?","o":["Semantic","Syntactic","Pragmatic","Economic"],"a":0,"e":"Semantic quality — fit with reality."},
    {"q":"A process must run directly in a BPMS engine. The most suitable notation:","o":["BPMN 2.0","IDEF0","DFD","EPC"],"a":0,"e":"BPMN 2.0 XML — an executable format."}]
   </script></div>
 </section>
@@ -1388,7 +1388,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

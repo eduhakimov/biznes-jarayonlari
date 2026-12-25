@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "bjld", "title": "为业务流程自动化制定流程算法", "lead": "今天你将为撒马尔罕一家小型酒店的预订流程做自动化准备：把规章中的规则转换成<b>决策表</b>（DMN 风格），检查其完整性和无矛盾性，编写伪代码和测试用例，然后用 Python 实现算法。第二个案例是银行贷款申请评分。最后在 Boss 关卡中，你将编写真实预订系统的“心脏”——杜绝一房二卖（overbooking）的算法。", "duration": "2 个学时（80 分钟）", "goals": ["确定业务流程的输入数据、输出结果、约束条件和数据模型", "把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别", "检查决策表的完整性（空缺）和矛盾", "用伪代码和测试用例（等价类、边界值）规范地描述算法", "用 Python 编写校验、评分、价格计算、空房查找和等额本息算法", "实现基于时间区间重叠、防止重复预订的算法"], "plan": ["为业务流程自动化制定流程算法"], "file": "09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "bjld", "title": "为业务流程自动化制定流程算法", "lead": "今天你将为撒马尔罕一家小型酒店的预订流程做自动化准备：把规章中的规则转换成<b>决策表</b>（DMN 风格），检查其完整性和无矛盾性，编写伪代码和测试用例，然后用 Python 实现算法。第二个案例是银行贷款申请评分。最后在 Boss 关卡中，你将编写真实预订系统的“心脏”——杜绝一房二卖（overbooking）的算法。", "duration": "2课时（80分钟）", "goals": ["确定业务流程的输入数据、输出结果、约束条件和数据模型", "把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别", "检查决策表的完整性（空缺）和矛盾", "用伪代码和测试用例（等价类、边界值）规范地描述算法", "用 Python 编写校验、评分、价格计算、空房查找和等额本息算法", "实现基于时间区间重叠、防止重复预订的算法"], "plan": ["为业务流程自动化制定流程算法"], "file": "09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -649,12 +649,12 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"DMN (Decision Model and Notation)","d":"OMG 标准：以决策表的形式描述业务决策。与 BPMN 配合使用：BPMN 中的“业务规则任务”会调用 DMN 表。"},
+   {"t":"决策模型和表示法（DMN，Decision Model and Notation）","d":"OMG 标准：以决策表的形式描述业务决策。与 BPMN 配合使用：BPMN 中的“业务规则任务”会调用 DMN 表。"},
    {"t":"命中策略（hit policy）","d":"规定多条规则同时匹配时表格如何处理：UNIQUE——必须只有一条匹配，FIRST——按顺序取第一条，COLLECT——全部收集。"},
    {"t":"表的完整性","d":"对于输入的每一种允许的组合，至少有一条规则匹配。空缺是指算法得不到答案的情形。"},
    {"t":"等价类","d":"预期程序表现相同的一组输入值：3–6 晚是一个类。每个类一个测试就够了。"},
    {"t":"边界值","d":"位于各类边界上的值（2/3、6/7 晚）。大多数错误出现在这里。"},
-   {"t":"Skoring","d":"以分数的形式评估客户的信用能力：收入、债务负担、信用记录、年龄等。"},
+   {"t":"评分","d":"以分数的形式评估客户的信用能力：收入、债务负担、信用记录、年龄等。"},
    {"t":"债务负担（DTI/PTI）","d":"每月债务还款总额与月收入之比，以百分比表示。比值高说明客户有无力还款的风险。"},
    {"t":"等额本息还款","d":"在贷款期内每月以相同金额支付的还款：P·r / (1 − (1 + r)<sup>−n</sup>)，r 为月利率。"}
   ]
@@ -704,7 +704,7 @@ code{color:var(--accent)}
   [{"s":"在 FIRST 策略中，规则的顺序会影响结果。","a":true,"e":"第一条匹配的规则生效——如果改变顺序，结果可能改变。"},
    {"s":"在 UNIQUE 策略中，两条规则同时匹配是正常情况。","a":false,"e":"UNIQUE——规则之间不得相交；如果两条规则匹配，则表有误。"},
    {"s":"对于 3–6 晚的区间，必须分别测试 3、4、5、6 晚。","a":false,"e":"这是一个等价类：一个内部值 + 边界（2/3 和 6/7）就足够了。"},
-   {"s":"[10;14) va [14;16) sanalardagi ikki bron bir xonada to‘qnashmaydi.","a":true,"e":"客人 14 日退房，另一位客人当天入住：条件 a &lt; d 且 c &lt; b 不成立。"}]
+   {"s":"同一房间的两个预订 [10;14) 与 [14;16) 不冲突。","a":true,"e":"客人 14 日退房，另一位客人当天入住：条件 a &lt; d 且 c &lt; b 不成立。"}]
   </script></div>
 </section>
 
@@ -745,7 +745,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: 折扣决策（DMN）</h4>
     <div class="a09-in">
-      <label>类别 <select class="a09-t"><option value="oddiy">普通</option><option value="doimiy">常客</option><option>korporativ</option></select></label>
+      <label>类别 <select class="a09-t"><option value="oddiy">普通</option><option value="doimiy">常客</option><option value="korporativ">企业级</option></select></label>
       <label>晚数：<b class="a09-kv" style="font-family:var(--f-mono)">3</b> <input type="range" class="a09-k" min="1" max="14" value="3"></label>
       <label>季节 <select class="a09-m"><option value="past">低</option><option value="yuqori">高</option></select></label>
       <label>策略 <select class="a09-hp"><option value="FIRST">FIRST</option><option value="UNIQUE">UNIQUE</option></select></label>
@@ -854,7 +854,7 @@ k = int(input())
 mavsum = input().strip()
 toifa = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"T2 bo‘shliq"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"standart\n3\npast\noddiy","out":"Chegirma: 3%\nJami: 1309500 so‘m","nom":"T1"},{"in":"lyuks\n7\npast\ndoimiy","out":"Chegirma: 12%\nJami: 5544000 so‘m","nom":"T4 FIRST"},{"in":"standart\n2\npast\noddiy","out":"Chegirma: 0%\nJami: 900000 so‘m","nom":"T2 缺口"},{"in":"lyuks\n4\nyuqori\nkorporativ","out":"Chegirma: 15%\nJami: 3672000 so‘m"},{"in":"standart\n10\nyuqori\noddiy","out":"Chegirma: 0%\nJami: 5400000 so‘m"},{"in":"standart\n7\npast\noddiy","out":"Chegirma: 8%\nJami: 2898000 so‘m","nom":"T3"},{"in":"lyuks\n2\nyuqori\ndoimiy","out":"Chegirma: 5%\nJami: 2052000 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 xona = input().strip()
 k = int(input())
@@ -893,7 +893,7 @@ bolalar = int(input())
 SIGIM = {"standart": 2, "lyuks": 3, "oilaviy": 4}
 xatolar = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"ikki xato birdan"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"chegara: aynan 30 kecha, aynan 3 kishi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n103\nstandart\n2\n0","out":"Ariza to‘g‘ri: 3 kecha"},{"in":"100\n100\nlyuks\n0\n1","out":"Xato: chiqish sanasi kirishdan keyin bo‘lishi kerak\nXato: kamida 1 katta yoshli mehmon kerak","nom":"同时两个错误"},{"in":"10\n45\noilaviy\n2\n3","out":"Xato: 30 kechadan ko‘p bron qilinmaydi\nXato: xona sig‘imi 4 kishi"},{"in":"50\n52\nprezident\n1\n0","out":"Xato: noma’lum xona turi"},{"in":"1\n31\nlyuks\n2\n1","out":"Ariza to‘g‘ri: 30 kecha","nom":"边界值：恰好 30 晚、恰好 3 人"}]</script>
   <script type="text/plain" class="yechim">
 kirish = int(input())
 chiqish = int(input())
@@ -926,7 +926,7 @@ mavjud = int(input())
 soralgan = int(input())
 tarix = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 yosh"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"chegara 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"30\n10000000\n1000000\n1500000\nyaxshi","out":"Tasdiqlandi (ball 800)"},{"in":"17\n5000000\n0\n500000\nyoq","out":"Rad: yosh talabga mos emas","nom":"17 岁"},{"in":"40\n6000000\n2000000\n1500000\nyaxshi","out":"Rad: qarz yuki 58%"},{"in":"60\n8000000\n1000000\n2000000\nyoq","out":"Qo‘mitaga (ball 550)","nom":"边界值 550"},{"in":"45\n5000000\n500000\n1000000\nyomon","out":"Rad (ball 400)"},{"in":"22\n4000000\n0\n1000000\nyoq","out":"Qo‘mitaga (ball 600)"}]</script>
   <script type="text/plain" class="yechim">
 yosh = int(input())
 daromad = int(input())
@@ -966,7 +966,7 @@ n = int(input())
 bronlar = [input().split() for _ in range(n)]
 kirish, chiqish = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"chegaralar tegib turadi"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"chiqish kuni kirish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"101 102 103 201\n3\n101 10 14\n102 12 13\n201 5 10\n10 12","out":"Bo‘sh: 102, 103, 201","nom":"边界相接"},{"in":"101 102\n2\n101 1 5\n102 3 8\n4 6","out":"Bo‘sh xona yo‘q"},{"in":"301\n1\n301 20 25\n25 27","out":"Bo‘sh: 301","nom":"退房当天入住"}]</script>
   <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -990,7 +990,7 @@ summa = int(input())
 foiz = float(input())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"foizsiz muddatli to‘lov"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50000000\n24\n12","out":"Oylik to‘lov: 4727980 so‘m\nJami to‘lov: 56735760 so‘m\nOrtiqcha to‘lov: 6735760 so‘m"},{"in":"12000000\n0\n12","out":"Oylik to‘lov: 1000000 so‘m\nJami to‘lov: 12000000 so‘m\nOrtiqcha to‘lov: 0 so‘m","nom":"免息分期付款"},{"in":"100000000\n18.5\n36","out":"Oylik to‘lov: 3640371 so‘m\nJami to‘lov: 131053356 so‘m\nOrtiqcha to‘lov: 31053356 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 summa = int(input())
 foiz = float(input())
@@ -1032,7 +1032,7 @@ if c <= b or a <= d:
 else:
     print("Bo‘sh")
   </script>
-  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"tegib turadi"},{"in":"10 14 12 13","out":"Band","nom":"ichida"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"oldin"},{"in":"10 14 8 11","out":"Band","nom":"chapdan kesishadi"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10 14 14 16","out":"Bo‘sh","nom":"相接"},{"in":"10 14 12 13","out":"Band","nom":"在内部"},{"in":"10 14 1 10","out":"Bo‘sh","nom":"在之前"},{"in":"10 14 8 11","out":"Band","nom":"左侧重叠"},{"in":"10 14 20 25","out":"Bo‘sh","nom":"之后"}]</script>
   <script type="text/plain" class="yechim">
 a, b, c, d = map(int, input().split())
 if c < b and a < d:
@@ -1061,7 +1061,7 @@ for i in range(n):
     q = input().split()
     # BRON va BEKOR buyruqlarini qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"sana xatosi va tegib turgan bronlar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2","out":"B1: tasdiqlandi\nB2: rad — xona band (B1)\nB3: tasdiqlandi\nB1: bekor qilindi\nB4: tasdiqlandi\nB5: rad — xona yo‘q\nFaol bronlar: 2\nBandlik: 6 kecha"},{"in":"201\n4\nBRON X 201 5 5\nBEKOR Y\nBRON Z 201 1 4\nBRON W 201 4 6","out":"X: rad — sana xato\nY: topilmadi\nZ: tasdiqlandi\nW: tasdiqlandi\nFaol bronlar: 2\nBandlik: 5 kecha","nom":"日期错误与相接的预订"}]</script>
     <script type="text/plain" class="yechim">
 xonalar = input().split()
 n = int(input())
@@ -1105,7 +1105,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   [{"q":"在决策表中，对于常客、8 晚、淡季，规则 #2、#3 和 #4 都匹配。在 UNIQUE 策略下结果是什么？","o":["错误——该表违反 UNIQUE 的要求","12%","10%","三者之和"],"a":0,"e":"UNIQUE 要求必须只有一条规则匹配。"},
    {"q":"为了检查表的完整性，需要做什么？","o":["检查输入的等价类的所有组合是否都至少有一条规则","统计规则的数量","找出最大折扣","把表按字母顺序排序"],"a":0,"e":"空缺是指没有任何规则匹配的组合。"},
    {"q":"预订 [3; 7) 和请求 [7; 9)——房间被占用吗？","o":["否","Ha","只有 7 日当天","无法确定"],"a":0,"e":"7 &lt; 7 — False；半开区间相接，但不重叠。"},
-   {"q":"重复预订（overbooking）的主要技术原因是什么？","o":["检查是否空闲与写入预订是分开的，在同时到来的请求之间执行","价格计算错误","客人姓名重复","SMS kechikadi"],"a":0,"e":"检查和写入必须是原子的（同一个事务）。"},
+   {"q":"重复预订（overbooking）的主要技术原因是什么？","o":["检查是否空闲与写入预订是分开的，在同时到来的请求之间执行","价格计算错误","客人姓名重复","短信延迟"],"a":0,"e":"检查和写入必须是原子的（同一个事务）。"},
    {"q":"5000 万苏姆，年利率 24%，12 个月等额本息：多付的利息大约是多少？","o":["≈ 670 万苏姆","1200 万苏姆","2400 万苏姆","0"],"a":0,"e":"月供 ≈ 4 727 980；× 12 ≈ 5670 万；多付 ≈ 670 万。简单的“24% × 金额”是错的，因为欠款余额每月都在减少。"}]
   </script></div>
 </section>
@@ -1337,7 +1337,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1351,7 +1351,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1483,7 +1483,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
