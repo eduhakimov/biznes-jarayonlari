@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "优化业务流程并应用人工智能元素", "lead": "最后一次实验课 — 我们把两件武器结合起来：<b>精益优化</b>与<b>人工智能元素</b>。首先，你要在银行贷款流程中找出浪费并计算 TO-BE 模型，用排队论优化并行化和人员数量。然后，你要从零编写对咨询请求分类的<b>朴素贝叶斯（Naive Bayes）</b>模型，构建带置信度阈值的自动分派，并用回归预测延迟。", "duration": "2 个学时（80 分钟）", "goals": ["能够把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型", "能够通过流效率、并行化和关键路径评估周期时间的缩短", "能够用 Erlang C（M/M/c）模型按等待目标选择人员数量", "能够用纯 Python 编写对文本请求分类的朴素贝叶斯模型", "能够依据置信度阈值编程实现自动处理与人工处理的分流", "能够用最小二乘法建立简单的预测模型"], "plan": ["优化业务流程并应用人工智能元素"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "bjld", "title": "优化业务流程并应用人工智能元素", "lead": "最后一次实验课 — 我们把两件武器结合起来：<b>精益优化</b>与<b>人工智能元素</b>。首先，你要在银行贷款流程中找出浪费并计算 TO-BE 模型，用排队论优化并行化和人员数量。然后，你要从零编写对咨询请求分类的<b>朴素贝叶斯（Naive Bayes）</b>模型，构建带置信度阈值的自动分派，并用回归预测延迟。", "duration": "2 个学时（80 分钟）", "goals": ["把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型", "通过流效率、并行化和关键路径评估周期时间的缩短", "用 Erlang C（M/M/c）模型按等待目标选择人员数量", "用纯 Python 编写对文本请求分类的朴素贝叶斯模型", "依据置信度阈值编程实现自动处理与人工处理的分流", "用最小二乘法建立简单的预测模型"], "plan": ["优化业务流程并应用人工智能元素"], "file": "21_Biznes_jarayonini_optimallashtirish_va_suniy_intellekt_elemen.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">最后一次实验课 — 我们把两件武器结合起来：<b>精益优化</b>与<b>人工智能元素</b>。首先，你要在银行贷款流程中找出浪费并计算 TO-BE 模型，用排队论优化并行化和人员数量。然后，你要从零编写对咨询请求分类的<b>朴素贝叶斯（Naive Bayes）</b>模型，构建带置信度阈值的自动分派，并用回归预测延迟。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 21</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 先简化，再智能化</span>
   </div>
   <div class="num">21</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型</li><li>能够通过流效率、并行化和关键路径评估周期时间的缩短</li><li>能够用 Erlang C（M/M/c）模型按等待目标选择人员数量</li><li>能够用纯 Python 编写对文本请求分类的朴素贝叶斯模型</li><li>能够依据置信度阈值编程实现自动处理与人工处理的分流</li><li>能够用最小二乘法建立简单的预测模型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>优化业务流程并应用人工智能元素</li></ol></div></div><div class="pyto"><p>黄金顺序：<b>消除 → 简化 → 自动化 → 智能化</b>。如果你用 AI 去自动化一个充满浪费的流程，只会更快地制造浪费。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把流程步骤划分为增值、必要和浪费类别，并计算 TO-BE 模型</li><li>通过流效率、并行化和关键路径评估周期时间的缩短</li><li>用 Erlang C（M/M/c）模型按等待目标选择人员数量</li><li>用纯 Python 编写对文本请求分类的朴素贝叶斯模型</li><li>依据置信度阈值编程实现自动处理与人工处理的分流</li><li>用最小二乘法建立简单的预测模型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>优化业务流程并应用人工智能元素</li></ol></div></div><div class="pyto"><p>黄金顺序：<b>消除 → 简化 → 自动化 → 智能化</b>。用 AI 去自动化一个充满浪费的流程，只会更快地制造浪费。</p></div></section>
 <div class="hook"><b class="q">一份贷款申请要审理 3 天。其中检查员真正“干活”的时间有多少分钟？</b><p>算下来，往往不到一小时。其余的是排队、把文件夹送到另一栋楼、同一份表格录入两次、挨个办公室跑着签字。第一步不是 AI，而是<b>看见浪费</b>。第二步 — 把剩下的“脑力”工作（理解请求、预测延迟）交给模型，但置信度低时就交给人。今天这两件事我们都亲手做。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"VA / BVA / NVA","d":"增值（客户愿意为此付费）、对业务必要（法律、控制）、不增值 — 浪费。"},
    {"t":"AS-IS / TO-BE","d":"流程的现状模型和改进后的（目标）模型。"},
@@ -717,14 +717,14 @@ code{color:var(--accent)}
       #a21-isrof .a21-bar i{display:block;height:100%}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: 找出浪费：“贷款申请”AS-IS</h4>
-    <div class="a21-wrap"><table><thead><tr><th>#</th><th>步骤</th><th>时间</th><th style="min-width:170px">类别</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
+    <div class="a21-wrap"><table><thead><tr><th>#</th><th>单步</th><th>时间</th><th style="min-width:170px">类别</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="btn sm primary a21-ch" type="button">:ik-tekshir: 检查</button><button class="btn sm a21-rs" type="button">:ik-takror: 重来</button><span class="a21-sc" style="font-weight:700"></span></div>
     <div class="a21-res"></div>
   </div>
   <script>
   (function(){
     var w=document.getElementById('a21-isrof'); if(!w) return;
-    var O=[['','— 请选择 —'],['va','增值（VA）'],['bva','必要，但不增值（BVA）'],['kut','浪费：等待'],['tr','浪费：搬运（transport）'],['har','浪费：动作'],['zax','浪费：库存（积压的工作）'],['ish','浪费：过度加工'],['ich','浪费：过量生产'],['nuq','浪费：缺陷 / 返工']];
+    var O=[['','——请选择——'],['va','增值（VA）'],['bva','必要，但不增值（BVA）'],['kut','浪费：等待'],['tr','浪费：搬运（transport）'],['har','浪费：动作'],['zax','浪费：库存（积压的工作）'],['ish','浪费：过度加工'],['ich','浪费：过量生产'],['nuq','浪费：缺陷 / 返工']];
     var D=[
       ['客户在分行排队等候',40,['kut'],'客户和流程都在空等。TO-BE：在线申请或提前预约。'],
       ['操作员了解客户需求并讲解产品',10,['va'],'客户来就是为了这次咨询。'],
@@ -1111,7 +1111,7 @@ print(max(ball, key=ball.get))
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level：智能咨询中心</h3>
-    <p>呼叫中心的 AI 模块。输入：阈值、m，以及 m 条消息（每条单独一行）。依据任务 5 中的 DATA 和朴素贝叶斯，为每条消息计算类别和<b>后验概率</b>（softmax，保留 2 位）。若概率 ≥ 阈值 — «AVTO»，否则 — «OPERATOR»。输出格式：<code>1. karta 0.87 AVTO</code>。最后输出：<span class="xp">+80 XP</span></p>
+    <p>呼叫中心的 AI 模块。输入：阈值、m 以及 m 条消息（每条单独一行）。按任务 5 中的 DATA 和 Naive Bayes，计算每条消息的类别和<b>后验概率</b>（softmax，保留 2 位小数）。若概率 ≥ 阈值输出“AVTO”，否则输出“OPERATOR”。输出格式：<code>1. karta 0.87 AVTO</code>。最后：<span class="xp">+80 XP</span></p>
     <pre class="code">Avto: 1/3 (33.3%)
 Operator yuklamasi: 2
 Toifalar: balans=0, karta=1, kredit=1, tolov=1</pre>
@@ -1193,7 +1193,7 @@ print("Toifalar:", ", ".join(f"{t}={soni[t]}" for t in toifalar))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在精益分析中，信贷委员会的决定（四眼原则）属于哪一类？","o":["必要，但不增值（BVA）","增值（VA）","浪费 — 要去掉","过量生产"],"a":0,"e":"这是控制；客户不会为此付费，但去掉它是危险的。"},
    {"q":"并行块中有 2、5 和 3 小时的步骤。块的时间是多少？","o":["5 小时","10 小时","3.3 小时","2 小时"],"a":0,"e":"最长的分支。"},
    {"q":"按 Erlang C，增加员工通常会怎样？","o":["繁忙度和等待都会降低","繁忙度升高","等待增加","什么都不变"],"a":0,"e":"ρ = a/c 下降，等待会急剧缩短。"},
@@ -1240,7 +1240,7 @@ print("Toifalar:", ", ".join(f"{t}={soni[t]}" for t in toifalar))
    "保险：把理赔分为“快速赔付”和“深入调查”"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>AS-IS 分析：步骤、类别、流效率</td><td>1</td></tr>
     <tr><td>TO-BE 模型：浪费、并行块、分诊、新的 KPI</td><td>1</td></tr>
     <tr><td>按 Erlang C 的资源计算有依据</td><td>1</td></tr>

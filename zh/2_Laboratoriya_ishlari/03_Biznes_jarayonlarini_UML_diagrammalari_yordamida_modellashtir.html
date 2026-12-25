@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "使用UML图对业务流程建模", "lead": "今天你用开发人员的语言——<b>UML</b>——来画流程。为酒店预订系统画用例图和活动图，为 Payme 支付画一张实时<b>时序图</b>（还带伪造 webhook 攻击！），为 Uzum 订单画一个带角色限制的<b>状态机</b>。图表在 draw.io 和 PlantUML 中创建，状态机则用 Python 编程实现。", "duration": "2 个学时（80 分钟）", "goals": ["你能为业务流程绘制用例图（参与者、用例、include/extend）", "你能绘制带分区（partition）和并行分支（fork/join）的活动图", "你能用时序图表达系统之间的交互，并在其中标出安全控制", "你能把业务对象的生命周期建模为状态机，并用 Python 编程实现", "你能把 UML 图“作为代码”（PlantUML）来编写并自动生成"], "plan": ["使用UML图对业务流程建模"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "使用UML图对业务流程建模", "lead": "今天你用开发人员的语言——<b>UML</b>——来画流程。为酒店预订系统画用例图和活动图，为 Payme 支付画一张实时<b>时序图</b>（还带伪造 webhook 攻击！），为 Uzum 订单画一个带角色限制的<b>状态机</b>。图表在 draw.io 和 PlantUML 中创建，状态机则用 Python 编程实现。", "duration": "2 个学时（80 分钟）", "goals": ["为业务流程绘制用例图（参与者、用例、include/extend）", "绘制带分区（partition）和并行分支（fork/join）的活动图", "用时序图表达系统之间的交互，并在其中标出安全控制", "把业务对象的生命周期建模为状态机，并用 Python 编程实现", "把 UML 图“作为代码”（PlantUML）来编写并自动生成"], "plan": ["使用UML图对业务流程建模"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,13 +636,13 @@ code{color:var(--accent)}
   <p class="lead">今天你用开发人员的语言——<b>UML</b>——来画流程。为酒店预订系统画用例图和活动图，为 Payme 支付画一张实时<b>时序图</b>（还带伪造 webhook 攻击！），为 Uzum 订单画一个带角色限制的<b>状态机</b>。图表在 draw.io 和 PlantUML 中创建，状态机则用 Python 编程实现。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 3</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 用开发者的语言画流程</span>
+    <span class="chip">⚡ 用程序员的语言画流程</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能为业务流程绘制用例图（参与者、用例、include/extend）</li><li>你能绘制带分区（partition）和并行分支（fork/join）的活动图</li><li>你能用时序图表达系统之间的交互，并在其中标出安全控制</li><li>你能把业务对象的生命周期建模为状态机，并用 Python 编程实现</li><li>你能把 UML 图“作为代码”（PlantUML）来编写并自动生成</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用UML图对业务流程建模</li></ol></div></div><div class="pyto"><p>UML 是一门有 14 种图的大语言，但对业务流程来说，主要有四种就够了：<b>用例图</b>（谁做什么）、<b>活动图</b>（按什么顺序）、<b>时序图</b>（系统之间如何对话）、<b>状态机图</b>（对象如何变化）。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>为业务流程绘制用例图（参与者、用例、include/extend）</li><li>绘制带分区（partition）和并行分支（fork/join）的活动图</li><li>用时序图表达系统之间的交互，并在其中标出安全控制</li><li>把业务对象的生命周期建模为状态机，并用 Python 编程实现</li><li>把 UML 图“作为代码”（PlantUML）来编写并自动生成</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用UML图对业务流程建模</li></ol></div></div><div class="pyto"><p>UML 是一门有 14 种图的大语言，但对业务流程来说，主要有四种就够了：<b>用例图</b>（谁做什么）、<b>活动图</b>（按什么顺序）、<b>时序图</b>（系统之间如何对话）、<b>状态机图</b>（对象如何变化）。</p></div></section>
 <style>
   .a03-svg text{fill:var(--text);font-family:var(--f-body)}
   .a03-svg .lb{font-size:11px}
@@ -663,7 +663,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"参与者（actor）","d":"与系统交互的外部角色：人（客人、管理员）或其他系统（支付系统）。在用例图中用“小人”表示。"},
    {"t":"用例（use case）","d":"能给参与者带来有价值结果的系统功能：“预订客房”。用椭圆表示。"},
@@ -677,7 +677,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养用 UML 的用例图、活动图、时序图和状态机图为业务流程建模、在图中体现角色和安全控制，并用程序实现状态机的能力。</p></div>
@@ -708,10 +708,10 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表3.1. 用于业务流程的 UML 图</div>
   <table><thead><tr><th>图</th><th>回答的问题</th><th>主要元素</th><th>对安全的作用</th></tr></thead><tbody>
     <tr><td><b>用例图</b></td><td>谁从系统获得哪些功能？</td><td>参与者、用例、关联、include、extend、系统边界</td><td>角色清单 → 访问权限（RBAC）的基础</td></tr>
-    <tr><td><b>活动图</b></td><td>工作按什么顺序、由谁完成？</td><td>起始/终止节点、动作、判断、fork/join、分区</td><td>SoD：表明批准在另一个部门完成</td></tr>
+    <tr><td><b>活动</b></td><td>工作按什么顺序、由谁完成？</td><td>起始/终止节点、动作、判断、fork/join、分区</td><td>SoD：表明批准在另一个部门完成</td></tr>
     <tr><td><b>时序图</b></td><td>参与者交换哪些消息，顺序如何？</td><td>生命线、同步/异步消息、返回、alt/opt/loop 片段</td><td>表明认证、签名、加密发生在哪里</td></tr>
     <tr><td><b>状态机图</b></td><td>对象会经历哪些状态？</td><td>状态、转换、事件、条件 [guard]、动作</td><td>禁止不允许的状态转换</td></tr>
-    <tr><td><b>类图</b></td><td>有哪些业务对象，它们如何关联？</td><td>类、属性、关联、多重性</td><td>标记敏感属性（银行卡、护照）</td></tr>
+    <tr><td><b>类</b></td><td>有哪些业务对象，它们如何关联？</td><td>类、属性、关联、多重性</td><td>标记敏感属性（银行卡、护照）</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"用例图显示操作的执行顺序。","a":false,"e":"它只显示谁使用哪些功能；顺序在活动图里。"},
@@ -736,7 +736,7 @@ code{color:var(--accent)}
     <svg class="a03-svg" viewBox="0 0 740 300" role="img" aria-label="用例图">
       <defs><marker id="a03-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
       <rect class="bnd" x="150" y="10" width="440" height="280" rx="6"/><text class="lb" x="370" y="28" text-anchor="middle" style="font-weight:700">预订系统</text>
-      <g class="stk"><circle cx="60" cy="110" r="11"/><path d="M60,121 V150 M40,132 H80 M60,150 L45,175 M60,150 L75,175"/></g><text class="lb" x="60" y="192" text-anchor="middle">客人</text>
+      <g class="stk"><circle cx="60" cy="110" r="11"/><path d="M60,121 V150 M40,132 H80 M60,150 L45,175 M60,150 L75,175"/></g><text class="lb" x="60" y="192" text-anchor="middle">顾客</text>
       <g class="stk"><circle cx="680" cy="80" r="11"/><path d="M680,91 V120 M660,102 H700 M680,120 L665,145 M680,120 L695,145"/></g><text class="lb" x="680" y="162" text-anchor="middle">管理员</text>
       <g class="stk"><circle cx="680" cy="210" r="11"/><path d="M680,221 V250 M660,232 H700 M680,250 L665,275 M680,250 L695,275"/></g><text class="sm" x="680" y="292" text-anchor="middle">«system» 支付系统</text>
       <ellipse class="uc" cx="270" cy="62" rx="80" ry="20"/><text class="lb" x="270" y="66" text-anchor="middle">查询客房</text>
@@ -785,7 +785,7 @@ UC3 --&gt; Pay
     <svg class="a03-svg" viewBox="0 0 720 440" role="img" aria-label="活动图">
       <defs><marker id="a03-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker></defs>
       <rect class="part" x="5" y="5" width="236" height="430"/><rect class="part" x="241" y="5" width="238" height="430"/><rect class="part" x="479" y="5" width="236" height="430"/>
-      <text class="lb" x="123" y="24" text-anchor="middle" style="font-weight:700">客人</text><text class="lb" x="360" y="24" text-anchor="middle" style="font-weight:700">预订系统</text><text class="lb" x="597" y="24" text-anchor="middle" style="font-weight:700">管理员</text>
+      <text class="lb" x="123" y="24" text-anchor="middle" style="font-weight:700">顾客</text><text class="lb" x="360" y="24" text-anchor="middle" style="font-weight:700">预订系统</text><text class="lb" x="597" y="24" text-anchor="middle" style="font-weight:700">管理员</text>
       <circle class="blk" cx="123" cy="50" r="9"/>
       <path class="fl" d="M123,59 V78" marker-end="url(#a03-b)"/>
       <rect class="act" x="48" y="80" width="150" height="40" rx="18"/><text class="lb" x="123" y="104" text-anchor="middle">选择日期和客房</text>
@@ -1111,13 +1111,13 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level：受角色保护的状态机</h3>
-    <p>转换表还为每个转换保存允许的角色（在代码中给出）。输入：<code>n</code>，然后是<code>rol hodisa</code>行。对每一行：</p>
+    <p>转换表还保存每个转换允许的角色（代码中已给出）。输入：<code>n</code>，随后是若干行 <code>rol hodisa</code>。对每一行：</p>
     <ul>
       <li>不存在该转换 → <code>RAD: 'hodisa' holat holatida mumkin emas</code></li>
       <li>转换存在，但角色不被允许 → <code>RAD: rol 'hodisa' ga vakolatsiz</code>（角色，事件）</li>
-      <li>否则 → <code>OK: eski -&gt; yangi (rol)</code>（旧状态，新状态，角色）</li>
+      <li>否则 → <code>OK: eski -&gt; yangi (rol)</code></li>
     </ul>
-    <p>最后：<code>Yakuniy holat: X</code> 和 <code>Rad etilgan amallar: k</code>。<span class="xp">+60 XP</span></p>
+    <p>最后输出：<code>Yakuniy holat: X</code> 和 <code>Rad etilgan amallar: k</code>。<span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-4" data-title="角色 + 状态机" data-stdin="6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish" data-rows="18">
     <script type="text/plain" class="kod">
 otish = {
@@ -1168,7 +1168,7 @@ print("Rad etilgan amallar:", rad)
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"UML（UML 2.5）有多少种图？","o":["14","4","7","23"],"a":0,"e":"7种结构图和7种行为图。"},
    {"q":"最适合“办理入住”用例的参与者：","o":["管理员","Mehmon","支付系统","银行"],"a":0,"e":"入住由管理员办理。"},
    {"q":"最适合表示系统之间消息顺序的图：","o":["排序","用例图","Sinf","包图"],"a":0,"e":"Sequence diagram——按时间排列的消息。"},
@@ -1198,7 +1198,7 @@ print("Rad etilgan amallar:", rad)
   ["考生在线注册（my.gov.uz → 大学）","在 HEMIS 中把学生分配到小组","选修课报名","通过 Click/Payme 接收合同缴费","录入并批准期中成绩","对评分结果提出申诉","休学申请","学生宿舍申请与入住","申请开具证明","授予图书馆电子资源的访问权限","选择并批准毕业论文题目","补发毕业证书"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>用例图：参与者、用例、include/extend 正确</td><td>1</td></tr>
     <tr><td>活动图：分区、判断、fork/join</td><td>1</td></tr>
     <tr><td>时序图：至少4个参与者、认证/授权、alt 片段</td><td>1</td></tr>
@@ -1212,10 +1212,10 @@ print("Rad etilgan amallar:", rad)
   <div class="takeaways">
     <div><b>用例图</b>谁得到什么；参与者连线是访问权限的草稿。</div>
     <div><b>include / extend</b>必选部分与有条件的扩展；注意箭头方向。</div>
-    <div><b>活动图</b>分区表明由谁完成，fork/join 表明并行。</div>
+    <div><b>活动图</b>泳道表示由谁执行，fork/join 表示并行。</div>
     <div><b>时序图</b>系统之间的消息；可以看到签名和认证的位置。</div>
     <div><b>状态机图</b>对象的生命周期；错误的转换被禁止。</div>
-    <div><b>角色</b>转换上的角色限制 + 审计日志 = 安全的流程。</div>
+    <div><b>角色</b>转换的角色限制 + 审计日志 = 安全的流程。</div>
     <div><b>作为代码</b>PlantUML：图可以版本化并自动生成。</div>
   </div>
 </section>

@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "bjld", "title": "在BPMS平台上创建并启动业务流程", "lead": "今天，流程图将“活”起来。首先在浏览器中的迷你BPMS里<b>部署（deploy）</b>酒店预订和银行贷款申请流程，启动实例，以不同员工的身份完成任务，处理事件（incident），并看看“四眼”原则是如何保护流程的。然后在真实平台——Camunda Modeler和Camunda 7 Run中重复同样的工作。", "duration": "2 个学时（80 分钟）", "goals": ["你能让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型", "你能把流程部署到BPMS，并解释版本与实例之间的关系", "你能带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环", "你能在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）", "你能验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用", "你能借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制"], "plan": ["在BPMS平台上创建并启动业务流程"], "file": "12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "bjld", "title": "在BPMS平台上创建并启动业务流程", "lead": "今天，流程图将“活”起来。首先在浏览器中的迷你BPMS里<b>部署（deploy）</b>酒店预订和银行贷款申请流程，启动实例，以不同员工的身份完成任务，处理事件（incident），并看看“四眼”原则是如何保护流程的。然后在真实平台——Camunda Modeler和Camunda 7 Run中重复同样的工作。", "duration": "2 个学时（80 分钟）", "goals": ["让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型", "把流程部署到BPMS，并解释版本与实例之间的关系", "带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环", "在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）", "验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用", "借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制"], "plan": ["在BPMS平台上创建并启动业务流程"], "file": "12_Biznes_jarayonlarini_BPMS_platformasida_yaratish_va_ishga_tus.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天，流程图将“活”起来。首先在浏览器中的迷你BPMS里<b>部署（deploy）</b>酒店预订和银行贷款申请流程，启动实例，以不同员工的身份完成任务，处理事件（incident），并看看“四眼”原则是如何保护流程的。然后在真实平台——Camunda Modeler和Camunda 7 Run中重复同样的工作。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 12</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ Deploy → Start → Complete</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型</li><li>你能把流程部署到BPMS，并解释版本与实例之间的关系</li><li>你能带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环</li><li>你能在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）</li><li>你能验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用</li><li>你能借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在BPMS平台上创建并启动业务流程</li></ol></div></div><div class="pyto"><p>在模拟器中请<b>经常切换用户</b>：BPMS的一半威力在于控制谁能看到什么、能做什么。每一次被拒绝的尝试都会留在审计日志中——也请留意它。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>让BPMN模型达到可执行状态：ID、候选组、表单、网关条件、服务任务类型</li><li>把流程部署到BPMS，并解释版本与实例之间的关系</li><li>带着变量和业务键启动实例，并在Tasklist中完成领取（claim）和完成（complete）任务的循环</li><li>在Cockpit/Operate中监控实例状态，并处理事件（外部系统错误）</li><li>验证基于角色的访问和职责分离（SoD）规则在BPMS中如何起作用</li><li>借助Camunda Modeler和Camunda 7 Run（Docker）创建流程，并通过REST API进行控制</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在BPMS平台上创建并启动业务流程</li></ol></div></div><div class="pyto"><p>在模拟器中<b>要经常切换用户</b>：BPMS 的一半威力在于控制谁能看到什么、能做什么。每一次被拒绝的尝试都会留在审计日志里——也要留意它。</p></div></section>
 <div class="hook"><b class="q">怎样让流程图“运转”起来？</b><p>你为撒马尔罕的一家酒店画好了预订流程：请求 → 检查空房 → 预付款 → 入住 → 发票。主管问道：“图画得不错。但如果明天来了40个预订，我去哪儿看谁在处理哪一个？1C出故障了怎么办？前台员工不会自己确认付款吧？”流程图回答不了这些问题——<b>BPMS</b>可以。今天我们把流程加载到平台上，让它像真正的工作流一样运行。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Deploy","d":"把模型加载到引擎中。每次deploy都会为该key的流程创建一个新版本。"},
    {"t":"业务键（business key）","d":"把实例与外部世界联系起来的编号：BRN-1024（预订）、ARZ-17（申请）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养以下技能：在BPMS平台上使BPMN模型达到可执行状态、部署、启动实例、按角色执行用户任务、监控流程并处理事件，以及在实践中检验基于角色的访问和职责分离的要求。</p></div>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <h2>理论提示</h2>
   <p>第9讲中我们学习了BPMS架构。实验课中最常用的组件及其在Camunda 7和Camunda 8中的名称：</p>
   <div class="table-wrap"><div class="cap">表12.1. 组件：作用与名称</div>
-  <table><thead><tr><th>作用</th><th>Camunda 7</th><th>Camunda 8</th><th>模拟器中</th></tr></thead><tbody>
+  <table><thead><tr><th>作用</th><th>Camunda 7</th><th>Camunda 8</th><th>在模拟器中</th></tr></thead><tbody>
     <tr><td>建模</td><td>Camunda Modeler（桌面版）</td><td>Web Modeler / Desktop Modeler</td><td>仓库（现成模型）</td></tr>
     <tr><td>执行引擎</td><td>Process Engine（Java，关系数据库）</td><td>Zeebe</td><td>JS令牌引擎</td></tr>
     <tr><td>员工任务</td><td>Tasklist</td><td>Tasklist</td><td>Tasklist标签页</td></tr>
@@ -830,7 +830,7 @@ code{color:var(--accent)}
           hujjat:{t:'user',x:275,y:60,name:'审核文件',g:'kredit',form:[['hujjatlar','文件',['to‘liq']]],next:'g2'},
           g2:{t:'xor',x:365,y:60,name:'金额 > 5000万？',out:[{c:function(v){return v.summa>50000000;},to:'risk',l:'> 50 mln'},{to:'tasdiq',l:'≤ 50 mln'}]},
           risk:{t:'user',x:450,y:150,name:'风险意见',g:'risk',form:[['xulosa','小结',['ijobiy','salbiy']]],next:'tasdiq'},
-          tasdiq:{t:'user',x:540,y:60,name:'最终批准',g:'kredit',sod:'hujjat',form:[['qaror','决定',['tasdiq','rad']]],next:'g3'},
+          tasdiq:{t:'user',x:540,y:60,name:'最终批准',g:'kredit',sod:'hujjat',form:[['qaror','决策',['tasdiq','rad']]],next:'g3'},
           g3:{t:'xor',x:630,y:60,name:'决定？',out:[{c:function(v){return v.qaror==='tasdiq';},to:'pay',l:'tasdiq'},{to:'e3',l:'rad'}]},
           pay:{t:'service',x:715,y:60,name:'转账（ABS）',ext:'abs',next:'e1',run:function(v,i){ return '合同 KR-'+(900+i.n)+', '+so(v.summa)+' 苏姆已转出'; }},
           e1:{t:'end',x:795,y:60,name:'贷款已发放'},
@@ -998,10 +998,10 @@ code{color:var(--accent)}
     <li><div class="st-title">启动平台</div><p>如果已安装Docker Desktop，在终端中执行：</p>
       <pre class="code"><span class="code-cap">terminal</span>docker run -d --name camunda -p 8080:8080 camunda/camunda-bpm-platform:run-latest</pre>
       <p>一两分钟后，在浏览器中打开<code>http://localhost:8080/camunda/app/</code>，用<code>demo</code> / <code>demo</code>登录。REST API地址：<code>http://localhost:8080/engine-rest</code>。</p></li>
-    <li><div class="st-title">创建用户和组（Admin）</div><p>在Admin应用的<b>Groups</b>中创建组<code>moliya</code>和<code>resepshn</code>，在<b>Users</b>中创建用户<code>kamol</code>和<code>aziza</code>，并把他们加入各自的组。授予他们使用Tasklist的权限（Authorizations → Application）。密码只为这个教学环境自行设定，不要写进报告。</p></li>
+    <li><div class="st-title">创建用户和组（Admin）</div><p>在 Admin 应用中，在 <b>Groups</b> 部分创建 <code>moliya</code> 和 <code>resepshn</code> 组，在 <b>Users</b> 部分创建 <code>kamol</code> 和 <code>aziza</code> 用户，并把他们加入组。授予他们使用 Tasklist 的权限（Authorizations → Application）。密码只为本教学环境自行设定，不要写在报告里。</p></li>
     <li><div class="st-title">Camunda Modeler中的流程图</div><p>在Modeler中：<b>File → New File → BPMN diagram (Camunda 7)</b>。画出模拟器中的流程。在流程属性中设置<b>ID</b> = <code>hotel-booking</code>，<b>Name</b> = “酒店预订”，并勾选<b>Executable</b>。</p></li>
     <li><div class="st-title">配置元素</div><p>“确认付款”——<b>User task</b>，<i>User assignment → Candidate groups</i>：<code>moliya</code>；<i>Forms</i>：生成式表单，字段<code>tolov</code>（string）。“安排客人入住”——组<code>resepshn</code>。服务任务——<b>Implementation: External</b>，<b>Topic</b>：<code>xona-tekshiruv</code>、<code>narx-hisoblash</code>、<code>faktura-1c</code>。为网关出口设置<b>Condition → Expression</b>：<code>${tolov == 'tushdi'}</code>和<code>${tolov != 'tushdi'}</code>；第一个网关上为<code>${bor}</code>和<code>${!bor}</code>。</p></li>
-    <li><div class="st-title">Deploy</div><p>点击Modeler底部的火箭图标（<b>Deploy current diagram</b>）→ REST endpoint：<code>http://localhost:8080/engine-rest</code> → Deploy。在Cockpit的<b>Processes</b>列表中会出现<code>hotel-booking</code>（version 1）。</p></li>
+    <li><div class="st-title">Deploy</div><p>点击 Modeler 底部的火箭图标（<b>Deploy current diagram</b>）→ REST endpoint：<code>http://localhost:8080/engine-rest</code> → Deploy。在 Cockpit 的 <b>Processes</b> 列表中会出现 <code>hotel-booking</code>（version 1）。</p></li>
     <li><div class="st-title">启动外部工作程序</div><p>因为服务任务是External类型，所以由工作程序来执行；没有工作程序时，令牌会在服务任务处等待（请在Cockpit中看一看——这也是有益的经验）。Python工作程序（<code>pip install camunda-external-task-client-python3</code>）：</p>
       <pre class="code"><span class="code-cap">worker.py</span><span class="tk">from</span> camunda.external_task.external_task_worker <span class="tk">import</span> ExternalTaskWorker
 
@@ -1032,7 +1032,7 @@ curl <span class="ts">"http://localhost:8080/engine-rest/task?candidateGroup=mol
       <p>以<code>kamol</code>身份登录，对任务执行<b>Claim</b>，并以<code>tolov = tushdi</code>执行<b>Complete</b>。然后以<code>aziza</code>的身份完成入住。</p></li>
     <li><div class="st-title">在Cockpit中观察</div><p>Cockpit → Processes → <code>hotel-booking</code>：流程图上的令牌数、实例列表、变量、事件（如果有）。在Camunda 7 Run中，已完成实例的历史默认可能在Cockpit的历史视图中受限——可以通过REST查看：<code>GET /engine-rest/history/process-instance?processDefinitionKey=hotel-booking</code>。</p></li>
   </ol>
-  <div class="callout note"><span class="ct">在Camunda 8中做同样的事</span><p>在Camunda 8 SaaS（console.camunda.io，试用账号）中：在Web Modeler里画流程图（模板：Camunda 8），user task使用<i>Assignment → Candidate groups</i>，服务任务使用<i>Task definition → Type</i>（例如<code>narx-hisoblash</code>），条件用FEEL语言编写：<code>= tolov = "tushdi"</code>。通过“Deploy”和“Run”按钮启动，任务显示在Tasklist中，实例显示在Operate中。工作程序用Camunda 8客户端库或REST API编写。</p></div>
+  <div class="callout note"><span class="ct">在Camunda 8中做同样的事</span><p>在 Camunda 8 SaaS（console.camunda.io，试用账号）中，用 Web Modeler 绘制图（模板：Camunda 8）：user task 设置 <i>Assignment → Candidate groups</i>，服务任务设置 <i>Task definition → Type</i>（如 <code>narx-hisoblash</code>），条件用 FEEL 语言编写：<code>= tolov = "tushdi"</code>。点击“Deploy”和“Run”按钮启动，任务在 Tasklist 中显示，实例在 Operate 中显示。作业执行程序（worker）用 Camunda 8 客户端库或 REST API 编写。</p></div>
   <div class="callout warn"><span class="ct">安全提示</span><p><code>demo/demo</code>仅用于本地教学环境。在真实服务器上要删除默认账号，用认证保护REST API（在Camunda 7 Run中可在配置文件中启用REST认证），并且不要把8080端口向互联网开放。</p></div>
 </section>
 
@@ -1194,7 +1194,7 @@ else:
       <li>如果该申请之前没有<code>hujjat</code>——<code>OGOH: ARZ-… tekshiruvsiz tasdiqlangan (foydalanuvchi)</code>（警告：未经审核即批准）；</li>
       <li>如果<code>hujjat</code>也是这个用户执行的——<code>BUZILISH: ARZ-… (foydalanuvchi)</code>（违规）。</li>
     </ul>
-    <p>最后输出：<code>Arizalar: k ta, buzilishlar: m, ogohlantirishlar: p</code>（k为不同申请的数量）。</p>
+    <p>最后输出：<code>Arizalar: k ta, buzilishlar: m, ogohlantirishlar: p</code>（k 为不同申请的数量）。</p>
     <div class="w-py" id="py-3" data-title="SoD审计员" data-stdin="6\nARZ-10 hujjat dilshod\nARZ-11 hujjat malika\nARZ-10 tasdiq dilshod\nARZ-12 tasdiq malika\nARZ-11 risk nigora\nARZ-11 tasdiq dilshod" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1226,7 +1226,7 @@ print(f"Arizalar: {len(arizalar)} ta, buzilishlar: {buz}, ogohlantirishlar: {ogo
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"启动实例之前必须做什么？","o":["必须部署模型","必须编写工作程序","所有用户都必须登录系统","必须打开Cockpit"],"a":0,"e":"未部署的模型，引擎并不知道。"},
    {"q":"任务的“Claim”是什么意思？","o":["把任务领到自己名下——其他人就不能再领了","删除任务","把任务转给另一个组","结束任务"],"a":0,"e":"Claim → （表单）→ Complete。"},
    {"q":"服务任务的外部系统在3次尝试后仍未响应。结果是？","o":["事件：令牌在这一步停住","流程从头重新开始","该步骤被跳过","实例被删除"],"a":0,"e":"等待管理员排除原因并点击Retry。"},
@@ -1273,7 +1273,7 @@ print(f"Arizalar: {len(arizalar)} ta, buzilishlar: {buz}, ogohlantirishlar: {ogo
    "酒店：VIP客人——预订 → 通知经理 → 准备房间 → 迎接。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>可执行模型配置正确（组、topic、条件、定时器）</td><td>2</td></tr>
     <tr><td>已证明完成deploy，且3个实例走了不同路径（截图）</td><td>1</td></tr>
     <tr><td>SoD规则和角色有依据</td><td>1</td></tr>

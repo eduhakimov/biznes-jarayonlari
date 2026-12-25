@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "使用SQL管理业务流程的数据", "lead": "月底了。领导问：“哪个地区的营收更多？哪些 Payme/Click 付款没成功？谁没有按时付款？流程的哪个环节最慢？还有——有没有人自己批准了自己的订单？”这些问题每一个都只需一条 SQL 查询。在今天的实验课中，你将针对网店数据库编写 11 条业务查询：聚合、JOIN、子查询、CASE、事务、窗口函数，以及内部审计报告。", "duration": "2 个学时（80 分钟）", "goals": ["你能解释查询的逻辑执行顺序（FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT）", "你能用 GROUP BY、HAVING 和聚合函数计算流程指标（数量、营收、转化率）", "你能用 INNER JOIN 和 LEFT JOIN、子查询和 CASE 回答业务问题", "你能用日期时间函数（julianday、strftime）衡量 SLA 和时长", "你能在状态保护下执行 UPDATE 和事务", "你能用自连接、CTE（WITH）和窗口函数（LAG）编写审计和流程挖掘查询"], "plan": ["使用SQL管理业务流程的数据"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "使用SQL管理业务流程的数据", "lead": "月底了。领导问：“哪个地区的营收更多？哪些 Payme/Click 付款没成功？谁没有按时付款？流程的哪个环节最慢？还有——有没有人自己批准了自己的订单？”这些问题每一个都只需一条 SQL 查询。在今天的实验课中，你将针对网店数据库编写 11 条业务查询：聚合、JOIN、子查询、CASE、事务、窗口函数，以及内部审计报告。", "duration": "2 个学时（80 分钟）", "goals": ["解释查询的逻辑执行顺序（FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT）", "用 GROUP BY、HAVING 和聚合函数计算流程指标（数量、营收、转化率）", "用 INNER JOIN 和 LEFT JOIN、子查询和 CASE 回答业务问题", "用日期时间函数（julianday、strftime）衡量 SLA 和时长", "在状态保护下执行 UPDATE 和事务", "用自连接、CTE（WITH）和窗口函数（LAG）编写审计和流程挖掘查询"], "plan": ["使用SQL管理业务流程的数据"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">月底了。领导问：“哪个地区的营收更多？哪些 Payme/Click 付款没成功？谁没有按时付款？流程的哪个环节最慢？还有——有没有人自己批准了自己的订单？”这些问题每一个都只需一条 SQL 查询。在今天的实验课中，你将针对网店数据库编写 11 条业务查询：聚合、JOIN、子查询、CASE、事务、窗口函数，以及内部审计报告。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 14</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每个问题，一条查询</span>
+    <span class="chip">⚡ 一个问题，一条查询</span>
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能解释查询的逻辑执行顺序（FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT）</li><li>你能用 GROUP BY、HAVING 和聚合函数计算流程指标（数量、营收、转化率）</li><li>你能用 INNER JOIN 和 LEFT JOIN、子查询和 CASE 回答业务问题</li><li>你能用日期时间函数（julianday、strftime）衡量 SLA 和时长</li><li>你能在状态保护下执行 UPDATE 和事务</li><li>你能用自连接、CTE（WITH）和窗口函数（LAG）编写审计和流程挖掘查询</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用SQL管理业务流程的数据</li></ol></div></div><div class="pyto"><p>写查询之前，先<b>在纸上画出结果表</b>：有哪些列，一行代表什么（一个订单？一个地区？一个流程？）。“一行 = 什么”这个问题，GROUP BY 自己就会给出答案。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释查询的逻辑执行顺序（FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT）</li><li>用 GROUP BY、HAVING 和聚合函数计算流程指标（数量、营收、转化率）</li><li>用 INNER JOIN 和 LEFT JOIN、子查询和 CASE 回答业务问题</li><li>用日期时间函数（julianday、strftime）衡量 SLA 和时长</li><li>在状态保护下执行 UPDATE 和事务</li><li>用自连接、CTE（WITH）和窗口函数（LAG）编写审计和流程挖掘查询</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用SQL管理业务流程的数据</li></ol></div></div><div class="pyto"><p>写查询之前，先<b>在纸上画出结果表</b>：有哪些列，一行代表什么（一个订单？一个地区？一个流程？）。“一行 = 什么”这个问题，GROUP BY 自己就会给出答案。</p></div></section>
 <div class="hook"><b class="q">领导等着 5 分钟内得到答案</b><p>网店的发票、Payme/Click 付款、流程实例和审计日志都在同一个数据库里。导出到 Excel、筛选、手工统计——要一个小时。一条正确的 SQL 查询——一秒钟。但“正确”这个词很重要：把 <code>WHERE</code> 和 <code>HAVING</code> 弄混，营收就会算错；写 <code>LEFT JOIN</code> 而不是 <code>JOIN</code>，欠款人就会“消失”。今天我们练习写出不犯这类错误的查询。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"聚合函数","d":"从多行得到一个值：COUNT、SUM、AVG、MIN、MAX。配合 GROUP BY——每个分组得到一个值。"},
    {"t":"WHERE 与 HAVING","d":"WHERE 在分组之前筛选行；HAVING 在分组之后筛选分组（按聚合值）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养用 SQL 查询、分析和修改业务流程数据的技能：计算流程指标，监控期限和欠款，安全地修改状态，编写审计和流程挖掘查询。</p></div>
@@ -689,7 +689,7 @@ code{color:var(--accent)}
   <h2>理论提示</h2>
   <p>SQL 查询不是按书写顺序执行的，而是按<b>逻辑顺序</b>执行。因此，例如在标准 SQL 中，<code>WHERE</code> 里的别名（alias）不能用在 <code>SELECT</code> 中（SQLite 允许，但在许多数据库管理系统中会报错），而在 <code>ORDER BY</code> 中可以。</p>
   <div class="table-wrap"><div class="cap">表 14.1. 查询的逻辑执行顺序</div>
-  <table><thead><tr><th>№</th><th>子句</th><th>作用</th><th>业务问题示例</th></tr></thead><tbody>
+  <table><thead><tr><th>№</th><th>部分</th><th>作用</th><th>业务问题示例</th></tr></thead><tbody>
     <tr><td>1</td><td><code>FROM</code> / <code>JOIN</code></td><td>获取并连接源表</td><td>订单 + 客户</td></tr>
     <tr><td>2</td><td><code>WHERE</code></td><td>筛选行</td><td>不含已取消的</td></tr>
     <tr><td>3</td><td><code>GROUP BY</code></td><td>把行汇总成分组</td><td>按地区</td></tr>
@@ -791,7 +791,7 @@ code{color:var(--accent)}
   </script>
 
   <h3>示例查询 1. 支付服务商转化率（CASE 中的聚合）</h3>
-  <p><b>问题：</b> “哪个支付系统失败的尝试占比最高？”<b>一行</b> = 一个服务商。成功次数用 <code>SUM(CASE … THEN 1 ELSE 0 END)</code> 统计，百分比用 <code>100.0 *</code> 按小数计算（否则整数除法会得到 0）。</p>
+  <p><b>问题：</b>“哪个支付系统中失败的尝试占比最高？”<b>一行</b> = 一个服务商。用 <code>SUM(CASE … THEN 1 ELSE 0 END)</code> 统计成功次数，用 <code>100.0 *</code> 按小数计算百分比（否则整数除法会得到 0）。</p>
   <div class="w-sql" data-title="示例 1：服务商转化率" data-rows="7">
   <script type="text/plain" class="baza">
 CREATE TABLE payments(id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), provider TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL, paid_at TEXT NOT NULL);
@@ -809,7 +809,7 @@ ORDER BY foiz;
   <p>结果中，Click 的 4 次尝试里有 2 次没成功（50%）。这对流程分析师是个信号：6 号发票有过两次尝试——需要给客户打电话，或建议其他付款方式。</p>
 
   <h3>示例查询 2. 流程挖掘：环节之间的时间（窗口函数）</h3>
-  <p><b>问题：</b> “每个订单中，从一个事件到下一个事件过了多少分钟？”<code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> 返回每个订单（case）内上一个事件的时间。第一个事件没有上一个——NULL。</p>
+  <p><b>问题：</b>“每个订单中，从一个事件到下一个事件经过了多少分钟？”<code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> 在每个订单（案例）内按时间返回上一个事件的时间。第一个事件没有前一个——为 NULL。</p>
   <div class="w-sql" data-title="示例 2：事件之间的时间" data-rows="8">
   <script type="text/plain" class="baza">
 CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
@@ -1110,13 +1110,13 @@ FROM orders
 WHERE created_by LIKE 'operator:%' AND total > 1000000
 ORDER BY tur, obyekt;
     </script></div>
-    <p><b>分析：</b> dilshod 在多个风险特征中反复出现（自己检查又自己批准、夜间批准、手工创建大额订单）。这还不是欺诈的证据，但却是深入核查的明确依据——内部审计正是从这样的查询开始的。</p>
+    <p><b>分析：</b>dilshod 在多个风险指标中反复出现（自己核对又自己审批、在夜间审批、手工创建大额订单）。这还不能证明舞弊，但为深入调查提供了明确依据——内部审计正是从这类查询开始的。</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"“营收超过 100 万的地区”这个条件写在哪里？","o":["HAVING SUM(total) > 1000000","WHERE SUM(total) > 1000000","ORDER BY SUM(total) > 1000000","GROUP BY total > 1000000"],"a":0,"e":"聚合条件在分组之后，写在 HAVING 中。"},
    {"q":"要同时看到没有付款尝试的发票，需要哪种 JOIN？","o":["invoices LEFT JOIN payments","invoices JOIN payments","payments JOIN invoices","CROSS JOIN"],"a":0,"e":"LEFT JOIN 保留左表的所有行。"},
    {"q":"哪个表达式能正确计算成功率？","o":["100.0 * SUM(CASE WHEN status='success' THEN 1 ELSE 0 END) / COUNT(*)","SUM(status='success') / COUNT(*) * 100","COUNT(success) / 100","AVG(status)"],"a":0,"e":"用 CASE 做条件计数，并用 100.0 做小数除法。"},
@@ -1163,7 +1163,7 @@ ORDER BY tur, obyekt;
    "汽车配件：供应商到货时间和延迟原因。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>8 条查询运行正确，并能回答业务问题</td><td>2</td></tr>
     <tr><td>使用了不同的结构（HAVING、LEFT JOIN、CASE、julianday、事务、自连接/LAG）</td><td>1</td></tr>
     <tr><td>状态修改是安全的（状态条件、事务、审计）</td><td>1</td></tr>

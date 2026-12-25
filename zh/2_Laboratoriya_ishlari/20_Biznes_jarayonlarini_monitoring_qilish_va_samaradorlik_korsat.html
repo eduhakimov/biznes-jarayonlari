@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "监控业务流程并识别效率指标", "lead": "你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。", "duration": "2 个学时（80 分钟）", "goals": ["能够把事件日志按案例（case）分组，并计算周期时间和平均值", "能够识别流程变体和返工（rework）案例", "能够依据活动前的等待时间找出瓶颈", "能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量", "能够在实际计算中运用利特尔定律（Little）", "能够有依据地设置 BAM 仪表盘中的告警阈值"], "plan": ["监控业务流程并识别效率指标"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "bjld", "title": "监控业务流程并识别效率指标", "lead": "你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。", "duration": "2 个学时（80 分钟）", "goals": ["把事件日志按案例（case）分组，并计算周期时间和平均值", "识别流程变体和返工（rework）案例", "依据活动前的等待时间找出瓶颈", "用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量", "在实际计算中运用利特尔定律（Little）", "有依据地设置 BAM 仪表盘中的告警阈值"], "plan": ["监控业务流程并识别效率指标"], "file": "20_Biznes_jarayonlarini_monitoring_qilish_va_samaradorlik_korsat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">你是网上商店的“流程分析师”。你手里有订单的事件日志。今天你将用 Python 和 SQL 从中计算周期时间、流程变体、瓶颈、SLA 达标率和返工占比，在实时 BAM 仪表盘中设置告警规则，最后用一个程序输出完整的 KPI 报告。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 20</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 日志在说话——请倾听</span>
+    <span class="chip">⚡ 日志会说话——请倾听</span>
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够把事件日志按案例（case）分组，并计算周期时间和平均值</li><li>能够识别流程变体和返工（rework）案例</li><li>能够依据活动前的等待时间找出瓶颈</li><li>能够用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量</li><li>能够在实际计算中运用利特尔定律（Little）</li><li>能够有依据地设置 BAM 仪表盘中的告警阈值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>监控业务流程并识别效率指标</li></ol></div></div><div class="pyto"><p>计算每个 KPI 之前，先<b>用一句话</b>把它写下来：“SLA 达标率 — 48 小时内送达的订单占所有已送达订单的比例”。定义清楚了，代码自然就写出来了。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把事件日志按案例（case）分组，并计算周期时间和平均值</li><li>识别流程变体和返工（rework）案例</li><li>依据活动前的等待时间找出瓶颈</li><li>用 Python 和 SQL 计算 SLA 达标率、中位数和吞吐量</li><li>在实际计算中运用利特尔定律（Little）</li><li>有依据地设置 BAM 仪表盘中的告警阈值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>监控业务流程并识别效率指标</li></ol></div></div><div class="pyto"><p>计算每个 KPI 之前，先<b>用一句话</b>把它写下来：“SLA 达标率 — 48 小时内送达的订单占所有已送达订单的比例”。定义清楚了，代码自然就写出来了。</p></div></section>
 <div class="hook"><b class="q">报告里写着“平均送达时间 — 26 小时”。那为什么客户还在投诉？</b><p>因为平均值可能会说谎：即使 90 个订单在 20 小时内送达、10 个订单用了 80 小时，平均值也是 26 小时。引起投诉的恰恰是那 10 个“长尾”。要看清真相，就要从不同角度“审问”日志：中位数、SLA 占比、变体、返工、瓶颈。今天我们就来做这场审问。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"案例（case）","d":"流程的一个实例：一个订单、一份申请。在日志中用 case_id 标识。"},
    {"t":"轨迹（trace）","d":"一个案例的各项活动按时间排序后的序列。"},
@@ -697,7 +697,7 @@ code{color:var(--accent)}
     <tr><td>吞吐量</td><td>按天（小时）统计的已完成案例数</td></tr>
     <tr><td>WIP（Little）</td><td>L = λ · W；或者每个时间点上已开始但未结束的案例数</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">在 Python 中处理时间</span><p><code>datetime.strptime("2026-11-02 09:10", "%Y-%m-%d %H:%M")</code> — 由字符串得到时间；两个时间相减得到 <code>timedelta</code>，由它得到小时：<code>.total_seconds() / 3600</code>。在 SQLite 中：<code>(julianday(t2) - julianday(t1)) * 24</code> — 小时数。</p></div>
+  <div class="callout tip"><span class="ct">在 Python 中处理时间</span><p><code>datetime.strptime("2026-11-02 09:10", "%Y-%m-%d %H:%M")</code>——从字符串得到时间；两个时间之差是 <code>timedelta</code>，换算成小时：<code>.total_seconds() / 3600</code>。在 SQLite 中：<code>(julianday(t2) - julianday(t1)) * 24</code> 得到小时数。</p></div>
 
   <h3>练习器：实时 BAM 仪表盘</h3>
   <p>模拟：订单流在加速的时间中运行（1 秒 ≈ 100 分钟）。在看板列中，订单按阶段移动，颜色表示案例的“存续时间”（相对于 SLA）。上方是 KPI 磁贴，右侧是告警流。“危机”按钮模拟仓库人手不足。请调整阈值，使告警既不过多也不过少。</p>
@@ -788,7 +788,7 @@ code{color:var(--accent)}
   <div class="callout tip"><span class="ct">请注意</span><p>(1) 夜间快递员不上班 — “发货”和“配送”前订单会堆积，早上出现“浪潮”。(2) 开启危机之后，SLA 指标不会立刻下降，而是要一两天后才降 — 这是滞后（lagging）指标。而“分拣队列”会立刻增长 — 它是<b>先行</b>（leading）指标。好的 BAM 两者都要监控。(3) 阈值为 50% 时，告警会变成“噪音”；为 100% 时，又为时已晚。</p></div>
 </section>
 
-<section class="sec" data-toc="监控与 KPI" data-sub="实践 20.1">
+<section class="sec" data-toc="监控与 KPI" data-sub="实验 20.1">
   <h2>监控业务流程并识别效率指标</h2>
   <p class="lead-p">所有任务的日志格式都相同：第一行为事件数 n，随后 n 行为 <code>case_id,faoliyat,YYYY-MM-DD HH:MM</code>。各案例可能交错出现，但每个案例内部的事件已按时间排序。</p>
 
@@ -796,7 +796,7 @@ code{color:var(--accent)}
   <ol class="steps">
     <li><div class="st-title">读取</div><p><code>cid, faol, vaqt = input().split(",")</code> — 按逗号拆分；用 <code>strptime</code> 把时间转换为 <code>datetime</code>。</p></li>
     <li><div class="st-title">分组</div><p><code>holat = {}</code> 字典：键为 case_id，值为 <code>(vaqt, faoliyat)</code> 列表。使用 <code>setdefault</code> 或 <code>defaultdict(list)</code>。</p></li>
-    <li><div class="st-title">顺序</div><p>案例按首次出现的顺序输出 — Python 3.7+ 的字典会保留插入顺序。</p></li>
+    <li><div class="st-title">操作步骤</div><p>案例按首次出现的顺序输出 — Python 3.7+ 的字典会保留插入顺序。</p></li>
     <li><div class="st-title">计算</div><p>对每个案例，第一个和最后一个事件之差 — 周期时间；相邻事件对 — 等待时间。</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="示例：读取并分组日志" data-stdin="6\nB1,Buyurtma,2026-11-02 09:00\nB2,Buyurtma,2026-11-02 09:30\nB1,Tolov,2026-11-02 09:10\nB2,Tolov,2026-11-02 09:45\nB1,Yetkazish,2026-11-03 10:00\nB2,Yetkazish,2026-11-02 18:00" data-trace data-desc="在单步模式下观察案例字典是如何被填充的。">
@@ -1125,7 +1125,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"从 timedelta 中正确获得小时数的方法是？","o":["td.total_seconds() / 3600","td.seconds / 3600","td.hours","td.days * 24"],"a":0,"e":".seconds faqat kun ichidagi qismni beradi; .days esa soatlarni tashlaydi."},
    {"q":"在 SQLite 中如何计算两个时间之间的小时数？","o":["(julianday(t2) - julianday(t1)) * 24","t2 - t1","DATEDIFF(hour, t1, t2)","strftime('%H', t2 - t1)"],"a":0,"e":"julianday 以小数形式返回天数。"},
    {"q":"案例中“Tolov”出现两次，这意味着什么？","o":["返工（rework）以及一个单独的变体","并行工作","瓶颈","SLA bajarilishi"],"a":0,"e":"重复的活动 — 返工的痕迹。"},
@@ -1172,7 +1172,7 @@ else:
    "保险：理赔 → 评估 → 决定 → 赔付"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>日志生成器逼真（等待、返工、工作时间）</td><td>1</td></tr>
     <tr><td>KPI 报告完整且正确（P90、吞吐量、资源、未结案例）</td><td>2</td></tr>
     <tr><td>告警规则有依据并经过测试</td><td>1</td></tr>

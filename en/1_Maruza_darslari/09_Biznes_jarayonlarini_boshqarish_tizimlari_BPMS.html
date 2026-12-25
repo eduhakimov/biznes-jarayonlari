@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "Business Process Management Systems (BPMS)", "lead": "If a BPMN diagram stays on paper, it is just a pretty picture. The software that turns it into a <b>living process</b> is a BPMS (Business Process Management System). It routes applications to the right employee, counts deadlines, writes every action to the log and answers the manager's question “how many cases are at which stage right now?” within a second. Today you will look inside a BPMS and see in a simulator how its engine, task list and monitoring work.", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain the concept of BPMS and how it differs from workflow, ERP and RPA systems", "you can list the BPM life cycle (design → modeling → execution → monitoring → optimization) and the functions of a BPMS", "you can draw the components of a BPMS architecture (modeler, repository, process engine, tasklist, integration, monitoring, identification) and how they connect", "you can distinguish the concepts of process definition, instance, token and process variables", "you can carry out the steps of making a diagram executable in a BPMS, deploying it, starting it and monitoring it", "you can compare the Camunda, Bizagi, Bonita, ELMA and Pega platforms according to a goal", "you can explain how an audit log, roles and segregation of duties are ensured in a BPMS"], "plan": ["The Concept and Tasks of BPMS", "Architecture of BPMS Systems", "Creating and Managing Business Processes via BPMS", "Advantages and Areas of Application of BPMS Systems"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "Business Process Management Systems (BPMS)", "lead": "If a BPMN diagram stays on paper, it is just a pretty picture. The software that turns it into a <b>living process</b> is a BPMS (Business Process Management System). It routes applications to the right employee, counts deadlines, writes every action to the log and answers the manager's question “how many cases are at which stage right now?” within a second. Today you will look inside a BPMS and see in a simulator how its engine, task list and monitoring work.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concept of BPMS and how it differs from workflow, ERP and RPA systems", "list the BPM life cycle (design → modeling → execution → monitoring → optimization) and the functions of a BPMS", "draw the components of a BPMS architecture (modeler, repository, process engine, tasklist, integration, monitoring, identification) and how they connect", "distinguish the concepts of process definition, instance, token and process variables", "carry out the steps of making a diagram executable in a BPMS, deploying it, starting it and monitoring it", "compare the Camunda, Bizagi, Bonita, ELMA and Pega platforms according to a goal", "explain how an audit log, roles and segregation of duties are ensured in a BPMS"], "plan": ["The Concept and Tasks of BPMS", "Architecture of BPMS Systems", "Creating and Managing Business Processes via BPMS", "Advantages and Areas of Application of BPMS Systems"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -638,11 +638,11 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lecture 9</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ The diagram comes to life</span>
+    <span class="chip">⚡ The diagram comes alive</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the concept of BPMS and how it differs from workflow, ERP and RPA systems</li><li>you can list the BPM life cycle (design → modeling → execution → monitoring → optimization) and the functions of a BPMS</li><li>you can draw the components of a BPMS architecture (modeler, repository, process engine, tasklist, integration, monitoring, identification) and how they connect</li><li>you can distinguish the concepts of process definition, instance, token and process variables</li><li>you can carry out the steps of making a diagram executable in a BPMS, deploying it, starting it and monitoring it</li><li>you can compare the Camunda, Bizagi, Bonita, ELMA and Pega platforms according to a goal</li><li>you can explain how an audit log, roles and segregation of duties are ensured in a BPMS</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept and Tasks of BPMS</li><li>Architecture of BPMS Systems</li><li>Creating and Managing Business Processes via BPMS</li><li>Advantages and Areas of Application of BPMS Systems</li></ol></div></div><div class="pyto"><p>The main idea today: <b>BPMN is the sheet music, BPMS is the orchestra</b>. The sheet music writes the music down, and the orchestra performs it. In the simulator you will be the “conductor” yourself: you will manage the flow of applications, switch roles and watch the audit log.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the concept of BPMS and how it differs from workflow, ERP and RPA systems</li><li>list the BPM life cycle (design → modeling → execution → monitoring → optimization) and the functions of a BPMS</li><li>draw the components of a BPMS architecture (modeler, repository, process engine, tasklist, integration, monitoring, identification) and how they connect</li><li>distinguish the concepts of process definition, instance, token and process variables</li><li>carry out the steps of making a diagram executable in a BPMS, deploying it, starting it and monitoring it</li><li>compare the Camunda, Bizagi, Bonita, ELMA and Pega platforms according to a goal</li><li>explain how an audit log, roles and segregation of duties are ensured in a BPMS</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept and Tasks of BPMS</li><li>Architecture of BPMS Systems</li><li>Creating and Managing Business Processes via BPMS</li><li>Advantages and Areas of Application of BPMS Systems</li></ol></div></div><div class="pyto"><p>The main idea today: <b>BPMN is the sheet music, BPMS is the orchestra</b>. The sheet music writes the music down, and the orchestra performs it. In the simulator you will be the “conductor” yourself: you will manage the flow of applications, switch roles and watch the audit log.</p></div></section>
 <div class="hook"><b class="q">Where is your application right now?</b><p>You applied for a place in the student dormitory (TTJ). A week has passed — no answer. You go to the dean's office: “We don't have it, it went to the TTJ manager.” The manager: “It never reached me.” A familiar scene? Now imagine the system tells you: <b>“Application No. 1427: at the dean's office, for 3 hours 20 minutes, responsible: D. Karimova, 4 hours left until the deadline”</b>. A BPMS gives that kind of transparency. Bank loan applications, my.gov.uz services, insurance payouts, telecom connections — behind all of them run such “process engines”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -716,12 +716,12 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">:ik-takror: Workflow system</h4><p style="margin:0">“Moves” a document from one employee to another (for example, electronic document flow). Usually simple routes, with limited integration and analysis. A BPMS is the extended, standard-based (BPMN) generation of workflow.</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-bino: ERP system</h4><p style="margin:0">A set of <b>functional modules</b> such as accounting, warehouse and HR (SAP, 1C, Oracle). Processes are “frozen” inside the ERP. A BPMS, on the other hand, <b>orchestrates</b> a process across several systems (ERP, CRM, bank).</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-robot: RPA (Robotic Process Automation)</h4><p style="margin:0">A software robot presses buttons on the screen and copies data like a person. Convenient for legacy systems with no API. In a BPMS an RPA robot can be one automatic step of a process.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-kod: Ordinary program code</h4><p style="margin:0">The process is “hidden” inside <code>if/else</code>: the manager cannot see it, a programmer is needed to change it, and an instance's state can be lost if the server restarts. In a BPMS the process is visible and the state is stored in a database.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kod: Ordinary program code</h4><p style="margin:0">The process is “hidden” inside <code>if/else</code>: a manager cannot see it, a developer is needed to change it, and the state of an instance may be lost if the server restarts. In a BPMS the process is visible and the state is stored in a database.</p></div>
   </div>
 
   <div class="callout info"><span class="ct">Did you know?</span><p>The biggest novelty of the BPMN 2.0 standard is making the model <b>executable</b>: an XML-based formal schema and execution semantics were added to it. The standard was released by the OMG consortium in 2011 and was later adopted also as the international standard ISO/IEC 19510. It is precisely for this reason that one BPMN file can be read by different BPMS products.</p></div>
 
-  <div class="callout warn"><span class="ct">An information security perspective</span><p>A BPMS is the “trunk line” through which an organization's most sensitive data (passport, income, credit history) flows. So it must meet the requirements of <b>confidentiality</b> (who sees what), <b>integrity</b> (the process cannot be bypassed), <b>availability</b> (if the engine stops, the whole business stops) and <b>audit</b>. We will go deeper into this topic in Lecture 13.</p></div>
+  <div class="callout warn"><span class="ct">An information security perspective</span><p>A BPMS is the “highway” along which the organisation’s most sensitive data flows (passport, income, credit history). It must therefore meet requirements for <b>confidentiality</b> (who sees what), <b>integrity</b> (the process cannot be bypassed), <b>availability</b> (if the engine stops, the whole business stops) and <b>auditing</b>. We will explore this topic in depth in Lecture 13.</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 9.1"><script type="application/json">
   [{"s":"In a BPMS the diagram is drawn only for documentation, and execution is written separately in another program.","a":false,"e":"The main idea of a BPMS is that the model is executed directly: the engine reads the BPMN file and runs the process."},
@@ -733,7 +733,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="BPMS architecture" data-sub="Topic 9.2">
   <h2>Architecture of BPMS Systems</h2>
-  <p class="lead-p">Although the BPMS products of different vendors look different on the outside, inside they have almost the same “layers”. Picture them in the example of a restaurant: <b>the menu</b> (modeler and repository), <b>the head chef</b> (engine), <b>the waiters</b> (tasklist and forms), <b>the suppliers</b> (integration), <b>the cash ledger</b> (history and audit), <b>the security guard</b> (identity).</p>
+  <p class="lead-p">BPMS products from different vendors may look different, but inside they have almost the same “layers”. Picture them as a restaurant: <b>the menu</b> (modeler and repository), <b>the head chef</b> (engine), <b>the waiters</b> (tasklist and forms), <b>the suppliers</b> (integration), <b>the cash register log</b> (history and audit), <b>the security guard</b> (identity).</p>
 
   <p>Click any block in the diagram below — its function, its name in Camunda and its security aspect are shown.</p>
   <div class="card" id="m09-arx">
@@ -814,7 +814,7 @@ code{color:var(--accent)}
     <tr><td><code>ACT_GE_</code></td><td>General — common</td><td>ACT_GE_BYTEARRAY, ACT_GE_PROPERTY</td><td>BPMN files and large values</td></tr>
   </tbody></table></div>
 
-  <div class="w-match" data-title="Component and its function"><script type="application/json">
+  <div class="w-match" data-title="Component and its role"><script type="application/json">
   [["Process engine","Moves the token and stores the instance's state"],["Tasklist","Shows the tasks assigned to an employee"],["Repozitoriy","Stores definitions and their versions"],["DMN dvigateli","Returns a result according to a decision table"],["Cockpit / Operate","Monitors instances and incidents"],["Identifikatsiya","Manages users, groups and permissions"]]
   </script></div>
 </section>
@@ -830,7 +830,7 @@ code{color:var(--accent)}
     <li><div class="st-title">Starting an instance</div><p>Through a form, a REST request, a message or a timer. Usually a <b>business key</b> is given: an application number, an order number — so searching later is easy.</p></li>
     <li><div class="st-title">Performing tasks</div><p>Employees take a task in the tasklist (claim), fill in the form and finish it (complete). Automatic steps are performed by the engine or by external workers.</p></li>
     <li><div class="st-title">Monitoring and intervening</div><p>The administrator resolves incidents (retry, fix a variable), sees overdue items and, if necessary, stops an instance.</p></li>
-    <li><div class="st-title">Versioning and improvement</div><p>As a result of analysis the model is improved and deployed again. Old instances usually finish on the old version or are moved to the new one with a special <b>migration</b>.</p></li>
+    <li><div class="st-title">Versioning and improvement</div><p>As a result of the analysis the model is improved and redeployed. Old instances usually finish on the old version or are moved to the new one through a special <b>migration</b>.</p></li>
   </ol>
 
   <h3>An executable model: what is inside the XML?</h3>
@@ -1015,7 +1015,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
 
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-osish: Advantages</h4><ul>
-      <li><b>Transparency:</b> you can see where every case is and for how long it has been there.</li>
+      <li><b>Transparency:</b> you can see where each case is and how long it has been there.</li>
       <li><b>Speed:</b> automatic routing, reminders, parallel execution.</li>
       <li><b>Flexibility:</b> if a rule changes, the model or the DMN table changes, not the whole program.</li>
       <li><b>Compliance and audit:</b> the process cannot be bypassed, and every action is recorded.</li>
@@ -1033,7 +1033,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
 
   <h3>The main BPMS platforms on the market</h3>
   <div class="table-wrap"><div class="cap">Table 9.3. Popular BPMS platforms (a general description)</div>
-  <table><thead><tr><th>Platform</th><th>Vendor</th><th>Features</th><th>Suited for</th></tr></thead><tbody>
+  <table><thead><tr><th>Platform</th><th>Vendor</th><th>Characteristics</th><th>Suited for</th></tr></thead><tbody>
     <tr><td><b>Camunda</b></td><td>Camunda (Germany, Berlin)</td><td>A developer-oriented (“developer-friendly”) orchestration platform. Camunda 7 — a Java engine (split off from Activiti in 2013); Camunda 8 — the Zeebe engine, Operate, Tasklist, Optimize, connectors; SaaS or on your own server. It strictly follows the BPMN and DMN standards. The Modeler is free.</td><td>Banks, telecoms and insurers with their own IT team; orchestrating microservices</td></tr>
     <tr><td><b>Bizagi</b></td><td>Bizagi</td><td>The free <b>Bizagi Modeler</b> (widely used for drawing and documenting BPMN), <b>Bizagi Studio</b> (building applications without programming) and a cloud execution environment. A low-code approach: the data model, forms and rules are built visually.</td><td>Organizations with many analysts and few developers; fast prototyping</td></tr>
     <tr><td><b>Bonita</b></td><td>Bonitasoft (France)</td><td>There is an open-source Community edition. <b>Bonita Studio</b> is the environment for modeling and building applications; the execution engine is Java-based, with a user portal. A REST API for extension.</td><td>Universities, mid-sized businesses, those who prefer open source</td></tr>
@@ -1054,13 +1054,13 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
     <tr><td>Price and license</td><td>Open source, a subscription, or by number of users? Total cost of ownership (TCO)?</td></tr>
   </tbody></table></div>
 
-  <h3>Areas of application</h3>
+  <h3>Areas of use</h3>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>Bank</b>A loan application: scoring (automatic), a risk manager (human), additional approval above a limit, a contract, a money transfer. The “four eyes” principle is mandatory.</div>
     <div><span class="e">:ik-bino:</span><b>Public services</b>Application → interagency requests → the responsible officer → result. A deadline set by law — a timer and escalation.</div>
     <div><span class="e">:ik-savat:</span><b>E-commerce</b>Order → payment (Payme/Click) → warehouse → courier → return. Each is a separate system, and the BPMS is the conductor.</div>
     <div><span class="e">:ik-talaba:</span><b>University</b>Admission, transfer of study, academic leave, TTJ, diploma — all are processes with step-by-step approvals.</div>
-    <div><span class="e">:ik-qalqon:</span><b>Insurance</b>A claim notification: documents, an expert inspection, a fraud check, payment.</div>
+    <div><span class="e">:ik-qalqon:</span><b>Insurance</b>A damage claim: documents, expert inspection, fraud check, payment.</div>
     <div><span class="e">:ik-uy:</span><b>Hotel</b>Booking → prepayment → check-in → services → check-out and an invoice.</div>
   </div>
 
@@ -1175,11 +1175,11 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>BPMS</b>A platform that executes the model, distributes tasks, integrates and monitors.</div>
-    <div><b>Life cycle</b>Design → modeling → execution → monitoring → optimization, and back to the start again.</div>
+    <div><b>Life cycle</b>Design → modelling → execution → monitoring → optimisation, and then all over again.</div>
     <div><b>Architecture</b>Modeler, repository, engine, DMN, tasklist, API, monitoring, identity, database.</div>
     <div><b>Definition and instance</b>One model — many instances; the token is the place, variables are the data.</div>
     <div><b>Executable</b>Groups, conditions, automatic task type, timers → deploy → start → tasklist.</div>
-    <div><b>Platforms</b>Camunda, Bizagi, Bonita, ELMA, Pega — chosen by goal, team and budget.</div>
+    <div><b>Platforms</b>Camunda, Bizagi, Bonita, ELMA, Pega — chosen according to the goal, the team and the budget.</div>
     <div><b>Security</b>Roles, SoD, an audit log, API protection, deploy control — an integral part of a BPMS.</div>
   </div>
 </section>

@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "bjld", "title": "使用BPMN事件、任务和顺序流", "lead": "普通的流程图只在“一切顺利”时才管用。真实的流程必须对时间、消息和错误作出响应：客人 15 分钟内未付款，预订就被取消；10 分钟时发出提醒；银行卡余额不足，就走错误路径。今天您将在实践中运用<b>事件、任务类型和顺序流</b>：在边界事件模拟器中“控制”时间，计算 BPMN 定时器表达式（ISO 8601），并根据审计日志还原流程实例。", "duration": "2 个学时（80 分钟）", "goals": ["您能够正确选择带有相应触发器的开始、中间、边界和结束事件，并将它们放置到图中", "您能够在模拟器中演示中断型与非中断型边界事件的区别", "您能够根据具体情况正确使用任务类型（用户、服务、发送、接收、脚本、手动）", "您能够正确绘制条件顺序流和默认顺序流，并检查连接规则", "您能够用 ISO 8601 格式写出 BPMN 定时器的值，并在 Python 中计算", "您能够根据审计日志（event log）还原流程实例，并发现违反 SLA 的情况"], "plan": ["使用BPMN事件、任务和顺序流"], "file": "06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "bjld", "title": "使用BPMN事件、任务和顺序流", "lead": "普通的流程图只在“一切顺利”时才管用。真实的流程必须对时间、消息和错误作出响应：客人 15 分钟内未付款，预订就被取消；10 分钟时发出提醒；银行卡余额不足，就走错误路径。今天您将在实践中运用<b>事件、任务类型和顺序流</b>：在边界事件模拟器中“控制”时间，计算 BPMN 定时器表达式（ISO 8601），并根据审计日志还原流程实例。", "duration": "2 个学时（80 分钟）", "goals": ["正确选择带有相应触发器的开始、中间、边界和结束事件，并将它们放置到图中", "在模拟器中演示中断型与非中断型边界事件的区别", "根据具体情况正确使用任务类型（用户、服务、发送、接收、脚本、手动）", "正确绘制条件顺序流和默认顺序流，并检查连接规则", "用 ISO 8601 格式写出 BPMN 定时器的值，并在 Python 中计算", "根据审计日志（event log）还原流程实例，并发现违反 SLA 的情况"], "plan": ["使用BPMN事件、任务和顺序流"], "file": "06_BPMN_hodisalari_vazifalari_va_ketma_ketlik_oqimlaridan_foydal.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">普通的流程图只在“一切顺利”时才管用。真实的流程必须对时间、消息和错误作出响应：客人 15 分钟内未付款，预订就被取消；10 分钟时发出提醒；银行卡余额不足，就走错误路径。今天您将在实践中运用<b>事件、任务类型和顺序流</b>：在边界事件模拟器中“控制”时间，计算 BPMN 定时器表达式（ISO 8601），并根据审计日志还原流程实例。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 6</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 时间、消息与错误</span>
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您能够正确选择带有相应触发器的开始、中间、边界和结束事件，并将它们放置到图中</li><li>您能够在模拟器中演示中断型与非中断型边界事件的区别</li><li>您能够根据具体情况正确使用任务类型（用户、服务、发送、接收、脚本、手动）</li><li>您能够正确绘制条件顺序流和默认顺序流，并检查连接规则</li><li>您能够用 ISO 8601 格式写出 BPMN 定时器的值，并在 Python 中计算</li><li>您能够根据审计日志（event log）还原流程实例，并发现违反 SLA 的情况</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN事件、任务和顺序流</li></ol></div></div><div class="pyto"><p>在每一个等待之处都问问自己：<b>“如果这件事永远不发生呢？”</b>答案就是边界事件：定时器、错误或消息。否则流程实例将永远“挂起”。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>正确选择带有相应触发器的开始、中间、边界和结束事件，并将它们放置到图中</li><li>在模拟器中演示中断型与非中断型边界事件的区别</li><li>根据具体情况正确使用任务类型（用户、服务、发送、接收、脚本、手动）</li><li>正确绘制条件顺序流和默认顺序流，并检查连接规则</li><li>用 ISO 8601 格式写出 BPMN 定时器的值，并在 Python 中计算</li><li>根据审计日志（event log）还原流程实例，并发现违反 SLA 的情况</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN事件、任务和顺序流</li></ol></div></div><div class="pyto"><p>在每一个等待之处都问问自己：<b>“如果这件事永远不发生呢？”</b>答案就是边界事件：定时器、错误或消息。否则流程实例将永远“挂起”。</p></div></section>
 <div class="hook"><b class="q">为什么预订 15 分钟后会自动取消？</b><p>您在撒马尔罕一家酒店的网站上选了一间房——系统为您“保留”房间，并等待预付款。如果不限制等待时间，未付款的预订会永远占着房间，酒店就会亏钱。因此，“等待预付款”任务上附加了一个<b>定时器</b>：10 分钟时发出提醒（不中止任务），15 分钟时取消（中止任务）。一条线——虚线还是实线边框——会彻底改变结果。今天您将在模拟器中亲自看到这一点。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"边界事件（Boundary Event）","d":"附加在活动边界上的中间捕获事件；活动处于活动状态时它才“监听”。"},
    {"t":"中断型（interrupting）","d":"触发器到达时，活动被取消，令牌转入边界事件的路径。边框为实线。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">掌握使用 BPMN 事件（定时器、消息、错误、边界事件）、任务类型和顺序流（条件流、默认流）构建能够响应时间和异常的流程模型，并以编程方式分析事件逻辑的能力。</p></div>
@@ -688,7 +688,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 6.1. 实践中最常用的事件</div>
-  <table><thead><tr><th>事件</th><th>外观</th><th>何时使用</th><th>示例</th></tr></thead><tbody>
+  <table><thead><tr><th>事件</th><th>外观</th><th>适用场合</th><th>示例</th></tr></thead><tbody>
     <tr><td>消息开始事件</td><td>细圆圈 + 空信封</td><td>由外部请求启动流程</td><td>my.gov.uz 送来一份申请</td></tr>
     <tr><td>定时器开始事件</td><td>细圆圈 + 时钟</td><td>按计划运行的流程</td><td>每月 1 日计算奖学金</td></tr>
     <tr><td>定时器中间事件（在流中）</td><td>双线圆圈 + 时钟</td><td>等待一段固定时间</td><td>下单 24 小时后征求评价</td></tr>
@@ -704,7 +704,7 @@ code{color:var(--accent)}
     <tr><td>确切日期（timeDate）</td><td><code>2026-12-31T23:59:00</code></td><td>恰好在这一时刻</td></tr>
     <tr><td>周期（timeCycle）</td><td><code>R3/PT10M</code></td><td>每 10 分钟一次，共 3 次</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">注意：M 是月还是分钟？</span><p>在 ISO 8601 中，<code>P1M</code> 是<b>1 个月</b>，<code>PT1M</code> 是<b>1 分钟</b>。字母“T”开启时间部分。一个字母的错误会让定时器变长 43 000 倍——这样的错误也会给审计和 SLA 报告带来混乱。</p></div>
+  <div class="callout warn"><span class="ct">注意：M 是月还是分钟？</span><p>在 ISO 8601 中，<code>P1M</code> 表示 <b>1 个月</b>，<code>PT1M</code> 表示 <b>1 分钟</b>。字母“T”开始时间部分。错一个字母，定时器就会延长 43,000 倍——这种错误还会让审计和 SLA 报表变得混乱。</p></div>
   <div class="w-quiz" data-title="选择事件"><script type="application/json">
   [{"q":"Korzinka 仓库：每天 06:00 必须启动盘点库存的流程。","o":["定时器开始事件（timeCycle）","消息开始事件","空开始事件","信号结束事件"],"a":0,"e":"按计划开始——带周期值的定时器开始事件。"},
    {"q":"Express24：如果快递员 30 分钟内未取单，应向调度员发出警告，但对快递员的等待必须继续。","o":["非中断型定时器边界事件 PT30M","中断型定时器边界事件 PT30M","定时器结束事件","错误边界事件"],"a":0,"e":"等待继续——非中断型（虚线）。"},
@@ -717,7 +717,7 @@ code{color:var(--accent)}
   <p class="lead-p">我们先在模拟器中学习边界事件的行为，然后在 Camunda Modeler 中构建示例流程。</p>
 
   <h3>实验：边界事件模拟器</h3>
-  <p>酒店预订流程。“等待预付款”（接收任务）上附加了两个定时器：<b>10 分钟</b>——提醒，<b>15 分钟</b>——取消。“银行卡扣款”（服务任务）上附加了<b>错误</b>边界事件。选择付款时间、余额状态和 10 分钟定时器的类型，然后点击<b>运行</b>。时钟走动，令牌移动，右侧记录审计日志。</p>
+  <p>酒店预订流程。“等待预付款”（接收任务）上附着两个定时器：<b>10 分钟</b>——提醒，<b>15 分钟</b>——取消。“从银行卡扣款”（服务任务）上附着一个<b>错误</b>边界事件。选择付款时间、资金状态和 10 分钟定时器的类型，然后点击<b>运行</b>。时钟走动，令牌移动，右侧记录审计日志。</p>
   <div class="card" id="a06-be">
     <style>
       #a06-be svg{width:100%;height:auto;display:block}
@@ -824,7 +824,7 @@ code{color:var(--accent)}
 
   <h3>示例任务。在 Camunda Modeler 中绘制酒店预订流程</h3>
   <ol class="steps">
-    <li><div class="st-title">开始</div><p>消息开始事件“收到预订请求”（工具面板中的圆圈 → 其上方的扳手图标（Change type）→ Message Start Event）。</p></li>
+    <li><div class="st-title">起点</div><p>消息开始事件“收到预订请求”（工具面板中的圆圈 → 其上方的扳手图标（Change type）→ Message Start Event）。</p></li>
     <li><div class="st-title">任务类型</div><p>“检查房间空闲情况”——<b>服务任务</b>（预订系统 API），“等待预付款”——<b>接收任务</b>，“银行卡扣款”——<b>服务任务</b>，“发送确认邮件”——<b>发送任务</b>。通过扳手图标切换类型。</p></li>
     <li><div class="st-title">条件流与默认流</div><p>在“检查房间空闲情况”之后设置 XOR“有空房吗？”。在“有”流上，于属性面板中写入条件：<code>${bo_sh_xona &gt; 0}</code>；把“没有”流设为<b>Default flow</b>（起点处会出现斜杠标记）。</p></li>
     <li><div class="st-title">附加定时器</div><p>把 Timer Boundary Event 拖到“等待预付款”上 → Timer definition type：<b>Duration</b>，值 <code>PT15M</code>。再添加第二个，并取消勾选“Interrupting”（它会变成虚线），值 <code>PT10M</code>。</p></li>
@@ -1049,7 +1049,7 @@ print(f"Konversiya: {round(tasdiq / jami * 100)}%")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"任务执行期间过了 2 天，应通知负责人，但任务必须继续。应使用哪种定时器？","o":["非中断型边界定时器 P2D","中断型边界定时器 P2D","中间定时器 PT2D","定时器开始事件"],"a":0,"e":"任务继续——非中断型；2 天——P2D。"},
    {"q":"关于 <code>PT90M</code> 和 <code>PT1H30M</code>，下列哪种说法正确？","o":["两者都是 90 分钟","第一个格式不正确","第二个是 130 分钟","第一个是 90 个月"],"a":0,"e":"在 ISO 8601 中分钟数可以超过 60；两者都是 90 分钟。"},
    {"q":"调用 Payme API 应使用哪种任务类型？","o":["服务任务","手动任务","用户任务","接收任务"],"a":0,"e":"自动的系统调用——service task。"},
@@ -1085,7 +1085,7 @@ print(f"Konversiya: {round(tasdiq / jami * 100)}%")
   ["酒店：在线订房与预付款","酒店：延迟退房（late check-out）申请","酒店：客房送餐（room service）订单","酒店：处理客人投诉","酒店：接送服务（机场接客）订单","酒店：发放与锁定电子房卡","酒店：预订会议厅","酒店：办理团体（旅行社）预订","酒店：取消预订并退款","酒店：洗衣服务订单","酒店：迎接 VIP 客人","酒店：退房结算与收集客人反馈"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>事件和边界事件选择正确（中断型/非中断型有依据）</td><td>2</td></tr>
     <tr><td>任务类型以及条件流/默认流正确</td><td>1</td></tr>
     <tr><td>定时器的值按 ISO 8601 正确书写并有依据</td><td>1</td></tr>
@@ -1100,7 +1100,7 @@ print(f"Konversiya: {round(tasdiq / jami * 100)}%")
     <div><b>实线与虚线</b>中断型——取消；非中断型——提醒，工作继续。</div>
     <div><b>错误事件</b>把业务错误导入单独的路径；在边界上始终是中断型。</div>
     <div><b>任务类型</b>谁来执行：人、系统（服务）、消息（发送/接收）、引擎（脚本）。</div>
-    <div><b>顺序流</b>条件流——菱形标记；默认流——斜杠标记；不流入开始事件，不从结束事件流出。</div>
+    <div><b>顺序流</b>条件流——菱形标记；默认流——斜线；开始事件没有流入，结束事件没有流出。</div>
     <div><b>ISO 8601</b>PT15M — 分钟，P1M — 月；一个字母就能彻底改变时长。</div>
     <div><b>审计日志</b>时间、实例、元素、执行者——还原、SLA 和安全控制的基础。</div>
   </div>

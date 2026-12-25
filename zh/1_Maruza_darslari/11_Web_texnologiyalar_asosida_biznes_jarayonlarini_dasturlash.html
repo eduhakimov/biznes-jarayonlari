@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "bjld", "title": "基于Web技术对业务流程编程", "lead": "在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。", "duration": "2 个学时（80 分钟）", "goals": ["你能够解释为什么 Web 技术成为业务流程自动化的主要平台", "你能够把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件", "你能够区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层", "你能够阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）", "你能够用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应", "你能够把订单流程设计为状态机，并在 Web 应用中实现自动化", "你能够落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）"], "plan": ["Web技术与业务流程", "Web应用程序的主要组件", "服务器与客户端之间的数据交换", "通过Web应用程序实现业务流程自动化"], "file": "11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M11", "kind": "maruza", "num": 11, "prog": "bjld", "title": "基于Web技术对业务流程编程", "lead": "在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么 Web 技术成为业务流程自动化的主要平台", "把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件", "区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层", "阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）", "用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应", "把订单流程设计为状态机，并在 Web 应用中实现自动化", "落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）"], "plan": ["Web技术与业务流程", "Web应用程序的主要组件", "服务器与客户端之间的数据交换", "通过Web应用程序实现业务流程自动化"], "file": "11_Web_texnologiyalar_asosida_biznes_jarayonlarini_dasturlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,13 +636,13 @@ code{color:var(--accent)}
   <p class="lead">在 Uzum Market 上你点下“下单”——不到一秒，浏览器就向服务器发送请求，服务器检查数据、写入数据库、为仓库创建任务，并回复你“订单 №1042 已受理”。在本课中，你将了解业务流程的每一步“住”在 Web 应用的哪个部分，客户端与服务器之间如何交换数据，以及如何通过 Web 实现流程自动化。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 11</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每次点击都是一个HTTP请求</span>
+    <span class="chip">⚡ 每次点击都是一个 HTTP 请求</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够解释为什么 Web 技术成为业务流程自动化的主要平台</li><li>你能够把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件</li><li>你能够区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层</li><li>你能够阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）</li><li>你能够用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应</li><li>你能够把订单流程设计为状态机，并在 Web 应用中实现自动化</li><li>你能够落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>Web技术与业务流程</li><li>Web应用程序的主要组件</li><li>服务器与客户端之间的数据交换</li><li>通过Web应用程序实现业务流程自动化</li></ol></div></div><div class="pyto"><p>看到任何 Web 应用时，都问自己三个问题：数据在<b>哪里输入</b>（前端），在<b>哪里检查</b>（后端），在<b>哪里保存</b>（数据库）。在浏览器里按 F12 → 打开 Network 标签页，你就能听到流程的“内心之声”。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释为什么 Web 技术成为业务流程自动化的主要平台</li><li>把 BPMN 流程元素（用户任务、服务任务、数据存储）映射到 Web 应用的组件</li><li>区分 Web 应用的前端、后端、数据库、Web 服务器和 API 各层</li><li>阅读并分析 HTTP 请求和响应（方法、URL、请求头、正文、状态码）</li><li>用 fetch() 和 JSON 从浏览器向服务器发送数据，并正确处理响应</li><li>把订单流程设计为状态机，并在 Web 应用中实现自动化</li><li>落实 Web 应用的基本安全要求（HTTPS、服务器端验证、防范 XSS）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>Web技术与业务流程</li><li>Web应用程序的主要组件</li><li>服务器与客户端之间的数据交换</li><li>通过Web应用程序实现业务流程自动化</li></ol></div></div><div class="pyto"><p>看到任何 Web 应用时，都问自己三个问题：数据在<b>哪里输入</b>（前端），在<b>哪里检查</b>（后端），在<b>哪里保存</b>（数据库）。在浏览器里按 F12 → 打开 Network 标签页，你就能听到流程的“内心之声”。</p></div></section>
 <style>
   .m11-svg text{font-family:var(--f-body);fill:var(--text)}
   .m11-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
@@ -660,7 +660,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回忆一下术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Web 应用","d":"通过浏览器运行、无需安装的程序。逻辑和数据在服务器上，界面在浏览器里。"},
    {"t":"客户端 / 前端","d":"用户看到的部分：HTML（结构）、CSS（外观）、JavaScript（行为）。在浏览器中执行。"},
@@ -700,7 +700,7 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">3</div><h4>任何设备</h4><p>电脑、手机、平板——同一个应用（自适应设计）。</p></div>
     <div class="feature"><div class="ic">4</div><h4>集成</h4><p>HTTP 和 JSON 是各系统的“共同语言”：支付、短信、仓库、税务系统都通过 API 接入。</p></div>
     <div class="feature"><div class="ic">5</div><h4>可观测性</h4><p>每个请求都写入日志：谁、何时、做了什么。这既是审计的原材料，也是流程分析的原材料。</p></div>
-    <div class="feature"><div class="ic">6</div><h4>扩展</h4><p>负载增加时，可以增加服务器数量——用户毫无察觉。</p></div>
+    <div class="feature"><div class="ic">6</div><h4>扩展性</h4><p>负载增加时，可以增加服务器数量——用户毫无察觉。</p></div>
   </div>
 
   <h3>BPMN 元素在 Web 应用中“住”在哪里？</h3>
@@ -710,7 +710,7 @@ code{color:var(--accent)}
     <tr><td>开始事件 (Start event)</td><td>提交表单 → <code>POST</code> 请求；来自外部系统的 webhook</td><td>客户点击了“下单”</td></tr>
     <tr><td>用户任务 (User task)</td><td>与角色对应的页面上的表单或按钮</td><td>餐厅客服点击“已接单”</td></tr>
     <tr><td>服务任务 (Service task)</td><td>后端函数或外部 API 调用</td><td>通过支付系统扣款、计算价格</td></tr>
-    <tr><td>排他网关 (XOR gateway)</td><td>服务器上的业务规则 <code>if / else</code></td><td>金额 ≥ 150 000 苏姆 → 免费配送</td></tr>
+    <tr><td>排他网关 (XOR gateway)</td><td>服务器上的 <code>if / else</code> 业务规则</td><td>金额 ≥ 150 000 苏姆 → 免费配送</td></tr>
     <tr><td>数据存储 (Data store)</td><td>数据库表</td><td><code>orders</code>, <code>restaurants</code>, <code>couriers</code></td></tr>
     <tr><td>消息事件 (Message event)</td><td>短信、e-mail、推送、Telegram 机器人消息、webhook</td><td>“快递员已出发”通知</td></tr>
     <tr><td>定时器事件 (Timer event)</td><td>计划的后台任务（cron、队列）</td><td>10 分钟内未接单——把订单转给另一家餐厅</td></tr>
@@ -910,7 +910,7 @@ Date: Thu, 26 Nov 2026 09:15:02 GMT
   </div>
 
   <h3>模拟器：请求的旅程</h3>
-  <p>选择场景并点击 <b>▶ 发送</b>。观察数据包如何从浏览器到服务器、从服务器到数据库再返回，每一步发生了什么，以及原始 HTTP 文本。每个场景都是业务流程中的一种情形。</p>
+  <p>选择一个场景，然后点击<b>▶ 发送</b>。观察数据包如何从浏览器到服务器、从服务器到数据库再返回，每一步发生了什么，以及原始的 HTTP 文本。每个场景对应业务流程中的一种情况。</p>
   <div class="card" id="m11-http">
     <style>
       #m11-http .m11-sc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
@@ -1013,7 +1013,7 @@ Date: Thu, 26 Nov 2026 09:15:02 GMT
 
   <h3>数据格式</h3>
   <div class="table-wrap"><div class="cap">表 11.6. 正文 (body) 格式——通过 <code>Content-Type</code> 请求头声明</div>
-  <table><thead><tr><th>Content-Type</th><th>外观</th><th>何时使用</th></tr></thead><tbody>
+  <table><thead><tr><th>Content-Type</th><th>外观</th><th>适用场合</th></tr></thead><tbody>
     <tr><td><code>application/json</code></td><td><code>{"soni":2,"mahsulot":1}</code></td><td>API、fetch 请求——如今的标准</td></tr>
     <tr><td><code>application/x-www-form-urlencoded</code></td><td><code>soni=2&amp;mahsulot=1</code></td><td>提交普通 HTML 表单（不用 JS）时</td></tr>
     <tr><td><code>multipart/form-data</code></td><td>多个部分，可带文件</td><td>上传护照复印件、图片、PDF</td></tr>
@@ -1356,8 +1356,8 @@ document.getElementById("f").addEventListener("submit", function (e) {
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>验证只在浏览器中进行</td><td>用 curl 或 Postman，任何数据都能进入数据库</td><td>务必在服务器上重新检查；浏览器中的检查只是为了方便</td></tr>
     <tr><td>价格从浏览器接收</td><td>用户改价格，便宜“购买”</td><td>从客户端只取 <code>mahsulot_id</code> 和 <code>soni</code>；价格取自数据库</td></tr>
-    <tr><td>没有检查 <code>res.ok</code></td><td>404/500 响应被显示为“成功”</td><td><code>if (!res.ok) throw …</code></td></tr>
-    <tr><td>用户文本用 <code>innerHTML</code> 输出</td><td>XSS：客服面板中运行了外来脚本</td><td><code>textContent</code> 或带转义的模板</td></tr>
+    <tr><td>未检查 <code>res.ok</code></td><td>404/500 响应被显示为“成功”</td><td><code>if (!res.ok) throw …</code></td></tr>
+    <tr><td>用户文本通过 <code>innerHTML</code> 输出</td><td>XSS：客服面板中运行了外来脚本</td><td><code>textContent</code> 或带转义的模板</td></tr>
     <tr><td>用 <code>GET /delete?id=5</code> 修改数据</td><td>如果链接被预加载，或被缓存/机器人打开——数据就被删除；CSRF 很容易</td><td>改变状态——POST / PATCH / DELETE</td></tr>
     <tr><td>没有发送 <code>Content-Type</code></td><td>服务器不会把正文当作 JSON 读取（Flask 中为 415 或 <code>None</code>）</td><td><code>headers: {"Content-Type": "application/json"}</code></td></tr>
     <tr><td>“下单”被点了两次</td><td>两个订单，扣了两次钱</td><td>请求期间禁用按钮 + 幂等键</td></tr>
@@ -1438,7 +1438,7 @@ document.getElementById("f").addEventListener("submit", function (e) {
   ["花店：在线订购，选择配送时间（至少 2 小时之后），“准备中”状态。","连锁药店：处方药需药剂师确认（额外的 user task），以及到分店自提。","书店：预订（图书尚未出版）——“等待中”状态，出版后自动发送消息。","建材：批发订单，超过 5000 万苏姆的订单需经理批准。","汽车配件：按 VIN 码核对适配性，不适配则进入“待核实”状态。","家用电器：分期付款（银行批准——外部 API），被拒则订单取消。","家具作坊：按尺寸定制订单，30% 预付款，“生产中”状态。","面包坊：商店的每日批发订单，18:00 之后顺延到次日（定时器）。","服装店：包含换码和退货（14 天）的流程。","文具：学校凭发票付款，会计批准。","咖啡馆（外带）：后厨屏幕，订单“已做好”时向客户发送 Telegram 机器人消息。","手机配件：仓库缺货时自动向供应商下单（集成）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 图正确，泳道和“BPMN → Web”对照表完整</td><td>1</td></tr>
     <tr><td>状态机：所有状态、转换和触发器在逻辑上正确</td><td>1</td></tr>
     <tr><td>HTTP 请求/响应示例正确（方法、状态码、请求头）</td><td>1</td></tr>

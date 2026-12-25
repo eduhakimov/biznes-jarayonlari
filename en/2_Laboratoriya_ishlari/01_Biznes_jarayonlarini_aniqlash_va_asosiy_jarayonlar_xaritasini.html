@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "laboratoriya", "num": 1, "prog": "bjld", "title": "Identifying Business Processes and Building a Map of Main Processes", "lead": "The first lab is \"map drawing\" day. Using a supermarket chain as an example, you will find all of an organization's processes, split them into core, support and management types, draw a <b>process map</b> (L0) in draw.io, and use a <b>priority matrix</b> to decide which process to improve first. You will work with a process registry in Python and SQL.", "duration": "2 academic hours (80 minutes)", "goals": ["from a description of an organization's activities, you can identify business processes and name them in the \"object + action\" form", "you can split processes into core, support and management types and build a process map (L0)", "you can define the SIPOC table and the process boundaries for a core process", "you can prioritize processes by importance, dysfunction and feasibility", "you can process a process registry using Python and SQL"], "plan": ["Identifying Business Processes and Building a Map of Main Processes"], "file": "01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "laboratoriya", "num": 1, "prog": "bjld", "title": "Identifying Business Processes and Building a Map of Main Processes", "lead": "The first lab is \"map drawing\" day. Using a supermarket chain as an example, you will find all of an organization's processes, split them into core, support and management types, draw a <b>process map</b> (L0) in draw.io, and use a <b>priority matrix</b> to decide which process to improve first. You will work with a process registry in Python and SQL.", "duration": "2 academic hours (80 minutes)", "goals": ["from a description of an organization's activities, you can identify business processes and name them in the \"object + action\" form", "split processes into core, support and management types and build a process map (L0)", "define the SIPOC table and the process boundaries for a core process", "prioritize processes by importance, dysfunction and feasibility", "process a process registry using Python and SQL"], "plan": ["Identifying Business Processes and Building a Map of Main Processes"], "file": "01_Biznes_jarayonlarini_aniqlash_va_asosiy_jarayonlar_xaritasini.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">01</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>from a description of an organization's activities, you can identify business processes and name them in the "object + action" form</li><li>you can split processes into core, support and management types and build a process map (L0)</li><li>you can define the SIPOC table and the process boundaries for a core process</li><li>you can prioritize processes by importance, dysfunction and feasibility</li><li>you can process a process registry using Python and SQL</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Identifying Business Processes and Building a Map of Main Processes</li></ol></div></div><div class="pyto"><p>Lab rule: name a process by its <b>result</b>, not by its <b>department name</b>. "Warehouse" is a department. "Receiving goods into the warehouse" is a process.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>from a description of an organization's activities, you can identify business processes and name them in the "object + action" form</li><li>split processes into core, support and management types and build a process map (L0)</li><li>define the SIPOC table and the process boundaries for a core process</li><li>prioritize processes by importance, dysfunction and feasibility</li><li>process a process registry using Python and SQL</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Identifying Business Processes and Building a Map of Main Processes</li></ol></div></div><div class="pyto"><p>Lab rule: name a process by its <b>result</b>, not by its <b>department name</b>. "Warehouse" is a department. "Receiving goods into the warehouse" is a process.</p></div></section>
 <style>
   .a01-svg text{fill:var(--text);font-family:var(--f-body)}
   .a01-svg .lb{font-size:11px}
@@ -810,7 +810,7 @@ code{color:var(--accent)}
 
   <h3>Sample task 2. Drawing the map in draw.io</h3>
   <ol class="steps">
-    <li><div class="st-title">Create a diagram</div><p>Open <code>app.diagrams.net</code> in your browser → "Create New Diagram" → "Blank Diagram". Choose "Device" (your computer) as the save location — the file is saved with the <code>.drawio</code> extension.</p></li>
+    <li><div class="st-title">Create a diagram</div><p>In the browser open <code>app.diagrams.net</code> → “Create New Diagram” → “Blank Diagram”. As the storage location choose “Device” (your computer) — the file is saved with the <code>.drawio</code> extension.</p></li>
     <li><div class="st-title">Draw the three layers</div><p>From the "General" library on the left, place three large rectangles (or the "Container" shape) and name them "Management", "Core" and "Support". Give each layer a light color (Format panel → Fill).</p></li>
     <li><div class="st-title">The value chain with chevron arrows</div><p>Type <code>chevron</code> in the search box, or take the "Step" (chevron) shape from the "Arrows" library. Place the 5 core processes from left to right. Write "Customer demand" at the left edge and "Customer satisfaction" at the right edge.</p></li>
     <li><div class="st-title">Support and management blocks</div><p>Place the remaining processes with rounded rectangles. Give security-critical processes (those that handle personal data) a red border — this will stand out separately in the report.</p></li>
@@ -990,7 +990,7 @@ ORDER BY nom;
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: assembling the value chain automatically</h3>
-    <p>Every process in the registry has an input and an output. The chain of core processes starts from the input <b>"mijoz ehtiyoji"</b> (customer need); the next process is the one whose input equals the previous output. Input: the first line has <code>n</code>, then lines of <code>nom|kirish|chiqish</code> (in random order). Output:</p>
+    <p>Every process in the register has an input and an output. The chain of core processes starts from the input <b>“mijoz ehtiyoji”</b>; the next process is the one whose input equals the output of the previous one. Input: <code>n</code> on the first line, then lines of <code>nom|kirish|chiqish</code> (in no particular order). Output:</p>
     <ol class="num-list">
       <li>chain: process names joined with <code> -&gt; </code>;</li>
       <li><code>Bo‘g‘inlar: k</code>;</li>
@@ -1076,9 +1076,9 @@ print("Zanjirdan tashqari:", ", ".join(tashqari) if tashqari else "yo‘q")
   <div class="takeaways">
     <div><b>Start from the customer</b>Core processes are the activities behind the value the customer receives.</div>
     <div><b>Three layers</b>Management, core (value chain), support.</div>
-    <div><b>Naming</b>A result, not a department: "object + action".</div>
-    <div><b>Registry</b>Name, type, owner, data, level of automation.</div>
-    <div><b>Boundary</b>The start event and the results (positive and negative).</div>
+    <div><b>Naming</b>A result, not a department: “object + action”.</div>
+    <div><b>Register</b>Name, type, owner, data, level of automation.</div>
+    <div><b>Boundary</b>The triggering event and the outcomes (both positive and negative).</div>
     <div><b>Priority</b>Importance × dysfunction × feasibility.</div>
     <div><b>Security</b>Critical processes are marked on the map; security is a process with its own owner.</div>
   </div>

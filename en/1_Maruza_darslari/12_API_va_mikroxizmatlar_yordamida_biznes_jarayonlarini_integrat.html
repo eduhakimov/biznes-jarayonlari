@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "bjld", "title": "Integrating Business Processes Using APIs and Microservices", "lead": "When you order food on Express24, not one but dozens of systems talk to each other: the restaurant panel, the Payme or Click payment gateway, the courier service, the map, the SMS provider. APIs connect them to one another, while inside the process is often split into independent microservices. In this lesson you will learn how an API contract is built, the REST rules, the strengths and weaknesses of microservice architecture, and ways to combine several systems into one reliable business process (message broker, saga, idempotency).", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain the concept of an API and its role in integrating business processes with real examples (payment, government services, marketplace)", "you can correctly apply REST principles, the semantics of HTTP methods (safe, idempotent) and status codes", "you can compare REST, SOAP, GraphQL and gRPC web services and choose the one that fits the task", "you can compare monolithic and microservice architectures by their advantages and disadvantages", "you can tell apart synchronous and asynchronous integration, the message broker, API gateway and saga patterns", "you can apply reliability mechanisms such as an idempotency key, retry and compensation in a program", "you can list the requirements for ensuring API security (API key, token, HTTPS, rate limit, object-level authorization)"], "plan": ["API Concept and Its Role in Business Processes", "REST API and Web Services", "Microservices Architecture and Its Features", "Integrating Systems Through APIs and Microservices"], "file": "12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "bjld", "title": "Integrating Business Processes Using APIs and Microservices", "lead": "When you order food on Express24, not one but dozens of systems talk to each other: the restaurant panel, the Payme or Click payment gateway, the courier service, the map, the SMS provider. APIs connect them to one another, while inside the process is often split into independent microservices. In this lesson you will learn how an API contract is built, the REST rules, the strengths and weaknesses of microservice architecture, and ways to combine several systems into one reliable business process (message broker, saga, idempotency).", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concept of an API and its role in integrating business processes with real examples (payment, government services, marketplace)", "correctly apply REST principles, the semantics of HTTP methods (safe, idempotent) and status codes", "compare REST, SOAP, GraphQL and gRPC web services and choose the one that fits the task", "compare monolithic and microservice architectures by their advantages and disadvantages", "tell apart synchronous and asynchronous integration, the message broker, API gateway and saga patterns", "apply reliability mechanisms such as an idempotency key, retry and compensation in a program", "list the requirements for ensuring API security (API key, token, HTTPS, rate limit, object-level authorization)"], "plan": ["API Concept and Its Role in Business Processes", "REST API and Web Services", "Microservices Architecture and Its Features", "Integrating Systems Through APIs and Microservices"], "file": "12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the concept of an API and its role in integrating business processes with real examples (payment, government services, marketplace)</li><li>you can correctly apply REST principles, the semantics of HTTP methods (safe, idempotent) and status codes</li><li>you can compare REST, SOAP, GraphQL and gRPC web services and choose the one that fits the task</li><li>you can compare monolithic and microservice architectures by their advantages and disadvantages</li><li>you can tell apart synchronous and asynchronous integration, the message broker, API gateway and saga patterns</li><li>you can apply reliability mechanisms such as an idempotency key, retry and compensation in a program</li><li>you can list the requirements for ensuring API security (API key, token, HTTPS, rate limit, object-level authorization)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>API Concept and Its Role in Business Processes</li><li>REST API and Web Services</li><li>Microservices Architecture and Its Features</li><li>Integrating Systems Through APIs and Microservices</li></ol></div></div><div class="pyto"><p>An API is a <b>contract</b> between two programs. Both sides follow whatever the contract says: which address, which method, what JSON, which status code. The side that breaks the contract is the side at fault.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the concept of an API and its role in integrating business processes with real examples (payment, government services, marketplace)</li><li>correctly apply REST principles, the semantics of HTTP methods (safe, idempotent) and status codes</li><li>compare REST, SOAP, GraphQL and gRPC web services and choose the one that fits the task</li><li>compare monolithic and microservice architectures by their advantages and disadvantages</li><li>tell apart synchronous and asynchronous integration, the message broker, API gateway and saga patterns</li><li>apply reliability mechanisms such as an idempotency key, retry and compensation in a program</li><li>list the requirements for ensuring API security (API key, token, HTTPS, rate limit, object-level authorization)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>API Concept and Its Role in Business Processes</li><li>REST API and Web Services</li><li>Microservices Architecture and Its Features</li><li>Integrating Systems Through APIs and Microservices</li></ol></div></div><div class="pyto"><p>An API is a <b>contract</b> between two programs. Both sides follow whatever the contract says: which address, which method, what JSON, which status code. The side that breaks the contract is the side at fault.</p></div></section>
 <style>
   .m12-svg text{font-family:var(--f-body);fill:var(--text)}
   .m12-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
@@ -686,7 +686,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>Type</th><th>Who uses it</th><th>Example</th></tr></thead><tbody>
     <tr><td>Internal (private)</td><td>Systems within one company</td><td>Store website ↔ warehouse system</td></tr>
     <tr><td>Partner</td><td>Organizations that signed an agreement</td><td>Uploading products and stock from a seller account to a marketplace; a payment system’s merchant API</td></tr>
-    <tr><td>Open (public)</td><td>Any developer (after registering)</td><td>Telegram Bot API, map and weather APIs</td></tr>
+    <tr><td>Public</td><td>Any developer (after registering)</td><td>Telegram Bot API, map and weather APIs</td></tr>
     <tr><td>Government (interoperability)</td><td>Between agencies</td><td>A government services portal requests data from other agencies’ databases for an application — the citizen is not asked for a certificate</td></tr>
   </tbody></table></div>
 
@@ -749,7 +749,7 @@ code{color:var(--accent)}
 
   <h3>REST constraints</h3>
   <div class="table-wrap"><div class="cap">Table 12.2. The six constraints of REST</div>
-  <table><thead><tr><th>Constraint</th><th>Meaning</th><th>Benefit for the business</th></tr></thead><tbody>
+  <table><thead><tr><th>Limitation</th><th>Contents</th><th>Benefit for the business</th></tr></thead><tbody>
     <tr><td>Client–server</td><td>The interface and data storage are separated</td><td>Frontend and backend develop independently</td></tr>
     <tr><td>Stateless</td><td>Every request brings everything needed to understand it (the token too)</td><td>Any server instance can answer the request → easy scaling</td></tr>
     <tr><td>Cacheable</td><td>A response says itself whether it can be cached</td><td>For data such as a catalog, the load drops sharply</td></tr>
@@ -788,7 +788,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
 
   <h3>Status codes: the language of API errors</h3>
   <div class="table-wrap"><div class="cap">Table 12.4. The codes used most in business APIs</div>
-  <table><thead><tr><th>Code</th><th>When</th></tr></thead><tbody>
+  <table><thead><tr><th>Code</th><th>When to use</th></tr></thead><tbody>
     <tr><td><code>200 OK</code></td><td>Successful read or change, the resource in the response</td></tr>
     <tr><td><code>201 Created</code></td><td>A new resource was created; its address in the <code>Location</code> header</td></tr>
     <tr><td><code>202 Accepted</code></td><td>The request was accepted, but processing comes later (a background task) — for example, preparing a large report</td></tr>
@@ -828,7 +828,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
     <div class="pre"></div>
     <div class="r">
       <select class="m" aria-label="Method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
-      <input class="p" value="/api/v1/orders" aria-label="Path">
+      <input class="p" value="/api/v1/orders" aria-label="Way">
       <select class="k" aria-label="API key"><option value="full">X-API-Key: demo_full (read+write)</option><option value="read">X-API-Key: demo_read (read only)</option><option value="">no key</option></select>
     </div>
     <textarea class="b" aria-label="JSON body" placeholder="JSON body (for POST, PUT, PATCH)"></textarea>
@@ -848,7 +848,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
     var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
     function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Chang yutgich",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
     var PRE=[
-      ["List","GET","/api/v1/orders","full",""],
+      ["Listing","GET","/api/v1/orders","full",""],
       ["Filter: paid","GET","/api/v1/orders?status=tolandi","full",""],
       ["Get one","GET","/api/v1/orders/1001","full",""],
       ["Create","POST","/api/v1/orders","full",'{"mijoz":"Sardor","mahsulot":"Galaxy A35","soni":1}'],
@@ -943,7 +943,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
 
   <h3>Main characteristics</h3>
   <div class="table-wrap"><div class="cap">Table 12.6. Characteristics of microservices</div>
-  <table><thead><tr><th>Characteristic</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+  <table><thead><tr><th>Characteristic</th><th>Contents</th><th>Example</th></tr></thead><tbody>
     <tr><td>Built around a business capability</td><td>The service boundary is a business domain (a bounded context in DDD), not a technical layer</td><td>A “payment service”, a “warehouse service” — not a “DB service”</td></tr>
     <tr><td>Independent deployment</td><td>One service is updated without stopping the others</td><td>A new version of the notification service is released mid-day</td></tr>
     <tr><td>Its own database for each</td><td>No direct SQL to another service’s database — only the API</td><td>The payment service asks for warehouse stock only through the API</td></tr>
@@ -986,7 +986,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
       <button class="btn sm" type="button" data-a="crash">Error in the payment module</button>
       <button class="btn sm" type="button" data-a="load">Black Friday: 4× load on the catalog</button>
       <button class="btn sm" type="button" data-a="dep">New notification version</button>
-      <button class="btn sm primary" type="button" data-a="reset">Normal state</button>
+      <button class="btn sm primary" type="button" data-a="reset">Normal case</button>
     </div>
     <div class="two">
       <div class="pan"><h5>Monolith</h5><div class="mono"></div><div class="met m1"></div></div>
@@ -1075,7 +1075,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
 
   <h3>Integration patterns</h3>
   <div class="table-wrap"><div class="cap">Table 12.8. The main patterns</div>
-  <table><thead><tr><th>Pattern</th><th>Meaning</th><th>Business example</th></tr></thead><tbody>
+  <table><thead><tr><th>Pattern</th><th>Contents</th><th>Business example</th></tr></thead><tbody>
     <tr><td>API gateway</td><td>A single entry point: routing, authentication, rate limit, logging</td><td>The mobile app knows one address, not 10 services</td></tr>
     <tr><td>Point-to-point queue</td><td>One consumer receives the message</td><td>“Print receipt” tasks go to the printer service</td></tr>
     <tr><td>Publish–subscribe (pub/sub)</td><td>Many subscribers receive one event</td><td>“OrderPaid” → warehouse, notification, analytics</td></tr>
@@ -1088,7 +1088,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">Verbs in the U
   </tbody></table></div>
 
   <h3>Saga: instead of a distributed transaction</h3>
-  <p>In a monolith the order, payment and warehouse would be in one database transaction: if there is an error — <code>ROLLBACK</code>. In microservices each service has its own database, and there is no common ROLLBACK. The idea of the saga (H. Garcia-Molina and K. Salem, 1987): each step performs its own local transaction and a <b>compensating action</b> is attached to it. If a step fails, the compensations of the completed steps run <b>in reverse order</b>.</p>
+  <p>In a monolith the order, payment and warehouse would be in a single database transaction: if something fails — <code>ROLLBACK</code>. In microservices each service has its own database and there is no common ROLLBACK. The idea of a saga (H. Garcia-Molina and K. Salem, 1987): each step performs its own local transaction and has a <b>compensating action</b> attached to it. If some step fails, the compensations of the completed steps run <b>in reverse order</b>.</p>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Orchestration</h4><p style="margin:0">A central coordinator (orchestrator) tells each service what to do and chooses the next step depending on the result. The process is visible in one place — this is exactly how a BPMN engine works.</p></div>
     <div class="card"><h4 style="margin-top:0">Choreography</h4><p style="margin:0">There is no center: each service reacts to an event and publishes a new event. Coupling is low, but it is harder to see the process as a whole.</p></div>
@@ -1329,7 +1329,7 @@ print("Tushum:", tushum)
     <div><b>Method semantics</b>GET is safe; GET/PUT/DELETE are idempotent; POST is not. Retrying depends on this.</div>
     <div><b>Status codes</b>201, 204, 400, 401, 403, 404, 405, 409, 422, 429, 5xx — each has a precise meaning.</div>
     <div><b>Web services</b>SOAP, REST, GraphQL, gRPC — chosen according to the task.</div>
-    <div><b>Microservices</b>Independence and scaling at the price of complexity; its own database for each.</div>
+    <div><b>Microservices</b>Complexity in exchange for independence and scaling; a separate database for each.</div>
     <div><b>Integration</b>Gateway, broker, webhook, saga, idempotency, retry, circuit breaker.</div>
     <div><b>Security</b>HTTPS/mTLS, key and token, scope, HMAC signature, rate limit, object-level authorization.</div>
   </div>

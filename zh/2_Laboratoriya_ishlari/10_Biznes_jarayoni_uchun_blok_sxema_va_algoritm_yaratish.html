@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "bjld", "title": "创建业务流程的流程图和算法", "lead": "流程图是业务分析师与程序员之间的“合同”：每个条件、每个循环和每个结束点都清晰可见。今天你将一步步“运行”类似Payme的支付流程图，用标准图形在draw.io中画出自己的流程图，在构建器中拼装Korzinka仓库的补货算法，并把流程图转换为Python代码。Boss level——ATM取现算法。", "duration": "2 个学时（80 分钟）", "goals": ["你能够运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则", "你能够从业务流程描述中区分顺序、分支和循环结构", "你能够用给定的输入数据逐步执行流程图（跟踪）并预测结果", "你能够在draw.io中按标准绘制业务流程流程图", "你能够把流程图转换为Python代码，也能把代码转换为流程图", "你能够在流程图中表示有限次重试、校验和安全结束"], "plan": ["创建业务流程的流程图和算法"], "file": "10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "bjld", "title": "创建业务流程的流程图和算法", "lead": "流程图是业务分析师与程序员之间的“合同”：每个条件、每个循环和每个结束点都清晰可见。今天你将一步步“运行”类似Payme的支付流程图，用标准图形在draw.io中画出自己的流程图，在构建器中拼装Korzinka仓库的补货算法，并把流程图转换为Python代码。Boss level——ATM取现算法。", "duration": "2 个学时（80 分钟）", "goals": ["运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则", "从业务流程描述中区分顺序、分支和循环结构", "用给定的输入数据逐步执行流程图（跟踪）并预测结果", "在draw.io中按标准绘制业务流程流程图", "把流程图转换为Python代码，也能把代码转换为流程图", "在流程图中表示有限次重试、校验和安全结束"], "plan": ["创建业务流程的流程图和算法"], "file": "10_Biznes_jarayoni_uchun_blok_sxema_va_algoritm_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">流程图是业务分析师与程序员之间的“合同”：每个条件、每个循环和每个结束点都清晰可见。今天你将一步步“运行”类似Payme的支付流程图，用标准图形在draw.io中画出自己的流程图，在构建器中拼装Korzinka仓库的补货算法，并把流程图转换为Python代码。Boss level——ATM取现算法。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 10</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每个菱形，两条路径</span>
+    <span class="chip">⚡ 每个菱形都有两条路</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则</li><li>你能够从业务流程描述中区分顺序、分支和循环结构</li><li>你能够用给定的输入数据逐步执行流程图（跟踪）并预测结果</li><li>你能够在draw.io中按标准绘制业务流程流程图</li><li>你能够把流程图转换为Python代码，也能把代码转换为流程图</li><li>你能够在流程图中表示有限次重试、校验和安全结束</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建业务流程的流程图和算法</li></ol></div></div><div class="pyto"><p>检查流程图是否正确，最简单的办法是用手指“走一遍”。从每个菱形出发，两条路径都至少走一次。如果有箭头哪里也通不到，或者有出不去的循环——你就发现了问题。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>运用流程图的标准图形（ISO 5807 / GOST 19.701）和绘制规则</li><li>从业务流程描述中区分顺序、分支和循环结构</li><li>用给定的输入数据逐步执行流程图（跟踪）并预测结果</li><li>在draw.io中按标准绘制业务流程流程图</li><li>把流程图转换为Python代码，也能把代码转换为流程图</li><li>在流程图中表示有限次重试、校验和安全结束</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建业务流程的流程图和算法</li></ol></div></div><div class="pyto"><p>检查流程图是否正确，最简单的办法是用手指“走一遍”。从每个菱形出发，两条路径都至少走一次。如果有箭头哪里也通不到，或者有出不去的循环——你就发现了问题。</p></div></section>
 <div class="hook"><b class="q">为什么ATM在第三次输错PIN后会“吞卡”？</b><p>因为曾经有人画过这样的流程图：菱形“PIN正确吗？”，回退箭头“尝试次数 &lt; 3？”，以及结束“扣留银行卡”。银行的安全部门、程序员和审计员读这张流程图的理解是一致的。如果其中一个箭头画错了，要么可以无限次尝试（PIN猜测攻击），要么诚实客户的银行卡在第一次出错时就被锁定。今天我们正是要练习：正确地画出这样的流程图、读懂它们并转换为代码。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"流程图（flowchart）","d":"用标准几何图形和连接它们的箭头来表示算法的图形化方式。标准：ISO 5807、GOST 19.701-90。"},
    {"t":"终止符（椭圆）","d":"算法的开始和结束：“开始”“结束”。每个算法只有一个开始。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课流程</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养根据业务流程描述创建符合标准的流程图和算法、通过跟踪检验流程图并将其转换为程序代码的能力；在流程图中明确表达与安全相关的步骤（有限次尝试、校验、锁定）。</p></div>
@@ -697,9 +697,9 @@ code{color:var(--accent)}
     </style>
     <svg viewBox="0 0 720 150" role="img" aria-label="流程图图形">
       <rect class="s" x="20" y="30" width="100" height="36" rx="18"/><text class="tx" x="70" y="53">开始</text><text class="sm" x="70" y="95">终止符</text>
-      <rect class="s" x="140" y="30" width="100" height="36"/><text class="tx" x="190" y="53">x ← x + 1</text><text class="sm" x="190" y="95">过程</text>
-      <polygon class="s" points="310,22 360,48 310,74 260,48"/><text class="tx" x="310" y="52">x &gt; 0?</text><text class="sm" x="310" y="95">判断</text>
-      <polygon class="s" points="400,30 490,30 474,66 384,66"/><text class="tx" x="437" y="53">读取 x</text><text class="sm" x="437" y="95">输入 / 输出</text>
+      <rect class="s" x="140" y="30" width="100" height="36"/><text class="tx" x="190" y="53">x ← x + 1</text><text class="sm" x="190" y="95">进程</text>
+      <polygon class="s" points="310,22 360,48 310,74 260,48"/><text class="tx" x="310" y="52">x &gt; 0?</text><text class="sm" x="310" y="95">决策</text>
+      <polygon class="s" points="400,30 490,30 474,66 384,66"/><text class="tx" x="437" y="53">读取 x</text><text class="sm" x="437" y="95">输入/输出</text>
       <polygon class="s" points="520,48 536,30 604,30 620,48 604,66 536,66"/><text class="tx" x="570" y="53">i = 1..n</text><text class="sm" x="570" y="95">复习</text>
       <rect class="s" x="636" y="30" width="78" height="36"/><line class="s" x1="646" y1="30" x2="646" y2="66"/><line class="s" x1="704" y1="30" x2="704" y2="66"/><text class="tx" x="675" y="53">f(x)</text><text class="sm" x="675" y="95">预定义</text><text class="sm" x="675" y="110">进程</text>
     </svg>
@@ -760,7 +760,7 @@ code{color:var(--accent)}
         <div><div class="a10-pre">
           <button class="btn sm" type="button" data-p="0">成功</button>
           <button class="btn sm" type="button" data-p="1">余额不足</button>
-          <button class="btn sm" type="button" data-p="2">限额</button>
+          <button class="btn sm" type="button" data-p="2">上限</button>
           <button class="btn sm" type="button" data-p="3">锁定</button>
         </div>
         <div class="row">
@@ -825,10 +825,10 @@ code{color:var(--accent)}
   </script>
 
   <div class="table-wrap"><div class="cap">表10.2. 跟踪表示例（请在报告中填写）</div>
-  <table><thead><tr><th>场景</th><th>balans</th><th>金额</th><th>sarf</th><th>验证码</th><th>结果</th><th>步数</th></tr></thead><tbody>
+  <table><thead><tr><th>场景</th><th>balans</th><th>金额</th><th>sarf</th><th>验证码</th><th>结果</th><th>步骤</th></tr></thead><tbody>
     <tr><td>成功</td><td>1 000 000</td><td>250 000</td><td>0</td><td>1111, 7350</td><td>代码错误 → 支付成功。余额：750 000</td><td>…</td></tr>
     <tr><td>余额不足</td><td>100 000</td><td>250 000</td><td>0</td><td>—</td><td>…</td><td>…</td></tr>
-    <tr><td>限额</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
+    <tr><td>上限</td><td>9 000 000</td><td>2 000 000</td><td>3 500 000</td><td>—</td><td>…</td><td>…</td></tr>
     <tr><td>锁定</td><td>1 000 000</td><td>300 000</td><td>100 000</td><td>1111, 2222, 3333</td><td>…</td><td>…</td></tr>
   </tbody></table></div>
 
@@ -1066,7 +1066,7 @@ print("Reyslar:", reys)
     <tr><td>计数器在循环内部被清零</td><td>无限循环，安全漏洞</td><td>清零——在循环之前</td></tr>
     <tr><td>用矩形表示输入/输出</td><td>不清楚数据从哪里进入</td><td>平行四边形</td></tr>
     <tr><td>块内文字很长（“校验数据并计算”）</td><td>无法转换为代码</td><td>一个块——一个操作，写明确的公式</td></tr>
-    <tr><td>线条交叉，向上的流没有箭头</td><td>无法阅读</td><td>正交线条、连接符</td></tr>
+    <tr><td>线条交叉，向上的流没有箭头</td><td>根本没法读</td><td>正交线条、连接符</td></tr>
     <tr><td>条件顺序错误（尝试次数检查排在验证码检查之前）</td><td>正确的验证码在第三次尝试时被拒绝</td><td>先成功条件，再限额</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-5" data-bug data-title="找Bug：补货循环" data-desc="代码应对每件商品在库存 ≤ min时输出订货量，并在最后以«Jami: X dona»（总计：X件）输出订货总件数。输入：n，然后«nom qoldiq min max»（名称、库存、最小值、最大值）。共有3个错误。" data-stdin="3\nsut 12 20 100\nnon 50 30 120\nshakar 0 10 60">
@@ -1155,8 +1155,8 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
-  [{"q":"平行四边形在流程图中表示什么？","o":["数据输入或输出","条件","开始","循环开始"],"a":0,"e":"输入/输出（Data）。"},
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  [{"q":"平行四边形在流程图中表示什么？","o":["数据输入或输出","条件","起点","循环开始"],"a":0,"e":"输入/输出（Data）。"},
    {"q":"什么是跟踪？","o":["用具体的输入值逐步执行流程图或代码，并观察变量","把流程图涂得好看","把代码翻译成另一种语言","把图表导出为PNG"],"a":0,"e":"每一步都把变量的值记入表格。"},
    {"q":"ATM算法中3次尝试的限制可以防范哪种风险？","o":["猜测PIN码（brute force）","钞票不足","余额为负","停电"],"a":0,"e":"限制尝试次数是防范猜测的主要控制措施。"},
    {"q":"BPMN与流程图之间正确的关系是什么？","o":["BPMN展示流程参与者和任务，流程图展示任务内部的算法","它们是同一个东西","流程图是BPMN的旧名称","BPMN只供程序员使用"],"a":0,"e":"两者服务于不同的详细程度。"},
@@ -1196,7 +1196,7 @@ else:
    "访问权限申请：主管和安全部门批准，限期权限及自动撤销。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>流程图符合标准图形和规则</td><td>1</td></tr>
     <tr><td>分支和循环正确，所有路径都通向结束</td><td>1</td></tr>
     <tr><td>跟踪表（至少3个场景，包括边界场景）</td><td>1</td></tr>
@@ -1209,9 +1209,9 @@ else:
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>图形</b>椭圆、矩形、菱形、平行四边形、六边形、双线矩形。</div>
-    <div><b>规则</b>一个开始，每条路径通向结束，菱形有两个已标注的出口。</div>
+    <div><b>规则</b>只有一个开始，每条路径都通向结束，菱形有两个标注清楚的出口。</div>
     <div><b>跟踪</b>用输入值“走一遍”流程图，在写代码之前发现错误。</div>
-    <div><b>循环</b>计数器在循环之前清零；退出条件必须清晰可见。</div>
+    <div><b>循环</b>计数器在循环前清零；退出条件要清晰可见。</div>
     <div><b>转换为代码</b>每个块一行：input/print、赋值、if、while、函数。</div>
     <div><b>流程图 + BPMN</b>BPMN——流程层面，流程图——任务内部的算法。</div>
     <div><b>安全</b>有限次尝试、校验和锁定必须在流程图中清晰可见。</div>

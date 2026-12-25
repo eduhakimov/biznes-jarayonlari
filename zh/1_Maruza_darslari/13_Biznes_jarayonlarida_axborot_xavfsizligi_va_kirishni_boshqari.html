@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "bjld", "title": "业务流程中的信息安全与访问管理", "lead": "贷款申请、Payme 转账、HEMIS 中的成绩——每一个都是业务流程，而每一个都会提出“谁能做什么？”这个问题。本讲你将学会用安全的眼光解读流程：<b>CIA 三要素</b>、认证因素与 <b>MFA</b>、<b>OAuth 2.0 / OpenID Connect</b> 与 <b>JWT</b>、<b>RBAC/ABAC</b>、最小权限和<b>四眼原则</b>、加盐哈希以及不可篡改的审计日志。所有内容都可以在模拟器中亲手试验。", "duration": "2 个学时（80 分钟）", "goals": ["能够为业务流程的每个环节识别机密性、完整性和可用性威胁", "能够区分认证与授权，并选择认证因素和 MFA 方案", "能够讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构", "能够运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求", "能够把密码加盐哈希、审计日志等防护控制措施放入流程模型", "能够在 BPMN 图中表示流程中的安全控制措施"], "plan": ["信息安全在业务流程中的重要性", "认证与授权机制", "用户权限管理", "业务流程的保护方法"], "file": "13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "bjld", "title": "业务流程中的信息安全与访问管理", "lead": "贷款申请、Payme 转账、HEMIS 中的成绩——每一个都是业务流程，而每一个都会提出“谁能做什么？”这个问题。本讲你将学会用安全的眼光解读流程：<b>CIA 三要素</b>、认证因素与 <b>MFA</b>、<b>OAuth 2.0 / OpenID Connect</b> 与 <b>JWT</b>、<b>RBAC/ABAC</b>、最小权限和<b>四眼原则</b>、加盐哈希以及不可篡改的审计日志。所有内容都可以在模拟器中亲手试验。", "duration": "2 个学时（80 分钟）", "goals": ["为业务流程的每个环节识别机密性、完整性和可用性威胁", "区分认证与授权，并选择认证因素和 MFA 方案", "讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构", "运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求", "把密码加盐哈希、审计日志等防护控制措施放入流程模型", "在 BPMN 图中表示流程中的安全控制措施"], "plan": ["信息安全在业务流程中的重要性", "身份认证与授权机制", "用户权限管理", "业务流程的保护方法"], "file": "13_Biznes_jarayonlarida_axborot_xavfsizligi_va_kirishni_boshqari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">贷款申请、Payme 转账、HEMIS 中的成绩——每一个都是业务流程，而每一个都会提出“谁能做什么？”这个问题。本讲你将学会用安全的眼光解读流程：<b>CIA 三要素</b>、认证因素与 <b>MFA</b>、<b>OAuth 2.0 / OpenID Connect</b> 与 <b>JWT</b>、<b>RBAC/ABAC</b>、最小权限和<b>四眼原则</b>、加盐哈希以及不可篡改的审计日志。所有内容都可以在模拟器中亲手试验。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 13</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 谁？做了什么？何时？证据呢？</span>
+    <span class="chip">⚡ 谁？什么？何时？证据？</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够为业务流程的每个环节识别机密性、完整性和可用性威胁</li><li>能够区分认证与授权，并选择认证因素和 MFA 方案</li><li>能够讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构</li><li>能够运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求</li><li>能够把密码加盐哈希、审计日志等防护控制措施放入流程模型</li><li>能够在 BPMN 图中表示流程中的安全控制措施</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>信息安全在业务流程中的重要性</li><li>认证与授权机制</li><li>用户权限管理</li><li>业务流程的保护方法</li></ol></div></div><div class="pyto"><p>安全不能在流程画完之后再“贴上去”。对每个任务都问四个问题：<b>谁来执行、接触什么数据、可能出什么问题、我们如何证明</b>。这四个问题就是整节课。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>为业务流程的每个环节识别机密性、完整性和可用性威胁</li><li>区分认证与授权，并选择认证因素和 MFA 方案</li><li>讲解 OAuth 2.0 授权码流程、OpenID Connect 以及 JWT 的结构</li><li>运用 RBAC 和 ABAC 模型，设计最小权限与职责分离（SoD）要求</li><li>把密码加盐哈希、审计日志等防护控制措施放入流程模型</li><li>在 BPMN 图中表示流程中的安全控制措施</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>信息安全在业务流程中的重要性</li><li>身份认证与授权机制</li><li>用户权限管理</li><li>业务流程的保护方法</li></ol></div></div><div class="pyto"><p>安全不能在流程画完之后再“贴上去”。对每个任务都问四个问题：<b>谁来执行、接触什么数据、可能出什么问题、我们如何证明</b>。这四个问题就是整节课。</p></div></section>
 <div class="hook"><b class="q">为什么银行的一名员工不能自己批准自己写的贷款申请？</b><p>因为这是通向欺诈的敞开大门。内部欺诈往往不是“技术入侵”，而是<b>流程设计中的漏洞</b>：一个人被赋予了过多权限，没有审批环节，谁做了什么没有记录。攻击者不需要复杂的漏洞利用——流程本身就为他开了路。今天我们先从黑客的视角审视流程，然后再以防御者的身份重新画一遍。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回忆术语的含义，再点击卡片核对。接下来的两个实验课也会用到这些术语。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"CIA triadasi","d":"信息安全的三个基本属性：<b>机密性</b>（confidentiality）、<b>完整性</b>（integrity）、<b>可用性</b>（availability）。"},
    {"t":"Identifikatsiya","d":"用户声明“我是谁”：登录名、电话号码、个人身份号码（JShShIR）。"},
@@ -674,7 +674,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">C</div><h4>机密性</h4><p>数据只有获得许可的人才能看到。<b>被破坏的例子：</b>呼叫中心接线员复制了客户的银行卡信息。</p></div>
     <div class="feature"><div class="ic">I</div><h4>完整性</h4><p>数据未经许可不得更改。<b>被破坏的例子：</b>付款指令中的收款账号在传输途中被替换。</p></div>
-    <div class="feature"><div class="ic">A</div><h4>可用性</h4><p>系统在需要时能够工作。<b>被破坏的例子：</b>“黑色星期五”当天商店服务器遭到 DDoS 攻击——订单流程中断。</p></div>
+    <div class="feature"><div class="ic">A</div><h4>是否有货</h4><p>系统在需要时能够工作。<b>被破坏的例子：</b>“黑色星期五”当天商店服务器遭到 DDoS 攻击——订单流程中断。</p></div>
   </div>
   <p>三要素之外常常再加两个属性：<b>真实性</b>（数据确实来自所声称的来源）和<b>不可否认性</b>（non-repudiation——员工不能说“我没有确认过这笔付款”，因为有电子签名和审计轨迹）。对业务流程来说，最后一个尤其重要：发生争议时必须证明是谁做的决定。</p>
 
@@ -686,7 +686,7 @@ code{color:var(--accent)}
     <tr><td>商业邮件欺诈（BEC）</td><td>以“董事”的名义发邮件：“请立即转到这个账户”</td><td>完整性、真实性</td></tr>
     <tr><td>窃取凭据</td><td>钓鱼页面骗取登录名/密码，攻击者借此进入流程</td><td>机密性</td></tr>
     <tr><td>绕过流程</td><td>直接向 API 发送请求，“跳过”审批环节</td><td>完整性</td></tr>
-    <tr><td>拒绝服务（DoS）</td><td>大量伪造请求涌向预订系统——真正的客户无法订房</td><td>可用性</td></tr>
+    <tr><td>拒绝服务（DoS）</td><td>大量伪造请求涌向预订系统——真正的客户无法订房</td><td>是否有货</td></tr>
     <tr><td>清除日志</td><td>管理员抹去自己操作的痕迹</td><td>可问责性</td></tr>
   </tbody></table></div>
 
@@ -721,7 +721,7 @@ code{color:var(--accent)}
       #m13-xavf .m13-cost{font:600 .75rem var(--f-mono);color:var(--accent-2);margin-left:auto;white-space:nowrap}
     </style>
     <h4 style="margin-top:0">:ik-qalqon: 风险地图：“贷款申请”流程</h4>
-    <div class="m13-pool" aria-label="过程"></div>
+    <div class="m13-pool" aria-label="进程"></div>
     <div class="m13-panel">
       <div class="m13-box m13-det">请选择任务…</div>
       <div class="m13-box">
@@ -783,9 +783,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="认证与授权" data-sub="主题 13.2">
-  <h2>认证与授权机制</h2>
-  <p class="lead-p">你登录 my.gov.uz：OneID 要你输入登录名和密码，然后手机上收到一个验证码——这是<b>认证</b>。进入后，你只能看到自己的申请，看不到别的公民的——这是<b>授权</b>。把两者混淆，是最常见的设计错误之一。</p>
+<section class="sec" data-toc="身份认证与授权" data-sub="主题 13.2">
+  <h2>身份认证与授权机制</h2>
+  <p class="lead-p">你登录 my.gov.uz：OneID 要求输入登录名和密码，接着手机收到验证码——这是<b>身份认证</b>。进入后，你只能看到自己的申请，看不到其他公民的——这是<b>授权</b>。把两者混为一谈是最常见的设计错误之一。</p>
 
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kalit: 认证（AuthN）</h4><p>“你是谁？”——证明身份。结果：经过验证的标识（例如 <code>sub = u1024</code>）。HTTP 中的错误码通常是 <b>401 Unauthorized</b>（名称有些误导，实际含义是“未认证”）。</p></div>
@@ -802,7 +802,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">注意</span><p>密码 + 密保问题 <b>不是 MFA</b>：两者都属于“知识”类别。MFA 要求各因素必须来自<b>不同类别</b>。密码 + 短信验证码属于双因素（2FA），但短信是最薄弱的持有因素；条件允许时，优先使用 TOTP 应用或 FIDO2 密钥（passkey）。</p></div>
 
   <h3>一次性密码：TOTP 如何工作？</h3>
-  <p>Google Authenticator 等应用中的 6 位验证码由 <b>TOTP</b>（Time-based One-Time Password，RFC 6238）算法计算得出。服务器和应用在注册时（通过二维码）共享一个<b>密钥</b>。之后双方各自独立地：取步数 <code>T = (Unix vaqt) // 30</code>，计算 <code>HMAC-SHA1(kalit, T)</code>，并从中“截取”6 位数字。密钥不会再次通过网络传输——所以验证码 30 秒后就失效，截获它几乎没有用处。</p>
+  <p>Google Authenticator 等应用中的 6 位验证码由 <b>TOTP</b> 算法（Time-based One-Time Password，RFC 6238）计算得出。注册时（通过二维码），服务器和应用共享一个<b>密钥</b>。此后双方各自独立地取步数 <code>T = (Unix vaqt) // 30</code>，计算 <code>HMAC-SHA1(kalit, T)</code>，再从中“截取”6 位数字。密钥不会再经网络传输，因此验证码 30 秒后失效，截获它几乎毫无用处。</p>
 
   <h3>模拟器：登录 + 2FA 流程</h3>
   <p>在这个模拟器中，登录过程被表示为一系列 BPMN 任务。先正确登录一次（测试账号：<code>aziz</code> / <code>Andijon#2026</code>），然后试试“攻击者”场景，并查看审计日志。</p>
@@ -894,7 +894,7 @@ code{color:var(--accent)}
   <div class="callout tip"><span class="ct">请观察</span><p>分别在启用和关闭 2FA 的情况下，比较“密码被盗”场景。然后分别在启用和关闭锁定的情况下运行“brute force”。审计日志中的每条记录都包含 <b>谁、何时、从哪里、什么事件、结果</b>——日后调查时需要的正是这些字段。</p></div>
 
   <h3>OAuth 2.0：不交出密码也能授权</h3>
-  <p>在 Uzum Market 应用里“用 Google 登录”，或在政务服务门户上通过 <b>OneID</b> 登录——都基于同一个思想：应用看不到你的密码。它从<b>授权服务器</b>获得一个有效期有限、权限有限的 <b>access token</b>。OAuth 2.0（RFC 6749）区分四种角色：</p>
+  <p>在 Uzum Market 应用中“使用 Google 登录”，或在政务服务门户通过 <b>OneID</b> 登录，都基于同一个思想：应用看不到你的密码。它从<b>授权服务器</b>获得一个有效期和权限都受限的 <b>access token</b>。OAuth 2.0（RFC 6749）区分了四种角色：</p>
   <div class="table-wrap"><div class="cap">表 13.3. OAuth 2.0 的角色</div>
   <table><thead><tr><th>角色</th><th>是谁？</th><th>示例</th></tr></thead><tbody>
     <tr><td>资源所有者（resource owner）</td><td>数据的所有者——用户</td><td>公民 Aziz</td></tr>
@@ -925,7 +925,7 @@ code{color:var(--accent)}
     </svg>
     <figcaption><b>图 13.1.</b> OAuth 2.0 授权码流程（配合 PKCE）。绿蓝色箭头经由浏览器，橙色箭头在服务器之间直接传递</figcaption>
   </figure>
-  <p><b>重要细节：</b><code>state</code> 参数用于防范 CSRF 攻击；<b>PKCE</b>（<code>code_challenge</code>/<code>code_verifier</code>）确保被截获的 <code>code</code> 无法被其他应用兑换；<code>scope</code> 是令牌的权限范围（例如只有 <code>income.read</code>）。令牌有效期很短，长会话则使用 <b>refresh token</b>。</p>
+  <p><b>重要细节：</b><code>state</code> 参数用于防范 CSRF 攻击；<b>PKCE</b>（<code>code_challenge</code>/<code>code_verifier</code>）保证其他应用无法兑换截获的 <code>code</code>；<code>scope</code> 是令牌的权限范围（例如仅 <code>income.read</code>）。令牌有效期很短，长会话要使用 <b>refresh token</b>。</p>
   <p><b>OpenID Connect (OIDC)</b> 是构建在 OAuth 2.0 之上的<b>认证</b>层。OAuth 本身回答“这个应用获得了什么许可”，而 OIDC 额外返回 <b>id_token</b>（JWT 形式），从而回答“用户是谁”。单点登录（SSO）系统通常依赖的正是 OIDC。</p>
 
   <div class="w-order" data-title="给 OAuth 2.0 授权码流程排序" data-desc="把步骤排成正确的顺序，让贷款应用获取收入证明。"><script type="application/json">
@@ -933,7 +933,7 @@ code{color:var(--accent)}
   </script></div>
 
   <h3>JWT——看看令牌内部</h3>
-  <p>JWT 由用点号分隔的三部分组成：<b>header</b>（算法，例如 <code>HS256</code> 或 <code>RS256</code>）、<b>payload</b>（声明——claims：<code>iss</code> 谁签发、<code>sub</code> 签发给谁、<code>aud</code> 面向哪个应用、<code>exp</code> 何时过期、<code>iat</code> 何时签发）以及 <b>signature</b>（签名）。header 和 payload 只是用 <b>base64url</b> 编码——并未加密！签名则把它们与密钥绑定：改动一个字符，签名就对不上了。</p>
+  <p>JWT 由三部分组成，用点号分隔：<b>header</b>（算法，如 <code>HS256</code> 或 <code>RS256</code>）、<b>payload</b>（声明 claims：<code>iss</code> 签发者，<code>sub</code> 签发对象，<code>aud</code> 面向哪个应用，<code>exp</code> 何时过期，<code>iat</code> 何时签发）和 <b>signature</b>（签名）。header 和 payload 只做了 <b>base64url</b> 编码——并没有加密！签名则用密钥把它们绑定在一起：只要改动一个字符，签名就对不上了。</p>
 
   <div class="card" id="m13-jwt">
     <style>
@@ -1130,7 +1130,7 @@ print("Noto‘g‘ri parol:", tekshir("andijon#2026", t1, x1))
   <div class="callout note"><span class="ct">为什么用 compare_digest？</span><p>普通的 <code>==</code> 在第一个不同的字符处就会停止；攻击者多次测量响应时间，理论上可以一步步猜出该值（timing attack）。<code>hmac.compare_digest</code> 总是花费相同的时间。</p></div>
 
   <h3>2. 审计轨迹：谁、做了什么、何时——并且不可更改</h3>
-  <p>审计记录至少包含：<b>时间</b>（与统一时间源同步）、<b>用户</b>、<b>来源</b>（IP、设备）、<b>事件</b>（例如 <code>ariza.tasdiqlash</code>）、<b>对象</b>（申请编号）、<b>结果</b>（成功/拒绝），必要时还有<b>旧值和新值</b>。日志不应让管理员也能悄悄修改。一个简单而有力的办法是 <b>哈希链</b>：每条记录都包含前一条记录的哈希。只要修改了某一条记录，其后所有的链接都会断裂。</p>
+  <p>一条审计记录至少包含：<b>时间</b>（与统一时间源同步）、<b>用户</b>、<b>来源</b>（IP、设备）、<b>事件</b>（如 <code>ariza.tasdiqlash</code>）、<b>对象</b>（申请编号）、<b>结果</b>（成功/拒绝），必要时还有<b>修改前后的值</b>。即使是管理员，也不能悄无声息地改动日志。一个简单却有力的办法是<b>哈希链</b>：每条记录都包含上一条记录的哈希值。只要改动一条记录，其后的所有链接就全部断裂。</p>
   <div class="w-py" id="py-3" data-title="哈希链式审计日志" data-desc="日志被构建并校验。然后“欺诈者”修改第 2 条记录中的金额——请看校验结果。">
   <script type="text/plain" class="kod">
 import hashlib, json
@@ -1172,10 +1172,10 @@ print(tekshir(jurnal))
     <tr><td>校验输入数据（validation）</td><td>完整性</td><td>参数化 SQL 查询，金额 &gt; 0，在服务器端再次校验</td></tr>
     <tr><td>限额与批准级别</td><td>完整性，防欺诈</td><td>1000 万以内——1 个签名，超过则需 2 个签名</td></tr>
     <tr><td>Maker–checker（四眼）</td><td>完整性、可问责性</td><td>新供应商由一名员工录入，另一名员工批准</td></tr>
-    <tr><td>限制请求频率</td><td>可用性</td><td>同一 IP 每分钟登录超过 N 次——临时封停</td></tr>
+    <tr><td>限制请求频率</td><td>是否有货</td><td>同一 IP 每分钟登录超过 N 次——临时封停</td></tr>
     <tr><td>掩码与令牌化</td><td>机密性</td><td>操作员屏幕上的银行卡号是 <code>8600 **** **** 1234</code></td></tr>
     <tr><td>监控与异常检测</td><td>所有属性</td><td>夜间、金额异常的批准——发出告警</td></tr>
-    <tr><td>备份（3-2-1 规则）</td><td>可用性</td><td>3 份副本，存放在 2 种介质上，其中 1 份异地存放（防范勒索软件）</td></tr>
+    <tr><td>备份（3-2-1 规则）</td><td>是否有货</td><td>3 份副本，存放在 2 种介质上，其中 1 份异地存放（防范勒索软件）</td></tr>
   </tbody></table></div>
 
   <h3>在 BPMN 中表示安全</h3>
@@ -1206,7 +1206,7 @@ if not topildi:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>只在界面上做授权（隐藏按钮）</td><td>“隐藏的”操作通过直接向 API 发请求就能执行</td><td>在<b>服务器上</b>检查每一次请求</td></tr>
+    <tr><td>只在界面上做授权（隐藏按钮）</td><td>“隐藏的”操作通过直接向 API 发请求就能执行</td><td>在<b>服务器端</b>检查每一个请求</td></tr>
     <tr><td>不检查资源归属（<code>/arizalar/771</code> → <code>/arizalar/772</code>）</td><td>别的客户的申请被打开（IDOR）</td><td>“这份申请属于该用户吗？”——每次都要检查</td></tr>
     <tr><td>用 MD5/SHA-1 或不加盐对密码做哈希</td><td>一旦数据库泄露，密码很快就被还原</td><td>Argon2id / bcrypt / scrypt / PBKDF2 + 唯一的盐</td></tr>
     <tr><td>解码 JWT 却不验证签名</td><td>任何人都能修改 payload 成为“admin”</td><td>验证签名、<code>alg</code>、<code>exp</code>、<code>aud</code>、<code>iss</code>——全部都要检查</td></tr>
@@ -1298,7 +1298,7 @@ if not topildi:
    "在保险公司审查保险事故理赔并批准赔付"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型正确，泳道反映角色，控制措施已在注释中标明</td><td>2</td></tr>
     <tr><td>威胁表和 CIA 分析完整</td><td>1</td></tr>
     <tr><td>角色 × 权限矩阵、SoD 规则、最小权限均有论证</td><td>1</td></tr>

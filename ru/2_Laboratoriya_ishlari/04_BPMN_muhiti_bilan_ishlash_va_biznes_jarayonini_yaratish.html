@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "bjld", "title": "Работа в среде BPMN и создание бизнес-процесса", "lead": "На лекциях мы изучили символы BPMN — теперь осваиваем <b>среду</b>, которая с ними работает. Сегодня вы изучите интерфейс bpmn.io / Camunda Modeler, нарисуете свой первый процесс, сохраните его как файл <b>.bpmn (XML)</b> и напишете на <b>Python</b> небольшие программы, которые читают и анализируют этот файл. <b>Мини-редактор BPMN</b>, работающий прямо на странице, проверит вашу диаграмму и создаст настоящий XML, который открывает bpmn.io.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете сравнить средства моделирования BPMN (bpmn.io, Camunda Modeler, draw.io) и выбрать подходящее для задачи", "вы сможете пользоваться интерфейсом моделера (палитра, контекстное меню, панель свойств) и горячими клавишами", "вы сможете нарисовать простой процесс и сохранить его в форматах .bpmn, .svg и .png", "вы сможете объяснить структуру файла BPMN 2.0 XML (definitions, process, sequenceFlow, BPMNDiagram)", "вы сможете с помощью Python и xml.etree написать программы, которые читают файл .bpmn, считают элементы, проверяют названия и находят путь", "вы сможете провалидировать диаграмму и найти «висящие» элементы и неправильные шлюзы"], "plan": ["Работа в среде BPMN и создание бизнес-процесса"], "file": "04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "bjld", "title": "Работа в среде BPMN и создание бизнес-процесса", "lead": "На лекциях мы изучили символы BPMN — теперь осваиваем <b>среду</b>, которая с ними работает. Сегодня вы изучите интерфейс bpmn.io / Camunda Modeler, нарисуете свой первый процесс, сохраните его как файл <b>.bpmn (XML)</b> и напишете на <b>Python</b> небольшие программы, которые читают и анализируют этот файл. <b>Мини-редактор BPMN</b>, работающий прямо на странице, проверит вашу диаграмму и создаст настоящий XML, который открывает bpmn.io.", "duration": "2 академических часа (80 минут)", "goals": ["сравнить средства моделирования BPMN (bpmn.io, Camunda Modeler, draw.io) и выбрать подходящее для задачи", "пользоваться интерфейсом моделера (палитра, контекстное меню, панель свойств) и горячими клавишами", "нарисовать простой процесс и сохранить его в форматах .bpmn, .svg и .png", "объяснить структуру файла BPMN 2.0 XML (definitions, process, sequenceFlow, BPMNDiagram)", "с помощью Python и xml.etree написать программы, которые читают файл .bpmn, считают элементы, проверяют названия и находят путь", "провалидировать диаграмму и найти «висящие» элементы и неправильные шлюзы"], "plan": ["Работа в среде BPMN и создание бизнес-процесса"], "file": "04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Проектирование и программирование бизнес-процессов</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете сравнить средства моделирования BPMN (bpmn.io, Camunda Modeler, draw.io) и выбрать подходящее для задачи</li><li>вы сможете пользоваться интерфейсом моделера (палитра, контекстное меню, панель свойств) и горячими клавишами</li><li>вы сможете нарисовать простой процесс и сохранить его в форматах .bpmn, .svg и .png</li><li>вы сможете объяснить структуру файла BPMN 2.0 XML (definitions, process, sequenceFlow, BPMNDiagram)</li><li>вы сможете с помощью Python и xml.etree написать программы, которые читают файл .bpmn, считают элементы, проверяют названия и находят путь</li><li>вы сможете провалидировать диаграмму и найти «висящие» элементы и неправильные шлюзы</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Работа в среде BPMN и создание бизнес-процесса</li></ol></div></div><div class="pyto"><p>Файл BPMN — это обычный текст XML. Его открывает средство рисования, исполняет движок BPMS, а анализирует Python. Один файл — три «читателя». Поэтому <b>id</b> и <b>названия</b> элементов должны быть аккуратными.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>сравнить средства моделирования BPMN (bpmn.io, Camunda Modeler, draw.io) и выбрать подходящее для задачи</li><li>пользоваться интерфейсом моделера (палитра, контекстное меню, панель свойств) и горячими клавишами</li><li>нарисовать простой процесс и сохранить его в форматах .bpmn, .svg и .png</li><li>объяснить структуру файла BPMN 2.0 XML (definitions, process, sequenceFlow, BPMNDiagram)</li><li>с помощью Python и xml.etree написать программы, которые читают файл .bpmn, считают элементы, проверяют названия и находят путь</li><li>провалидировать диаграмму и найти «висящие» элементы и неправильные шлюзы</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Работа в среде BPMN и создание бизнес-процесса</li></ol></div></div><div class="pyto"><p>Файл BPMN — это обычный текст XML. Его открывает средство рисования, исполняет движок BPMS, а анализирует Python. Один файл — три «читателя». Поэтому <b>id</b> и <b>названия</b> элементов должны быть аккуратными.</p></div></section>
 <div class="hook"><b class="q">Диаграмма — картинка или программа?</b><p>Если вы «скачаете» красивую диаграмму, нарисованную в bpmn.io, внутри будет не картинка, а <b>текст XML</b>: каждая задача, шлюз и стрелка — это тег, атрибут и id. Именно этот файл запускается как процесс в движке Camunda, а аудитор проверяет его скриптом и получает ответ на вопрос «не выпал ли этап утверждения?». Сегодня вы увидите обе стороны: рисование и «чтение» содержимого файла.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык работы в среде моделирования BPMN: создание, сохранение и экспорт простого бизнес-процесса, изучение структуры BPMN 2.0 XML и программный анализ файла .bpmn.</p></div>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="table-wrap"><div class="cap">Таблица 4.1. Средства моделирования BPMN</div>
-  <table><thead><tr><th>Средство</th><th>Тип</th><th>Сильная сторона</th><th>Когда выбирать</th></tr></thead><tbody>
+  <table><thead><tr><th>Инструмент</th><th>Вид</th><th>Сильная сторона</th><th>Когда выбирать</th></tr></thead><tbody>
     <tr><td><b>bpmn.io</b> (demo.bpmn.io)</td><td>Онлайн, с открытым кодом (bpmn-js)</td><td>Не нужно устанавливать, чистый BPMN 2.0 XML</td><td>Быстрые наброски, учебные занятия</td></tr>
     <tr><td><b>Camunda Modeler</b></td><td>Десктоп, бесплатно</td><td>Панель свойств, исполняемые модели, DMN</td><td>Если модель потом будет запускаться в BPMS</td></tr>
     <tr><td><b>draw.io</b> (diagrams.net)</td><td>Онлайн/десктоп, бесплатно</td><td>Универсальное рисование, библиотека фигур BPMN</td><td>Картинка для презентации; XML не соответствует стандарту BPMN 2.0</td></tr>
@@ -731,7 +731,7 @@ code{color:var(--accent)}
   <p class="lead-p">Мы создаём первую диаграмму с нуля и сохраняем её как файл. После каждого шага нажимайте кнопку «Bajardim» (Выполнено).</p>
 
   <h3>Образцовое задание. Получение книги в библиотеке университета</h3>
-  <p><b>Сценарий:</b> студент запрашивает книгу в системе ИРЦ (информационно-ресурсного центра). Библиотекарь проверяет наличие книги. Если книга есть — выдаёт её и назначает срок возврата; если нет — ставит студента в очередь.</p>
+  <p><b>Сценарий:</b> студент запрашивает книгу в системе ARM (информационно-ресурсный центр). Библиотекарь проверяет, есть ли книга. Если есть — выдаёт книгу и назначает срок возврата; если нет — записывает студента в очередь.</p>
   <ol class="steps">
     <li><div class="st-title">Новая диаграмма</div><p>Откройте <a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> → «Create new BPMN diagram». На холсте появится готовое начальное событие. В Camunda Modeler: File → New File → BPMN diagram.</p></li>
     <li><div class="st-title">Назовите начальное событие</div><p>Дважды щёлкните по кругу (или выберите и нажмите <kbd>E</kbd>) и напишите: «Запрос книги поступил». Название — существительное + состояние.</p></li>
@@ -807,7 +807,7 @@ code{color:var(--accent)}
       <button type="button" data-m="conn">→ Соединение</button>
       <button type="button" data-m="del">✕ Удалить</button>
     </div>
-    <div class="ed-hint">Режим: <b class="ed-mode">Выбор/перемещение</b> — перетащите элемент, дважды щёлкните, чтобы назвать.</div>
+    <div class="ed-hint">Режим: <b class="ed-mode">Выбор/перетаскивание</b> — перетащите элемент и дважды щёлкните, чтобы назвать его.</div>
     <svg class="cv" viewBox="0 0 900 380" role="img" aria-label="Область рисования BPMN">
       <defs><marker id="a04-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
       <g class="eg"></g><g class="ng"></g>
@@ -1098,7 +1098,7 @@ print(" -> ".join(yol))
     <tr><td>Диаграмма сохранена только как .png/.svg</td><td>Потом её нельзя ни править, ни исполнять</td><td>Всегда .bpmn (XML) + картинка</td></tr>
     <tr><td>Сдавать файл draw.io как файл BPMN</td><td>BPMS и bpmn.io его не откроют</td><td>Рисуйте в bpmn.io / Camunda Modeler</td></tr>
     <tr><td>Стрелка не «прикреплена» к элементу (заканчивается в пустом месте)</td><td>В XML нет targetRef или он неверный — модель сломана</td><td>При соединении ведите, пока рамка элемента не станет зелёной</td></tr>
-    <tr><td>В Python: <code>el.tag == "task"</code></td><td>Ничего не находится — из-за пространства имён тега</td><td><code>el.tag.split('}')[-1]</code></td></tr>
+    <tr><td><code>el.tag == "task"</code> в Python</td><td>Ничего не находится — из-за пространства имён тега</td><td><code>el.tag.split('}')[-1]</code></td></tr>
     <tr><td>Считать только <code>task</code></td><td><code>userTask</code> и <code>serviceTask</code> выпадают</td><td><code>tur.lower().endswith('task')</code></td></tr>
     <tr><td>Разбор ненадёжного файла .bpmn без проверок</td><td>Риск XML-атак (XXE, entity expansion)</td><td>defusedxml, ограничение размера файла</td></tr>
   </tbody></table></div>

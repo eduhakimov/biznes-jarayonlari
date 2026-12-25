@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "业务流程中的用户与权限管理", "lead": "今天你是银行贷款流程的<b>访问权限架构师</b>。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD（职责分离）违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最终成果 — 整合所有规则的访问控制引擎（boss）。", "duration": "2 个学时（80 分钟）", "goals": ["能够依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵", "能够在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）", "能够用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户", "能够用 Python 编程实现角色层级、ABAC 规则和权限检查", "能够执行 Joiner–Mover–Leaver 操作和权限复核（access review）"], "plan": ["业务流程中的用户与权限管理"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "bjld", "title": "业务流程中的用户与权限管理", "lead": "今天你是银行贷款流程的<b>访问权限架构师</b>。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD（职责分离）违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最终成果 — 整合所有规则的访问控制引擎（boss）。", "duration": "2 个学时（80 分钟）", "goals": ["依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵", "在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）", "用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户", "用 Python 编程实现角色层级、ABAC 规则和权限检查", "执行 Joiner–Mover–Leaver 操作和权限复核（access review）"], "plan": ["业务流程中的用户与权限管理"], "file": "18_Biznes_jarayonlarida_foydalanuvchilar_va_huquqlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天你是银行贷款流程的<b>访问权限架构师</b>。你将整理“杂乱”的角色矩阵，在 SQLite 中构建用户–角色–权限模型，用 SQL 抓出 SoD（职责分离）违规，用 Python 编程实现角色层级、ABAC 规则和最小权限审计。最终成果 — 整合所有规则的访问控制引擎（boss）。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 18</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 合适的权限给合适的人</span>
+    <span class="chip">⚡ 合适的权限，给合适的人</span>
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵</li><li>能够在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）</li><li>能够用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户</li><li>能够用 Python 编程实现角色层级、ABAC 规则和权限检查</li><li>能够执行 Joiner–Mover–Leaver 操作和权限复核（access review）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程中的用户与权限管理</li></ol></div></div><div class="pyto"><p>授予每项权限之前先问一句：<b>没有这个角色，员工就无法完成自己的工作吗？</b>如果能完成 — 这项权限就是多余的。多余的权限，今天是方便，明天就是事故。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>依据最小权限和 SoD 要求，为业务流程设计角色 × 权限矩阵</li><li>在关系数据库中构建 RBAC 模型（users, roles, permissions, user_roles, role_permissions）</li><li>用 SQL 查询找出用户权限、SoD 违规和“孤儿”账户</li><li>用 Python 编程实现角色层级、ABAC 规则和权限检查</li><li>执行 Joiner–Mover–Leaver 操作和权限复核（access review）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程中的用户与权限管理</li></ol></div></div><div class="pyto"><p>授予每项权限之前先问一句：<b>没有这个角色，员工就无法完成自己的工作吗？</b>如果能完成 — 这项权限就是多余的。多余的权限，今天是方便，明天就是事故。</p></div></section>
 <div class="hook"><b class="q">出纳员在夜里转出了一笔款项，并从日志里删除了这条记录。这是怎么做到的？</b><p>很简单：一年前有人“临时”给出纳员角色加上了清理日志的权限，然后忘了。系统里没有任何“入侵”— 一切都在许可范围内。这类事件往往不是源于复杂的攻击，而是源于<b>杂乱的权限矩阵</b>。今天我们就来整理这张矩阵，并编写自动监控它的代码。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"权限（permission）","d":"对对象执行的操作：<code>ariza.tasdiqlash</code>、<code>tolov.otkazish</code>。通常按“对象.操作”的形式命名。"},
    {"t":"角色（role）","d":"与职位或职责对应的权限集合：“信贷检查员”“出纳员”。"},
@@ -696,7 +696,7 @@ code{color:var(--accent)}
     <tr><td><code>role_permissions</code></td><td>角色 ↔ 权限（多对多）</td><td>PK (role_id, perm_id)</td></tr>
     <tr><td><code>sod_rules</code></td><td>不应同时拥有的权限对</td><td>(perm_a, perm_b)</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">注意</span><p><b>有效权限</b> = 用户所有角色的权限之并集（+ 按层级继承）。SoD 始终在<b>有效权限</b>层面检查：两个各自“无害”的角色合在一起也可能产生冲突。<b>静态 SoD</b>在授予时检查，<b>动态 SoD</b>在流程实例（针对同一份申请）中检查。</p></div>
+  <div class="callout def"><span class="ct">说明</span><p><b>有效权限</b> = 用户所有角色的权限之并集（+ 按层级继承）。SoD 始终在<b>有效权限</b>层面检查：两个各自“无害”的角色合在一起也可能产生冲突。<b>静态 SoD</b>在授予时检查，<b>动态 SoD</b>在流程实例（针对同一份申请）中检查。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"即使两个角色各自都不违反 SoD，它们同时赋予同一用户时也可能产生冲突。","a":true,"e":"例如 A 角色有“创建”，B 角色有“审批”— 合在一起就是冲突。"},
    {"s":"user_roles 表表示用户与角色之间的多对多关系。","a":true,"e":"一个用户可以有多个角色，一个角色可以有多个用户。"},
@@ -707,7 +707,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="权限管理" data-sub="实践 18.1">
   <h2>业务流程中的用户与权限管理</h2>
-  <p class="lead-p">对象 — 银行分行的消费贷款流程。其 BPMN 模型中有五条泳道：<b>操作员</b>（录入申请）、<b>信贷检查员</b>（撰写意见）、<b>风险经理</b>（审批）、<b>出纳员</b>（转出款项）和<b>审计员</b>（监督）。</p>
+  <p class="lead-p">研究对象是银行支行的消费贷款流程。其 BPMN 模型有五条泳道：<b>柜员</b>（录入申请）、<b>信贷员</b>（撰写意见）、<b>风险经理</b>（审批）、<b>出纳</b>（划转款项）和<b>审计员</b>（监督）。</p>
 
   <h3>示例任务。设计角色矩阵</h3>
   <ol class="steps">
@@ -1229,7 +1229,7 @@ for _ in range(k):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"查找孤儿账户的正确 SQL 结构是？","o":["LEFT JOIN user_roles … WHERE ur.user_id IS NULL","INNER JOIN user_roles","CROSS JOIN roles","UNION ALL"],"a":0,"e":"LEFT JOIN 也会保留没有匹配角色的用户；NULL 表示没有角色。"},
    {"q":"如何确定用户的有效权限？","o":["其所有角色（及继承）的权限之并集","只有第一个角色的权限","各角色权限的交集","只有直接授予的权限"],"a":0,"e":"并集（union）— 每个角色都带来额外的能力。"},
    {"q":"对于离职员工，最正确的做法是？","o":["停用账户、收回角色、撤销会话","什么都不做","只修改密码","把账户交给其他员工"],"a":0,"e":"Leaver 流程 — 当天完成。"},
@@ -1276,7 +1276,7 @@ for _ in range(k):
    "从其他高校转学并确定课程差异"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型和角色 × 权限矩阵（附最小权限的依据）</td><td>1</td></tr>
     <tr><td>SoD 和 ABAC 规则正确且符合流程</td><td>1</td></tr>
     <tr><td>RBAC 数据库和 5 个审计查询可以运行</td><td>2</td></tr>
@@ -1292,7 +1292,7 @@ for _ in range(k):
     <div><b>有效权限</b>所有角色和继承的并集 — SoD 在这一层面检查。</div>
     <div><b>静态与动态 SoD</b>授予时和流程实例中 — 两者都需要。</div>
     <div><b>用 SQL 审计</b>JOIN、DISTINCT、CTE、LEFT JOIN … IS NULL — 权限审计的基本工具。</div>
-    <div><b>生命周期</b>Joiner–Mover–Leaver 与定期 access review。</div>
+    <div><b>生命周期</b>入职–调岗–离职（Joiner–Mover–Leaver）和定期访问权限复核（access review）。</div>
     <div><b>RBAC + ABAC</b>角色给出基本权限，属性结合上下文对其加以收窄。</div>
   </div>
 </section>

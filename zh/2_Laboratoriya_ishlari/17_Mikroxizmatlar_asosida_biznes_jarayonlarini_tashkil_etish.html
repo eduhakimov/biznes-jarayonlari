@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "基于微服务组织业务流程", "lead": "今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。你将用 Docker Compose 一条命令启动全部服务，在代理模拟器中“关闭”服务、发送重复消息和“毒消息”，观察 saga 补偿，然后用 Python 编写路由、幂等消费者、circuit breaker 和 saga 逻辑。", "duration": "2 个学时（80 分钟）", "goals": ["能够按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权", "能够编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway", "能够在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念", "能够设计并编程实现基于编排式（choreography）的 saga 与补偿操作", "能够实现幂等消费者、circuit breaker 和 health-check 机制", "能够测试微服务系统的容错能力并分析结果"], "plan": ["基于微服务组织业务流程"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "bjld", "title": "基于微服务组织业务流程", "lead": "今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。你将用 Docker Compose 一条命令启动全部服务，在代理模拟器中“关闭”服务、发送重复消息和“毒消息”，观察 saga 补偿，然后用 Python 编写路由、幂等消费者、circuit breaker 和 saga 逻辑。", "duration": "2 个学时（80 分钟）", "goals": ["按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权", "编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway", "在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念", "设计并编程实现基于编排式（choreography）的 saga 与补偿操作", "实现幂等消费者、circuit breaker 和 health-check 机制", "测试微服务系统的容错能力并分析结果"], "plan": ["基于微服务组织业务流程"], "file": "17_Mikroxizmatlar_asosida_biznes_jarayonlarini_tashkil_etish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天我们不做一个大应用，而是搭建一个由五个小服务组成的商店：订单、支付、库存、配送和通知。它们之间不直接调用，而是通过消息代理（RabbitMQ）以事件“交谈”。你将用 Docker Compose 一条命令启动全部服务，在代理模拟器中“关闭”服务、发送重复消息和“毒消息”，观察 saga 补偿，然后用 Python 编写路由、幂等消费者、circuit breaker 和 saga 逻辑。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 17</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 小服务，大流程</span>
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权</li><li>能够编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway</li><li>能够在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念</li><li>能够设计并编程实现基于编排式（choreography）的 saga 与补偿操作</li><li>能够实现幂等消费者、circuit breaker 和 health-check 机制</li><li>能够测试微服务系统的容错能力并分析结果</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>基于微服务组织业务流程</li></ol></div></div><div class="pyto"><p>在微服务中，最重要的问题不是“应该怎么做？”，而是<b>“服务挂了会怎样？”</b>。在你为每个服务写出这个问题的答案之前，架构就还没有完成。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>按限界上下文把业务流程拆分为微服务，并明确每个服务的数据所有权</li><li>编写 Dockerfile 和 docker-compose.yml，在同一环境中运行服务、代理和 API gateway</li><li>在实践中运用 topic exchange、队列、绑定（binding）、ack/nack 和 DLQ 的概念</li><li>设计并编程实现基于编排式（choreography）的 saga 与补偿操作</li><li>实现幂等消费者、circuit breaker 和 health-check 机制</li><li>测试微服务系统的容错能力并分析结果</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>基于微服务组织业务流程</li></ol></div></div><div class="pyto"><p>在微服务中，最重要的问题不是“应该怎么做？”，而是<b>“服务挂了会怎样？”</b>。在你为每个服务写出这个问题的答案之前，架构就还没有完成。</p></div></section>
 <div class="hook"><b class="q">支付服务宕机了 3 分钟。这段时间提交的 800 个订单在哪里？</b><p>在单体应用中，它们会丢失，或者客户会看到错误页面。而在构建得当的微服务系统中，订单照常被接收，“订单已创建”（BuyurtmaYaratildi）事件安全地在代理的队列中等待，支付服务一重启就会逐个处理它们。客户只是会稍久一点看到“正在确认支付”的提示。今天我们就来搭建并测试这样一个系统。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"容器（Docker）","d":"把应用及其依赖打包成隔离的、在任何地方运行都一致的包。每个微服务就是一个独立的容器。"},
    {"t":"Docker Compose","d":"一种工具：在一个 <code>docker-compose.yml</code> 文件中描述由多个容器组成的系统，并用 <code>docker compose up</code> 启动。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本实验</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">基于微服务组织网上商店的订单流程：把流程拆分为服务，用 Docker Compose 部署它们，通过消息代理实现基于事件的通信和 saga 补偿，并借助幂等、circuit breaker 和 health-check 保证系统的容错能力并加以测试。</p></div>
@@ -1156,7 +1156,7 @@ for o in sorted(proyeksiya):
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>所有服务共用一个数据库</td><td>“分布式单体”：表结构一变，所有服务都会出问题</td><td>每个服务有自己的数据库/数据卷；通信通过 API 和事件</td></tr>
     <tr><td>在容器里通过 <code>localhost</code> 访问其他服务</td><td>Connection refused</td><td>使用服务名称：<code>http://order:5000</code>、<code>rabbitmq:5672</code></td></tr>
-    <tr><td>队列和消息不是 <code>durable</code></td><td>代理重启后，消息会丢失</td><td><code>durable=True</code> 队列 + <code>delivery_mode=2</code></td></tr>
+    <tr><td>队列和消息未设为 <code>durable</code></td><td>代理重启后，消息会丢失</td><td><code>durable=True</code> 队列 + <code>delivery_mode=2</code></td></tr>
     <tr><td>自动 ack（<code>auto_ack=True</code>）后再处理</td><td>消费者一崩溃，消息就永远丢失</td><td>手动 ack — 仅在处理成功之后</td></tr>
     <tr><td>对出错的消息无限 <code>requeue</code></td><td>毒消息会“堵塞”队列，CPU 100%</td><td>重试次数上限 + DLQ（dead-letter exchange）</td></tr>
     <tr><td>密码和密钥写在 <code>docker-compose.yml</code> 中并提交到 git</td><td>机密信息会泄露</td><td><code>.env</code>（不进入 git）或 secrets</td></tr>
@@ -1244,7 +1244,7 @@ for oid in sorted(holat, key=int):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"拆分为微服务时，边界依据什么划定？","o":["按业务能力（限界上下文）","按编程语言","按表名","按服务器数量"],"a":0,"e":"每个服务完整负责一种业务能力，并拥有自己的数据。"},
    {"q":"库存说“没有余量”，而款项已经扣除。在编排式 saga 中会发生什么？","o":["支付服务对 stock.failed 事件退款，并发布 payment.refunded","什么也不会发生 — 客户自己来联系","整体 ROLLBACK","订单变为 CONFIRMED"],"a":0,"e":"补偿是一个新的业务操作（refund），由事件触发。"},
    {"q":"消费者第二次收到了 message_id 相同的消息。正确的做法是？","o":["不处理，直接发送 ack","再处理一次","用 nack 退回","重启代理"],"a":0,"e":"幂等消费者会识别重复项，不会第二次生效，但会确认该消息。"},
@@ -1281,7 +1281,7 @@ for oid in sorted(holat, key=int):
   ["电子产品商店 + “保修”服务：配送完成后生成保修凭证。","服装店 + “退货”服务：14 天内退货 — 恢复款项和库存的 saga。","生鲜配送 + “冷链”服务：温度异常则取消订单并退款。","书店 + “电子书”服务：支付后生成下载链接。","花店 + “花艺师”服务：花束制作环节，花艺师忙碌时 — 延后。","药店 + “处方”服务：处方审核被拒绝时 — 退还款项。","家具店 + “安装师傅”服务：配送后安排师傅上门。","体育用品 + “积分”服务：支付后加积分，取消时扣回。","汽车配件 + “适配检查”服务：按 VIN 不适配时 — saga 取消。","家电 + “分期付款”服务：银行审批（外部 API）作为 saga 的一个步骤。","文具（批发）+ “发票”服务：为法人开具电子发票。","儿童玩具 + “礼品包装”服务：额外收费以及独立的库存余量。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>服务地图与架构图：边界和数据所有权正确</td><td>1</td></tr>
     <tr><td>事件目录完整且一致</td><td>1</td></tr>
     <tr><td>Saga 与补偿链覆盖所有错误场景</td><td>1</td></tr>
@@ -1293,11 +1293,11 @@ for oid in sorted(holat, key=int):
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>边界</b>服务 = 业务能力 + 自有数据；其他服务只能通过 API/事件访问。</div>
+    <div><b>边界</b>服务 = 一项业务能力 + 自己的数据；其他服务只能通过 API 或事件访问。</div>
     <div><b>Docker Compose</b>在一个文件中描述服务、代理、gateway、数据卷和 healthcheck；内部按名称访问。</div>
     <div><b>代理</b>Topic exchange + 队列 + 绑定；durable 队列、持久化消息、手动 ack。</div>
     <div><b>Saga</b>编排式：事件链；出错时补偿（退款、释放预留）。</div>
-    <div><b>至少一次</b>会出现重复 — 消费者必须幂等（message_id）。</div>
+    <div><b>至少一次</b>会出现重复消息——消费者必须幂等（message_id）。</div>
     <div><b>毒消息</b>重试次数上限和 DLQ；运维人员分析。</div>
     <div><b>韧性</b>队列在时间上解耦服务；circuit breaker 和 health-check。</div>
     <div><b>安全</b>只开放 gateway，限流，.env/secrets，非 root 容器，面板仅限本机。</div>

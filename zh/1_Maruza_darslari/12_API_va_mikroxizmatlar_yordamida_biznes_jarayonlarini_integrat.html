@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "bjld", "title": "借助API和微服务集成业务流程", "lead": "在 Express24 上点餐时，彼此通信的不是一个而是数十个系统：餐厅面板、Payme 或 Click 支付网关、快递服务、地图、短信服务商。API 把它们相互连接起来，而内部的流程往往被拆分成独立的微服务。在本课中，你将了解 API 契约是如何构成的、REST 规则、微服务架构的优势与弱点，以及把多个系统整合成一个可靠业务流程的方法（消息代理、saga、幂等性）。", "duration": "2 个学时（80 分钟）", "goals": ["你能够结合真实例子（支付、政务服务、电商平台）解释 API 的概念及其在业务流程集成中的作用", "你能够正确运用 REST 原则、HTTP 方法的语义（安全、幂等）和状态码", "你能够比较 REST、SOAP、GraphQL 和 gRPC 这几种 Web 服务，并选择适合任务的一种", "你能够从优缺点角度比较单体架构与微服务架构", "你能够区分同步与异步集成、消息代理、API gateway 和 saga 模式", "你能够在程序中运用幂等键、重试、补偿等可靠性机制", "你能够列出保障 API 安全的要求（API 密钥、令牌、HTTPS、rate limit、对象级授权）"], "plan": ["API的概念及其在业务流程中的作用", "REST API与Web服务", "微服务架构及其特点", "通过API和微服务集成系统"], "file": "12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "bjld", "title": "借助API和微服务集成业务流程", "lead": "在 Express24 上点餐时，彼此通信的不是一个而是数十个系统：餐厅面板、Payme 或 Click 支付网关、快递服务、地图、短信服务商。API 把它们相互连接起来，而内部的流程往往被拆分成独立的微服务。在本课中，你将了解 API 契约是如何构成的、REST 规则、微服务架构的优势与弱点，以及把多个系统整合成一个可靠业务流程的方法（消息代理、saga、幂等性）。", "duration": "2 个学时（80 分钟）", "goals": ["结合真实例子（支付、政务服务、电商平台）解释 API 的概念及其在业务流程集成中的作用", "正确运用 REST 原则、HTTP 方法的语义（安全、幂等）和状态码", "比较 REST、SOAP、GraphQL 和 gRPC 这几种 Web 服务，并选择适合任务的一种", "从优缺点角度比较单体架构与微服务架构", "区分同步与异步集成、消息代理、API gateway 和 saga 模式", "在程序中运用幂等键、重试、补偿等可靠性机制", "列出保障 API 安全的要求（API 密钥、令牌、HTTPS、rate limit、对象级授权）"], "plan": ["API的概念及其在业务流程中的作用", "REST API与Web服务", "微服务架构及其特点", "通过API和微服务集成系统"], "file": "12_API_va_mikroxizmatlar_yordamida_biznes_jarayonlarini_integrat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,13 +636,13 @@ code{color:var(--accent)}
   <p class="lead">在 Express24 上点餐时，彼此通信的不是一个而是数十个系统：餐厅面板、Payme 或 Click 支付网关、快递服务、地图、短信服务商。API 把它们相互连接起来，而内部的流程往往被拆分成独立的微服务。在本课中，你将了解 API 契约是如何构成的、REST 规则、微服务架构的优势与弱点，以及把多个系统整合成一个可靠业务流程的方法（消息代理、saga、幂等性）。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 12</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 系统之间相互对话</span>
+    <span class="chip">⚡ 系统之间在对话</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够结合真实例子（支付、政务服务、电商平台）解释 API 的概念及其在业务流程集成中的作用</li><li>你能够正确运用 REST 原则、HTTP 方法的语义（安全、幂等）和状态码</li><li>你能够比较 REST、SOAP、GraphQL 和 gRPC 这几种 Web 服务，并选择适合任务的一种</li><li>你能够从优缺点角度比较单体架构与微服务架构</li><li>你能够区分同步与异步集成、消息代理、API gateway 和 saga 模式</li><li>你能够在程序中运用幂等键、重试、补偿等可靠性机制</li><li>你能够列出保障 API 安全的要求（API 密钥、令牌、HTTPS、rate limit、对象级授权）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>API的概念及其在业务流程中的作用</li><li>REST API与Web服务</li><li>微服务架构及其特点</li><li>通过API和微服务集成系统</li></ol></div></div><div class="pyto"><p>API 是两个程序之间的<b>契约</b>。契约里写了什么，双方就遵守什么：哪个地址、哪个方法、什么 JSON、哪个状态码。违反契约的一方就是犯错的一方。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>结合真实例子（支付、政务服务、电商平台）解释 API 的概念及其在业务流程集成中的作用</li><li>正确运用 REST 原则、HTTP 方法的语义（安全、幂等）和状态码</li><li>比较 REST、SOAP、GraphQL 和 gRPC 这几种 Web 服务，并选择适合任务的一种</li><li>从优缺点角度比较单体架构与微服务架构</li><li>区分同步与异步集成、消息代理、API gateway 和 saga 模式</li><li>在程序中运用幂等键、重试、补偿等可靠性机制</li><li>列出保障 API 安全的要求（API 密钥、令牌、HTTPS、rate limit、对象级授权）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>API的概念及其在业务流程中的作用</li><li>REST API与Web服务</li><li>微服务架构及其特点</li><li>通过API和微服务集成系统</li></ol></div></div><div class="pyto"><p>API 是两个程序之间的<b>契约</b>。契约里写了什么，双方就遵守什么：哪个地址、哪个方法、什么 JSON、哪个状态码。违反契约的一方就是犯错的一方。</p></div></section>
 <style>
   .m12-svg text{font-family:var(--f-body);fill:var(--text)}
   .m12-svg .bx{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
@@ -659,7 +659,7 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回忆一下术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"API (Application Programming Interface)","d":"规定程序之间如何相互调用的契约：地址、方法、数据格式、错误。"},
    {"t":"REST","d":"Representational State Transfer——基于资源、URI、HTTP 方法和无状态的架构风格 (R. Fielding, 2000)。"},
@@ -683,10 +683,10 @@ code{color:var(--accent)}
 
   <h3>API 的类型</h3>
   <div class="table-wrap"><div class="cap">表 12.1. 按开放对象划分的 API</div>
-  <table><thead><tr><th>类型</th><th>谁使用</th><th>示例</th></tr></thead><tbody>
+  <table><thead><tr><th>类型</th><th>使用者</th><th>示例</th></tr></thead><tbody>
     <tr><td>内部 (private)</td><td>同一家公司内部的系统</td><td>商店网站 ↔ 仓库系统</td></tr>
     <tr><td>合作伙伴 (partner)</td><td>签订了协议的组织</td><td>从卖家后台向电商平台上传商品和库存；支付系统的 merchant API</td></tr>
-    <tr><td>公开 (public)</td><td>任何开发者（注册后）</td><td>Telegram Bot API、地图和天气 API</td></tr>
+    <tr><td>公开（public）</td><td>任何开发者（注册后）</td><td>Telegram Bot API、地图和天气 API</td></tr>
     <tr><td>政务（互操作）</td><td>机构之间</td><td>政务服务门户为办理申请，向其他机构的数据库请求数据——不再要求公民提供证明</td></tr>
   </tbody></table></div>
 
@@ -749,7 +749,7 @@ code{color:var(--accent)}
 
   <h3>REST 约束 (constraints)</h3>
   <div class="table-wrap"><div class="cap">表 12.2. REST 的六条约束</div>
-  <table><thead><tr><th>约束</th><th>内容</th><th>对业务的好处</th></tr></thead><tbody>
+  <table><thead><tr><th>局限</th><th>内容</th><th>对业务的好处</th></tr></thead><tbody>
     <tr><td>客户端–服务器</td><td>界面与数据存储分离</td><td>前端和后端独立发展</td></tr>
     <tr><td>无状态 (stateless)</td><td>每个请求都带着理解它所需的一切（包括令牌）</td><td>任何服务器实例都能回应请求 → 易于扩展</td></tr>
     <tr><td>可缓存 (cacheable)</td><td>响应自己说明是否可以缓存</td><td>对目录这类数据，负载急剧下降</td></tr>
@@ -788,7 +788,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
 
   <h3>状态码：API 的错误语言</h3>
   <div class="table-wrap"><div class="cap">表 12.4. 业务 API 中最常用的状态码</div>
-  <table><thead><tr><th>状态码</th><th>何时使用</th></tr></thead><tbody>
+  <table><thead><tr><th>状态码</th><th>适用场合</th></tr></thead><tbody>
     <tr><td><code>200 OK</code></td><td>读取或修改成功，响应中带资源</td></tr>
     <tr><td><code>201 Created</code></td><td>已创建新资源；其地址在 <code>Location</code> 请求头中</td></tr>
     <tr><td><code>202 Accepted</code></td><td>请求已接受，但处理稍后进行（后台任务）——例如生成大型报表</td></tr>
@@ -828,7 +828,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
     <div class="pre"></div>
     <div class="r">
       <select class="m" aria-label="方法"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
-      <input class="p" value="/api/v1/orders" aria-label="路径">
+      <input class="p" value="/api/v1/orders" aria-label="途径">
       <select class="k" aria-label="API 密钥"><option value="full">X-API-Key: demo_full（读+写）</option><option value="read">X-API-Key: demo_read（只读）</option><option value="">无密钥</option></select>
     </div>
     <textarea class="b" aria-label="JSON 正文" placeholder="JSON tana (POST, PUT, PATCH uchun)"></textarea>
@@ -848,7 +848,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
     var OK={yangi:["tolandi","bekor"],tolandi:["yigilmoqda","bekor"],yigilmoqda:["yolda"],yolda:["yetkazildi"],yetkazildi:[],bekor:[]};
     function reset(){ db={1001:{id:1001,mijoz:"Aziza",mahsulot:"Redmi Note 13",soni:1,status:"yangi"},1002:{id:1002,mijoz:"Jasur",mahsulot:"AirPods 3",soni:2,status:"tolandi"},1003:{id:1003,mijoz:"Madina",mahsulot:"Chang yutgich",soni:1,status:"yolda"},1004:{id:1004,mijoz:"Bekzod",mahsulot:"Galaxy A35",soni:1,status:"yangi"}}; nid=1005; }
     var PRE=[
-      ["列表","GET","/api/v1/orders","full",""],
+      ["列出进程","GET","/api/v1/orders","full",""],
       ["筛选：已付款","GET","/api/v1/orders?status=tolandi","full",""],
       ["获取单个","GET","/api/v1/orders/1001","full",""],
       ["创建","POST","/api/v1/orders","full",'{"mijoz":"Sardor","mahsulot":"Galaxy A35","soni":1}'],
@@ -927,7 +927,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
     <tr><td>基础</td><td>XML 信封，WSDL 契约</td><td>HTTP 资源和方法</td><td>一个地址，客户端用查询语言选择所需字段</td><td>HTTP/2、Protocol Buffers（二进制格式）</td></tr>
     <tr><td>格式</td><td>XML</td><td>通常是 JSON</td><td>JSON</td><td>Protobuf</td></tr>
     <tr><td>优势</td><td>严格的契约，WS-Security 等企业标准</td><td>简单、可缓存、各处都支持</td><td>没有数据过多或不足的问题</td><td>非常快，严格类型，流式传输</td></tr>
-    <tr><td>适用场景</td><td>银行、政务和老旧的企业系统</td><td>开放和合作伙伴 API、Web 和移动端</td><td>界面复杂的移动和 Web 应用</td><td>微服务之间的内部通信</td></tr>
+    <tr><td>应用场合</td><td>银行、政务和老旧的企业系统</td><td>开放和合作伙伴 API、Web 和移动端</td><td>界面复杂的移动和 Web 应用</td><td>微服务之间的内部通信</td></tr>
   </tbody></table></div>
 
   <div class="w-match" data-title="情形与状态码"><script type="application/json">
@@ -986,7 +986,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
       <button class="btn sm" type="button" data-a="crash">支付模块出错</button>
       <button class="btn sm" type="button" data-a="load">Black Friday：目录负载 4 倍</button>
       <button class="btn sm" type="button" data-a="dep">通知的新版本</button>
-      <button class="btn sm primary" type="button" data-a="reset">正常状态</button>
+      <button class="btn sm primary" type="button" data-a="reset">正常情况</button>
     </div>
     <div class="two">
       <div class="pan"><h5>单体</h5><div class="mono"></div><div class="met m1"></div></div>
@@ -1030,14 +1030,14 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
 
   <h3>单体不一定不好</h3>
   <div class="table-wrap"><div class="cap">表 12.7. 何时用哪个？</div>
-  <table><thead><tr><th>标准</th><th>单体</th><th>微服务</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>单体</th><th>微服务</th></tr></thead><tbody>
     <tr><td>启动速度</td><td>快：一个项目，一个数据库</td><td>慢：需要基础设施、CI/CD、监控</td></tr>
     <tr><td>团队规模</td><td>中小团队</td><td>多个独立团队</td></tr>
     <tr><td>事务</td><td>一个数据库——普通的 ACID 事务</td><td>分布式：saga、最终一致性 (eventual consistency)</td></tr>
-    <tr><td>扩展</td><td>只能整体扩展</td><td>每个服务单独扩展</td></tr>
+    <tr><td>扩展性</td><td>只能整体扩展</td><td>每个服务单独扩展</td></tr>
     <tr><td>故障影响</td><td>一个错误可能让所有功能停摆</td><td>相互隔离（如果设计得当）</td></tr>
     <tr><td>延迟</td><td>模块之间的函数调用（纳秒）</td><td>网络调用（毫秒），网络错误</td></tr>
-    <tr><td>安全性</td><td>一个边界</td><td>还需要保护众多服务之间的流量（mTLS、服务令牌）</td></tr>
+    <tr><td>安全</td><td>一个边界</td><td>还需要保护众多服务之间的流量（mTLS、服务令牌）</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">康威定律</span><p>正如 Melvin Conway 在 1968 年指出的，系统的结构会复制构建它的组织的沟通结构。微服务往往是<b>组织上的而非技术上的</b>决策：每个团队完全拥有自己的服务。许多项目先从划分得当的“模块化单体”起步，只有在确有必要时才拆分出服务。</p></div>
 </section>
@@ -1066,7 +1066,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
       <rect x="250" y="185" width="420" height="44" rx="10" class="bx" style="stroke:var(--accent-2);stroke-dasharray:6 4"/><text x="460" y="212" text-anchor="middle" class="b sm">消息代理 (RabbitMQ / Kafka)：事件队列</text>
       <path class="ln" d="M370,50 C470,90 470,150 460,185" marker-end="url(#m12-ar2)"/><text x="485" y="120" class="mu">订单已创建</text>
       <rect x="560" y="10" width="120" height="40" rx="9" class="ac"/><text x="620" y="35" text-anchor="middle" class="sm">支付服务</text>
-      <rect x="560" y="60" width="120" height="40" rx="9" class="ac"/><text x="620" y="85" text-anchor="middle" class="sm">仓库服务</text>
+      <rect x="560" y="60" width="120" height="40" rx="9" class="ac"/><text x="620" y="85" text-anchor="middle" class="sm">仓储服务</text>
       <rect x="560" y="110" width="120" height="40" rx="9" class="ac"/><text x="620" y="135" text-anchor="middle" class="sm">通知</text>
       <path class="ln" d="M600,185V150" marker-end="url(#m12-ar2)"/><path class="ln" d="M640,185 C700,150 700,70 680,80" marker-end="url(#m12-ar2)"/><path class="ln" d="M660,185 C710,120 700,30 680,30" marker-end="url(#m12-ar2)"/>
     </svg>
@@ -1088,9 +1088,9 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
   </tbody></table></div>
 
   <h3>Saga：代替分布式事务</h3>
-  <p>在单体中，订单、付款和仓库会处于同一个数据库事务中：出错——<code>ROLLBACK</code>。在微服务中每个服务都有自己的数据库，没有统一的 ROLLBACK。Saga（H. Garcia-Molina 和 K. Salem，1987）的思想：每一步执行自己的本地事务，并为其绑定一个<b>补偿操作</b>。如果某一步失败，已完成步骤的补偿会<b>按相反顺序</b>执行。</p>
+  <p>在单体应用中，订单、支付和仓库处于同一个数据库事务里：一旦出错就 <code>ROLLBACK</code>。在微服务中，每个服务有自己的数据库，没有统一的 ROLLBACK。Saga 模式（H. Garcia-Molina 和 K. Salem，1987）的思想是：每一步执行自己的本地事务，并绑定一个<b>补偿操作</b>。如果某一步失败，已完成步骤的补偿操作按<b>相反顺序</b>执行。</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">编排 (Orchestration)</h4><p style="margin:0">中央协调者（编排器）告诉每个服务做什么，并根据结果选择下一步。流程在一处可见——BPMN 引擎正是这样工作的。</p></div>
+    <div class="card"><h4 style="margin-top:0">编排</h4><p style="margin:0">中央协调者（编排器）告诉每个服务做什么，并根据结果选择下一步。流程在一处可见——BPMN 引擎正是这样工作的。</p></div>
     <div class="card"><h4 style="margin-top:0">协同 (Choreography)</h4><p style="margin:0">没有中心：每个服务对事件作出反应并发布新事件。耦合度低，但更难看到流程的全貌。</p></div>
   </div>
 
@@ -1126,7 +1126,7 @@ POST /api/order/update_status_paid</pre><p style="margin:6px 0 0">URI 中带动�
   <script>
   (function(){
     var w=document.getElementById('m12-saga'); if(!w) return;
-    var ST=[["订单服务","创建订单 (PENDING)","取消订单 (CANCELLED)"],["支付服务","从银行卡扣款 2 899 000 苏姆","退款 (refund)"],["仓库服务","预留 1 台 Redmi Note 13","取消预留"],["配送服务","指派快递员","—"]];
+    var ST=[["订单服务","创建订单 (PENDING)","取消订单 (CANCELLED)"],["支付服务","从银行卡扣款 2 899 000 苏姆","退款 (refund)"],["仓储服务","预留 1 台 Redmi Note 13","取消预留"],["配送服务","指派快递员","—"]];
     var busy=false;
     function el(i){ return w.querySelectorAll('.s')[i]; }
     function set(i,c,t){ var e=el(i); e.className='s '+c; e.querySelector('.tag').textContent=t; }
@@ -1215,7 +1215,7 @@ print("Tushum:", tushum)
 
   <h3>集成安全</h3>
   <div class="table-wrap"><div class="cap">表 12.9. 保护 API 与服务之间的通信</div>
-  <table><thead><tr><th>机制</th><th>解决什么问题</th><th>说明</th></tr></thead><tbody>
+  <table><thead><tr><th>机制</th><th>解决什么问题</th><th>备注</th></tr></thead><tbody>
     <tr><td>HTTPS (TLS)</td><td>防窃听和防篡改</td><td>内部网络中也要用；服务之间用 mTLS（双向证书）</td></tr>
     <tr><td>API 密钥</td><td>识别是哪个<b>应用</b>在调用</td><td>识别的是应用而不是用户；不保存在代码和 git 中，定期更换</td></tr>
     <tr><td>OAuth 2.0 令牌（例如 JWT）</td><td>以用户名义访问，权限 (scope) 和期限都受限</td><td>所需的最小权限，如 <code>orders:read</code></td></tr>
@@ -1312,7 +1312,7 @@ print("Tushum:", tushum)
   ["网店：订单 → 支付系统 → 仓库 → 快递服务。","外卖配送：客户应用 → 餐厅面板 → 付款 → 快递员；如果餐厅拒单——补偿。","酒店预订：预订房间 → 预付款 → 把客户加入 CRM → 确认邮件。","大学：考生申请 → 合同付款 → 在 HEMIS 中创建学生 → 图书证。","机票：预订座位 → 付款 → 出票 → 短信；超时则取消预订。","银行贷款：申请 → 核查信用记录（外部 API）→ 决定 → 合同 → 转账。","药店：处方核查（医疗系统 API）→ 订单 → 付款 → 快递员。","电影院：预订场次座位（10 分钟）→ 付款 → 二维码电影票；未付款则自动释放。","汽车销售店：汽车预订 → 银行付款 → 国家登记申请 → 交付日期。","物流：货运订单 → 仓库出库 → 指派运输 → 海关申报 API。","在线课程平台：注册 → 付款 → 课程访问权限 → 生成证书。","保险：保单申请 → 核查汽车数据 (API) → 付款 → 电子保单。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>REST endpoint 表：URI 设计、方法和状态码正确</td><td>1</td></tr>
     <tr><td>OpenAPI 片段在语法和逻辑上都正确</td><td>1</td></tr>
     <tr><td>服务拆分和同步/异步的选择有论证，附有示意图</td><td>1</td></tr>
@@ -1329,7 +1329,7 @@ print("Tushum:", tushum)
     <div><b>方法语义</b>GET 安全；GET/PUT/DELETE 幂等；POST 不是。重试取决于此。</div>
     <div><b>状态码</b>201、204、400、401、403、404、405、409、422、429、5xx——每个都有明确的含义。</div>
     <div><b>Web 服务</b>SOAP、REST、GraphQL、gRPC——按任务选择。</div>
-    <div><b>微服务</b>以复杂度为代价换取独立性和扩展性；每个服务有自己的数据库。</div>
+    <div><b>微服务</b>以复杂性换取独立性和可扩展性；各自拥有数据库。</div>
     <div><b>集成</b>Gateway、代理、webhook、saga、幂等性、重试、circuit breaker。</div>
     <div><b>安全</b>HTTPS/mTLS、密钥和令牌、scope、HMAC 签名、rate limit、对象级授权。</div>
   </div>

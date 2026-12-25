@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "Управление данными для бизнес-процессов с помощью SQL", "lead": "Конец месяца. Руководитель спрашивает: «Какой регион принёс больше выручки? Какие платежи Payme/Click не прошли? Кто не заплатил в срок? Какой этап процесса самый медленный? И — не подтвердил ли кто-нибудь собственный заказ?» Каждый из этих вопросов — один SQL-запрос. В сегодняшней лабораторной работе вы напишете 11 бизнес-запросов к базе интернет-магазина: агрегаты, JOIN, вложенные запросы, CASE, транзакции, оконные функции и отчёт внутреннего аудита.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете объяснить логический порядок выполнения запроса (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)", "вы сможете вычислять показатели процесса (количество, выручка, конверсия) с помощью GROUP BY, HAVING и агрегатных функций", "вы сможете отвечать на бизнес-вопросы с помощью INNER и LEFT JOIN, вложенных запросов и CASE", "вы сможете измерять SLA и длительность функциями даты и времени (julianday, strftime)", "вы сможете выполнять UPDATE и транзакции с защитой по состоянию", "вы сможете писать запросы для аудита и process mining с самосоединением, CTE (WITH) и оконными функциями (LAG)"], "plan": ["Управление данными для бизнес-процессов с помощью SQL"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "Управление данными для бизнес-процессов с помощью SQL", "lead": "Конец месяца. Руководитель спрашивает: «Какой регион принёс больше выручки? Какие платежи Payme/Click не прошли? Кто не заплатил в срок? Какой этап процесса самый медленный? И — не подтвердил ли кто-нибудь собственный заказ?» Каждый из этих вопросов — один SQL-запрос. В сегодняшней лабораторной работе вы напишете 11 бизнес-запросов к базе интернет-магазина: агрегаты, JOIN, вложенные запросы, CASE, транзакции, оконные функции и отчёт внутреннего аудита.", "duration": "2 академических часа (80 минут)", "goals": ["объяснить логический порядок выполнения запроса (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)", "вычислять показатели процесса (количество, выручка, конверсия) с помощью GROUP BY, HAVING и агрегатных функций", "отвечать на бизнес-вопросы с помощью INNER и LEFT JOIN, вложенных запросов и CASE", "измерять SLA и длительность функциями даты и времени (julianday, strftime)", "выполнять UPDATE и транзакции с защитой по состоянию", "писать запросы для аудита и process mining с самосоединением, CTE (WITH) и оконными функциями (LAG)"], "plan": ["Управление данными для бизнес-процессов с помощью SQL"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Проектирование и программирование бизнес-процессов</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете объяснить логический порядок выполнения запроса (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>вы сможете вычислять показатели процесса (количество, выручка, конверсия) с помощью GROUP BY, HAVING и агрегатных функций</li><li>вы сможете отвечать на бизнес-вопросы с помощью INNER и LEFT JOIN, вложенных запросов и CASE</li><li>вы сможете измерять SLA и длительность функциями даты и времени (julianday, strftime)</li><li>вы сможете выполнять UPDATE и транзакции с защитой по состоянию</li><li>вы сможете писать запросы для аудита и process mining с самосоединением, CTE (WITH) и оконными функциями (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление данными для бизнес-процессов с помощью SQL</li></ol></div></div><div class="pyto"><p>Прежде чем писать запрос, <b>нарисуйте таблицу результата на бумаге</b>: какие столбцы и что означает одна строка (заказ? регион? процесс?). Ответ на вопрос «одна строка = что?» подсказывает сам GROUP BY.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснить логический порядок выполнения запроса (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>вычислять показатели процесса (количество, выручка, конверсия) с помощью GROUP BY, HAVING и агрегатных функций</li><li>отвечать на бизнес-вопросы с помощью INNER и LEFT JOIN, вложенных запросов и CASE</li><li>измерять SLA и длительность функциями даты и времени (julianday, strftime)</li><li>выполнять UPDATE и транзакции с защитой по состоянию</li><li>писать запросы для аудита и process mining с самосоединением, CTE (WITH) и оконными функциями (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление данными для бизнес-процессов с помощью SQL</li></ol></div></div><div class="pyto"><p>Прежде чем писать запрос, <b>нарисуйте таблицу результата на бумаге</b>: какие столбцы и что означает одна строка (заказ? регион? процесс?). Ответ на вопрос «одна строка = что?» подсказывает сам GROUP BY.</p></div></section>
 <div class="hook"><b class="q">Руководитель ждёт ответ через 5 минут</b><p>Счета, платежи Payme/Click, экземпляры процессов и журнал аудита интернет-магазина лежат в одной базе. Выгрузить в Excel, отфильтровать и посчитать вручную — час. Один правильный SQL-запрос — секунда. Но слово «правильный» важно: перепутаете <code>WHERE</code> и <code>HAVING</code> — выручка будет неверной; напишете <code>LEFT JOIN</code> вместо <code>JOIN</code> — должники «пропадут». Сегодня мы тренируемся писать без таких ошибок.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык запрашивать, анализировать и изменять данные бизнес-процесса средствами SQL: вычислять показатели процесса, контролировать сроки и задолженность, безопасно менять состояние, писать запросы для аудита и process mining.</p></div>
@@ -699,7 +699,7 @@ code{color:var(--accent)}
     <tr><td>7</td><td><code>LIMIT</code></td><td>ограничивает число строк</td><td>ТОП-3</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Таблица 14.2. База лабораторной работы: интернет-магазин и процессы</div>
-  <table><thead><tr><th>Таблица</th><th>Содержание</th><th>Основные столбцы</th></tr></thead><tbody>
+  <table><thead><tr><th>Таблица</th><th>Содержимое</th><th>Основные столбцы</th></tr></thead><tbody>
     <tr><td><code>customers</code></td><td>клиенты (7)</td><td>id, name, region</td></tr>
     <tr><td><code>orders</code></td><td>заказы (12)</td><td>id, customer_id, total, status, created_at, created_by</td></tr>
     <tr><td><code>invoices</code></td><td>счета (1:1 с заказом)</td><td>id, order_id, amount, due_date, status (issued/paid/overdue/void)</td></tr>
@@ -791,7 +791,7 @@ code{color:var(--accent)}
   </script>
 
   <h3>Образцовый запрос 1. Конверсия платёжных провайдеров (агрегат внутри CASE)</h3>
-  <p><b>Вопрос:</b> «В какой платёжной системе больше всего неудачных попыток?» <b>Одна строка</b> = один провайдер. Число успешных попыток считаем через <code>SUM(CASE … THEN 1 ELSE 0 END)</code>, а процент вычисляем в дробных числах с помощью <code>100.0 *</code> (иначе целочисленное деление даст 0).</p>
+  <p><b>Вопрос:</b> «В какой платёжной системе больше всего доля неудачных попыток?» <b>Одна строка</b> = один провайдер. Число успехов считаем через <code>SUM(CASE … THEN 1 ELSE 0 END)</code>, процент вычисляем в дробном числе с помощью <code>100.0 *</code> (иначе целочисленное деление даст 0).</p>
   <div class="w-sql" data-title="Образец 1: конверсия провайдеров" data-rows="7">
   <script type="text/plain" class="baza">
 CREATE TABLE payments(id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), provider TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL, paid_at TEXT NOT NULL);
@@ -809,7 +809,7 @@ ORDER BY foiz;
   <p>В результате у Click из 4 попыток 2 не прошли (50%). Для аналитика процесса это сигнал: по счёту 6 было две попытки — нужно позвонить клиенту или предложить другой способ оплаты.</p>
 
   <h3>Образцовый запрос 2. Process mining: время между этапами (оконная функция)</h3>
-  <p><b>Вопрос:</b> «Сколько минут прошло от одного события до следующего в каждом заказе?» <code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> возвращает время предыдущего события внутри каждого заказа (case). У первого события предыдущего нет — NULL.</p>
+  <p><b>Вопрос:</b> «Сколько минут проходило в каждом заказе от одного события до следующего?» <code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> возвращает внутри каждого заказа (case) время предыдущего по времени события. У первого события предыдущего нет — NULL.</p>
   <div class="w-sql" data-title="Образец 2: время между событиями" data-rows="8">
   <script type="text/plain" class="baza">
 CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
@@ -1110,7 +1110,7 @@ FROM orders
 WHERE created_by LIKE 'operator:%' AND total > 1000000
 ORDER BY tur, obyekt;
     </script></div>
-    <p><b>Анализ:</b> dilshod повторяется сразу в нескольких признаках риска (сам проверил и сам подтвердил, подтвердил ночью, вручную создал крупные заказы). Это ещё не доказательство мошенничества, но чёткое основание для углублённой проверки — внутренний аудит начинается именно с таких запросов.</p>
+    <p><b>Анализ:</b> dilshod повторяется в нескольких признаках риска (сам проверил и сам подтвердил, подтверждал ночью, вручную создавал крупные заказы). Это ещё не доказательство мошенничества, но ясное основание для глубокой проверки — внутренний аудит начинается именно с таких запросов.</p>
   </div>
 </section>
 
@@ -1179,7 +1179,7 @@ ORDER BY tur, obyekt;
     <div><b>Поиск отсутствующих</b>LEFT JOIN + COUNT(правая.id) или IS NULL.</div>
     <div><b>CASE</b>Категоризация и условный подсчёт; процент — со 100.0.</div>
     <div><b>Время</b>Длительность и SLA через julianday; даты только в формате ISO.</div>
-    <div><b>Изменение</b>Условие по состоянию + транзакция + аудит.</div>
+    <div><b>Изменение</b>Условие по статусу + транзакция + аудит.</div>
     <div><b>Аудит и mining</b>Самосоединение (SoD), strftime (ночные операции), LAG и CTE (узкие места).</div>
   </div>
 </section>

@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>identify BPMN elements (event, task, gateway, role, data) from a verbal description of a process</li><li>define the process boundaries, the “happy path” and alternative paths, and model a simple process</li><li>follow the rules for naming tasks, events and gateways</li><li>separate roles with lanes and show the segregation of duties (SoD) requirement in the model</li><li>express a process as a Python data structure and compute its paths, duration and roles</li><li>find and fix typical modeling mistakes</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Modeling a Simple Business Process Using BPMN</li></ol></div></div><div class="pyto"><p>Before modeling, ask the process owner three questions: <b>1)</b> What starts the process? <b>2)</b> What results does it end with? <b>3)</b> Who takes part? These three answers are the skeleton of your diagram.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>identify BPMN elements (event, task, gateway, role, data) from a verbal description of a process</li><li>define the process boundaries, the “happy path” and alternative paths, and model a simple process</li><li>follow the rules for naming tasks, events and gateways</li><li>separate roles with lanes and show the segregation of duties (SoD) requirement in the model</li><li>express a process as a Python data structure and compute its paths, duration and roles</li><li>find and fix typical modeling mistakes</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Modeling a Simple Business Process Using BPMN</li></ol></div></div><div class="pyto"><p>Before modeling, ask the process owner three questions: <b>1)</b> What starts the process? <b>2)</b> What results does it end with? <b>3)</b> Who takes part? These three answers are the skeleton of your diagram.</p></div></section>
 <div class="hook"><b class="q">“You go to the dean’s office, get a signature, then to accounting…” — how do you draw that?</b><p>In every organization, processes first live <b>by word of mouth</b>: “When an application arrives, Gulnora checks it, then the head signs…”. Such a description contains filler, hidden decisions and forgotten exceptions. The analyst’s job is to extract an exact model from this “water”. Today we practice exactly that skill: we turn every piece of the text into a BPMN element.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Table 5.1. Which BPMN element does each word in the text become?</div>
   <table><thead><tr><th>What is in the text</th><th>BPMN element</th><th>Example</th></tr></thead><tbody>
     <tr><td>An occurrence that starts the process</td><td>Start event</td><td>“The application arrives” → <b>Application received</b></td></tr>
-    <tr><td>A verb — someone does something</td><td>Task</td><td>“the operator checks” → <b>Check the data</b></td></tr>
+    <tr><td>A verb — someone does something</td><td>Task</td><td>“the operator checks” → <b>Check data</b></td></tr>
     <tr><td>“If…”, “…is the case”, a question</td><td>XOR gateway + conditional flows</td><td>“if it is correct” → <b>Is the data correct?</b> + “Yes”</td></tr>
     <tr><td>Performer position/department</td><td>Lane</td><td>operator, accountant, administrator</td></tr>
     <tr><td>Document, database, log</td><td>Data object / data store</td><td>“Booking log”, “Criminal records database”</td></tr>
@@ -793,9 +793,9 @@ code{color:var(--accent)}
   </script>
 
   <h3>Sample task. HEMIS: a student’s academic leave application</h3>
-  <p><b>Description:</b> A student submits an application for academic leave through HEMIS and attaches a medical certificate. The dean’s office inspector registers the application and checks that the documents are complete. If they are not complete, the student is notified to complete the document and the application is returned. If they are complete, the dean reviews the application and signs it. After that, the HEMIS system creates a draft order and changes the student’s status to “on academic leave”.</p>
+  <p><b>Description:</b> A student applies for academic leave through HEMIS and attaches a medical certificate. The dean’s office inspector registers the application and checks that the documents are complete. If they are incomplete, the student is sent a message to complete the documents and the application is returned. If they are complete, the dean reviews and signs the application. After that the HEMIS system creates a draft order and changes the student’s status to “on academic leave”.</p>
   <ol class="steps">
-    <li><div class="st-title">Boundaries</div><p>Trigger — “Leave application received” (message start event). Outcomes: “Application returned” and “Student placed on leave”.</p></li>
+    <li><div class="st-title">Borders</div><p>Trigger — “Leave application received” (message start event). Outcomes: “Application returned” and “Student placed on leave”.</p></li>
     <li><div class="st-title">Participants and roles</div><p>Pool “University” (lanes: Dean’s office inspector, Dean, HEMIS system) and “Student” — a separate pool (black box).</p></li>
     <li><div class="st-title">Happy path</div><p>Register the application → Check that the documents are complete → Review and sign the application → Create a draft order → Change the student’s status.</p></li>
     <li><div class="st-title">Decision</div><p>After the check, XOR “Are the documents complete?”: “No” → “Send a document request” (send task) → “Application returned”.</p></li>
@@ -1028,7 +1028,7 @@ for rol, n in rollar.items():
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: a mini process engine</h3>
-    <p>The process model is given as text. The first line is the number of elements N. The next N lines: <code>id;tur;nom;keyingi</code> (id; type; name; next). Type: <code>start</code>, <code>task</code>, <code>xor</code>, <code>end</code>. <code>keyingi</code> is the id of the next element; for XOR it is <code>idHa|idYo‘q</code> (idYes|idNo); for end it is empty. The last line holds the sequence of answers for the gateways separated by spaces (for example, <code>ha yo‘q</code> — yes, no) — each time the token reaches an XOR, it takes the next answer. Print the names of all elements along the token path joined with “ -> ”, and on the next line “Vazifalar: K” (Tasks: K). If an element is visited several times (a loop), it is written every time. <span class="xp">+50 XP</span></p>
+    <p>The process model is given as text. The first line is the number of elements N. The next N lines: <code>id;tur;nom;keyingi</code>. Type: <code>start</code>, <code>task</code>, <code>xor</code>, <code>end</code>. <code>keyingi</code> is the id of the next element; for XOR it is <code>idHa|idYo‘q</code>; for end it is empty. The last line holds the sequence of answers to the gateways, separated by spaces (for example <code>ha yo‘q</code>) — each time the token reaches an XOR it takes the next answer. Print the names of all elements on the token’s path joined by “ -> ”, and on the next line print “Vazifalar: K”. If an element occurs several times (a loop), it is written every time. <span class="xp">+50 XP</span></p>
     <div class="w-py" id="py-8" data-title="Mini engine" data-rows="16" data-stdin="6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1123,7 +1123,7 @@ print("Vazifalar:", vazifa)
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Text to model</b>Occurrence → event, action → task, “if” → gateway, position → lane, document → data.</div>
-    <div><b>Boundaries</b>One trigger, named outcomes — they control the size of the model.</div>
+    <div><b>Boundaries</b>One trigger, named outcomes — this keeps the size of the model under control.</div>
     <div><b>Happy path + exceptions</b>The main flow first, then an alternative path for every “if”.</div>
     <div><b>Naming</b>-ish (task), -di (event), -mi? (gateway) — Uzbek endings.</div>
     <div><b>Roles and SoD</b>Lanes are roles; entering and approving go in different lanes.</div>

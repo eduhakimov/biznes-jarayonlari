@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "bjld", "title": "通过Web应用程序实现业务流程", "lead": "今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。", "duration": "2 个学时（80 分钟）", "goals": ["您能把BPMN流程拆分为屏幕、API端点和状态的清单", "您能用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机", "您能构建带属性验证的HTML表单，并在JS中检查字段", "您能用fetch()提交订单，并针对响应码（201、422、500）做出相应处理", "您能根据服务器数据绘制订单状态页面（timeline）", "您能构建可抵御重复提交、慢速网络和XSS等风险的界面"], "plan": ["通过Web应用程序实现业务流程"], "file": "15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "bjld", "title": "通过Web应用程序实现业务流程", "lead": "今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。", "duration": "2 个学时（80 分钟）", "goals": ["把BPMN流程拆分为屏幕、API端点和状态的清单", "用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机", "构建带属性验证的HTML表单，并在JS中检查字段", "用fetch()提交订单，并针对响应码（201、422、500）做出相应处理", "根据服务器数据绘制订单状态页面（timeline）", "构建可抵御重复提交、慢速网络和XSS等风险的界面"], "plan": ["通过Web应用程序实现业务流程"], "file": "15_Web_ilova_orqali_biznes_jarayonini_amalga_oshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天，纸上的BPMN图将变成现实：您将把餐厅订单流程搭建成一个完整的Web应用——菜单、订单表单、浏览器与服务器验证、通过fetch提交、订单状态跟踪页面。后端用Python Flask编写，前端任务则在本页的编辑器中完成并自动检查。加分项：在DevTools Network模拟器中，您将看到慢速网络、服务器错误和“连点两次”是如何让您的应用出问题的。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 15</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ BPMN → 可运行的应用</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您能把BPMN流程拆分为屏幕、API端点和状态的清单</li><li>您能用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机</li><li>您能构建带属性验证的HTML表单，并在JS中检查字段</li><li>您能用fetch()提交订单，并针对响应码（201、422、500）做出相应处理</li><li>您能根据服务器数据绘制订单状态页面（timeline）</li><li>您能构建可抵御重复提交、慢速网络和XSS等风险的界面</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过Web应用程序实现业务流程</li></ol></div></div><div class="pyto"><p>请始终<b>从服务器</b>开始：先用curl或Postman测试API，再接入界面。API正常了，找前端错误会容易一倍。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把BPMN流程拆分为屏幕、API端点和状态的清单</li><li>用Flask编写JSON API（GET、POST、PATCH），并实现服务器端验证和状态机</li><li>构建带属性验证的HTML表单，并在JS中检查字段</li><li>用fetch()提交订单，并针对响应码（201、422、500）做出相应处理</li><li>根据服务器数据绘制订单状态页面（timeline）</li><li>构建可抵御重复提交、慢速网络和XSS等风险的界面</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>通过Web应用程序实现业务流程</li></ol></div></div><div class="pyto"><p>请始终<b>从服务器</b>开始：先用curl或Postman测试API，再接入界面。API正常了，找前端错误会容易一倍。</p></div></section>
 <div class="hook"><b class="q">为什么顾客连点两次“下单”按钮，会收到两份抓饭？</b><p>因为网络很慢，第一次点击后没有任何变化，顾客又点了一次——服务器就收到了两个独立的<code>POST</code>。这不是小小的“UX失误”：快递员要跑两趟，银行卡被扣两次款，餐厅做两份餐。在今天的实验课中，您将把流程做成Web应用，并让它抵御这类真实生活中的问题。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"路由（route）","d":"把URL和方法绑定到函数。在Flask中：<code>@app.post(\"/api/orders\")</code>。"},
    {"t":"JSON API","d":"服务器上一组返回JSON而不是HTML的端点。前端通过fetch调用它。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">把餐厅订单业务流程（BPMN）实现为Web应用：在Flask中创建JSON API和状态机，在浏览器中创建订单表单、验证、通过fetch提交和状态跟踪页面；使应用能抵御重复提交、网络错误和XSS。</p></div>
@@ -692,7 +692,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>BPMN元素</th><th>屏幕 / 组件</th><th>端点</th><th>状态</th></tr></thead><tbody>
     <tr><td>顾客查看菜单（user task）</td><td>菜单页面</td><td><code>GET /api/menu</code></td><td>—</td></tr>
     <tr><td>顾客下单（start event）</td><td>购物车和表单</td><td><code>POST /api/orders</code></td><td>yangi</td></tr>
-    <tr><td>验证与价格（service task）</td><td>服务器上的<code>tekshir()</code></td><td>（内部）</td><td>—</td></tr>
+    <tr><td>验证与价格（service task）</td><td>服务器上的 <code>tekshir()</code></td><td>（内部）</td><td>—</td></tr>
     <tr><td>餐厅接单（user task）</td><td>餐厅面板</td><td><code>PATCH /api/orders/{id}/status</code></td><td>已接单</td></tr>
     <tr><td>餐品做好（user task）</td><td>餐厅面板</td><td><code>PATCH …/status</code></td><td>已做好</td></tr>
     <tr><td>快递员取餐 / 送达</td><td>快递员应用</td><td><code>PATCH …/status</code></td><td>配送中 → 已送达</td></tr>
@@ -840,7 +840,7 @@ HTTP/1.1 409 CONFLICT
     btn.disabled = <span class="tk">false</span>;
   }
 }</pre></li>
-    <li><div class="st-title">连接与观察</div><p>在浏览器中打开<code>http://127.0.0.1:5000</code>，按F12 → Network → Fetch/XHR过滤器。下单，查看<code>POST /api/orders</code>请求的Headers、Payload和Response标签页。然后在Network中启用“Slow 3G”模式，试着频繁点击按钮。</p></li>
+    <li><div class="st-title">连接与观察</div><p>在浏览器中打开 <code>http://127.0.0.1:5000</code>，按 F12 → Network → Fetch/XHR 过滤器。下一个订单，查看 <code>POST /api/orders</code> 请求的 Headers、Payload 和 Response 标签页。然后在 Network 中开启“Slow 3G”模式，试着快速连续点击按钮。</p></li>
   </ol>
 
   <h3>实验：DevTools Network模拟器</h3>
@@ -884,9 +884,9 @@ HTTP/1.1 409 CONFLICT
         <div class="msg"></div>
       </div>
       <div>
-        <div class="nw"><table><thead><tr><th>#</th><th>方法</th><th>URL</th><th>状态</th><th>时间</th><th>备注</th></tr></thead><tbody></tbody></table></div>
+        <div class="nw"><table><thead><tr><th>#</th><th>方法</th><th>URL</th><th>状态</th><th>时间</th><th>说明</th></tr></thead><tbody></tbody></table></div>
         <div class="db">数据库中的订单：<b class="cnt">0</b> · <span class="lst" style="color:var(--muted)"></span></div>
-        <div class="row" style="margin-top:6px"><button class="btn sm clr" type="button">清除</button></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm clr" type="button">清空</button></div>
       </div>
     </div>
   </div>
@@ -1296,9 +1296,9 @@ print(f"Jami: {jami} daqiqa")
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>错误</th><th>现象</th><th>修正</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>现象</th><th>改正方法</th></tr></thead><tbody>
     <tr><td>在Flask中使用了<code>request.json</code>，而请求没有Content-Type</td><td>415 Unsupported Media Type或400</td><td>前端设置<code>Content-Type: application/json</code>；服务器使用<code>get_json(silent=True)</code>并加以检查</td></tr>
-    <tr><td>通过<code>file://</code>打开HTML文件并访问API</td><td>浏览器控制台出现CORS或“Failed to fetch”</td><td>通过Flask（<code>http://127.0.0.1:5000</code>）打开页面——同一来源（origin）</td></tr>
+    <tr><td>通过 <code>file://</code> 打开 HTML 文件再调用 API</td><td>浏览器控制台出现CORS或“Failed to fetch”</td><td>通过Flask（<code>http://127.0.0.1:5000</code>）打开页面——同一来源（origin）</td></tr>
     <tr><td><code>soni</code>以字符串形式发送（<code>"2"</code>）</td><td>服务器422：«soni 1–10»</td><td><code>Number(input.value)</code>或<code>valueAsNumber</code></td></tr>
     <tr><td>每次变化都用<code>innerHTML +=</code>追加整个列表</td><td>变慢、事件处理程序丢失、有XSS风险</td><td><code>createElement</code> + <code>textContent</code> + <code>appendChild</code></td></tr>
     <tr><td>锁定按钮但没有<code>finally</code></td><td>出错后按钮永远保持禁用</td><td>把重新启用按钮放进<code>finally</code></td></tr>
@@ -1443,7 +1443,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么订单价格不应由前端发送？","o":["顾客可以通过DevTools在发送前修改它；价格由服务器根据数据库计算","JSON无法保存价格","fetch无法发送数字","价格会变得太长"],"a":0,"e":"服务器只依赖可信数据（自己的数据库）。"},
    {"q":"在慢速网络下，防止创建两个订单最可靠的方法是什么？","o":["锁定按钮 + 服务器上的幂等键","只锁定按钮","请用户小心操作","使用GET方法"],"a":0,"e":"锁定按钮在UX层面起保护作用，而密钥在服务器层面起保护作用（例如重试时也有效）。"},
    {"q":"服务器返回了500。编写正确的前端会怎么做？","o":["检查res.ok，告知用户出错，并让按钮重新可用","写上“已接收”","关闭页面","什么也不做"],"a":0,"e":"fetch即使遇到500也会resolve——必须检查res.ok。"},
@@ -1461,7 +1461,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
     <details class="qa"><summary>HTML表单中哪些属性有助于验证？</summary><p><code>required</code>、<code>minlength</code>/<code>maxlength</code>、<code>pattern</code>、<code>type</code>（email、tel、number）、<code>min</code>/<code>max</code>、<code>step</code>。</p></details>
     <details class="qa"><summary>用fetch发送POST时，哪三样是必需的？</summary><p><code>method: "POST"</code>、<code>Content-Type: application/json</code>请求头和<code>body: JSON.stringify(obj)</code>；并在响应中检查<code>res.ok</code>。</p></details>
     <details class="qa"><summary>幂等键在哪里生成，服务器如何使用它？</summary><p>客户端为每次新的下单尝试生成（例如<code>crypto.randomUUID()</code>），重试时发送同一个。服务器保存“密钥 → 结果”表，并对重复请求返回原来的结果。</p></details>
-    <details class="qa"><summary>状态页面（timeline）依据什么数据绘制？</summary><p>依据通过<code>GET /api/orders/{id}</code>从服务器获得的当前状态和阶段列表：之前的已完成，当前的高亮，之后的待处理。</p></details>
+    <details class="qa"><summary>状态页面（timeline）依据什么数据绘制？</summary><p>根据通过 <code>GET /api/orders/{id}</code> 从服务器获取的当前状态和阶段列表：之前的阶段已完成，当前阶段高亮，之后的阶段待处理。</p></details>
     <details class="qa"><summary>在DevTools Network面板中可以检查什么？</summary><p>每个请求的方法、URL、状态码、时间、请求头、发送的请求体（Payload）和响应；网络限速（throttling）和离线模式。</p></details>
   </div>
 </section>
@@ -1480,7 +1480,7 @@ fetch("/api/menu").then(r => r.json()).then(data => {
   ["比萨店：直径（25/30/35厘米）影响价格；点2份比萨送饮料。","花店：配送时间必须在下单至少2小时之后（在服务器上检查）。","药店：如果是处方药，状态链中增加“药剂师确认”阶段。","书店：缺货的书进入“预订”状态，有库存时转为“yangi”（新建）。","建材：金额超过5000万苏姆时——必须有“经理确认”状态。","面包房：18:00之后下的订单自动记到明天的日期。","汽车配件：在服务器上验证VIN码（17个字符，不含字母I、O、Q）。","家用电器：订单超过300万苏姆时，提供“分期付款”选项和银行确认状态。","服装店：尺码（XS–XXL）必填；“退货”状态仅限送达后14天内。","咖啡馆（外带）：制作时间按菜品数量计算，并在响应中返回。","文具：法人必须提供STIR（纳税人识别号，9位数字），付款通过发票。","手机配件：在服务器上检查优惠码（例如TALABA10——10%），一个码只能用一次。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN和“BPMN → 屏幕 → 端点 → 状态”表完整</td><td>1</td></tr>
     <tr><td>后端可运行：端点、服务器验证、409、幂等性</td><td>1</td></tr>
     <tr><td>前端：验证、fetch、显示错误、锁定、状态条</td><td>1</td></tr>

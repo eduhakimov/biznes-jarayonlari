@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "bjld", "title": "使用BPMN环境并创建业务流程", "lead": "在讲座中我们学习了 BPMN 符号——现在来掌握使用这些符号的<b>环境</b>。今天你将学习 bpmn.io / Camunda Modeler 的界面，画出你的第一个流程，把它保存为<b> .bpmn（XML）</b>文件，并用 <b>Python</b> 编写读取和分析该文件的小程序。页面上自带的<b>迷你 BPMN 编辑器</b>会检查你的图，并生成 bpmn.io 能够打开的真实 XML。", "duration": "2 个学时（80 分钟）", "goals": ["你能比较 BPMN 建模工具（bpmn.io、Camunda Modeler、draw.io）并选出适合任务的一种", "你能使用建模器界面（调色板、上下文菜单、属性面板）和快捷键", "你能画出简单流程，并保存为 .bpmn、.svg 和 .png 格式", "你能说明 BPMN 2.0 XML 文件的结构（definitions、process、sequenceFlow、BPMNDiagram）", "你能用 Python 和 xml.etree 编写读取 .bpmn 文件、统计元素、检查名称并查找路径的程序", "你能对图进行校验，找出悬空的元素和不正确的网关"], "plan": ["使用BPMN环境并创建业务流程"], "file": "04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "bjld", "title": "使用BPMN环境并创建业务流程", "lead": "在讲座中我们学习了 BPMN 符号——现在来掌握使用这些符号的<b>环境</b>。今天你将学习 bpmn.io / Camunda Modeler 的界面，画出你的第一个流程，把它保存为<b> .bpmn（XML）</b>文件，并用 <b>Python</b> 编写读取和分析该文件的小程序。页面上自带的<b>迷你 BPMN 编辑器</b>会检查你的图，并生成 bpmn.io 能够打开的真实 XML。", "duration": "2 个学时（80 分钟）", "goals": ["比较 BPMN 建模工具（bpmn.io、Camunda Modeler、draw.io）并选出适合任务的一种", "使用建模器界面（调色板、上下文菜单、属性面板）和快捷键", "画出简单流程，并保存为 .bpmn、.svg 和 .png 格式", "说明 BPMN 2.0 XML 文件的结构（definitions、process、sequenceFlow、BPMNDiagram）", "用 Python 和 xml.etree 编写读取 .bpmn 文件、统计元素、检查名称并查找路径的程序", "对图进行校验，找出悬空的元素和不正确的网关"], "plan": ["使用BPMN环境并创建业务流程"], "file": "04_BPMN_muhiti_bilan_ishlash_va_biznes_jarayonini_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">在讲座中我们学习了 BPMN 符号——现在来掌握使用这些符号的<b>环境</b>。今天你将学习 bpmn.io / Camunda Modeler 的界面，画出你的第一个流程，把它保存为<b> .bpmn（XML）</b>文件，并用 <b>Python</b> 编写读取和分析该文件的小程序。页面上自带的<b>迷你 BPMN 编辑器</b>会检查你的图，并生成 bpmn.io 能够打开的真实 XML。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 4</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 画出来，存起来，读出来</span>
+    <span class="chip">⚡ 画出来、存起来、读出来</span>
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能比较 BPMN 建模工具（bpmn.io、Camunda Modeler、draw.io）并选出适合任务的一种</li><li>你能使用建模器界面（调色板、上下文菜单、属性面板）和快捷键</li><li>你能画出简单流程，并保存为 .bpmn、.svg 和 .png 格式</li><li>你能说明 BPMN 2.0 XML 文件的结构（definitions、process、sequenceFlow、BPMNDiagram）</li><li>你能用 Python 和 xml.etree 编写读取 .bpmn 文件、统计元素、检查名称并查找路径的程序</li><li>你能对图进行校验，找出悬空的元素和不正确的网关</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN环境并创建业务流程</li></ol></div></div><div class="pyto"><p>BPMN 文件就是普通的 XML 文本。绘图工具打开它，BPMS 引擎执行它，Python 分析它。一个文件——三个“读者”。因此元素的 <b>id</b> 和<b>名称</b>要保持整洁。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>比较 BPMN 建模工具（bpmn.io、Camunda Modeler、draw.io）并选出适合任务的一种</li><li>使用建模器界面（调色板、上下文菜单、属性面板）和快捷键</li><li>画出简单流程，并保存为 .bpmn、.svg 和 .png 格式</li><li>说明 BPMN 2.0 XML 文件的结构（definitions、process、sequenceFlow、BPMNDiagram）</li><li>用 Python 和 xml.etree 编写读取 .bpmn 文件、统计元素、检查名称并查找路径的程序</li><li>对图进行校验，找出悬空的元素和不正确的网关</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN环境并创建业务流程</li></ol></div></div><div class="pyto"><p>BPMN 文件就是普通的 XML 文本。绘图工具打开它，BPMS 引擎执行它，Python 分析它。一个文件——三个“读者”。因此元素的 <b>id</b> 和<b>名称</b>要保持整洁。</p></div></section>
 <div class="hook"><b class="q">图——是图片还是程序？</b><p>当你把在 bpmn.io 中画好的漂亮图“Download”下来，里面不是图片，而是 <b>XML 文本</b>：每个任务、网关和箭头都是标签、属性和 id。正是这个文件在 Camunda 引擎中作为流程运行，审计员用脚本检查它，以回答“批准环节是不是漏掉了？”这个问题。今天你将看到两面：既会画，也会“读”文件内部。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"建模器（建模工具）","d":"用于绘制、编辑和保存 BPMN 图的程序：bpmn.io、Camunda Modeler、draw.io、Bizagi Modeler。"},
    {"t":"调色板（palette）","d":"左侧面板中的符号集合：事件、任务、网关、池和工具（手形、套索、空间）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养在 BPMN 建模环境中工作的能力：创建、保存和导出简单业务流程，学习 BPMN 2.0 XML 的结构，并用程序分析 .bpmn 文件。</p></div>
@@ -731,7 +731,7 @@ code{color:var(--accent)}
   <p class="lead-p">我们从零开始创建第一张图，并把它保存为文件。每完成一步，都点击“Bajardim”（完成）按钮。</p>
 
   <h3>示例任务. 从大学图书馆借书</h3>
-  <p><b>场景：</b>学生在 ARM（信息资源中心）系统中申请一本书。图书管理员检查书是否在馆。如果在——借出图书并设定归还期限；如果不在——把学生登记到等候队列。</p>
+  <p><b>场景：</b>学生在 ARM（信息资源中心）系统中申请借书。图书管理员检查是否有书。有书就借出并设定归还期限；没有就让学生排队登记。</p>
   <ol class="steps">
     <li><div class="st-title">新建图</div><p>打开 <a href="https://demo.bpmn.io" target="_blank" rel="noopener">demo.bpmn.io</a> → “Create new BPMN diagram”。画布上会出现一个现成的开始事件。在 Camunda Modeler 中：File → New File → BPMN diagram。</p></li>
     <li><div class="st-title">给开始事件命名</div><p>双击圆圈（或选中后按 <kbd>E</kbd>）并输入：“收到借书请求”。名称 = 名词 + 状态。</p></li>
@@ -807,7 +807,7 @@ code{color:var(--accent)}
       <button type="button" data-m="conn">→ 连接</button>
       <button type="button" data-m="del">✕ 删除</button>
     </div>
-    <div class="ed-hint">模式：<b class="ed-mode">选择/移动</b> — 拖动元素，双击命名。</div>
+    <div class="ed-hint">模式：<b class="ed-mode">选择/拖动</b>——拖动元素，双击为其命名。</div>
     <svg class="cv" viewBox="0 0 900 380" role="img" aria-label="BPMN 绘图区">
       <defs><marker id="a04-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--text)"/></marker></defs>
       <g class="eg"></g><g class="ng"></g>
@@ -1098,7 +1098,7 @@ print(" -> ".join(yol))
     <tr><td>图只保存为 .png/.svg</td><td>之后既无法编辑也无法执行</td><td>始终保存 .bpmn（XML）+ 图片</td></tr>
     <tr><td>把 draw.io 文件当作 BPMN 文件提交</td><td>BPMS 和 bpmn.io 都打不开它</td><td>在 bpmn.io / Camunda Modeler 中绘制</td></tr>
     <tr><td>箭头没有“吸附”到元素上（终止于空白处）</td><td>XML 中缺少 targetRef 或其不正确——模型损坏</td><td>连接时拖动到元素边框变绿为止</td></tr>
-    <tr><td>在 Python 中：<code>el.tag == "task"</code></td><td>什么也找不到——因为标签有命名空间</td><td><code>el.tag.split('}')[-1]</code></td></tr>
+    <tr><td>在 Python 中用 <code>el.tag == "task"</code></td><td>什么也找不到——因为标签有命名空间</td><td><code>el.tag.split('}')[-1]</code></td></tr>
     <tr><td>只统计 <code>task</code></td><td><code>userTask</code> 和 <code>serviceTask</code> 被漏掉</td><td><code>tur.lower().endswith('task')</code></td></tr>
     <tr><td>不加检查就解析不可信的 .bpmn 文件</td><td>有 XML 攻击（XXE、entity expansion）的风险</td><td>defusedxml，限制文件大小</td></tr>
   </tbody></table></div>
@@ -1186,7 +1186,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"BPMS 引擎执行 .bpmn 文件的哪一部分？","o":["process（语义）","BPMNDiagram（绘图）","两者都执行","只执行 definitions 的属性"],"a":0,"e":"绘图只用于显示；执行语义在 process 内。"},
    {"q":"顺序流在 XML 中如何连接元素？","o":["通过 sourceRef 和 targetRef 属性中的 id","通过坐标","通过元素名称","通过标签的顺序"],"a":0,"e":"sequenceFlow 的 sourceRef/targetRef 是 id 引用。"},
    {"q":"哪个工具不保存标准的 BPMN 2.0 XML 文件？","o":["draw.io（.drawio 格式）","bpmn.io","Camunda Modeler","Bizagi Modeler（带 BPMN 导出）"],"a":0,"e":"draw.io 能画 BPMN 图形，但以自己的格式保存。"},
@@ -1222,7 +1222,7 @@ else:
   ["ARM：授予电子书访问权限的流程","HEMIS：学生补考（otrabotka）申请流程","Payme：钱包身份认证（凭护照）流程","my.gov.uz：开具居住地证明的流程","Korzinka：顾客退货流程","酒店：提前入住（early check-in）申请流程","Yandex Go：司机注册流程","银行：银行卡挂失和补发流程","综合门诊部：电子发送检验结果的流程","Uzum Market：卖家入驻平台的流程","IT 公司：为员工开通 VPN 访问权限的流程","驾校：报名驾驶考试的流程"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>图画得正确，使用了池和泳道</td><td>2</td></tr>
     <tr><td>有 .bpmn 和 .svg 文件，id 有意义</td><td>1</td></tr>
     <tr><td>Python 校验器的结果以及对发现问题的分析</td><td>1</td></tr>
@@ -1234,7 +1234,7 @@ else:
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>选择工具</b>bpmn.io — 快速且 XML 干净；Camunda Modeler — 可执行模型；draw.io — 只是图片。</div>
-    <div><b>界面</b>调色板、画布、上下文菜单、属性面板；H、L、S、C、E 键。</div>
+    <div><b>界面</b>工具面板、画布、右键菜单、属性面板；H、L、S、C、E 快捷键。</div>
     <div><b>保存</b>始终保存 .bpmn + .svg/.png；给文件起有意义的名字。</div>
     <div><b>XML 结构</b>definitions → process（语义）+ BPMNDiagram（绘图）。</div>
     <div><b>id 引用</b>sequenceFlow 通过 sourceRef/targetRef 连接——断开的 id = 损坏的模型。</div>

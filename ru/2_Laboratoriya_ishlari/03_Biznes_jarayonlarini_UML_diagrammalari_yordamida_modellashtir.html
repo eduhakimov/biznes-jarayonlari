@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "Моделирование бизнес-процессов с помощью UML-диаграмм", "lead": "Сегодня вы рисуете процессы на языке разработчиков — <b>UML</b>. Диаграммы use case и деятельности для системы бронирования гостиницы, живая <b>диаграмма последовательности</b> для платежа через Payme (с атакой поддельным webhook!) и <b>автомат состояний</b> с ограничением по ролям для заказа Uzum. Диаграммы вы создадите в draw.io и PlantUML, а автомат состояний запрограммируете на Python.", "duration": "2 академических часа (80 минут)", "goals": ["вы сможете построить диаграмму use case для бизнес-процесса (акторы, use case, include/extend)", "вы сможете нарисовать диаграмму деятельности с разделами (partition) и параллельными ветвями (fork/join)", "вы сможете выразить взаимодействие между системами диаграммой последовательности и показать на ней меры безопасности", "вы сможете смоделировать жизненный цикл бизнес-объекта как автомат состояний и запрограммировать его на Python", "вы сможете записывать UML-диаграммы «как код» (PlantUML) и генерировать их автоматически"], "plan": ["Моделирование бизнес-процессов с помощью UML-диаграмм"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "Моделирование бизнес-процессов с помощью UML-диаграмм", "lead": "Сегодня вы рисуете процессы на языке разработчиков — <b>UML</b>. Диаграммы use case и деятельности для системы бронирования гостиницы, живая <b>диаграмма последовательности</b> для платежа через Payme (с атакой поддельным webhook!) и <b>автомат состояний</b> с ограничением по ролям для заказа Uzum. Диаграммы вы создадите в draw.io и PlantUML, а автомат состояний запрограммируете на Python.", "duration": "2 академических часа (80 минут)", "goals": ["построить диаграмму use case для бизнес-процесса (акторы, use case, include/extend)", "нарисовать диаграмму деятельности с разделами (partition) и параллельными ветвями (fork/join)", "выразить взаимодействие между системами диаграммой последовательности и показать на ней меры безопасности", "смоделировать жизненный цикл бизнес-объекта как автомат состояний и запрограммировать его на Python", "записывать UML-диаграммы «как код» (PlantUML) и генерировать их автоматически"], "plan": ["Моделирование бизнес-процессов с помощью UML-диаграмм"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Проектирование и программирование бизнес-процессов</span></a>
@@ -638,11 +638,11 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 3</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-strelka: <b>Модели процессов</b> · симуляторы</span>
-    <span class="chip">⚡ Нарисуй процесс на языке разработчика</span>
+    <span class="chip">⚡ Нарисуй процесс на языке программиста</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы сможете построить диаграмму use case для бизнес-процесса (акторы, use case, include/extend)</li><li>вы сможете нарисовать диаграмму деятельности с разделами (partition) и параллельными ветвями (fork/join)</li><li>вы сможете выразить взаимодействие между системами диаграммой последовательности и показать на ней меры безопасности</li><li>вы сможете смоделировать жизненный цикл бизнес-объекта как автомат состояний и запрограммировать его на Python</li><li>вы сможете записывать UML-диаграммы «как код» (PlantUML) и генерировать их автоматически</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Моделирование бизнес-процессов с помощью UML-диаграмм</li></ol></div></div><div class="pyto"><p>UML — большой язык с 14 видами диаграмм, но для бизнес-процессов в основном хватает четырёх: <b>use case</b> (кто что делает), <b>деятельности</b> (в каком порядке), <b>последовательности</b> (как общаются системы), <b>автомат состояний</b> (как меняется объект).</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>построить диаграмму use case для бизнес-процесса (акторы, use case, include/extend)</li><li>нарисовать диаграмму деятельности с разделами (partition) и параллельными ветвями (fork/join)</li><li>выразить взаимодействие между системами диаграммой последовательности и показать на ней меры безопасности</li><li>смоделировать жизненный цикл бизнес-объекта как автомат состояний и запрограммировать его на Python</li><li>записывать UML-диаграммы «как код» (PlantUML) и генерировать их автоматически</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Моделирование бизнес-процессов с помощью UML-диаграмм</li></ol></div></div><div class="pyto"><p>UML — большой язык с 14 видами диаграмм, но для бизнес-процессов в основном хватает четырёх: <b>use case</b> (кто что делает), <b>деятельности</b> (в каком порядке), <b>последовательности</b> (как общаются системы), <b>автомат состояний</b> (как меняется объект).</p></div></section>
 <style>
   .a03-svg text{fill:var(--text);font-family:var(--f-body)}
   .a03-svg .lb{font-size:11px}
@@ -677,7 +677,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Сформировать навык моделирования бизнес-процессов с помощью UML-диаграмм use case, деятельности, последовательности и автомата состояний, отражения на них ролей и мер безопасности, а также программной реализации автомата состояний.</p></div>
@@ -708,10 +708,10 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Таблица 3.1. UML-диаграммы для бизнес-процессов</div>
   <table><thead><tr><th>Диаграмма</th><th>На какой вопрос отвечает</th><th>Основные элементы</th><th>Польза для безопасности</th></tr></thead><tbody>
     <tr><td><b>Use case</b></td><td>Кто какие функции получает от системы?</td><td>актор, use case, ассоциация, include, extend, граница системы</td><td>Список ролей → основа для прав доступа (RBAC)</td></tr>
-    <tr><td><b>Деятельности</b></td><td>В каком порядке и кем выполняется работа?</td><td>начальный/конечный узел, действие, решение, fork/join, раздел</td><td>SoD: показать, что утверждение выполняется в другом отделе</td></tr>
+    <tr><td><b>Деятельность</b></td><td>В каком порядке и кем выполняется работа?</td><td>начальный/конечный узел, действие, решение, fork/join, раздел</td><td>SoD: показать, что утверждение выполняется в другом отделе</td></tr>
     <tr><td><b>Последовательности</b></td><td>Какими сообщениями обмениваются участники и в каком порядке?</td><td>линия жизни, синхронное/асинхронное сообщение, ответ, фрагменты alt/opt/loop</td><td>Показать, где происходят аутентификация, подпись, шифрование</td></tr>
     <tr><td><b>Автомат состояний</b></td><td>Через какие состояния проходит объект?</td><td>состояние, переход, событие, условие [guard], действие</td><td>Запретить недопустимые переходы между состояниями</td></tr>
-    <tr><td><b>Классов</b></td><td>Какие бизнес-объекты существуют и как они связаны?</td><td>класс, атрибут, ассоциация, кратность</td><td>Отметить конфиденциальные атрибуты (карта, паспорт)</td></tr>
+    <tr><td><b>Класс</b></td><td>Какие бизнес-объекты существуют и как они связаны?</td><td>класс, атрибут, ассоциация, кратность</td><td>Отметить конфиденциальные атрибуты (карта, паспорт)</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Диаграмма use case показывает порядок выполнения действий.","a":false,"e":"Она показывает лишь то, кто какой функцией пользуется; порядок — на диаграмме деятельности."},
@@ -949,7 +949,7 @@ end
       <g class="st" data-s="Yo‘lda"><rect x="510" y="30" width="110" height="40" rx="12"/><text x="565" y="54" text-anchor="middle">В пути</text></g>
       <g class="st" data-s="Yetkazildi"><rect x="510" y="150" width="110" height="40" rx="12"/><text x="565" y="174" text-anchor="middle">Yetkazildi</text></g>
       <g class="st" data-s="Qaytarilgan"><rect x="350" y="150" width="110" height="40" rx="12"/><text x="405" y="174" text-anchor="middle">Qaytarilgan</text></g>
-      <g class="st" data-s="Bekor"><rect x="105" y="150" width="110" height="40" rx="12"/><text x="160" y="174" text-anchor="middle">Отменён</text></g>
+      <g class="st" data-s="Bekor"><rect x="105" y="150" width="110" height="40" rx="12"/><text x="160" y="174" text-anchor="middle">Отменённый</text></g>
     </svg>
     <div class="row"><span>Роль:</span><select class="a03-role"><option value="mijoz">Клиент</option><option value="tizim">Система (платёжный сервис)</option><option value="omborchi">Кладовщик</option><option value="kuryer">Курьер</option></select><button class="btn sm a03-rs2" type="button">:ik-takror: Новый заказ</button></div>
     <div class="a03-ev"></div>
@@ -1111,11 +1111,11 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: автомат состояний, защищённый ролями</h3>
-    <p>Таблица переходов хранит и разрешённые роли для каждого перехода (задана в коде). Ввод: <code>n</code>, затем строки <code>rol hodisa</code>. Для каждой строки:</p>
+    <p>Таблица переходов хранит и разрешённые роли для каждого перехода (заданы в коде). Ввод: <code>n</code>, затем строки <code>rol hodisa</code>. Для каждой строки:</p>
     <ul>
       <li>перехода нет → <code>RAD: 'hodisa' holat holatida mumkin emas</code></li>
       <li>переход есть, но роль не разрешена → <code>RAD: rol 'hodisa' ga vakolatsiz</code> (роль, событие)</li>
-      <li>иначе → <code>OK: eski -&gt; yangi (rol)</code> (старое состояние, новое состояние, роль)</li>
+      <li>иначе → <code>OK: eski -&gt; yangi (rol)</code></li>
     </ul>
     <p>В конце: <code>Yakuniy holat: X</code> и <code>Rad etilgan amallar: k</code>. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-4" data-title="Роли + автомат состояний" data-stdin="6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish" data-rows="18">
@@ -1212,10 +1212,10 @@ print("Rad etilgan amallar:", rad)
   <div class="takeaways">
     <div><b>Use case</b>Кто что получает; связи акторов — черновик прав доступа.</div>
     <div><b>include / extend</b>Обязательная часть и условное расширение; следите за направлением стрелки.</div>
-    <div><b>Деятельности</b>Разделы показывают, кто выполняет, fork/join — параллельность.</div>
+    <div><b>Деятельность</b>Дорожки показывают, кто выполняет; fork/join — параллельность.</div>
     <div><b>Последовательности</b>Сообщения между системами; видно место подписи и аутентификации.</div>
     <div><b>Автомат состояний</b>Жизненный цикл объекта; неверные переходы запрещены.</div>
-    <div><b>Роли</b>Ограничение по ролям на переходы + журнал аудита = безопасный процесс.</div>
+    <div><b>Роли</b>Ограничение переходов по ролям + журнал аудита = безопасный процесс.</div>
     <div><b>Как код</b>PlantUML: диаграммы версионируются и создаются автоматически.</div>
   </div>
 </section>

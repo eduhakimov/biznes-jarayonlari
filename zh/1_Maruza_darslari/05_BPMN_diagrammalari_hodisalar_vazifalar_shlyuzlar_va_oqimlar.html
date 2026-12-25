@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "bjld", "title": "BPMN图：事件、任务、网关和流", "lead": "如果 Payme 的付款在 15 分钟内没有到账，Uzum 就会取消订单。银行里三项检查同时进行，在全部完成之前不会作出决定。这样的逻辑在 BPMN 中该怎么画？今天我们深入学习 BPMN“语法”的核心——<b>事件、任务、网关和流</b>。你将亲手打开事件矩阵，在网关模拟器中运行令牌并看到 <b>deadlock</b>，还会用验证器检查连接规则。", "duration": "2 个学时（80 分钟）", "goals": ["你将能够按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件", "你将能够从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件", "你将能够识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记", "你将能够区分子流程、事件子流程、事务和调用活动", "你将能够借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义", "你将能够运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接"], "plan": ["BPMN事件及其类型", "使用任务和子流程", "网关与决策的建模", "流与流程元素之间的连接"], "file": "05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "bjld", "title": "BPMN图：事件、任务、网关和流", "lead": "如果 Payme 的付款在 15 分钟内没有到账，Uzum 就会取消订单。银行里三项检查同时进行，在全部完成之前不会作出决定。这样的逻辑在 BPMN 中该怎么画？今天我们深入学习 BPMN“语法”的核心——<b>事件、任务、网关和流</b>。你将亲手打开事件矩阵，在网关模拟器中运行令牌并看到 <b>deadlock</b>，还会用验证器检查连接规则。", "duration": "2 个学时（80 分钟）", "goals": ["按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件", "从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件", "识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记", "区分子流程、事件子流程、事务和调用活动", "借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义", "运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接"], "plan": ["BPMN事件及其类型", "使用任务和子流程", "网关与决策的建模", "流与流程元素之间的连接"], "file": "05_BPMN_diagrammalari_hodisalar_vazifalar_shlyuzlar_va_oqimlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">如果 Payme 的付款在 15 分钟内没有到账，Uzum 就会取消订单。银行里三项检查同时进行，在全部完成之前不会作出决定。这样的逻辑在 BPMN 中该怎么画？今天我们深入学习 BPMN“语法”的核心——<b>事件、任务、网关和流</b>。你将亲手打开事件矩阵，在网关模拟器中运行令牌并看到 <b>deadlock</b>，还会用验证器检查连接规则。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 5</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ BPMN语法</span>
+    <span class="chip">⚡ BPMN 的语法</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你将能够按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件</li><li>你将能够从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件</li><li>你将能够识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记</li><li>你将能够区分子流程、事件子流程、事务和调用活动</li><li>你将能够借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义</li><li>你将能够运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>BPMN事件及其类型</li><li>使用任务和子流程</li><li>网关与决策的建模</li><li>流与流程元素之间的连接</li></ol></div></div><div class="pyto"><p>使用网关的黄金法则：<b>怎么分支，就怎么合并</b>。如果用 XOR 分开、用 AND 汇合，流程就会永远等下去。今天你将在模拟器里亲眼看到这一点。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>按位置（开始、中间、边界、结束）、原因（触发器）和方向（捕获/抛出）区分事件</li><li>从 13 种触发器类型中为具体情境选出合适的一种，并正确使用中断和非中断边界事件</li><li>识别任务类型（用户、服务、脚本、手工、发送、接收、业务规则）和活动标记</li><li>区分子流程、事件子流程、事务和调用活动</li><li>借助令牌解释 XOR、AND、OR 和基于事件的网关的分支与合并语义</li><li>运用顺序流、消息流、关联和数据关联的连接规则，并找出错误的连接</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>BPMN事件及其类型</li><li>使用任务和子流程</li><li>网关与决策的建模</li><li>流与流程元素之间的连接</li></ol></div></div><div class="pyto"><p>使用网关的黄金法则：<b>怎么分支，就怎么合并</b>。如果用 XOR 分开、用 AND 汇合，流程就会永远等下去。今天你将在模拟器里亲眼看到这一点。</p></div></section>
 <div class="hook"><b class="q">订单“挂起”15 分钟会怎样？</b><p>你在 Uzum 下了订单，却忘了在 Payme 付款。系统不会永远等下去：15 分钟后订单被取消，商品释放给其他买家。如果在这段时间内你点了“取消”按钮，订单会立刻取消。在 BPMN 中，这用几个小符号来画：<b>基于事件的网关</b>，以及<b>消息</b>和<b>定时器</b>事件。画错一个符号——流程要么停住，要么商品被卖了两次。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想一下这个术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"触发器（原因）","d":"引发事件的因素：消息、定时器、错误、信号、条件等。由圆圈内的标记表示。"},
    {"t":"捕获 / 抛出（catch / throw）","d":"捕获事件等待触发器到来（空心标记），抛出事件自己发出触发器（实心标记）。"},
@@ -675,7 +675,7 @@ code{color:var(--accent)}
   </div>
 
   <div class="table-wrap"><div class="cap">表 5.1. 事件触发器（BPMN 2.0）</div>
-  <table><thead><tr><th>触发器</th><th>标记</th><th>含义</th><th>生活示例</th></tr></thead><tbody>
+  <table><thead><tr><th>触发器</th><th>符号</th><th>含义</th><th>生活示例</th></tr></thead><tbody>
     <tr><td><b>空白</b>（None）</td><td>空</td><td>未指明原因</td><td>手动启动的流程；普通结束</td></tr>
     <tr><td><b>消息</b>（Message）</td><td>信封</td><td>从某个具体参与者收到 / 发给它一条消息</td><td>收到客户的订单；向 Payme 发出支付请求</td></tr>
     <tr><td><b>定时器</b>（Timer）</td><td>小时</td><td>日期、时长或周期</td><td>每月 1 日；过了 15 分钟</td></tr>
@@ -820,7 +820,7 @@ code{color:var(--accent)}
 
   <h3>活动标记</h3>
   <div class="table-wrap"><div class="cap">表 5.2. 活动底部的标记</div>
-  <table><thead><tr><th>标记</th><th>名称</th><th>含义</th><th>示例</th></tr></thead><tbody>
+  <table><thead><tr><th>符号</th><th>名称</th><th>含义</th><th>示例</th></tr></thead><tbody>
     <tr><td>↻</td><td>标准循环（Loop）</td><td>重复直到条件满足</td><td>反复要求输入密码直到输入正确（最多 3 次）</td></tr>
     <tr><td>|||</td><td>并行多实例（MI parallel）</td><td>对列表中的每个元素同时进行</td><td>订单中的每件商品由不同的仓管员同时拣选</td></tr>
     <tr><td>≡</td><td>串行多实例（MI sequential）</td><td>对每个元素依次进行</td><td>信贷委员会成员依次投票</td></tr>
@@ -846,9 +846,9 @@ code{color:var(--accent)}
   <p class="lead-p">网关（gateway）就像十字路口的红绿灯：控制令牌沿哪些路径发送（分支，split），以及如何等待和汇集令牌（合并，join/merge）。网关<b>不做工作，也不做决定</b>——它依据前一个任务中得到的数据来引导。</p>
   <div class="table-wrap"><div class="cap">表 5.3. 网关类型的语义</div>
   <table><thead><tr><th>网关</th><th>分支（split）</th><th>合并（join）</th><th>示例</th></tr></thead><tbody>
-    <tr><td><b>排他，XOR</b>（菱形，X 或空）</td><td>在各条件中第一个为真的条件选出<b>一条</b>路径；若都不为真 — 默认流</td><td>到达的每个令牌无需等待直接通过</td><td>付款方式：Payme / Click / 现金</td></tr>
+    <tr><td><b>排他，XOR</b>（菱形，X 或空）</td><td>第一个条件为真的那<b>一条</b>路径；若没有条件为真，则走默认流</td><td>到达的每个令牌无需等待直接通过</td><td>付款方式：Payme / Click / 现金</td></tr>
     <tr><td><b>并行，AND</b>（+）</td><td>无条件地向<b>所有</b>路径发出令牌</td><td><b>等待</b>所有入口路径的令牌到达（同步）</td><td>银行里 KATM、收入和安全检查同时进行</td></tr>
-    <tr><td><b>包容，OR</b>（O）</td><td>条件为真的<b>一条或多条</b>路径</td><td>只等待<b>真正被激活</b>的路径上的令牌</td><td>通知：短信和/或 Telegram 和/或电子邮件</td></tr>
+    <tr><td><b>包容，OR</b>（O）</td><td>条件为真的<b>一条或多条</b>路径</td><td>只等待<b>实际被激活</b>的路径上的令牌</td><td>通知：短信和/或 Telegram 和/或电子邮件</td></tr>
     <tr><td><b>基于事件</b>（内含五边形的双圆）</td><td>其后的事件中<b>最先发生的那个</b>选定路径，其余的被取消</td><td>—（合并时使用 XOR）</td><td>Payme 的答复 / 15 分钟定时器 / 客户取消</td></tr>
     <tr><td><b>复杂</b>（Complex，*）</td><td>按复杂规则</td><td>例如，“3 项检查中有 2 项完成就继续”</td><td>很少使用</td></tr>
   </tbody></table></div>
@@ -1013,7 +1013,7 @@ code{color:var(--accent)}
     <figcaption><b>图 5.2.</b> BPMN 2.0 中的连接对象</figcaption>
   </figure>
   <div class="table-wrap"><div class="cap">表 5.4. 连接规则</div>
-  <table><thead><tr><th>链接</th><th>从 → 到</th><th>禁止</th></tr></thead><tbody>
+  <table><thead><tr><th>链接</th><th>从哪里 → 到哪里</th><th>禁止</th></tr></thead><tbody>
     <tr><td>顺序流</td><td>事件、活动、网关 → 事件、活动、网关（在同一个池内）</td><td>不能跨越池的边界；不能进入开始事件；不能从结束事件发出；不能进入边界事件</td></tr>
     <tr><td>消息流</td><td>池、活动、抛出事件 → 另一个池中的池、活动、捕获事件</td><td>不能在同一个池内；不能连接到网关</td></tr>
     <tr><td>关联</td><td>工件（注释）↔ 任意元素；补偿事件 → 补偿活动</td><td>不表示流的顺序</td></tr>
@@ -1132,7 +1132,7 @@ code{color:var(--accent)}
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>Payme 付款</b>基于事件的网关：付款到账 / 15 分钟 / 已取消 — 最先到达者胜出。</div>
-    <div><span class="e">:ik-bino:</span><b>银行评分</b>KATM、收入和安全检查用 AND 并行进行，再用 AND 同步汇集。</div>
+    <div><span class="e">:ik-bino:</span><b>银行信用评分</b>KATM、收入和安全检查经 AND 网关并行执行，再经 AND 网关同步汇合。</div>
     <div><span class="e">:ik-uy:</span><b>酒店预订</b>预订 + 付款 + 接送是一个事务：其中一项被取消，其余的要进行补偿。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
@@ -1189,7 +1189,7 @@ code{color:var(--accent)}
   ["Uzum Market：电子产品订单、Payme/Click 付款、快递员配送","Express24：餐厅餐食订单、在线付款、45 分钟配送 SLA","Korzinka Go：食品杂货订单、征求替换商品的同意","书店：图书订单、预付款或现金、通过 BTS 邮政配送","花店：准时送达、贺卡文字、拍照确认","药店：处方药订单、处方核查、快递员","家用电器：分期付款（rassrochka）申请、银行确认、安装服务","服装店：订单、退货（return）及退款流程","建材：大宗订单、货车调度","电子票务：演唱会门票、10 分钟占座、发送二维码","汽车配件：订单、缺货时向供应商询货","礼品盒：多地址配送、每个地址并行配送"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>事件、任务和网关的类型是根据情境正确选择的</td><td>2</td></tr>
     <tr><td>网关配对正确，没有 deadlock 和重复执行（经令牌分析）</td><td>1</td></tr>
     <tr><td>未违反流和连接规则（池、消息流）</td><td>1</td></tr>

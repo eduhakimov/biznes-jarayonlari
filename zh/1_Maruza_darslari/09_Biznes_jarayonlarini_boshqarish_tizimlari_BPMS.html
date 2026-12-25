@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "业务流程管理系统（BPMS）", "lead": "如果 BPMN 图只停留在纸面上，它就只是一幅漂亮的图片。把它变成<b>活流程</b>的软件就是 BPMS（Business Process Management System）。它把申请分派给合适的员工、计算期限、把每个操作写入日志，并且能在一秒钟内回答领导的问题：“现在每个环节上各有多少件事？”今天你将深入 BPMS 内部，并在模拟器中看到它的引擎、任务列表和监控是如何工作的。", "duration": "2 个学时（80 分钟）", "goals": ["你能够解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别", "你能够列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能", "你能够画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系", "你能够区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念", "你能够完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤", "你能够根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较", "你能够解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）"], "plan": ["BPMS的概念和任务", "BPMS系统的架构", "通过BPMS创建和管理业务流程", "BPMS系统的优势和应用领域"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "bjld", "title": "业务流程管理系统（BPMS）", "lead": "如果 BPMN 图只停留在纸面上，它就只是一幅漂亮的图片。把它变成<b>活流程</b>的软件就是 BPMS（Business Process Management System）。它把申请分派给合适的员工、计算期限、把每个操作写入日志，并且能在一秒钟内回答领导的问题：“现在每个环节上各有多少件事？”今天你将深入 BPMS 内部，并在模拟器中看到它的引擎、任务列表和监控是如何工作的。", "duration": "2 个学时（80 分钟）", "goals": ["解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别", "列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能", "画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系", "区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念", "完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤", "根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较", "解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）"], "plan": ["BPMS的概念和任务", "BPMS系统的架构", "通过BPMS创建和管理业务流程", "BPMS系统的优势和应用领域"], "file": "09_Biznes_jarayonlarini_boshqarish_tizimlari_BPMS.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">如果 BPMN 图只停留在纸面上，它就只是一幅漂亮的图片。把它变成<b>活流程</b>的软件就是 BPMS（Business Process Management System）。它把申请分派给合适的员工、计算期限、把每个操作写入日志，并且能在一秒钟内回答领导的问题：“现在每个环节上各有多少件事？”今天你将深入 BPMS 内部，并在模拟器中看到它的引擎、任务列表和监控是如何工作的。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 9</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 让流程图活起来</span>
+    <span class="chip">⚡ 让图表活起来</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别</li><li>你能够列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能</li><li>你能够画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系</li><li>你能够区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念</li><li>你能够完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤</li><li>你能够根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较</li><li>你能够解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>BPMS的概念和任务</li><li>BPMS系统的架构</li><li>通过BPMS创建和管理业务流程</li><li>BPMS系统的优势和应用领域</li></ol></div></div><div class="pyto"><p>今天的核心思想：<b>BPMN 是乐谱，BPMS 是乐团</b>。乐谱把音乐记下来，乐团把它演奏出来。在模拟器里，你自己就是“指挥”：你要管理申请的流转、切换角色并观察审计日志。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 BPMS 的概念，以及它与工作流、ERP 和 RPA 系统的区别</li><li>列出 BPM 生命周期（设计 → 建模 → 执行 → 监控 → 优化）以及 BPMS 的各项功能</li><li>画出 BPMS 架构的各个组件（建模器、存储库、流程引擎、任务列表、集成、监控、身份认证）及其相互关系</li><li>区分流程定义（definition）、实例（instance）、令牌（token）和流程变量这些概念</li><li>完成在 BPMS 中让流程图变为可执行、部署（deploy）、启动并监控它的各个步骤</li><li>根据目标对 Camunda、Bizagi、Bonita、ELMA 和 Pega 平台进行比较</li><li>解释 BPMS 如何实现审计日志、角色和职责分离（segregation of duties）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>BPMS的概念和任务</li><li>BPMS系统的架构</li><li>通过BPMS创建和管理业务流程</li><li>BPMS系统的优势和应用领域</li></ol></div></div><div class="pyto"><p>今天的核心思想：<b>BPMN 是乐谱，BPMS 是乐团</b>。乐谱把音乐记下来，乐团把它演奏出来。在模拟器里，你自己就是“指挥”：你要管理申请的流转、切换角色并观察审计日志。</p></div></section>
 <div class="hook"><b class="q">你的申请现在到哪儿了？</b><p>你申请了学生宿舍（TTJ）的床位。一周过去了——没有回音。你去院系办公室，他们说：“我们这儿没有，转到宿舍主任那里了。”宿舍主任说：“没到我这儿。”场景是不是很熟悉？现在想象一下，系统告诉你：<b>“申请 No. 1427：在院系办公室，已停留 3 小时 20 分钟，负责人：D. Karimova，距截止时间还有 4 小时”</b>。这样的透明度由 BPMS 提供。银行贷款申请、my.gov.uz 的服务、保险理赔、电信开通——背后都运行着这样的“流程引擎”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想一下这个术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"BPMS（Business Process Management System）","d":"在同一环境中提供业务流程建模、执行、监控和改进的软件平台。"},
    {"t":"流程引擎（process engine）","d":"BPMS 的心脏：读取 BPMN 模型，保存每个实例的状态，并触发下一步。"},
@@ -716,12 +716,12 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">:ik-takror: 工作流系统</h4><p style="margin:0">把文档从一名员工“传递”给另一名员工（例如电子文档流转）。通常只有简单的路线，集成和分析能力有限。BPMS 是基于标准（BPMN）的、扩展了的新一代工作流。</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-bino: ERP 系统</h4><p style="margin:0">由会计、仓库、人事等<b>功能模块</b>组成的集合（SAP、1C、Oracle）。流程在 ERP 内部是“固化”的。而 BPMS 则在多个系统（ERP、CRM、银行）之上<b>编排</b>流程。</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-robot: RPA（Robotic Process Automation）</h4><p style="margin:0">软件机器人像人一样点击屏幕上的按钮、搬运数据。适合没有 API 的老旧系统。在 BPMS 中，RPA 机器人可以成为流程中的一个自动步骤。</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-kod: 普通的程序代码</h4><p style="margin:0">流程“藏”在 <code>if/else</code> 里：领导看不到它，要修改就得找程序员，服务器重启时实例的状态还可能丢失。在 BPMS 中，流程是可见的，状态保存在数据库里。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kod: 普通的程序代码</h4><p style="margin:0">流程“藏”在<code>if/else</code>里：主管看不到它，要修改得找程序员，服务器一重启，实例状态就可能丢失。而在 BPMS 中，流程是可见的，状态保存在数据库里。</p></div>
   </div>
 
   <div class="callout info"><span class="ct">你知道吗？</span><p>BPMN 2.0 标准最大的新意是让模型变得<b>可执行</b>（executable）：为它加入了基于 XML 的形式化模式和执行语义。该标准由 OMG 联盟于 2011 年发布，后来也被采纳为国际标准 ISO/IEC 19510。正因为如此，同一个 BPMN 文件可以被不同的 BPMS 读取。</p></div>
 
-  <div class="callout warn"><span class="ct">信息安全视角</span><p>BPMS 是组织中最敏感的数据（护照、收入、信用记录）流经的“主干线”。因此它必须满足<b>保密性</b>（谁能看到什么）、<b>完整性</b>（流程不能被绕过）、<b>可用性</b>（引擎一停，整个业务就停）和<b>审计</b>的要求。我们将在第13讲中深入这个主题。</p></div>
+  <div class="callout warn"><span class="ct">信息安全视角</span><p>BPMS 是一条“高速公路”，组织最敏感的数据（护照、收入、信用记录）都在上面流动。因此它必须满足<b>保密性</b>（谁能看到什么）、<b>完整性</b>（流程无法被绕过）、<b>可用性</b>（引擎一停，整个业务就停）和<b>审计</b>要求。我们将在第13讲深入讨论这一主题。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 9.1"><script type="application/json">
   [{"s":"在 BPMS 中，图只是为了文档化而画的，执行则要在另一个程序里单独编写。","a":false,"e":"BPMS 的核心思想是模型直接被执行：引擎读取 BPMN 文件并运行流程。"},
@@ -733,7 +733,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="BPMS 架构" data-sub="主题 9.2">
   <h2>BPMS系统的架构</h2>
-  <p class="lead-p">虽然不同厂商的 BPMS 外观各异，但内部几乎有相同的“层次”。拿餐厅来类比：<b>菜单</b>（建模器和存储库）、<b>主厨</b>（引擎）、<b>服务员</b>（任务列表和表单）、<b>供应商</b>（集成）、<b>收银账本</b>（历史与审计）、<b>保安</b>（身份认证）。</p>
+  <p class="lead-p">不同厂商的 BPMS 外观虽有差异，内部的“层次”却几乎一样。可以用餐厅来想象：<b>菜单</b>（建模器和存储库）、<b>主厨</b>（引擎）、<b>服务员</b>（任务列表和表单）、<b>供货商</b>（集成）、<b>收银流水账</b>（历史与审计）、<b>保安</b>（身份认证）。</p>
 
   <p>点击下面示意图中的任意一个模块——会显示它的功能、在 Camunda 中的名称以及安全方面的要点。</p>
   <div class="card" id="m09-arx">
@@ -814,7 +814,7 @@ code{color:var(--accent)}
     <tr><td><code>ACT_GE_</code></td><td>General——通用</td><td>ACT_GE_BYTEARRAY, ACT_GE_PROPERTY</td><td>BPMN 文件和较大的值</td></tr>
   </tbody></table></div>
 
-  <div class="w-match" data-title="组件及其功能"><script type="application/json">
+  <div class="w-match" data-title="组件及其职责"><script type="application/json">
   [["流程引擎","推动令牌并保存实例的状态"],["Tasklist","显示分配给员工的任务"],["Repozitoriy","保存定义及其版本"],["DMN dvigateli","根据决策表返回结果"],["Cockpit / Operate","监控实例和故障事件"],["Identifikatsiya","管理用户、组和权限"]]
   </script></div>
 </section>
@@ -830,7 +830,7 @@ code{color:var(--accent)}
     <li><div class="st-title">启动实例</div><p>通过表单、REST 请求、消息或定时器。通常会给定一个<b>业务键</b>（business key）：申请编号、订单编号——这样以后查找就很方便。</p></li>
     <li><div class="st-title">执行任务</div><p>员工在 tasklist 中领取任务（claim）、填写表单并完成它（complete）。自动步骤由引擎或外部工作程序执行。</p></li>
     <li><div class="st-title">监控与干预</div><p>管理员处理故障事件（重试、修正变量）、查看逾期的事项，必要时停止某个实例。</p></li>
-    <li><div class="st-title">版本管理与改进</div><p>分析之后，模型得到改进并重新部署。旧的实例通常在旧版本上结束，或者通过专门的<b>迁移</b>转到新版本。</p></li>
+    <li><div class="st-title">版本管理与改进</div><p>根据分析结果改进模型并重新部署。旧实例通常按旧版本运行完毕，或通过专门的<b>迁移</b>转到新版本。</p></li>
   </ol>
 
   <h3>可执行模型：XML 里有什么？</h3>
@@ -914,7 +914,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
       <path class="m09-ln" d="M39,50 L70,50"/>
       <rect class="m09-n" data-n="tek" x="70" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="125" y="47" text-anchor="middle">HEMIS</text><text class="m09-tx" x="125" y="61" text-anchor="middle">核查</text>
       <path class="m09-ln" d="M180,50 L210,50"/>
-      <rect class="m09-n" data-n="dek" x="210" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="265" y="47" text-anchor="middle">院系办公室</text><text class="m09-tx" x="265" y="61" text-anchor="middle">审核</text>
+      <rect class="m09-n" data-n="dek" x="210" y="28" width="110" height="44" rx="8"/><text class="m09-tx" x="265" y="47" text-anchor="middle">院办</text><text class="m09-tx" x="265" y="61" text-anchor="middle">审核</text>
       <path class="m09-ln" d="M320,50 L350,50"/>
       <path class="m09-n" d="M370,30 L390,50 L370,70 L350,50 Z"/><text class="m09-tx" x="370" y="54" text-anchor="middle">X</text>
       <path class="m09-ln" d="M390,50 L425,50"/><path class="m09-ln" d="M370,70 L370,95 L560,95"/>
@@ -1015,8 +1015,8 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
 
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-osish: 优势</h4><ul>
-      <li><b>透明：</b>可以看到每件事在哪里、已经停留了多久。</li>
-      <li><b>速度：</b>自动路由、提醒、并行执行。</li>
+      <li><b>透明：</b>可以看到每项工作停在哪里、停了多久。</li>
+      <li><b>速度：</b>自动分派、提醒、并行执行。</li>
       <li><b>灵活：</b>规则变了，改的是模型或 DMN 表，而不是整个程序。</li>
       <li><b>合规与审计：</b>流程无法被绕过，每个操作都有记录。</li>
       <li><b>业务与 IT 的共同语言：</b>图既是文档，又是可执行的代码。</li>
@@ -1044,12 +1044,12 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
 
   <h3>选择标准</h3>
   <div class="table-wrap"><div class="cap">表 9.4. 选择 BPMS 时要问的问题</div>
-  <table><thead><tr><th>标准</th><th>问题</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>问题</th></tr></thead><tbody>
     <tr><td>标准</td><td>是否完整支持 BPMN 2.0 / DMN？模型能否迁移到其他平台？</td></tr>
     <tr><td>团队</td><td>我们的开发人员多（Camunda），还是业务分析师多（Bizagi、ELMA、Pega 低代码）？</td></tr>
     <tr><td>集成</td><td>是否有 REST API、连接器、消息队列？能否与我们现有的系统（1C、银行、HEMIS）对接？</td></tr>
     <tr><td>部署方式</td><td>部署在云端（SaaS）还是自己的服务器上（on-premise）？根据个人数据法规，数据必须存放在哪里？</td></tr>
-    <tr><td>安全性</td><td>是否支持 SSO/LDAP、角色、审计日志、加密和备份？</td></tr>
+    <tr><td>安全</td><td>是否支持 SSO/LDAP、角色、审计日志、加密和备份？</td></tr>
     <tr><td>规模</td><td>每天有多少个实例？高负载下能否水平扩展？</td></tr>
     <tr><td>价格与许可证</td><td>开源、订阅，还是按用户数计费？总拥有成本（TCO）如何？</td></tr>
   </tbody></table></div>
@@ -1060,7 +1060,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
     <div><span class="e">:ik-bino:</span><b>政务服务</b>申请 → 跨部门请求 → 负责人员 → 结果。法律规定的期限——定时器和升级。</div>
     <div><span class="e">:ik-savat:</span><b>电子商务</b>订单 → 付款（Payme/Click）→ 仓库 → 快递员 → 退货。每一环都是独立的系统，而 BPMS 就是指挥。</div>
     <div><span class="e">:ik-talaba:</span><b>高校</b>招生、转学、休学、TTJ 宿舍、毕业证书——都是带逐级审批的流程。</div>
-    <div><span class="e">:ik-qalqon:</span><b>保险</b>理赔申请：材料、专家勘查、欺诈核查、赔付。</div>
+    <div><span class="e">:ik-qalqon:</span><b>保险</b>理赔申请：材料、专家查验、欺诈核查、赔付。</div>
     <div><span class="e">:ik-uy:</span><b>酒店</b>预订 → 预付款 → 入住 → 服务 → 退房与发票。</div>
   </div>
 
@@ -1163,7 +1163,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
    "学校：学生转学材料——家长申请 → 校长 → 接收学校。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 图正确，且接近可执行状态（候选组、条件、定时器）</td><td>2</td></tr>
     <tr><td>流程变量表完整，并与网关条件相符</td><td>1</td></tr>
     <tr><td>职责分离和审计要求表述清楚</td><td>1</td></tr>
@@ -1175,7 +1175,7 @@ ExternalTaskWorker(worker_id=<span class="ts">"w1"</span>, base_url=<span class=
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>BPMS</b>执行模型、分配任务、做集成并进行监控的平台。</div>
-    <div><b>生命周期</b>设计 → 建模 → 执行 → 监控 → 优化，然后再回到起点。</div>
+    <div><b>生命周期</b>设计 → 建模 → 执行 → 监控 → 优化，然后周而复始。</div>
     <div><b>架构</b>建模器、存储库、引擎、DMN、tasklist、API、监控、身份认证、数据库。</div>
     <div><b>定义与实例</b>一个模型——多个实例；令牌是位置，变量是数据。</div>
     <div><b>Executable</b>组、条件、自动任务类型、定时器 → 部署 → 启动 → tasklist。</div>

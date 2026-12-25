@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "bjld", "title": "业务流程建模的方法论和标准", "lead": "同一个流程，分析师用流程图画，开发人员用 UML 画，审计员用 IDEF0 画，而安全专家用 DFD 画——四个人都是对的。这一课你将比较流程建模的主要方法和标准（BPMN、UML、EPC、IDEF0、DFD、Petri 网），学会选择适合任务的符号体系，并学会度量模型的质量。", "duration": "2 个学时（80 分钟）", "goals": ["你能够区分以功能、流程、数据、对象和状态为导向的建模方法", "你能够解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域", "你能够用不同的符号体系解读同一个流程，并说出它们的优缺点", "你能够根据任务和受众，按标准选择建模方法论", "你能够依据 SEQUAL 层次和 7PMG 规则评估模型质量", "你能够计算模型复杂度（CFC）并找出图中的错误"], "plan": ["业务流程建模的主要方法", "UML、BPMN及其他建模标准", "建模方法论的选择标准", "业务流程模型的质量与效率"], "file": "03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "bjld", "title": "业务流程建模的方法论和标准", "lead": "同一个流程，分析师用流程图画，开发人员用 UML 画，审计员用 IDEF0 画，而安全专家用 DFD 画——四个人都是对的。这一课你将比较流程建模的主要方法和标准（BPMN、UML、EPC、IDEF0、DFD、Petri 网），学会选择适合任务的符号体系，并学会度量模型的质量。", "duration": "2 个学时（80 分钟）", "goals": ["区分以功能、流程、数据、对象和状态为导向的建模方法", "解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域", "用不同的符号体系解读同一个流程，并说出它们的优缺点", "根据任务和受众，按标准选择建模方法论", "依据 SEQUAL 层次和 7PMG 规则评估模型质量", "计算模型复杂度（CFC）并找出图中的错误"], "plan": ["业务流程建模的主要方法", "UML、BPMN及其他建模标准", "建模方法论的选择标准", "业务流程模型的质量与效率"], "file": "03_Biznes_jarayonlarini_modellashtirish_metodologiyalari_va_stan.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,13 +636,13 @@ code{color:var(--accent)}
   <p class="lead">同一个流程，分析师用流程图画，开发人员用 UML 画，审计员用 IDEF0 画，而安全专家用 DFD 画——四个人都是对的。这一课你将比较流程建模的主要方法和标准（BPMN、UML、EPC、IDEF0、DFD、Petri 网），学会选择适合任务的符号体系，并学会度量模型的质量。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 3</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 用对语言来画图</span>
+    <span class="chip">⚡ 用对的语言来画图</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够区分以功能、流程、数据、对象和状态为导向的建模方法</li><li>你能够解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域</li><li>你能够用不同的符号体系解读同一个流程，并说出它们的优缺点</li><li>你能够根据任务和受众，按标准选择建模方法论</li><li>你能够依据 SEQUAL 层次和 7PMG 规则评估模型质量</li><li>你能够计算模型复杂度（CFC）并找出图中的错误</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程建模的主要方法</li><li>UML、BPMN及其他建模标准</li><li>建模方法论的选择标准</li><li>业务流程模型的质量与效率</li></ol></div></div><div class="pyto"><p>符号体系就像语言：英语、俄语、乌兹别克语。同一个想法可以用任何一种来表达，但你要根据对方懂哪种语言来选择。在建模中，“对方”就是模型的使用对象。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分以功能、流程、数据、对象和状态为导向的建模方法</li><li>解释 BPMN、UML、EPC、IDEF0、DFD 和 Petri 网的由来、要素及适用领域</li><li>用不同的符号体系解读同一个流程，并说出它们的优缺点</li><li>根据任务和受众，按标准选择建模方法论</li><li>依据 SEQUAL 层次和 7PMG 规则评估模型质量</li><li>计算模型复杂度（CFC）并找出图中的错误</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程建模的主要方法</li><li>UML、BPMN及其他建模标准</li><li>建模方法论的选择标准</li><li>业务流程模型的质量与效率</li></ol></div></div><div class="pyto"><p>符号体系就像语言：英语、俄语、乌兹别克语。同一个想法可以用任何一种来表达，但你要根据对方懂哪种语言来选择。在建模中，“对方”就是模型的使用对象。</p></div></section>
 <style>
   .m03-svg text{fill:var(--text);font-family:var(--f-body)}
   .m03-svg .lb{font-size:11px}
@@ -666,7 +666,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Metodologiya","d":"一种完整的建模方式：符号体系＋步骤顺序＋规则＋工具。例如，ARIS 方法论使用 EPC 符号体系。"},
    {"t":"Notatsiya","d":"用来书写模型的图形符号及其组合规则（语法），以及它们的含义（语义）。"},
@@ -688,15 +688,15 @@ code{color:var(--accent)}
 
   <div class="table-wrap"><div class="cap">表3.1 建模的主要方法</div>
   <table><thead><tr><th>方法</th><th>核心问题</th><th>符号体系</th><th>擅长之处</th></tr></thead><tbody>
-    <tr><td><b>功能导向</b> (function-oriented)</td><td>组织<b>做什么</b>，功能如何划分？</td><td>IDEF0、SADT、功能树</td><td>总体结构、功能分解</td></tr>
+    <tr><td><b>功能导向</b> (function-oriented)</td><td>组织做<b>什么</b>，职能如何划分？</td><td>IDEF0、SADT、功能树</td><td>总体结构、功能分解</td></tr>
     <tr><td><b>流程导向</b> (process/flow-oriented)</td><td>工作<b>按什么顺序</b>、在什么条件下进行？</td><td>BPMN、EPC、UML活动图、流程图</td><td>业务流程、自动化</td></tr>
     <tr><td><b>数据导向</b> (data-oriented)</td><td><b>数据</b>从哪里来、存在哪里、由谁修改？</td><td>DFD、ER图</td><td>信息系统、机密性与威胁分析</td></tr>
     <tr><td><b>面向对象</b></td><td>有哪些<b>对象</b>，它们如何相互作用？</td><td>UML（类图、顺序图、状态图）</td><td>软件设计</td></tr>
     <tr><td><b>基于状态</b> (state-based)</td><td>对象经历哪些<b>状态</b>？</td><td>状态机、Petri 网</td><td>订单/申请的生命周期、形式化验证</td></tr>
-    <tr><td><b>声明式</b> (rule-based)</td><td>哪些<b>规则</b>绝不能被违反？</td><td>DMN 决策表、Declare</td><td>规则多、顺序自由的流程</td></tr>
+    <tr><td><b>声明式</b>（rule-based）</td><td>哪些<b>规则</b>绝不能被违反？</td><td>DMN 决策表、Declare</td><td>规则多、顺序自由的流程</td></tr>
   </tbody></table></div>
 
-  <div class="callout info"><span class="ct">命令式与声明式</span><p>大多数符号体系是<b>命令式</b>的：明确给出路径——“先A，后B，如果X——则C”。<b>声明式</b>模型给出的不是路径而是边界：“签署合同之前必须完成KYC”“录入付款的人和批准付款的人不能是同一个人”。信息安全要求往往正是以声明式的形式书写的。</p></div>
+  <div class="callout info"><span class="ct">命令式与声明式</span><p>大多数建模表示法是<b>命令式</b>的：它们明确画出路径——“先 A，后 B，如果 X，则 C”。<b>声明式</b>模型给出的不是路径，而是边界：“签订合同前必须完成 KYC”“录入付款的人和审批付款的人不能是同一人”。信息安全要求往往正是以这种声明式形式写成的。</p></div>
 
   <div class="w-match" data-title="问题与方法" data-desc="为每个问题找出相应的建模方法。"><script type="application/json">
   [["“贷款申请经过哪些步骤、按什么顺序？”","流程导向"],["“客户的护照数据存放在哪些系统里，又会传给谁？”","数据导向"],["“银行履行哪些主要功能？”","功能导向"],["“订单从‘新建’到‘已送达’要经历哪些状态？”","基于状态"],["“在应用中，订单、客户和付款这几个类是如何关联的？”","面向对象"],["“哪些规则绝对不能被违反？”","Deklarativ"]]
@@ -752,7 +752,7 @@ code{color:var(--accent)}
     <tr><td>Petri 网</td><td>C. A. Petri，1962年</td><td>库所、变迁、令牌</td><td>具有形式化语义</td></tr>
     <tr><td>DFD</td><td>Yourdon、DeMarco、Gane–Sarson，20世纪70年代</td><td>流程、数据流、存储、外部实体</td><td>否</td></tr>
     <tr><td>IDEF0</td><td>美国空军 ICAM；FIPS PUB 183——1993年</td><td>功能方块、ICOM箭头</td><td>否</td></tr>
-    <tr><td>EPC</td><td>Keller、Nüttgens、Scheer——1992年（ARIS）</td><td>事件、功能、连接符</td><td>通常不可</td></tr>
+    <tr><td>EPC</td><td>Keller、Nüttgens、Scheer——1992年（ARIS）</td><td>事件、功能、连接符</td><td>通常没有</td></tr>
     <tr><td>UML</td><td>OMG——1997年（1.1），2.5.1——2017年；ISO/IEC 19505</td><td>14种图；活动图、状态图、顺序图、用例图</td><td>部分可以（代码生成）</td></tr>
     <tr><td>BPMN</td><td>BPMI——2004年（1.0），OMG——2.0（2011年）；ISO/IEC 19510:2013</td><td>事件、任务、网关、流、池、泳道</td><td>可以——BPMS 引擎</td></tr>
     <tr><td>DMN</td><td>OMG——2015年</td><td>决策表、决策需求图</td><td>可以——规则引擎</td></tr>
@@ -774,7 +774,7 @@ code{color:var(--accent)}
   <p class="lead-p">不存在“最好的符号体系”——只有最适合任务的符号体系。选择要依据多项标准进行，通常用<b>加权评分矩阵</b>来规范化。</p>
 
   <div class="table-wrap"><div class="cap">表3.3 选择方法论的标准</div>
-  <table><thead><tr><th>标准</th><th>问题</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>问题</th></tr></thead><tbody>
     <tr><td><b>建模目的</b></td><td>是用于文档化、分析、自动化、审计还是安全分析？</td></tr>
     <tr><td><b>受众</b></td><td>模型是给谁用的：领导、执行者、开发人员还是审计员？</td></tr>
     <tr><td><b>表达能力</b> (expressiveness)</td><td>所需的概念（事件、数据、角色、时间）能否表达？</td></tr>
@@ -924,7 +924,7 @@ code{color:var(--accent)}
   <h3>复杂度指标：CFC</h3>
   <p>为了用数字衡量模型的复杂度，使用由 J. Cardoso 提出的<b>控制流复杂度</b>（CFC，Control-Flow Complexity）。它把每个分支（split）网关产生的可能状态数加起来：</p>
   <div class="table-wrap"><div class="cap">表3.5 CFC计算规则（n——从网关引出的路径数）</div>
-  <table><thead><tr><th>网关类型</th><th>贡献值</th><th>原因</th></tr></thead><tbody>
+  <table><thead><tr><th>网关类型</th><th>贡献值</th><th>为什么</th></tr></thead><tbody>
     <tr><td>XOR分支</td><td>n</td><td>n条路径中只选其一——n种状态</td></tr>
     <tr><td>OR分支</td><td>2ⁿ − 1</td><td>可以选择任何非空子集</td></tr>
     <tr><td>AND分支</td><td>1</td><td>所有路径始终一起——一种状态</td></tr>
@@ -972,7 +972,7 @@ else:
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>混用符号体系：BPMN 模型里出现UML符号</td><td>模型在语法上有误，工具打不开</td><td>一张图——一种符号体系</td></tr>
     <tr><td>试图在 IDEF0 中表示顺序</td><td>箭头被误解</td><td>如果需要顺序——用 BPMN 或 UML 活动图</td></tr>
-    <tr><td>把 DFD 中的数据流当作“控制流”来读</td><td>数据和工作顺序被混淆</td><td>DFD 显示的是<b>什么</b>在流动，BPMN 显示的是<b>何时</b>执行</td></tr>
+    <tr><td>把 DFD 中的数据流当作“控制流”来读</td><td>数据和工作顺序被混淆</td><td>DFD 表示流动的是<b>什么</b>，BPMN 表示<b>何时</b>执行</td></tr>
     <tr><td>按“时髦”选择符号体系</td><td>受众看不懂模型</td><td>依据标准和加权矩阵来选择</td></tr>
     <tr><td>大量使用 OR 网关</td><td>CFC 急剧上升，错误增多</td><td>用 XOR 或 AND 来表达（G5）</td></tr>
     <tr><td>模型画一次就再也不更新</td><td>过时的模型会导致错误的决策</td><td>确定模型负责人和更新周期</td></tr>
@@ -1046,7 +1046,7 @@ else:
   ["接收考生材料与录取为学生的命令","在 HEMIS 系统中注册学生并分配到班级","监控合同学费缴纳并找出欠费者","选课（选修课）与编排课程表","把期中和期末考核结果录入 HEMIS","学业欠债的重修（补考）流程","学生从一个专业转到另一个专业","办理休学与复学","安排学生入住宿舍","毕业论文的答辩准备与答辩","办理并发放毕业证书及附件","为学生评定和发放奖学金"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型语法正确，并完整反映了流程</td><td>1</td></tr>
     <tr><td>DFD 中的外部实体、存储、数据流和信任边界正确</td><td>1</td></tr>
     <tr><td>符号体系的选择有加权矩阵作依据</td><td>1</td></tr>
@@ -1058,7 +1058,7 @@ else:
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>方法</b>功能、流程、数据、对象、状态、声明式——各自回答各自的问题。</div>
+    <div><b>方法</b>功能、流、数据、对象、状态、声明式——每一种回答各自的问题。</div>
     <div><b>BPMN 2.0</b>业务流程的主要标准：易懂且可执行。</div>
     <div><b>UML</b>软件语言；活动图、状态图、顺序图对流程也很有用。</div>
     <div><b>IDEF0, EPC</b>功能分解与事件链；ARIS/SAP 传统。</div>

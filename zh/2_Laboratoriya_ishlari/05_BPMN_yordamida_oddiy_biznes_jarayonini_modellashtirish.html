@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "bjld", "title": "使用BPMN对简单业务流程建模", "lead": "您已经掌握了环境——现在是核心技能：<b>把现实中的流程转化为正确的模型</b>。今天，您将根据 my.gov.uz、酒店和 HEMIS 流程的口头描述，“提取”出事件、任务、网关和角色，运用命名规则，并从头到尾对一个简单流程建模。在 Python 中，您将把流程表示为数据，并编写程序来检查其路径、时长和<b>职责分离</b>。", "duration": "2 个学时（80 分钟）", "goals": ["能够根据流程的口头描述识别 BPMN 元素（事件、任务、网关、角色、数据）", "能够确定流程边界、“顺利路径”和备选路径，并对简单流程建模", "能够遵守任务、事件和网关的命名规则", "能够用泳道划分角色，并在模型中体现职责分离（SoD）要求", "能够把流程表示为 Python 数据结构，并计算路径、时长和角色", "能够发现并纠正建模中的典型错误"], "plan": ["使用BPMN对简单业务流程建模"], "file": "05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "bjld", "title": "使用BPMN对简单业务流程建模", "lead": "您已经掌握了环境——现在是核心技能：<b>把现实中的流程转化为正确的模型</b>。今天，您将根据 my.gov.uz、酒店和 HEMIS 流程的口头描述，“提取”出事件、任务、网关和角色，运用命名规则，并从头到尾对一个简单流程建模。在 Python 中，您将把流程表示为数据，并编写程序来检查其路径、时长和<b>职责分离</b>。", "duration": "2 个学时（80 分钟）", "goals": ["根据流程的口头描述识别 BPMN 元素（事件、任务、网关、角色、数据）", "确定流程边界、“顺利路径”和备选路径，并对简单流程建模", "遵守任务、事件和网关的命名规则", "用泳道划分角色，并在模型中体现职责分离（SoD）要求", "把流程表示为 Python 数据结构，并计算路径、时长和角色", "发现并纠正建模中的典型错误"], "plan": ["使用BPMN对简单业务流程建模"], "file": "05_BPMN_yordamida_oddiy_biznes_jarayonini_modellashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">您已经掌握了环境——现在是核心技能：<b>把现实中的流程转化为正确的模型</b>。今天，您将根据 my.gov.uz、酒店和 HEMIS 流程的口头描述，“提取”出事件、任务、网关和角色，运用命名规则，并从头到尾对一个简单流程建模。在 Python 中，您将把流程表示为数据，并编写程序来检查其路径、时长和<b>职责分离</b>。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 5</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 从文字到模型</span>
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够根据流程的口头描述识别 BPMN 元素（事件、任务、网关、角色、数据）</li><li>能够确定流程边界、“顺利路径”和备选路径，并对简单流程建模</li><li>能够遵守任务、事件和网关的命名规则</li><li>能够用泳道划分角色，并在模型中体现职责分离（SoD）要求</li><li>能够把流程表示为 Python 数据结构，并计算路径、时长和角色</li><li>能够发现并纠正建模中的典型错误</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN对简单业务流程建模</li></ol></div></div><div class="pyto"><p>建模之前，请向流程负责人提三个问题：<b>1)</b> 什么触发流程？<b>2)</b> 流程以哪些结果结束？<b>3)</b> 哪些人参与？这三个答案就是您图表的骨架。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>根据流程的口头描述识别 BPMN 元素（事件、任务、网关、角色、数据）</li><li>确定流程边界、“顺利路径”和备选路径，并对简单流程建模</li><li>遵守任务、事件和网关的命名规则</li><li>用泳道划分角色，并在模型中体现职责分离（SoD）要求</li><li>把流程表示为 Python 数据结构，并计算路径、时长和角色</li><li>发现并纠正建模中的典型错误</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN对简单业务流程建模</li></ol></div></div><div class="pyto"><p>建模之前，请向流程负责人提三个问题：<b>1)</b> 什么触发流程？<b>2)</b> 流程以哪些结果结束？<b>3)</b> 哪些人参与？这三个答案就是您图表的骨架。</p></div></section>
 <div class="hook"><b class="q">“您去教务办公室，请人签字，然后去会计处……”——这该怎么画？</b><p>在每个组织里，流程最初都是<b>口头流传</b>的：“申请一到，古尔诺拉负责检查，然后领导签字……”。这样的描述里有许多多余的话、隐藏的决策和被遗忘的例外。分析师的工作，就是从这些“水分”中提炼出准确的模型。今天我们正是练习这项技能：把文本中的每一段都转化为 BPMN 元素。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"流程边界","d":"启动流程的事件（触发器）及其结果（最终状态）。如果不定义边界，模型会无限膨胀。"},
    {"t":"顺利路径（happy path）","d":"一切顺利时的主要顺序。建模从它开始。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养根据业务流程的口头描述识别 BPMN 元素、遵守命名规则并带角色地对简单流程建模，以及用程序分析流程模型的能力。</p></div>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 5.1. 文本中的词语会变成哪种 BPMN 元素？</div>
   <table><thead><tr><th>文本中有什么</th><th>BPMN 元素</th><th>示例</th></tr></thead><tbody>
     <tr><td>启动流程的事件</td><td>开始事件</td><td>“申请送达” → <b>申请已送达</b></td></tr>
-    <tr><td>动词——某人做某事</td><td>任务</td><td>“操作员检查” → <b>检查数据</b></td></tr>
+    <tr><td>动词——某人做某事</td><td>任务</td><td>“柜员检查” → <b>检查数据</b></td></tr>
     <tr><td>“如果……”“……的话”、疑问句</td><td>XOR 网关 + 条件流</td><td>“如果正确” → <b>数据正确吗？</b> + “是”</td></tr>
     <tr><td>执行者的岗位/部门</td><td>泳道</td><td>操作员、会计、管理员</td></tr>
     <tr><td>文档、数据库、日志</td><td>数据对象 / 数据存储</td><td>“预订日志”“犯罪记录库”</td></tr>
@@ -793,9 +793,9 @@ code{color:var(--accent)}
   </script>
 
   <h3>示范任务。HEMIS：学生的休学申请</h3>
-  <p><b>描述：</b>学生通过 HEMIS 提交休学申请，并附上医疗证明。教务办公室检查员登记申请并检查文件是否齐全。如果不齐全，则通知学生补充文件，并退回申请。如果齐全，院长审阅并签署申请。之后，HEMIS 系统生成命令草案，并把学生状态改为“休学中”。</p>
+  <p><b>描述：</b>学生通过 HEMIS 提交休学申请，并附上医疗证明。系办公室督导员登记申请并检查材料是否齐全。如果不齐全，向学生发送补齐材料的通知，并退回申请。如果齐全，系主任审阅并签署申请。随后 HEMIS 系统生成命令草稿，并把学生状态改为“休学中”。</p>
   <ol class="steps">
-    <li><div class="st-title">边界</div><p>触发器——“休学申请已送达”（消息开始事件）。结果：“申请已退回”和“学生已休学”。</p></li>
+    <li><div class="st-title">边框</div><p>触发器——“休学申请已送达”（消息开始事件）。结果：“申请已退回”和“学生已休学”。</p></li>
     <li><div class="st-title">参与者与角色</div><p>池“大学”（泳道：教务办公室检查员、院长、HEMIS 系统）和“学生”——单独的池（黑盒）。</p></li>
     <li><div class="st-title">顺利路径</div><p>登记申请 → 检查文件是否齐全 → 审阅并签署申请 → 生成命令草案 → 更改学生状态。</p></li>
     <li><div class="st-title">决策</div><p>检查之后设 XOR“文件齐全吗？”：“否” → “发送文件请求”（发送任务）→ “申请已退回”。</p></li>
@@ -1028,7 +1028,7 @@ for rol, n in rollar.items():
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level：迷你流程引擎</h3>
-    <p>流程模型以文本形式给出。第一行是元素数量 N。接下来 N 行：<code>id;tur;nom;keyingi</code>（id；类型；名称；下一个）。类型：<code>start</code>、<code>task</code>、<code>xor</code>、<code>end</code>。<code>keyingi</code> 是下一个元素的 id；对于 XOR 为 <code>idHa|idYo‘q</code>（id是|id否）；end 则为空。最后一行是网关的答案序列，用空格分隔（例如 <code>ha yo‘q</code>——是、否）——令牌每到达一个 XOR，就取下一个答案。请用“ -> ”连接输出令牌路径上所有元素的名称，并在下一行输出“Vazifalar: K”（任务：K）。如果某个元素出现多次（循环），则每次都要写出。<span class="xp">+50 XP</span></p>
+    <p>流程模型以文本形式给出。第一行是元素个数 N。接下来的 N 行：<code>id;tur;nom;keyingi</code>。类型：<code>start</code>、<code>task</code>、<code>xor</code>、<code>end</code>。<code>keyingi</code> 是下一个元素的 id；XOR 为 <code>idHa|idYo‘q</code>；end 则为空。最后一行是用空格分隔的网关回答序列（例如 <code>ha yo‘q</code>）——令牌每到达一个 XOR，就取下一个回答。用“ -> ”连接输出令牌路径上所有元素的名称，下一行输出“Vazifalar: K”。如果某个元素出现多次（循环），每次都要写出。<span class="xp">+50 XP</span></p>
     <div class="w-py" id="py-8" data-title="迷你引擎" data-rows="16" data-stdin="6\ns;start;Bron so‘rovi keldi;t1\nt1;task;Bandlikni tekshirish;g\ng;xor;Xona bormi?;t2|t3\nt2;task;Bronni tasdiqlash;e\nt3;task;Muqobil taklif yuborish;e\ne;end;So‘rov yopildi;\nha">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1075,7 +1075,7 @@ print("Vazifalar:", vazifa)
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"描述中说：“如果金额超过 500 万苏姆，则由领导审批。”这在模型中会怎样？","o":["XOR 网关“金额超过 500 万吗？”及条件流","名为“领导”的任务","定时器事件","数据对象"],"a":0,"e":"“如果……”是决策，即网关；“领导审批”是领导泳道中的任务。"},
    {"q":"哪个名称最适合事件？","o":["合同已签署","签署合同","合同已签署吗？","Yurist"],"a":0,"e":"事件是已经发生的状态：主语 + 过去时动词。"},
    {"q":"建议从什么开始建模？","o":["从边界和顺利路径开始","从所有例外开始","从颜色和字体开始","从数据库结构开始"],"a":0,"e":"先是触发器、结果和主路径；然后是备选路径。"},
@@ -1111,7 +1111,7 @@ print("Vazifalar:", vazifa)
   ["在招生委员会登记考生","把学生从一个小组转到另一个小组","为学生分配宿舍床位","合同费用分期支付申请","开除学生（学业欠债）","报名某课程重修（夏季学期）","为学生出具证明（在读证明）","批准毕业论文题目","从其他高校转入学生","发放奖学金","开具生产实习介绍信","向毕业生颁发文凭及附件"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>已从描述中正确提取元素，并遵守命名规则</td><td>2</td></tr>
     <tr><td>模型完整：边界、泳道、网关、结束事件</td><td>1</td></tr>
     <tr><td>已在迷你引擎中测试各路径</td><td>1</td></tr>
@@ -1123,7 +1123,7 @@ print("Vazifalar:", vazifa)
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>从文本到模型</b>事件 → 事件，动作 → 任务，“如果” → 网关，岗位 → 泳道，文档 → 数据。</div>
-    <div><b>边界</b>一个触发器，命名的结果——控制模型的规模。</div>
+    <div><b>边界</b>一个触发器、命名清楚的结果——控制模型规模。</div>
     <div><b>顺利路径 + 例外</b>先画主流程，再为每个“如果”画备选路径。</div>
     <div><b>命名</b>-ish（任务）、-di（事件）、-mi?（网关）——乌兹别克语词尾。</div>
     <div><b>角色与 SoD</b>泳道即角色；录入和审批放在不同泳道。</div>

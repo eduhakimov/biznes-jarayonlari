@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "Fundamentals of Programming and Algorithmization of Business Processes", "lead": "When you tap the “Pay” button in Payme, the app asks a series of questions one after another: is the balance enough? has the daily limit been exceeded? is the SMS code correct — and what if it is wrong three times? That is an <b>algorithm</b>. Before any business process is automated, it must be turned into a precise, unambiguous algorithm. In this lesson you will learn the stages of turning a process into an algorithm, how to program conditional and repeated steps in Python, and how to manage objects such as an order with a <b>state machine</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain the concept of algorithmization of a business process and the business meaning of algorithm properties", "you can express a process in words, as a flowchart, pseudocode, decision table and state diagram", "you can apply the stages of developing a process algorithm (from problem statement to monitoring)", "you can program business rules using if…elif, a decision table and loops (for, while, retry)", "you can design the life cycle of an order as a state machine and control disallowed transitions and roles", "you can justify the importance of idempotency, transactions and an audit log in a process program"], "plan": ["The Concept of Algorithmization of Business Processes", "Stages of Developing Process Algorithms", "Programming Conditional and Repetitive Processes", "Implementing Business Processes Through Software"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "Fundamentals of Programming and Algorithmization of Business Processes", "lead": "When you tap the “Pay” button in Payme, the app asks a series of questions one after another: is the balance enough? has the daily limit been exceeded? is the SMS code correct — and what if it is wrong three times? That is an <b>algorithm</b>. Before any business process is automated, it must be turned into a precise, unambiguous algorithm. In this lesson you will learn the stages of turning a process into an algorithm, how to program conditional and repeated steps in Python, and how to manage objects such as an order with a <b>state machine</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concept of algorithmization of a business process and the business meaning of algorithm properties", "express a process in words, as a flowchart, pseudocode, decision table and state diagram", "apply the stages of developing a process algorithm (from problem statement to monitoring)", "program business rules using if…elif, a decision table and loops (for, while, retry)", "design the life cycle of an order as a state machine and control disallowed transitions and roles", "justify the importance of idempotency, transactions and an audit log in a process program"], "plan": ["The Concept of Algorithmization of Business Processes", "Stages of Developing Process Algorithms", "Programming Conditional and Repetitive Processes", "Implementing Business Processes Through Software"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the concept of algorithmization of a business process and the business meaning of algorithm properties</li><li>you can express a process in words, as a flowchart, pseudocode, decision table and state diagram</li><li>you can apply the stages of developing a process algorithm (from problem statement to monitoring)</li><li>you can program business rules using if…elif, a decision table and loops (for, while, retry)</li><li>you can design the life cycle of an order as a state machine and control disallowed transitions and roles</li><li>you can justify the importance of idempotency, transactions and an audit log in a process program</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept of Algorithmization of Business Processes</li><li>Stages of Developing Process Algorithms</li><li>Programming Conditional and Repetitive Processes</li><li>Implementing Business Processes Through Software</li></ol></div></div><div class="pyto"><p>Before writing code, try writing the process into a <b>decision table</b>: conditions in the left columns, the result on the right. A combination left empty in the table is a future bug in your code.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the concept of algorithmization of a business process and the business meaning of algorithm properties</li><li>express a process in words, as a flowchart, pseudocode, decision table and state diagram</li><li>apply the stages of developing a process algorithm (from problem statement to monitoring)</li><li>program business rules using if…elif, a decision table and loops (for, while, retry)</li><li>design the life cycle of an order as a state machine and control disallowed transitions and roles</li><li>justify the importance of idempotency, transactions and an audit log in a process program</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept of Algorithmization of Business Processes</li><li>Stages of Developing Process Algorithms</li><li>Programming Conditional and Repetitive Processes</li><li>Implementing Business Processes Through Software</li></ol></div></div><div class="pyto"><p>Before writing code, try writing the process into a <b>decision table</b>: conditions in the left columns, the result on the right. A combination left empty in the table is a future bug in your code.</p></div></section>
 <div class="hook"><b class="q">Three wrong SMS codes — what happens next?</b><p>You are trying to pay in a banking app. You typed the SMS code wrong twice. If the third attempt is also wrong, is the card blocked? For how many hours? The answer to these questions is set not by the programmer but by a <b>business rule</b> — the programmer turns it into a precise algorithm. “Three times” is repetition (a loop), “is it correct?” is a condition, “block” is a change of state. Today we learn to build a business process from exactly these three bricks.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -685,17 +685,17 @@ code{color:var(--accent)}
   <p>Let us take the process of giving a student a “certificate of study” (via HEMIS). Rule: if the student is active and has no tuition debt — the certificate is generated automatically; if there is debt — it is routed to the accounting department; if not active — it is rejected.</p>
   <div class="tabs">
     <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>The student submits a certificate request.</li><li>The system checks the student’s status. If not active: «Rad etildi: talaba faol emas», and the process ends.</li><li>It checks the tuition debt. If there is debt — the request is sent to accounting and the process ends.</li><li>A certificate number is assigned, a PDF is created, an electronic signature is applied.</li><li>A link is sent to the student; an entry is written to the log.</li></ol></div>
-    <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">pseudocode</span>INPUT: talaba_id
+    <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">pseudocode</span>KIRISH: talaba_id
 talaba ← HEMIS.olish(talaba_id)
-IF talaba.holat ≠ "faol" THEN
+AGAR talaba.holat ≠ "faol" BO‘LSA
     natija ← "Rad etildi: talaba faol emas"
-ELSE IF talaba.qarz > 0 THEN
+AKS HOLDA AGAR talaba.qarz > 0 BO‘LSA
     buxgalteriya_navbatiga(talaba_id); natija ← "Buxgalteriyaga"
-ELSE
+AKS HOLDA
     raqam ← keyingi_raqam(); pdf ← yaratish(talaba, raqam)
     imzolash(pdf); yuborish(talaba, pdf); natija ← "Berildi " + raqam
 jurnal(talaba_id, natija, vaqt)
-OUTPUT: natija</pre></div>
+CHIQISH: natija</pre></div>
     <div class="tab" data-label="Qaror jadvali"><div class="table-wrap"><table><thead><tr><th>Active?</th><th>Debt &gt; 0?</th><th>Result</th></tr></thead><tbody><tr><td>no</td><td>—</td><td>Rejected</td></tr><tr><td>yes</td><td>yes</td><td>To accounting</td></tr><tr><td>yes</td><td>no</td><td>Certificate issued</td></tr></tbody></table></div><p>“—” means this condition does not affect the result. The table is complete: all combinations are covered.</p></div>
     <div class="tab" data-label="Python"><pre class="code"><span class="code-cap">python</span><span class="tk">def</span> <span class="tb">malumotnoma</span>(holat, qarz):
     <span class="tk">if</span> holat != <span class="ts">"faol"</span>:
@@ -766,7 +766,7 @@ OUTPUT: natija</pre></div>
   <p class="lead-p">An inexperienced programmer writes code right away. An experienced one first asks: “what goes in, what comes out, what are the rules, how can it break?” The stages below lead from a business process to a reliable program.</p>
   <ol class="steps">
     <li><div class="st-title">Stating the problem</div><p>Inputs (order amount, zone, weight), the output (delivery price), constraints (the amount is positive, the zone is in the list). Agreed with the process owner.</p></li>
-    <li><div class="st-title">Data model</div><p>Which objects and fields? Order: id, customer, amount, state, timestamps. The list of states — later the state machine.</p></li>
+    <li><div class="st-title">Data models</div><p>Which objects and fields? Order: id, customer, amount, state, timestamps. The list of states — later the state machine.</p></li>
     <li><div class="st-title">Extracting business rules</div><p>Move the rules from the regulation into a decision table. Finding contradictions and gaps at this stage is the cheapest.</p></li>
     <li><div class="st-title">Designing the algorithm</div><p>A flowchart or pseudocode: validation first, then the main rules, exceptions, the result. Loops and their termination condition.</p></li>
     <li><div class="st-title">Designing tests</div><p>Every branch, boundary values (299,999 / 300,000), wrong input, security (a negative amount, someone else's order).</p></li>
@@ -956,7 +956,7 @@ print(f"Jami: {jami} so‘m")
 
 <section class="sec" data-toc="Implementation in software" data-sub="Topic 8.4">
   <h2>Implementing Business Processes Through Software</h2>
-  <p class="lead-p">We have learned to write separate functions. Now we assemble them into a real system: the process object (an order, an application) moves through <b>states</b>, every transition records <b>who</b> performed it and <b>when</b>, and if an error occurs the data is not corrupted.</p>
+  <p class="lead-p">We have learned to write separate functions. Now we assemble them into a real system: the process object (an order, an application) moves through <b>states</b>, every transition records <b>by whom</b> and <b>when</b> it was made, and if an error occurs the data is not corrupted.</p>
 
   <h3>Layers of a process program</h3>
   <div class="grid c2">
@@ -1072,7 +1072,7 @@ print("Yakuniy holat:", holat)
 
   <div class="boss">
     <h3>Boss level: the order state machine</h3>
-    <p>The first line contains n, then n lines of <code>rol hodisa</code>. The order starts in the <code>YANGI</code> state; the transitions and roles are as in the simulator (<code>OTISHLAR</code> above). For each event print: if successful, <code>ESKI -&gt; YANGI</code>; if there is no such transition, <code>RAD: hodisa HOLAT holatida mumkin emas</code>; if the role does not match, <code>RAD: rol uchun ruxsat yo‘q</code>. At the end: <code>Yakuniy holat: X</code>. First check that the transition exists, then check the role. <span class="xp">+60 XP</span></p>
+    <p>The first line contains n, followed by n lines of <code>rol hodisa</code>. The order starts in the <code>YANGI</code> state; transitions and roles are as in the simulator (<code>OTISHLAR</code> above). For each event print: on success <code>ESKI -&gt; YANGI</code>; if the transition does not exist, <code>RAD: hodisa HOLAT holatida mumkin emas</code>; if the role does not match, <code>RAD: rol uchun ruxsat yo‘q</code>. At the end: <code>Yakuniy holat: X</code>. Check first that the transition exists, then the role. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-6" data-title="State machine" data-stdin="4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1243,10 +1243,10 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
     <div><b>Properties</b>If definiteness and finiteness are violated — unfairness and a “DoS against yourself”.</div>
     <div><b>Forms</b>Words, flowchart, pseudocode, decision table, state diagram, code.</div>
     <div><b>Stages</b>A rules table and tests — before the code.</div>
-    <div><b>Condition</b>Few rules — an if-chain; many rules — a table as data.</div>
-    <div><b>Loop</b>Batch — for; retry — finite while + backoff; sentinel — break.</div>
+    <div><b>Condition</b>Few rules — an if chain; many rules — a table stored as data.</div>
+    <div><b>Loop</b>Batch — for; retry — a bounded while + backoff; sentinel — break.</div>
     <div><b>State machine</b>Only permitted transitions and roles; every attempt in the log.</div>
-    <div><b>Reliability</b>Idempotency, transaction, SoD and audit.</div>
+    <div><b>Reliability</b>Idempotency, transactions, SoD and audit.</div>
   </div>
 </section>
 <section class="final" id="natija">

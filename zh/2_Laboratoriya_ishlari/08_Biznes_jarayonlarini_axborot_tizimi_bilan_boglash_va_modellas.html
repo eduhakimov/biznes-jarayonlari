@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "bjld", "title": "将业务流程与信息系统关联并建模", "lead": "今天我们把大学的一个流程变成“系统地图”：<b>安排学生入住学生宿舍（TTJ）</b>。申请在 HEMIS 中发起，床位在 TTJ 系统中分配，费用通过 Payme/Click 支付，合同以电子签名签订，门禁卡则在 SKUD（门禁管理系统）中启用。你将用带系统泳道的 BPMN 绘制流程，填写 CRUD 矩阵，绘制 DFD，并用 Python 和 SQL 自动检查模型。", "duration": "2 个学时（80 分钟）", "goals": ["你能够把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型", "你能够正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储", "你能够填写 CRUD 矩阵，并据此找出模型中的缺口和控制点", "你能够绘制上下文图和 0 层 DFD，并标出信任边界", "你能够用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突", "你能够根据事件日志找出流程的瓶颈（最慢的系统）"], "plan": ["将业务流程与信息系统关联并建模"], "file": "08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "bjld", "title": "将业务流程与信息系统关联并建模", "lead": "今天我们把大学的一个流程变成“系统地图”：<b>安排学生入住学生宿舍（TTJ）</b>。申请在 HEMIS 中发起，床位在 TTJ 系统中分配，费用通过 Payme/Click 支付，合同以电子签名签订，门禁卡则在 SKUD（门禁管理系统）中启用。你将用带系统泳道的 BPMN 绘制流程，填写 CRUD 矩阵，绘制 DFD，并用 Python 和 SQL 自动检查模型。", "duration": "2 个学时（80 分钟）", "goals": ["把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型", "正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储", "填写 CRUD 矩阵，并据此找出模型中的缺口和控制点", "绘制上下文图和 0 层 DFD，并标出信任边界", "用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突", "根据事件日志找出流程的瓶颈（最慢的系统）"], "plan": ["将业务流程与信息系统关联并建模"], "file": "08_Biznes_jarayonlarini_axborot_tizimi_bilan_boglash_va_modellas.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天我们把大学的一个流程变成“系统地图”：<b>安排学生入住学生宿舍（TTJ）</b>。申请在 HEMIS 中发起，床位在 TTJ 系统中分配，费用通过 Payme/Click 支付，合同以电子签名签订，门禁卡则在 SKUD（门禁管理系统）中启用。你将用带系统泳道的 BPMN 绘制流程，填写 CRUD 矩阵，绘制 DFD，并用 Python 和 SQL 自动检查模型。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 8</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 每个步骤，各有其系统</span>
+    <span class="chip">⚡ 每一步都有自己的系统</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型</li><li>你能够正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储</li><li>你能够填写 CRUD 矩阵，并据此找出模型中的缺口和控制点</li><li>你能够绘制上下文图和 0 层 DFD，并标出信任边界</li><li>你能够用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突</li><li>你能够根据事件日志找出流程的瓶颈（最慢的系统）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>将业务流程与信息系统关联并建模</li></ol></div></div><div class="pyto"><p>实验课规则：画完图后，对每个任务问一句“哪个系统？”，对每个数据对象问一句“哪一步创建它？”。没有答案的地方，就是你报告中的第一个发现。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把流程步骤与执行它们的信息系统关联起来，并建立带系统泳道的 BPMN 模型</li><li>正确选择服务任务、用户任务和手工任务，以及数据对象和数据存储</li><li>填写 CRUD 矩阵，并据此找出模型中的缺口和控制点</li><li>绘制上下文图和 0 层 DFD，并标出信任边界</li><li>用 Python 和 SQL 自动检查 CRUD 矩阵、DFD 和角色冲突</li><li>根据事件日志找出流程的瓶颈（最慢的系统）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>将业务流程与信息系统关联并建模</li></ol></div></div><div class="pyto"><p>实验课规则：画完图后，对每个任务问一句“哪个系统？”，对每个数据对象问一句“哪一步创建它？”。没有答案的地方，就是你报告中的第一个发现。</p></div></section>
 <div class="hook"><b class="q">学生入住宿舍需要经过多少个系统？</b><p>在纸面上，这个流程看起来很简单：申请 → 批准 → 付款 → 领钥匙。实际上有五个信息系统参与，它们必须彼此“知道”：HEMIS 告知学生是否在读，TTJ 系统告知哪个床位空闲，支付系统告知款项已到账，文档流转系统告知合同已签署，SKUD 则告知门为谁而开。只要有一个环节断开，要么学生要等上几周，要么别人拿着他的卡进门。今天我们就来对这条链路建模并检查。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"系统泳道（system lane）","d":"BPMN 池中的泳道，其中的任务由某个特定的信息系统执行：“HEMIS”、“TTJ 系统”。"},
    {"t":"服务任务（service task）","d":"由程序或服务在无人参与的情况下完成的任务。在 Camunda Modeler 中以齿轮图标表示。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课工作流程</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">将业务流程与支撑它的信息系统关联起来建模：建立带系统泳道的 BPMN 模型、CRUD 矩阵和 DFD，用软件工具检查它们，并培养从模型中找出安全控制点的能力。</p></div>
@@ -719,7 +719,7 @@ code{color:var(--accent)}
     <li><div class="st-title">确定数据对象</div><p>申请、床位（房间/床位号）、付款、合同、门禁卡；学生是主数据（HEMIS）。</p></li>
   </ol>
   <div class="table-wrap"><div class="cap">表 8.2. TTJ 流程：步骤 → 系统 → 任务类型</div>
-  <table><thead><tr><th>#</th><th>步骤</th><th>系统</th><th>任务类型</th><th>由谁/什么执行</th></tr></thead><tbody>
+  <table><thead><tr><th>#</th><th>单步</th><th>系统</th><th>任务类型</th><th>由谁/什么执行</th></tr></thead><tbody>
     <tr><td>1</td><td>提交申请</td><td>HEMIS（学生门户）</td><td>user task</td><td>学生</td></tr>
     <tr><td>2</td><td>检查在读状态和欠费</td><td>HEMIS</td><td>service task</td><td>系统</td></tr>
     <tr><td>3</td><td>分配空闲床位</td><td>TTJ 系统</td><td>user task</td><td>宿管</td></tr>
@@ -755,7 +755,7 @@ code{color:var(--accent)}
       #a08-crud .a08-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);white-space:pre-wrap;font:13px/1.55 var(--f-mono)}
     </style>
     <h4 style="margin-top:0">:ik-royxat: TTJ 流程：CRUD 矩阵</h4>
-    <div class="table-wrap"><table><thead><tr><th>步骤</th><th>学生</th><th>申请</th><th>床位</th><th>付款</th><th>合同</th></tr></thead><tbody class="a08-body"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>单步</th><th>学生</th><th>申请</th><th>床位</th><th>付款</th><th>合同</th></tr></thead><tbody class="a08-body"></tbody></table></div>
     <div class="row" style="margin-top:10px">
       <button class="btn sm primary a08-chk" type="button">:ik-tekshir: 检查</button>
       <button class="btn sm a08-an" type="button">:ik-grafik: 分析</button>
@@ -790,7 +790,7 @@ code{color:var(--accent)}
   <h3>示例 4. 上下文图和 0 层 DFD（draw.io）</h3>
   <ol class="steps">
     <li><div class="st-title">启用图形库</div><p>draw.io → “More shapes” → <b>Software</b>，或搜索 “data flow” — 会出现 DFD 图形（Gane–Sarson / Yourdon）。</p></li>
-    <li><div class="st-title">上下文图</div><p>中心是一个流程：“0 TTJ 入住系统”。周围是外部实体：<b>学生</b>、<b>Payme/Click</b>、<b>ERI 中心</b>、<b>会计部</b>。数据流：“申请”、“拒绝/批准通知”、“付款请求”、“付款确认”、“签名请求”、“签名”、“收款报告”。</p></li>
+    <li><div class="st-title">上下文图</div><p>中心是一个流程：“0 学生宿舍分配系统”。周围是外部实体：<b>学生</b>、<b>Payme/Click</b>、<b>电子签名中心</b>、<b>财务部</b>。数据流：“申请”“拒绝/批准通知”“付款请求”“付款确认”“签名请求”“签名”“收入报表”。</p></li>
     <li><div class="st-title">0 层</div><p>分解流程：1.0 受理并检查申请，2.0 分配床位，3.0 收款，4.0 办理合同，5.0 安排入住。存储：D1 学生（HEMIS），D2 申请，D3 房间，D4 付款，D5 合同。</p></li>
     <li><div class="st-title">检查平衡</div><p>上下文图中的每条数据流在 0 层中也必须出现：“付款确认”从 Payme 进入 3.0。</p></li>
     <li><div class="st-title">信任边界</div><p>红色虚线：大学内部网络 ↔ 互联网（学生、Payme）。在每条穿过边界的数据流旁写明要求：“HTTPS + 身份认证”、“签名校验”。</p></li>
@@ -1007,7 +1007,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在 TTJ 流程中，SKUD 中启用门禁卡应取决于哪些对象的状态？","o":["合同已签署且付款已确认","只取决于申请","只取决于宿管的意愿","学生的年级"],"a":0,"e":"通行权限是流程的结果；否则控制就会失效。"},
    {"q":"在 CRUD 分析中，“申请”有 3 次 U。这要求什么？","o":["明确定义申请的状态序列（状态机）","删除“申请”列","将申请设为 C","什么都不用做"],"a":0,"e":"被多个步骤修改的对象需要明确允许的状态转换。"},
    {"q":"上下文图中有几个流程？","o":["一个 — 整个系统","每个步骤一个","零个","两个"],"a":0,"e":"上下文图是最高层，系统作为单一流程。"},
@@ -1048,7 +1048,7 @@ print(f"Tor joy: {tor} (o‘rtacha {ort:.1f} daqiqa)")
    "办理学生退宿（学业结束后）并停用门禁卡。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>带系统泳道的 BPMN：任务类型、池和消息流正确</td><td>1</td></tr>
     <tr><td>CRUD 矩阵及 3 条结论</td><td>1</td></tr>
     <tr><td>上下文图和 0 层 DFD、平衡与信任边界</td><td>1</td></tr>

@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "bjld", "title": "为业务流程自动化制定流程算法", "lead": "今天你将为撒马尔罕一家小型酒店的预订流程做自动化准备：把规章中的规则转换成<b>决策表</b>（DMN 风格），检查其完整性和无矛盾性，编写伪代码和测试用例，然后用 Python 实现算法。第二个案例是银行贷款申请评分。最后在 Boss 关卡中，你将编写真实预订系统的“心脏”——杜绝一房二卖（overbooking）的算法。", "duration": "2 个学时（80 分钟）", "goals": ["你能确定业务流程的输入数据、输出结果、约束条件和数据模型", "你能把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别", "你能检查决策表的完整性（空缺）和矛盾", "你能用伪代码和测试用例（等价类、边界值）规范地描述算法", "你能用 Python 编写校验、评分、价格计算、空房查找和等额本息算法", "你能实现基于时间区间重叠、防止重复预订的算法"], "plan": ["为业务流程自动化制定流程算法"], "file": "09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "bjld", "title": "为业务流程自动化制定流程算法", "lead": "今天你将为撒马尔罕一家小型酒店的预订流程做自动化准备：把规章中的规则转换成<b>决策表</b>（DMN 风格），检查其完整性和无矛盾性，编写伪代码和测试用例，然后用 Python 实现算法。第二个案例是银行贷款申请评分。最后在 Boss 关卡中，你将编写真实预订系统的“心脏”——杜绝一房二卖（overbooking）的算法。", "duration": "2 个学时（80 分钟）", "goals": ["确定业务流程的输入数据、输出结果、约束条件和数据模型", "把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别", "检查决策表的完整性（空缺）和矛盾", "用伪代码和测试用例（等价类、边界值）规范地描述算法", "用 Python 编写校验、评分、价格计算、空房查找和等额本息算法", "实现基于时间区间重叠、防止重复预订的算法"], "plan": ["为业务流程自动化制定流程算法"], "file": "09_Biznes_jarayonlarini_avtomatlashtirish_uchun_jarayon_algoritm.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天你将为撒马尔罕一家小型酒店的预订流程做自动化准备：把规章中的规则转换成<b>决策表</b>（DMN 风格），检查其完整性和无矛盾性，编写伪代码和测试用例，然后用 Python 实现算法。第二个案例是银行贷款申请评分。最后在 Boss 关卡中，你将编写真实预订系统的“心脏”——杜绝一房二卖（overbooking）的算法。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 9</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 规则 → 表格 → 算法</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能确定业务流程的输入数据、输出结果、约束条件和数据模型</li><li>你能把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别</li><li>你能检查决策表的完整性（空缺）和矛盾</li><li>你能用伪代码和测试用例（等价类、边界值）规范地描述算法</li><li>你能用 Python 编写校验、评分、价格计算、空房查找和等额本息算法</li><li>你能实现基于时间区间重叠、防止重复预订的算法</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>为业务流程自动化制定流程算法</li></ol></div></div><div class="pyto"><p>写完决策表后，问自己两个问题：<b>“哪种输入组合没有任何规则匹配？”</b>（空缺）以及<b>“哪种组合会同时匹配两条规则？”</b>（矛盾）。今天的模拟器可以自动找出这两种情况。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>确定业务流程的输入数据、输出结果、约束条件和数据模型</li><li>把规章规则转换成决策表，并解释 FIRST 与 UNIQUE 策略的区别</li><li>检查决策表的完整性（空缺）和矛盾</li><li>用伪代码和测试用例（等价类、边界值）规范地描述算法</li><li>用 Python 编写校验、评分、价格计算、空房查找和等额本息算法</li><li>实现基于时间区间重叠、防止重复预订的算法</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>为业务流程自动化制定流程算法</li></ol></div></div><div class="pyto"><p>写完决策表后，问自己两个问题：<b>“哪种输入组合没有任何规则匹配？”</b>（空缺）以及<b>“哪种组合会同时匹配两条规则？”</b>（矛盾）。今天的模拟器可以自动找出这两种情况。</p></div></section>
 <div class="hook"><b class="q">为什么同一间房卖给了两位客人？</b><p>旺季里，酒店管理员同时通过两个渠道——网站和电话——接受预订。两人都看到“101 房空闲”，也都确认了预订。晚上两家人在等同一把钥匙。原因是“房间是否空闲？”这个问题没有<b>精确的算法</b>：日期重叠没有被正确检查，检查和写入也没有作为一个操作来执行。今天我们学习在设计阶段就消除这类错误。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"DMN (Decision Model and Notation)","d":"OMG 标准：以决策表的形式描述业务决策。与 BPMN 配合使用：BPMN 中的“业务规则任务”会调用 DMN 表。"},
    {"t":"命中策略（hit policy）","d":"规定多条规则同时匹配时表格如何处理：UNIQUE——必须只有一条匹配，FIRST——按顺序取第一条，COLLECT——全部收集。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课流程</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">为实现业务流程自动化而制定其算法：掌握提出问题、把规则转换成决策表并检查、编写伪代码和测试用例，以及用 Python 实现算法并通过测试加以验证的技能。</p></div>
@@ -715,7 +715,7 @@ code{color:var(--accent)}
   <h3>示例 1。提出问题：酒店预订</h3>
   <p><b>规章节选：</b>“客人在网站上输入入住和退房日期、房型（标准间——2 人，豪华间——3 人，家庭间——4 人）以及客人人数。标准间每晚 450 000 苏姆，豪华间 900 000 苏姆。旺季价格上涨 20%。常客和企业客户享受折扣。一次预订不得超过 30 晚。预订确认后，向客人发送编号。”</p>
   <div class="table-wrap"><div class="cap">表 9.2。问题陈述</div>
-  <table><thead><tr><th>要素</th><th>描述</th></tr></thead><tbody>
+  <table><thead><tr><th>要素</th><th>说明</th></tr></thead><tbody>
     <tr><td><b>输入</b></td><td>kirish_sanasi, chiqish_sanasi, xona_turi, kattalar, bolalar, mijoz_toifasi, mavsum</td></tr>
     <tr><td><b>输出</b></td><td>bron_raqami（预订编号）或错误列表；折扣、总价；所选房间</td></tr>
     <tr><td><b>约束</b></td><td>退房 &gt; 入住；晚数 ≤ 30；成人 ≥ 1；客人数 ≤ 容量；该房间在这些日期空闲</td></tr>
@@ -808,7 +808,7 @@ code{color:var(--accent)}
   </tbody></table></div>
 
   <h3>示例 4。贷款申请算法（可视化工具）</h3>
-  <p><b>规则</b>（教学示例）：年龄不在 18–70 岁之间——拒绝。如果债务负担（现有 + 申请的月还款）超过收入的 50%——拒绝。否则得分从 500 开始：信用记录好 +150，差 −200；年龄 25–55 岁加 +50；债务负担低于 30% 加 +100，30–40% 加 +50。得分 ≥ 700——批准，550–699——提交委员会，否则拒绝。请一步一步观察：</p>
+  <p><b>规则</b>（教学示例）：年龄不在 18–70 岁之间——拒绝。债务负担（现有 + 申请的月还款额）超过收入的 50%——拒绝。否则评分从 500 起：信用记录良好 +150，不良 −200；年龄 25–55 岁 +50；债务负担低于 30% +100，30–40% +50。评分 ≥ 700——批准，550–699——提交委员会，否则拒绝。逐步观察：</p>
   <div class="w-trace" data-title="逐步评分" data-stdin="30\n10000000\n1000000\n1500000\nyaxshi">
   <script type="text/plain" class="kod">
 yosh = int(input())
@@ -1048,10 +1048,10 @@ else:
     <h3>Boss 关卡：没有 overbooking 的预订系统</h3>
     <p>第 1 行是房间。第 2 行是 n，然后是 n 条命令：</p>
     <ul>
-      <li><code>BRON id xona kirish chiqish</code>——如果没有该房间 <code>id: rad — xona yo‘q</code>（拒绝——没有该房间）；如果退房 ≤ 入住 <code>id: rad — sana xato</code>（拒绝——日期错误）；如果与有效预订重叠 <code>id: rad — xona band (to‘qnashgan_id)</code>（拒绝——房间已占用（冲突预订的 id））；否则 <code>id: tasdiqlandi</code>（已确认）。</li>
+      <li><code>BRON id xona kirish chiqish</code>——如果房间不存在，输出 <code>id: rad — xona yo‘q</code>；如果 chiqish ≤ kirish，输出 <code>id: rad — sana xato</code>；如果与有效预订冲突，输出 <code>id: rad — xona band (to‘qnashgan_id)</code>；否则输出 <code>id: tasdiqlandi</code>。</li>
       <li><code>BEKOR id</code>——如果有效 <code>id: bekor qilindi</code>（已取消），否则 <code>id: topilmadi</code>（未找到）。</li>
     </ul>
-    <p>最后输出 <code>Faol bronlar: K</code>（有效预订数：K）和 <code>Bandlik: N kecha</code>（占用：N 晚）（有效预订的晚数之和）。冲突在有效预订中按创建顺序查找。<span class="xp">+70 XP</span></p>
+    <p>最后输出：<code>Faol bronlar: K</code> 和 <code>Bandlik: N kecha</code>（所有有效预订的晚数之和）。冲突在有效预订中按创建顺序查找。<span class="xp">+70 XP</span></p>
     <div class="w-py" id="py-7" data-title="预订系统" data-stdin="101 102\n6\nBRON B1 101 10 14\nBRON B2 101 12 15\nBRON B3 102 12 15\nBEKOR B1\nBRON B4 101 12 15\nBRON B5 103 1 2" data-rows="18">
     <script type="text/plain" class="kod">
 xonalar = input().split()
@@ -1101,7 +1101,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在决策表中，对于常客、8 晚、淡季，规则 #2、#3 和 #4 都匹配。在 UNIQUE 策略下结果是什么？","o":["错误——该表违反 UNIQUE 的要求","12%","10%","三者之和"],"a":0,"e":"UNIQUE 要求必须只有一条规则匹配。"},
    {"q":"为了检查表的完整性，需要做什么？","o":["检查输入的等价类的所有组合是否都至少有一条规则","统计规则的数量","找出最大折扣","把表按字母顺序排序"],"a":0,"e":"空缺是指没有任何规则匹配的组合。"},
    {"q":"预订 [3; 7) 和请求 [7; 9)——房间被占用吗？","o":["否","Ha","只有 7 日当天","无法确定"],"a":0,"e":"7 &lt; 7 — False；半开区间相接，但不重叠。"},
@@ -1142,7 +1142,7 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
    "会议厅与客房一起预订（活动套餐）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>问题陈述表和数据模型完整</td><td>1</td></tr>
     <tr><td>决策表完整，已分析矛盾，策略有依据</td><td>1</td></tr>
     <tr><td>伪代码/流程图与代码一致；考虑了事务和日志</td><td>1</td></tr>
@@ -1155,9 +1155,9 @@ print("Bandlik:", sum(b - a for x, a, b in faol.values()), "kecha")
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>提出问题</b>输入、输出、约束、模型、状态和安全——在写代码之前。</div>
-    <div><b>决策表</b>规章 → DMN 风格的表；FIRST 或 UNIQUE 策略。</div>
+    <div><b>决策表</b>规章 → DMN 风格的表格；FIRST 或 UNIQUE 命中策略。</div>
     <div><b>完整性</b>按等价类枚举组合，找出空缺和矛盾。</div>
-    <div><b>测试</b>每个类的代表、每条边界的两侧、反向情形。</div>
+    <div><b>测试</b>每个类别取代表值、每个边界测两侧、测试反面情况。</div>
     <div><b>重叠</b>[a;b) 和 [c;d)：<code>a &lt; d and c &lt; b</code>。</div>
     <div><b>金额</b>用整数计算；掌握等额本息公式。</div>
     <div><b>原子性</b>检查和写入——同一个事务；overbooking 就是这样消除的。</div>

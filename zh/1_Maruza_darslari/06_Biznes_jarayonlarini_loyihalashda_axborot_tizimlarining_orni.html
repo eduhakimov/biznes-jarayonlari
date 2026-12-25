@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "bjld", "title": "信息系统在业务流程设计中的作用", "lead": "当你在 Uzum Market 点击“提交订单”时，一两秒之内至少有五个信息系统在彼此“对话”：商品目录、仓库、支付、CRM、物流、短信。业务流程是<b>做什么</b>，信息系统是<b>在哪里、如何记录</b>。本节课你将学会把流程和系统放在同一张图上，绘制数据流图（DFD），并判断哪一步可以交给系统。", "duration": "2 个学时（80 分钟）", "goals": ["你将能够结合示例解释信息系统的组成及其与业务流程的联系", "你将能够把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上", "你将能够在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵", "你将能够阅读并绘制数据流图（DFD），并标出其安全边界", "你将能够比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换", "你将能够论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性"], "plan": ["信息系统与业务流程之间的关联", "基于信息系统对业务流程建模", "组织数据流与信息流", "在信息系统中实现业务流程自动化"], "file": "06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "bjld", "title": "信息系统在业务流程设计中的作用", "lead": "当你在 Uzum Market 点击“提交订单”时，一两秒之内至少有五个信息系统在彼此“对话”：商品目录、仓库、支付、CRM、物流、短信。业务流程是<b>做什么</b>，信息系统是<b>在哪里、如何记录</b>。本节课你将学会把流程和系统放在同一张图上，绘制数据流图（DFD），并判断哪一步可以交给系统。", "duration": "2 个学时（80 分钟）", "goals": ["结合示例解释信息系统的组成及其与业务流程的联系", "把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上", "在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵", "阅读并绘制数据流图（DFD），并标出其安全边界", "比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换", "论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性"], "plan": ["信息系统与业务流程之间的关联", "基于信息系统对业务流程建模", "组织数据流与信息流", "在信息系统中实现业务流程自动化"], "file": "06_Biznes_jarayonlarini_loyihalashda_axborot_tizimlarining_orni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">当你在 Uzum Market 点击“提交订单”时，一两秒之内至少有五个信息系统在彼此“对话”：商品目录、仓库、支付、CRM、物流、短信。业务流程是<b>做什么</b>，信息系统是<b>在哪里、如何记录</b>。本节课你将学会把流程和系统放在同一张图上，绘制数据流图（DFD），并判断哪一步可以交给系统。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 6</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 流程 + 系统 = 地图</span>
+    <span class="chip">⚡ 流程 + 系统 = 一张地图</span>
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你将能够结合示例解释信息系统的组成及其与业务流程的联系</li><li>你将能够把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上</li><li>你将能够在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵</li><li>你将能够阅读并绘制数据流图（DFD），并标出其安全边界</li><li>你将能够比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换</li><li>你将能够论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>信息系统与业务流程之间的关联</li><li>基于信息系统对业务流程建模</li><li>组织数据流与信息流</li><li>在信息系统中实现业务流程自动化</li></ol></div></div><div class="pyto"><p>绘制流程图时，在每一步旁边写一个问题：<b>“这一步在哪个系统中创建、读取、修改或删除哪些数据？”</b> 没有答案的步骤，要么只停留在纸面上，要么游离在安全控制之外。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>结合示例解释信息系统的组成及其与业务流程的联系</li><li>把 ERP、CRM、WMS、EDMS、BPMS 等系统类型对应到流程步骤上</li><li>在 BPMN 模型中利用系统泳道、数据对象和服务任务，构建“流程 × 系统”（CRUD）矩阵</li><li>阅读并绘制数据流图（DFD），并标出其安全边界</li><li>比较点对点集成与总线（ESB/代理）集成，并区分同步与异步交换</li><li>论证信息系统中的自动化等级（手工 → STP）以及审计日志的重要性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>信息系统与业务流程之间的关联</li><li>基于信息系统对业务流程建模</li><li>组织数据流与信息流</li><li>在信息系统中实现业务流程自动化</li></ol></div></div><div class="pyto"><p>绘制流程图时，在每一步旁边写一个问题：<b>“这一步在哪个系统中创建、读取、修改或删除哪些数据？”</b> 没有答案的步骤，要么只停留在纸面上，要么游离在安全控制之外。</p></div></section>
 <div class="hook"><b class="q">订单按钮背后有多少个系统在工作？</b><p>你在 Uzum 应用里把一副 189 000 苏姆的耳机放进购物车，并通过 Payme 付了款。屏幕上显示“订单已受理”。而背后：订单服务创建了一条记录，仓库系统把商品纳入<b>预留</b>，支付系统扣了款，CRM 更新了你的购买历史，物流指派了快递员，短信网关发出了消息。如果其中一个系统“不吭声”会怎样？钱扣了，商品却没有预留？本节课讲的正是这个问题：<b>业务流程如何在信息系统内部运转</b>。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想一下这个术语，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"信息系统（IS）","d":"为收集、存储、处理和分发数据而结合在一起的<b>人员、流程、数据、软件和硬件</b>的总和。"},
    {"t":"ERP（Enterprise Resource Planning）","d":"企业资源计划系统：财务、采购、仓库、生产、人事 — 在统一的数据库中。示例：SAP、1C:Enterprise。"},
@@ -668,7 +668,7 @@ code{color:var(--accent)}
   <h2>信息系统与业务流程之间的关联</h2>
   <p class="lead-p">在之前的课程中，你学会了用 BPMN 绘制流程：事件、任务、网关、流。但在真实的组织里，几乎每个任务都是在某个<b>信息系统</b>中执行或记录的。流程是“菜谱”，信息系统是“厨房设备”。缺了谁都不行。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>信息系统</strong>——是一组相互关联的组件，用于保证为实现组织目标而收集、存储、处理数据，并在需要的时间送达需要的人。经典组成：<b>硬件</b>（服务器、网络、终端）、<b>软件</b>、<b>数据</b>、<b>流程（规程）</b>和<b>人员</b>。</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>信息系统</strong>是一组相互关联的组成部分，负责采集、存储、处理数据，并在需要的时间把数据交给需要的人，以实现组织目标。其经典构成为：<b>硬件</b>（服务器、网络、终端）、<b>软件</b>、<b>数据</b>、<b>流程（规程）</b>和<b>人员</b>。</p></div>
 
   <p>请注意：定义本身就包含了“流程”。信息系统自身不创造价值——它<b>加速、控制并记住</b>业务流程。这种联系是双向的：</p>
   <div class="grid c2">
@@ -697,7 +697,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">C</div><h4>机密性</h4><p>在贷款申请环节，客户的收入和护照信息是可见的——谁能看到？</p></div>
     <div class="feature"><div class="ic">I</div><h4>完整性</h4><p>谁能在哪个系统中修改付款金额？修改会留下痕迹吗？</p></div>
-    <div class="feature"><div class="ic">A</div><h4>可用性</h4><p>如果支付系统宕机，订单流程会停止还是进入队列等待？</p></div>
+    <div class="feature"><div class="ic">A</div><h4>是否有货</h4><p>如果支付系统宕机，订单流程会停止还是进入队列等待？</p></div>
   </div>
 
   <div class="w-match" data-title="流程步骤 → 系统"><script type="application/json">
@@ -808,7 +808,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 6.4. DFD 元素（Gane–Sarson 与 Yourdon–DeMarco 符号）</div>
   <table><thead><tr><th>元素</th><th>符号</th><th>含义</th><th>示例</th></tr></thead><tbody>
     <tr><td>外部实体（external entity）</td><td>矩形</td><td>系统边界之外的来源或接收者</td><td>客户、Payme、税务委员会</td></tr>
-    <tr><td>进程（process）</td><td>圆角矩形（G–S）或圆（Y–DM）</td><td>把输入数据转换为输出数据</td><td>1.0 接收订单</td></tr>
+    <tr><td>处理框</td><td>圆角矩形（G–S）或圆（Y–DM）</td><td>把输入数据转换为输出数据</td><td>1.0 接收订单</td></tr>
     <tr><td>数据存储（data store）</td><td>开口矩形 / 两条平行线</td><td>被保存的数据</td><td>D1 订单、D2 商品</td></tr>
     <tr><td>数据流（data flow）</td><td>带名称的箭头</td><td>运动中的数据包</td><td>“订单详情”、“付款确认”</td></tr>
   </tbody></table></div>
@@ -838,10 +838,10 @@ code{color:var(--accent)}
       <path class="fl" d="M120 128H208" marker-end="url(#m06-ah2)"/><text class="sm" x="126" y="122">订单</text>
       <path class="fl" d="M270 166V228" marker-end="url(#m06-ah2)"/><text class="sm" x="276" y="200">新记录</text>
       <path class="fl" d="M330 115L438 85" marker-end="url(#m06-ah2)"/><text class="sm" x="352" y="90">金额</text>
-      <path class="fl" d="M560 70H638" marker-end="url(#m06-ah2)"/><text class="sm" x="566" y="62">付款请求</text>
+      <path class="fl" d="M560 70H638" marker-end="url(#m06-ah2)"/><text class="sm" x="566" y="62">支付请求</text>
       <path class="fl" d="M640 80H562" marker-end="url(#m06-ah2)"/><text class="sm" x="580" y="96">确认</text>
       <path class="fl" d="M500 116V178" marker-end="url(#m06-ah2)"/><text class="sm" x="506" y="150">已付款</text>
-      <path class="fl" d="M340 246H438" marker-end="url(#m06-ah2)"/><text class="sm" x="360" y="240">地址</text>
+      <path class="fl" d="M340 246H438" marker-end="url(#m06-ah2)"/><text class="sm" x="360" y="240">manzil</text>
       <path class="fl" d="M560 223H638" marker-end="url(#m06-ah2)"/><text class="sm" x="570" y="216">包裹</text>
     </svg>
     <figcaption><b>图 6.2.</b> 网店的 0 层 DFD（Gane–Sarson 风格）。红色虚线是<b>信任边界</b>：每一条穿过它的流（来自客户、来自 Payme）都必须经过验证并加密。</figcaption>
@@ -968,7 +968,7 @@ print("Tekshiruv tugadi")
   </ul>
 
   <h3>为什么需要总线？来数一数连接数</h3>
-  <p>如果每个系统都与其他每个系统直接相连（点对点，point-to-point），<code>n</code> 个系统需要 <code>n(n−1)/2</code> 条连接。而用总线——只需 <code>n</code> 条。请拖动滑块：</p>
+  <p>如果每个系统都与其他系统直接相连（点对点，point-to-point），<code>n</code> 个系统需要 <code>n(n−1)/2</code> 条连接。而使用总线时只需 <code>n</code> 条。拖动滑块试试：</p>
   <div class="card" id="m06-p2p">
     <style>
       #m06-p2p .m06-pg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1065,7 +1065,7 @@ for buyurtma, hodisa, daqiqa in jurnal:
 
   <div class="boss">
     <h3>小任务：贷款申请路由器</h3>
-    <p>银行的规则：如果评分低于 <b>500 分</b> — 输出 <code>Rad etildi (avtomatik)</code>［意为“已拒绝（自动）”］。如果<b>金额不超过 50 000 000 苏姆且分数不低于 700</b> — 输出 <code>Tasdiqlandi (avtomatik)</code>［意为“已批准（自动）”］。其余所有情况 — 输出 <code>Kredit qo‘mitasiga</code>［意为“提交信贷委员会”］。先输入金额，再输入分数。注意边界值！<span class="xp">+40 XP</span></p>
+    <p>银行规则：如果信用评分<b>低于 500</b>——<code>Rad etildi (avtomatik)</code>。如果金额<b>不超过 50,000,000 苏姆且评分不低于 700</b>——<code>Tasdiqlandi (avtomatik)</code>。其余情况一律<code>Kredit qo‘mitasiga</code>。先输入金额，再输入评分。请注意边界值！<span class="xp">+40 XP</span></p>
     <div class="w-py" id="py-3" data-title="申请路由" data-stdin="20000000\n720">
     <script type="text/plain" class="kod">
 summa = int(input())
@@ -1180,7 +1180,7 @@ else:
    "图书馆：电子书的借出与归还——目录、读者库、与 HEMIS 的集成、通知。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型正确绘制了系统泳道、服务/用户任务和数据存储</td><td>1</td></tr>
     <tr><td>CRUD 矩阵完整，控制点已标出</td><td>1</td></tr>
     <tr><td>上下文图和 0 层 DFD 正确，保持平衡，有信任边界</td><td>1</td></tr>

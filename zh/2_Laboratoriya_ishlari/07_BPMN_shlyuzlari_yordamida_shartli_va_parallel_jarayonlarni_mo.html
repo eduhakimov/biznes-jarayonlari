@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "bjld", "title": "使用BPMN网关对条件流程和并行流程建模", "lead": "流程很少是一条直线：银行里三项检查并行进行，在 Uzum 上客户选择支付方式，通知会发往多个渠道，而 Payme 的回复我们要与计时器“赛跑”着等待。今天你将用<b>网关</b>为条件流程和并行流程建模：在“网关工坊”里修复出错的图，并让它们通过自动场景测试；在 Python 中编写能够路由、计算并行时间并检测 <b>deadlock</b> 的令牌引擎。", "duration": "2 个学时（80 分钟）", "goals": ["你能根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）", "你能正确配对分支网关与汇聚网关，避免 deadlock 和重复执行", "你能为条件流写出完整且互不重叠的条件，并标出默认流", "你能计算并行分支如何影响流程时长（关键路径）", "你能用一组场景测试网关配置并发现错误", "你能用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎"], "plan": ["使用BPMN网关对条件流程和并行流程建模"], "file": "07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "bjld", "title": "使用BPMN网关对条件流程和并行流程建模", "lead": "流程很少是一条直线：银行里三项检查并行进行，在 Uzum 上客户选择支付方式，通知会发往多个渠道，而 Payme 的回复我们要与计时器“赛跑”着等待。今天你将用<b>网关</b>为条件流程和并行流程建模：在“网关工坊”里修复出错的图，并让它们通过自动场景测试；在 Python 中编写能够路由、计算并行时间并检测 <b>deadlock</b> 的令牌引擎。", "duration": "2 个学时（80 分钟）", "goals": ["根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）", "正确配对分支网关与汇聚网关，避免 deadlock 和重复执行", "为条件流写出完整且互不重叠的条件，并标出默认流", "计算并行分支如何影响流程时长（关键路径）", "用一组场景测试网关配置并发现错误", "用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎"], "plan": ["使用BPMN网关对条件流程和并行流程建模"], "file": "07_BPMN_shlyuzlari_yordamida_shartli_va_parallel_jarayonlarni_mo.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">流程很少是一条直线：银行里三项检查并行进行，在 Uzum 上客户选择支付方式，通知会发往多个渠道，而 Payme 的回复我们要与计时器“赛跑”着等待。今天你将用<b>网关</b>为条件流程和并行流程建模：在“网关工坊”里修复出错的图，并让它们通过自动场景测试；在 Python 中编写能够路由、计算并行时间并检测 <b>deadlock</b> 的令牌引擎。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 7</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 分支后要正确汇合</span>
+    <span class="chip">⚡ 分支要分对，汇合要合对</span>
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）</li><li>你能正确配对分支网关与汇聚网关，避免 deadlock 和重复执行</li><li>你能为条件流写出完整且互不重叠的条件，并标出默认流</li><li>你能计算并行分支如何影响流程时长（关键路径）</li><li>你能用一组场景测试网关配置并发现错误</li><li>你能用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN网关对条件流程和并行流程建模</li></ol></div></div><div class="pyto"><p>选网关时，一个问题就够了：<b>“这些路径中有几条可以同时运行？”</b> 只有一条——XOR。每次全部——AND。从一条到全部——OR。由外部事件决定是哪一条——基于事件。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>根据情境描述选出合适的网关类型（XOR、AND、OR、基于事件）</li><li>正确配对分支网关与汇聚网关，避免 deadlock 和重复执行</li><li>为条件流写出完整且互不重叠的条件，并标出默认流</li><li>计算并行分支如何影响流程时长（关键路径）</li><li>用一组场景测试网关配置并发现错误</li><li>用 Python 编写 XOR/OR/AND 路由和令牌游戏引擎</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用BPMN网关对条件流程和并行流程建模</li></ol></div></div><div class="pyto"><p>选网关时，一个问题就够了：<b>“这些路径中有几条可以同时运行？”</b> 只有一条——XOR。每次全部——AND。从一条到全部——OR。由外部事件决定是哪一条——基于事件。</p></div></section>
 <div class="hook"><b class="q">为什么客户收到了三次“您的订单已完成”短信？</b><p>开发人员照着图写了代码：“打包”“生成小票”和“呼叫快递员”并行进行，然后是“完成订单”。但并行路径不是用 AND 汇聚，而是用了普通 XOR（或根本没有网关）——所以每条路径结束时，“完成”都会重新执行一次。反过来的错误也有：如果把由 XOR 分出的路径用 AND 汇聚，订单会永远停在“待处理”状态。今天我们学习发现并修复这类错误。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"分支（split, fork）","d":"把一条进入的流分成多条出去的路径的网关。"},
    {"t":"汇聚（join, merge）","d":"把多条进入的路径合并为一条出去的流的网关。AND/OR join 会同步，XOR merge 不等待。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养用 BPMN 网关为条件分支、并行分支、包容分支和基于事件的分支建模、正确配对网关，并用场景和程序检验网关逻辑的能力。</p></div>
@@ -708,7 +708,7 @@ code{color:var(--accent)}
   <p class="lead-p">先在“网关工坊”中用自动测试练习选择网关，然后构建完整的贷款流程。</p>
 
   <h3>实验：网关工坊</h3>
-  <p>每道谜题都写明了需求，两个菱形的类型未知。用菱形下方的按钮选择分支网关和汇聚网关的类型，然后点击<b>运行测试</b>。程序会按你的配置“走完”需求中的所有场景：哪些路径被激活、最后一个任务执行了几次、是否发生 deadlock。如果所有测试都是绿色，并且网关符合 BPMN 推荐，谜题就解开了。</p>
+  <p>每道谜题写有一项需求，并包含两个类型未知的菱形。用菱形下方的按钮选择分支网关和汇合网关的类型，然后点击<b>运行测试</b>。程序会在你的配置上“跑一遍”需求中的所有场景：哪些路径被激活、最后一个任务执行了几次、是否发生死锁。所有测试都变绿且网关符合 BPMN 建议，谜题即告解开。</p>
   <div class="card" id="a07-gw">
     <style>
       #a07-gw svg{width:100%;height:auto;display:block}
@@ -1114,7 +1114,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"my.gov.uz：一份申请会同时向税务、内务和地籍部门请求答复；三份答复都到后才作决定。应是哪种配对？","o":["AND → AND","XOR → XOR","OR → XOR","基于事件 → AND"],"a":0,"e":"所有路径每次都走 + 等待全部。"},
    {"q":"条件：<code>yosh &lt; 18</code> → A，<code>yosh &gt; 18</code> → B。存在什么问题？","o":["对于 18 岁，没有任何条件为真——需要默认流或 ≥","条件重叠","没有问题","需要 AND"],"a":0,"e":"完整性被破坏：18 落在了“漏洞”里。"},
    {"q":"并行路径分别耗时 3、9 和 5 分钟。AND 汇聚何时通过？","o":["第 9 分钟","第 17 分钟","第 3 分钟","第 5 分钟"],"a":0,"e":"最长的是关键路径。"},
@@ -1150,7 +1150,7 @@ else:
   ["Korzinka：网上订单——拣货、配送方式、支付","Texnomart：家电订单——有货/缺货，配送与安装并行","Uzum Market：订单到达卖家——确认或 24 小时计时器","药店：处方药与非处方药——处方检查条件","批发：大额订单——信用额度检查、主管批准","家具店：按订单生产，测量与设计并行","咖啡馆（Evos）：订单——厨房、饮品与包装并行","建材：为配送选择运输工具（轻型/重型）","服装店：订单——尺码是否有货、换货建议","花店：订单——按时配送、贺卡与照片并行","电子产品：保修商品——序列号登记、IMEI 检查","书店：预订（pre-order）——以事件方式等待图书发行"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>网关类型选择正确且配对正确</td><td>2</td></tr>
     <tr><td>条件表：已证明完整性和不重叠</td><td>1</td></tr>
     <tr><td>令牌引擎中的场景测试结果</td><td>1</td></tr>
@@ -1162,10 +1162,10 @@ else:
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>选择问题</b>同时走几条路径？一条——XOR，全部——AND，若干条——OR，由事件决定——基于事件。</div>
-    <div><b>配对</b>XOR↔XOR，AND↔AND，OR↔OR，基于事件 → XOR。</div>
-    <div><b>条件</b>完整、互不重叠、带默认流；用边界值测试。</div>
+    <div><b>配对</b>XOR↔XOR、AND↔AND、OR↔OR、基于事件的网关 → XOR。</div>
+    <div><b>条件</b>完备、互不重叠、带默认流；用边界值测试。</div>
     <div><b>并行时间</b>AND join 等待关键路径——并行化能节省时间。</div>
-    <div><b>测试</b>用所有场景测试网关配置——可发现 deadlock 和重复执行。</div>
+    <div><b>测试</b>用所有场景测试网关配置——可发现死锁和重复执行。</div>
     <div><b>安全</b>强制性管控放在无法绕过的位置：AND 或顺序流。</div>
   </div>
 </section>

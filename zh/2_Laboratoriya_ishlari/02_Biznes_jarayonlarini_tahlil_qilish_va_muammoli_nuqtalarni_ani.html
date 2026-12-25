@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "laboratoriya", "num": 2, "prog": "bjld", "title": "分析业务流程并识别问题点", "lead": "今天你是流程“侦探”。银行网点的贷款申请越积越多，配送服务的投诉也增加了——问题出在哪里？在排队模拟器中找出<b>瓶颈</b>，用利特尔法则和利用率公式计算，用帕累托分析分离出主要原因，在 Python 和 SQL 中“挖掘”事件日志，找出返工以及<b>职责分离被破坏</b>的情况。", "duration": "2 个学时（80 分钟）", "goals": ["你能借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈", "你能在排队模拟器中通过重新分配资源消除瓶颈", "你能从事件日志中计算周期时间、等待时间和返工案例", "你能用帕累托分析找出问题中的“关键少数”", "你能用 SQL 查询在日志中找出职责分离（SoD）违规", "你能建立问题登记表并按影响为问题排定优先级"], "plan": ["分析业务流程并识别问题点"], "file": "02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "laboratoriya", "num": 2, "prog": "bjld", "title": "分析业务流程并识别问题点", "lead": "今天你是流程“侦探”。银行网点的贷款申请越积越多，配送服务的投诉也增加了——问题出在哪里？在排队模拟器中找出<b>瓶颈</b>，用利特尔法则和利用率公式计算，用帕累托分析分离出主要原因，在 Python 和 SQL 中“挖掘”事件日志，找出返工以及<b>职责分离被破坏</b>的情况。", "duration": "2 个学时（80 分钟）", "goals": ["借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈", "在排队模拟器中通过重新分配资源消除瓶颈", "从事件日志中计算周期时间、等待时间和返工案例", "用帕累托分析找出问题中的“关键少数”", "用 SQL 查询在日志中找出职责分离（SoD）违规", "建立问题登记表并按影响为问题排定优先级"], "plan": ["分析业务流程并识别问题点"], "file": "02_Biznes_jarayonlarini_tahlil_qilish_va_muammoli_nuqtalarni_ani.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天你是流程“侦探”。银行网点的贷款申请越积越多，配送服务的投诉也增加了——问题出在哪里？在排队模拟器中找出<b>瓶颈</b>，用利特尔法则和利用率公式计算，用帕累托分析分离出主要原因，在 Python 和 SQL 中“挖掘”事件日志，找出返工以及<b>职责分离被破坏</b>的情况。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 2</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 先找到瓶颈，再解决</span>
+    <span class="chip">⚡ 先找瓶颈，再动手改</span>
   </div>
   <div class="num">02</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈</li><li>你能在排队模拟器中通过重新分配资源消除瓶颈</li><li>你能从事件日志中计算周期时间、等待时间和返工案例</li><li>你能用帕累托分析找出问题中的“关键少数”</li><li>你能用 SQL 查询在日志中找出职责分离（SoD）违规</li><li>你能建立问题登记表并按影响为问题排定优先级</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析业务流程并识别问题点</li></ol></div></div><div class="pyto"><p>最常见的错误是给不是瓶颈的环节增加人手。链条总是在最薄弱的一环断裂：先找出<b>利用率最高</b>的环节。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>借助利用率（ρ = λ·t / c）和利特尔法则（WIP = λ·CT）计算流程的瓶颈</li><li>在排队模拟器中通过重新分配资源消除瓶颈</li><li>从事件日志中计算周期时间、等待时间和返工案例</li><li>用帕累托分析找出问题中的“关键少数”</li><li>用 SQL 查询在日志中找出职责分离（SoD）违规</li><li>建立问题登记表并按影响为问题排定优先级</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分析业务流程并识别问题点</li></ol></div></div><div class="pyto"><p>最常见的错误是给不是瓶颈的环节增加人手。链条总是在最薄弱的一环断裂：先找出<b>利用率最高</b>的环节。</p></div></section>
 <div class="hook"><b class="q">每天来 40 份申请，处理了 32 份。其余 8 份去哪了？</b><p>网点负责人很困惑：操作员闲坐着，评分部门说“一切正常”，可客户已经等了一周还没有答复。每天有 8 份申请加入队列，队列越来越长——因为流程中有一个环节跟不上需求。这个环节就是<b>瓶颈</b>（bottleneck）。要用数字而不是凭眼睛去找它。同时，我们还要找出藏在投诉和系统日志中的其他问题——包括安全问题。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"到达率（λ，arrival rate）","d":"单位时间内到达的数量：每小时 6 份申请，每天 40 个订单。"},
    {"t":"服务时间（t）和人数（c）","d":"一名员工处理一件事项的平均时间，以及该环节并行工作的人数。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本次实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养用定量和定性方法分析业务流程、识别瓶颈、浪费、返工以及控制（安全）问题，并在问题登记表中为其排定优先级的能力。</p></div>
@@ -711,7 +711,7 @@ code{color:var(--accent)}
   <p class="lead-p">三个示例任务：排队模拟（瓶颈）、事件日志分析（时间和返工）和帕累托分析（原因的优先级）。</p>
 
   <h3>示例任务1. 贷款流程中的瓶颈</h3>
-  <p><b>条件：</b>网点平均每小时来 6 份贷款申请。流程由 4 个环节组成：受理（操作员）、评分（风险分析师）、法务审核（律师）、批准（部门主管）。模拟器每次重复处理 160 份申请（λ = 6 件/小时时约为 27 小时，即 3–4 个工作日；到达和服务时间随机，取 5 次重复的平均值）。</p>
+  <p><b>题目：</b>某支行平均每小时收到 6 份贷款申请。流程分 4 个环节：受理（柜员）、评分（风险分析员）、法律审查（法务）、审批（部门主管）。模拟器每次重复运行处理 160 份申请（λ = 6 份/小时时约为 27 小时，即 3–4 个工作日；到达时间和服务时间随机，取 5 次重复的平均值）。</p>
   <ol class="steps">
     <li><div class="st-title">计算 ρ</div><p>λ = 6/60 = 0.1 件/分钟。受理：0.1·8/1 = 0.8；评分：0.1·12/2 = 0.6；法务审核：0.1·18/1 = 1.8；批准：0.1·5/1 = 0.5。法务审核是瓶颈，并且它跟不上（ρ &gt; 1）。</p></li>
     <li><div class="st-title">运行模拟器</div><p>初始状态下平均周期时间是几百分钟——队列堆积在法务部门。</p></li>
@@ -786,7 +786,7 @@ code{color:var(--accent)}
   <h3>示例任务2. 从事件日志计算时间</h3>
   <p>信息系统把每项活动都记入日志。下面的代码按案例（case）对日志分组，为每个案例计算周期时间，并计算每项活动之前的等待。运行并分析结果：哪项活动之前等待最久？</p>
   <ol class="steps">
-    <li><div class="st-title">分组</div><p>字典：<code>案例 → [(开始, 结束, 活动), …]</code>。</p></li>
+    <li><div class="st-title">分组</div><p>字典：<code>holat → [(boshlanish, tugash, faoliyat), …]</code>。</p></li>
     <li><div class="st-title">排序</div><p>在每个案例内，活动按开始时间排序——日志可能是乱序的。</p></li>
     <li><div class="st-title">计算</div><p>CT = 最后结束 − 最初开始；等待 = 开始 − 上一个结束。</p></li>
   </ol>
@@ -833,14 +833,14 @@ for f, v in kutish.items():
       #a02-par .a02-o{font-size:.9rem;margin-top:6px}
     </style>
     <h4 style="margin-top:0">:ik-grafik: 帕累托图</h4>
-    <div class="row"><span>阈值：</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="边界"><b class="a02-tv">80%</b></div>
+    <div class="row"><span>阈值：</span><input type="range" class="a02-th" min="50" max="95" value="80" aria-label="边界值"><b class="a02-tv">80%</b></div>
     <svg viewBox="0 0 720 260" role="img" aria-label="帕累托图"><g class="a02-g"></g></svg>
     <div class="a02-o"></div>
   </div>
   <script>
   (function(){
     var w=document.getElementById('a02-par'); if(!w) return;
-    var D=[['延误',412],['订单错误',168],['餐品变凉',121],['骑手态度',64],['支付错误',38],['应用错误',27],['包装破损',22],['其他',15]];
+    var D=[['时延',412],['订单错误',168],['餐品变凉',121],['骑手态度',64],['支付错误',38],['应用错误',27],['包装破损',22],['其他',15]];
     var tot=D.reduce(function(a,d){return a+d[1];},0), g=w.querySelector('.a02-g');
     function upd(){
       var th=+w.querySelector('.a02-th').value; w.querySelector('.a02-tv').textContent=th+'%';
@@ -1030,7 +1030,7 @@ ORDER BY a.holat;
   </script></div>
 
   <div class="w-match" data-title="7. 银行中的浪费类型" data-desc="把观察中发现的每种情况与精益（Lean）浪费类型对应起来。"><script type="application/json">
-  [["申请文件夹在楼内被从一个部门搬到另一个部门，共搬了 3 次","运输"],["风险部的桌上放着 60 份未审阅的申请","库存（inventory）"],["操作员为一位客户登录又退出 4 个程序","多余的动作"],["信贷委员会只在周二开会","等待"],["即使 500 万苏姆的申请也要 4 个签字","过度加工"],["15% 的申请因填写错误被退回","缺陷（defect）"]]
+  [["申请文件夹在楼内被从一个部门搬到另一个部门，共搬了 3 次","传输"],["风险部的桌上放着 60 份未审阅的申请","库存（inventory）"],["操作员为一位客户登录又退出 4 个程序","多余的动作"],["信贷委员会只在周二开会","等待"],["即使 500 万苏姆的申请也要 4 个签字","过度加工"],["15% 的申请因填写错误被退回","缺陷（defect）"]]
   </script></div>
 </section>
 
@@ -1050,7 +1050,7 @@ ORDER BY a.holat;
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level：迷你流程挖掘与审计</h3>
-    <p>输入事件日志：第一行是<code>n</code>，然后是<code>holat;faoliyat;boshlanish;tugash;xodim</code>（时间为整数分钟，行的顺序可能是乱的）。程序应输出：</p>
+    <p>输入事件日志：第一行为 <code>n</code>，随后为 <code>holat;faoliyat;boshlanish;tugash;xodim</code>（时间为整数分钟，各行顺序可能是任意的）。程序应输出以下内容：</p>
     <ol class="num-list">
       <li><code>Holatlar: k</code>（案例数：k）</li>
       <li><code>O‘rtacha sikl vaqti: X daq</code>（平均周期时间：X 分钟）——案例 CT = 最后结束 − 最初开始（保留 1 位小数）；</li>
@@ -1107,10 +1107,10 @@ print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"λ = 12/小时，t = 10 分钟，c = 3。ρ = ？","o":["0,67","2,0","0,4","1,2"],"a":0,"e":"12/60 · 10 / 3 = 0,2 · 10 / 3 ≈ 0,67."},
    {"q":"什么决定流程的吞吐量？","o":["最慢（负荷最重）的环节","最快的环节","环节的数量","第一个环节"],"a":0,"e":"链条在最薄弱的一环断裂。"},
-   {"q":"系统中平均有 90 个订单，每天来 30 个。平均周期时间是多少？","o":["3天","2700天","0.33天","60天"],"a":0,"e":"CT = WIP / λ = 90 / 30。"},
+   {"q":"系统中平均有 90 个订单，每天来 30 个。平均周期时间是多少？","o":["3 天","2700天","0.33天","60天"],"a":0,"e":"CT = WIP / λ = 90 / 30。"},
    {"q":"日志中某个案例的“Kiritish”（录入）和“Tasdiqlash”（批准）员工是同一个人。这是什么？","o":["职责分离（SoD）违规","返工","瓶颈","帕累托原因"],"a":0,"e":"同一个人既录入又批准了该操作。"},
    {"q":"帕累托分析的目的：","o":["找出影响最大的少数原因","对所有原因一视同仁地处理","计算流程时间","评价员工"],"a":0,"e":"聚焦“关键少数”。"}]
   </script></div>
@@ -1137,7 +1137,7 @@ print("SoD buzilishi:", ", ".join(sod) if sod else "yo‘q")
   ["银行：订制并发放实体银行卡","大学：为学生出具证明（HEMIS）","酒店：预订与入住","网店：退货与退款","呼叫中心：解决客户请求","公共服务中心：出具出生证明","诊所：检验并取得结果","出租车服务：司机注册","物流：货物入库验收","保险：车祸理赔申请","IT 服务：重置密码和申请访问权限","图书馆：借书和还书"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>事件日志真实而完整（案例、活动、时间、员工）</td><td>1</td></tr>
     <tr><td>用代码完成了 CT、等待、返工和 SoD 分析</td><td>1</td></tr>
     <tr><td>用 ρ 公式论证了瓶颈，并提出了解决办法</td><td>1</td></tr>

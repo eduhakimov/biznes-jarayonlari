@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "bjld", "title": "在业务流程编程中使用数据库", "lead": "每个业务流程都是一条作用于数据的操作链：Uzum Market 的订单被写入表中，Payme 付款改变订单状态，仓库减少库存，审计日志记住每一步。如果数据库设计不当，即使最漂亮的 BPMN 图也会把同一部手机卖给两个人。今天你将学习为流程设计数据库、用 SQL 管理业务数据，以及把数据库安全地接入流程。", "duration": "2 个学时（80 分钟）", "goals": ["你能够区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）", "你能够建立流程步骤与数据表之间的 CRUD 矩阵", "你能够为流程设计 ER 模型，并正确设定键、约束、状态列和审计表", "你能够用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据", "你能够结合流程示例解释事务、ACID 和“竞态条件”的概念", "你能够选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）", "你能够用参数化查询防御 SQL 注入"], "plan": ["数据在业务流程中的作用", "数据库设计原则", "使用SQL管理业务数据", "将数据库与业务流程集成"], "file": "10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "bjld", "title": "在业务流程编程中使用数据库", "lead": "每个业务流程都是一条作用于数据的操作链：Uzum Market 的订单被写入表中，Payme 付款改变订单状态，仓库减少库存，审计日志记住每一步。如果数据库设计不当，即使最漂亮的 BPMN 图也会把同一部手机卖给两个人。今天你将学习为流程设计数据库、用 SQL 管理业务数据，以及把数据库安全地接入流程。", "duration": "2 个学时（80 分钟）", "goals": ["区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）", "建立流程步骤与数据表之间的 CRUD 矩阵", "为流程设计 ER 模型，并正确设定键、约束、状态列和审计表", "用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据", "结合流程示例解释事务、ACID 和“竞态条件”的概念", "选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）", "用参数化查询防御 SQL 注入"], "plan": ["数据在业务流程中的作用", "数据库设计原则", "使用SQL管理业务数据", "将数据库与业务流程集成"], "file": "10_Biznes_jarayonlarini_dasturlashda_malumotlar_bazalaridan_foyd.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">每个业务流程都是一条作用于数据的操作链：Uzum Market 的订单被写入表中，Payme 付款改变订单状态，仓库减少库存，审计日志记住每一步。如果数据库设计不当，即使最漂亮的 BPMN 图也会把同一部手机卖给两个人。今天你将学习为流程设计数据库、用 SQL 管理业务数据，以及把数据库安全地接入流程。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 10</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 流程活在数据里</span>
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）</li><li>你能够建立流程步骤与数据表之间的 CRUD 矩阵</li><li>你能够为流程设计 ER 模型，并正确设定键、约束、状态列和审计表</li><li>你能够用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据</li><li>你能够结合流程示例解释事务、ACID 和“竞态条件”的概念</li><li>你能够选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）</li><li>你能够用参数化查询防御 SQL 注入</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>数据在业务流程中的作用</li><li>数据库设计原则</li><li>使用SQL管理业务数据</li><li>将数据库与业务流程集成</li></ol></div></div><div class="pyto"><p>今天请用“流程的眼光”看每一张表：<b>哪个步骤创建这一行，哪个步骤修改它，谁来读取它</b>。回答了这三个问题，数据库和 BPMN 就会彼此吻合。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分业务流程中的数据类型（业务数据、主数据、流程变量、事件日志）</li><li>建立流程步骤与数据表之间的 CRUD 矩阵</li><li>为流程设计 ER 模型，并正确设定键、约束、状态列和审计表</li><li>用 SELECT、JOIN、GROUP BY、带状态保护的 UPDATE 和 INSERT 查询在 SQL 中管理业务数据</li><li>结合流程示例解释事务、ACID 和“竞态条件”的概念</li><li>选择把数据库接入流程的模式（服务任务、触发器、视图、事件日志）</li><li>用参数化查询防御 SQL 注入</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>数据在业务流程中的作用</li><li>数据库设计原则</li><li>使用SQL管理业务数据</li><li>将数据库与业务流程集成</li></ol></div></div><div class="pyto"><p>今天请用“流程的眼光”看每一张表：<b>哪个步骤创建这一行，哪个步骤修改它，谁来读取它</b>。回答了这三个问题，数据库和 BPMN 就会彼此吻合。</p></div></section>
 <div class="hook"><b class="q">一部手机——两位买家？</b><p>“11.11”促销。Uzum Market 上只剩最后一部最新款 iPhone。Aziz 和 Malika 相隔一秒点下“购买”。两个请求都从数据库读到“库存：1”，都认为“还有货”并创建了订单，都通过 Payme 付了款……第二天，仓库管理员面对两个订单，却只有一部手机。错误不在 BPMN 图里，而在<b>数据处理</b>上。今天我们就来学习如何避免这类错误。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">其中许多内容你在“数据库”课程中已经熟悉——现在我们用流程的视角重新审视它们。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"业务数据 (case data)","d":"流程处理的对象：订单、申请、付款、合同。流程结束后依然保存。"},
    {"t":"主数据 (master data)","d":"很少变化的基础数据：客户、商品、分店、资费。许多流程共用。"},
@@ -773,14 +773,14 @@ code{color:var(--accent)}
 
   <h3>流程数据库的 8 条原则</h3>
   <div class="table-wrap"><div class="cap">表 10.3. 设计原则及其原因</div>
-  <table><thead><tr><th>原则</th><th>做法</th><th>原因</th></tr></thead><tbody>
+  <table><thead><tr><th>原则</th><th>如何进行</th><th>原因</th></tr></thead><tbody>
     <tr><td>1. 每个实体一张独立的表</td><td>客户、订单、付款、商品</td><td>没有重复和异常（规范化）</td></tr>
     <tr><td>2. 稳定的主键</td><td>代理键 <code>id</code>（不用电话或护照）</td><td>电话会变；绝不要把 PII 当作键</td></tr>
     <tr><td>3. 外键与 NOT NULL</td><td><code>customer_id REFERENCES customers(id)</code></td><td>不会出现“无主”订单</td></tr>
     <tr><td>4. 状态是受限的列表</td><td><code>CHECK(status IN ('new','paid',…))</code></td><td>“payed”“Paid ”之类的错误值进不来</td></tr>
     <tr><td>5. 状态转换受保护</td><td><code>UPDATE … WHERE id=? AND status='paid'</code></td><td>已送达的订单不能再被改回“已付款”</td></tr>
     <tr><td>6. 金额用整数</td><td>以苏姆或 tiyin 为单位，<code>INTEGER</code>，而不是 REAL</td><td>浮点数的舍入误差</td></tr>
-    <tr><td>7. 时间戳与审计</td><td><code>created_at</code>、<code>updated_at</code>，单独的<code>audit_log</code></td><td>SLA、流程挖掘、调查取证</td></tr>
+    <tr><td>7. 时间戳与审计</td><td><code>created_at</code>、<code>updated_at</code>，单独的 <code>audit_log</code></td><td>SLA、流程挖掘、调查取证</td></tr>
     <tr><td>8. 最小权限与 PII 保护</td><td>角色、列级限制、加密、脱敏</td><td>降低数据泄露的风险</td></tr>
   </tbody></table></div>
 
@@ -960,7 +960,7 @@ INSERT INTO audit_log(order_id, actor, action, at) VALUES (104, 'ombor#17', 'pai
   <p class="lead-p">BPMS 引擎和业务数据库是两个独立的“记忆”。该如何把它们连接起来？实践中会用到几种模式；每种都有各自的位置。</p>
 
   <div class="table-wrap"><div class="cap">表 10.6. 数据库与流程的集成模式</div>
-  <table><thead><tr><th>模式</th><th>工作方式</th><th>适用场景</th><th>风险 / 注意</th></tr></thead><tbody>
+  <table><thead><tr><th>模式</th><th>工作方式</th><th>适用场合</th><th>风险 / 注意</th></tr></thead><tbody>
     <tr><td><b>服务任务 → 数据库</b></td><td>自动步骤（代码或 external task）执行 SQL</td><td>主要方式：创建订单、更改状态</td><td>参数化查询、事务、重试时不要重复写入</td></tr>
     <tr><td><b>数据连接器</b></td><td>BPMS 现成的 DB/REST 连接器</td><td>简单的读写、低代码平台</td><td>安全保存连接器的凭据</td></tr>
     <tr><td><b>触发器</b></td><td>数据库自己响应事件（例如状态变化时写入审计记录）</td><td>审计、保护不变式</td><td>隐藏的逻辑——要写文档</td></tr>
@@ -1221,7 +1221,7 @@ print("Xavfsiz natija:", xavfsiz)
     <details class="qa"><summary>请以付款为例解释事务和 ACID。</summary><p>付款记录、状态变更和审计在同一个事务中：全部或全无 (A)，约束不被破坏 (C)，并行付款互不混淆 (I)，COMMIT 之后得以保存 (D)。</p></details>
     <details class="qa"><summary>什么是竞态条件，如何防止？</summary><p>两个会话读取同一个旧值，彼此“丢失”对方的结果。解决办法：原子的条件 UPDATE、行锁、CHECK 约束、rowcount 检查。</p></details>
     <details class="qa"><summary>你知道哪些把数据库接入 BPMS 流程的模式？</summary><p>通过服务任务执行 SQL、现成的连接器、触发器、视图 (VIEW)、outbox 表、由审计日志生成事件日志。</p></details>
-    <details class="qa"><summary>SQL 注入是如何发生的，应如何防御？</summary><p>用户文本被拼接进 SQL 字符串，改变了查询的逻辑（<code>' OR '1'='1</code>）。防御：参数化查询、输入校验、使用权限最小的数据库用户。</p></details>
+    <details class="qa"><summary>SQL 注入是如何发生的，应如何防御？</summary><p>用户输入的文本被拼接进 SQL 语句，改变了查询逻辑（<code>' OR '1'='1</code>）。防护：参数化查询、输入校验、最小权限的数据库用户。</p></details>
     <details class="qa"><summary>如何保护审计日志不被修改？</summary><p>只授予 INSERT 权限、用触发器禁止 UPDATE/DELETE、独立存储（日志服务器）、备份和完整性校验（哈希链）。</p></details>
   </div>
 </section>
@@ -1250,7 +1250,7 @@ print("Xavfsiz natija:", xavfsiz)
    "保险：汽车损失理赔申请 → 材料 → 专家查勘 → 赔付决定 → 赔付。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>CRUD 矩阵和 ER 图与流程相符，键正确</td><td>2</td></tr>
     <tr><td>schema.sql：CHECK、FK、触发器和 VIEW 运行无误</td><td>1</td></tr>
     <tr><td>5 条查询正确，状态转换受保护</td><td>1</td></tr>
@@ -1264,7 +1264,7 @@ print("Xavfsiz natija:", xavfsiz)
     <div><b>数据——流程的原材料</b>每一步都会创建、读取或修改数据。</div>
     <div><b>四类数据</b>主数据、业务数据、流程变量、事件日志。</div>
     <div><b>CRUD 矩阵</b>步骤 × 表——缺口和权限一目了然。</div>
-    <div><b>设计</b>代理 PK、FK、带 CHECK 的状态、INTEGER 金额、时间戳、append-only 审计。</div>
+    <div><b>设计</b>代理主键（PK）、外键（FK）、带 CHECK 的状态、用 INTEGER 存金额、时间戳、只追加（append-only）的审计日志。</div>
     <div><b>SQL</b>SELECT——任务清单和报表，受保护的 UPDATE——转换，INSERT——创建和审计。</div>
     <div><b>事务</b>相关操作放在同一个事务中；原子 UPDATE 消除竞态条件。</div>
     <div><b>集成</b>服务任务、触发器、VIEW、outbox、用于流程挖掘的事件日志。</div>

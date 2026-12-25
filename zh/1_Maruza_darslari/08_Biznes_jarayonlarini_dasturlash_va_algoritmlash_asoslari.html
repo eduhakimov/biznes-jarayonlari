@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "业务流程编程与算法化基础", "lead": "当你在 Payme 中点击“支付”按钮时，应用会依次问一连串问题：余额够不够？是否超过了每日限额？短信验证码对不对——如果连错三次呢？这就是<b>算法</b>。任何业务流程在自动化之前，都必须先转化为精确、无歧义的算法。在这节课中，你将学习把流程转化为算法的各个阶段，用 Python 编写条件步骤和重复步骤，并用<b>状态机</b>来管理订单之类的对象。", "duration": "2 个学时（80 分钟）", "goals": ["你能够解释业务流程算法化的概念，以及算法各项性质在业务中的含义", "你能够用文字、流程图、伪代码、决策表和状态图来表达一个流程", "你能够运用流程算法开发的各个阶段（从提出问题到监控）", "你能够用 if…elif、决策表和循环（for、while、重试）来编写业务规则", "你能够把订单的生命周期设计为状态机，并控制不允许的转换和角色", "你能够论证幂等性、事务和审计日志在流程程序中的重要性"], "plan": ["业务流程算法化的概念", "流程算法的开发阶段", "条件流程与重复流程的编程", "通过软件实现业务流程"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "bjld", "title": "业务流程编程与算法化基础", "lead": "当你在 Payme 中点击“支付”按钮时，应用会依次问一连串问题：余额够不够？是否超过了每日限额？短信验证码对不对——如果连错三次呢？这就是<b>算法</b>。任何业务流程在自动化之前，都必须先转化为精确、无歧义的算法。在这节课中，你将学习把流程转化为算法的各个阶段，用 Python 编写条件步骤和重复步骤，并用<b>状态机</b>来管理订单之类的对象。", "duration": "2 个学时（80 分钟）", "goals": ["解释业务流程算法化的概念，以及算法各项性质在业务中的含义", "用文字、流程图、伪代码、决策表和状态图来表达一个流程", "运用流程算法开发的各个阶段（从提出问题到监控）", "用 if…elif、决策表和循环（for、while、重试）来编写业务规则", "把订单的生命周期设计为状态机，并控制不允许的转换和角色", "论证幂等性、事务和审计日志在流程程序中的重要性"], "plan": ["业务流程算法化的概念", "流程算法的开发阶段", "条件流程与重复流程的编程", "通过软件实现业务流程"], "file": "08_Biznes_jarayonlarini_dasturlash_va_algoritmlash_asoslari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,19 +636,19 @@ code{color:var(--accent)}
   <p class="lead">当你在 Payme 中点击“支付”按钮时，应用会依次问一连串问题：余额够不够？是否超过了每日限额？短信验证码对不对——如果连错三次呢？这就是<b>算法</b>。任何业务流程在自动化之前，都必须先转化为精确、无歧义的算法。在这节课中，你将学习把流程转化为算法的各个阶段，用 Python 编写条件步骤和重复步骤，并用<b>状态机</b>来管理订单之类的对象。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 8</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 流程 → 算法 → 代码</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够解释业务流程算法化的概念，以及算法各项性质在业务中的含义</li><li>你能够用文字、流程图、伪代码、决策表和状态图来表达一个流程</li><li>你能够运用流程算法开发的各个阶段（从提出问题到监控）</li><li>你能够用 if…elif、决策表和循环（for、while、重试）来编写业务规则</li><li>你能够把订单的生命周期设计为状态机，并控制不允许的转换和角色</li><li>你能够论证幂等性、事务和审计日志在流程程序中的重要性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程算法化的概念</li><li>流程算法的开发阶段</li><li>条件流程与重复流程的编程</li><li>通过软件实现业务流程</li></ol></div></div><div class="pyto"><p>写代码之前，先试着把流程写进<b>决策表</b>：左边各列是条件，右边是结果。表中留空的组合，就是你代码里将来的 bug。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释业务流程算法化的概念，以及算法各项性质在业务中的含义</li><li>用文字、流程图、伪代码、决策表和状态图来表达一个流程</li><li>运用流程算法开发的各个阶段（从提出问题到监控）</li><li>用 if…elif、决策表和循环（for、while、重试）来编写业务规则</li><li>把订单的生命周期设计为状态机，并控制不允许的转换和角色</li><li>论证幂等性、事务和审计日志在流程程序中的重要性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程算法化的概念</li><li>流程算法的开发阶段</li><li>条件流程与重复流程的编程</li><li>通过软件实现业务流程</li></ol></div></div><div class="pyto"><p>写代码之前，先试着把流程写进<b>决策表</b>：左边各列是条件，右边是结果。表中留空的组合，就是你代码里将来的 bug。</p></div></section>
 <div class="hook"><b class="q">短信验证码连错三次——接下来会怎样？</b><p>你在银行应用里付款。短信验证码连续输错了两次。如果第三次还是错，银行卡会被冻结吗？冻结多少小时？这些问题的答案不是由程序员决定的，而是由<b>业务规则</b>决定的——程序员只是把它变成精确的算法。“三次”是重复（循环），“对不对？”是条件，“冻结”是状态变化。今天我们就学习用这三块积木来搭建业务流程。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先自己回想一下这个术语，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Algoritm","d":"为解决问题而设计的、执行者能理解的、明确且有限的一系列步骤。在业务中，它是流程的“机器可理解”形态。"},
    {"t":"流程图（flowchart）","d":"算法的图形表示：椭圆表示开始/结束，矩形表示动作，菱形表示条件，平行四边形表示输入/输出（ISO 5807）。"},
@@ -685,17 +685,17 @@ code{color:var(--accent)}
   <p>以给学生开具“在读证明”（通过 HEMIS）的流程为例。规则：如果学生是在读状态且没有合同欠费——证明自动生成；如果有欠费——转交会计部门；如果不是在读——予以拒绝。</p>
   <div class="tabs">
     <div class="tab" data-label="So‘z bilan"><ol class="num-list"><li>学生提交证明申请。</li><li>系统检查学生的状态。如果不是在读状态——«Rad etildi: talaba faol emas»，流程结束。</li><li>检查合同欠费。如果有欠费——申请转交会计部门，流程结束。</li><li>分配证明编号，生成 PDF，加盖电子签名。</li><li>向学生发送链接；并在日志中写入一条记录。</li></ol></div>
-    <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">伪代码</span>输入: talaba_id
+    <div class="tab" data-label="Psevdokod"><pre class="code"><span class="code-cap">伪代码</span>KIRISH: talaba_id
 talaba ← HEMIS.olish(talaba_id)
-如果 talaba.holat ≠ "faol" 则
+AGAR talaba.holat ≠ "faol" BO‘LSA
     natija ← "Rad etildi: talaba faol emas"
-否则如果 talaba.qarz > 0 则
+AKS HOLDA AGAR talaba.qarz > 0 BO‘LSA
     buxgalteriya_navbatiga(talaba_id); natija ← "Buxgalteriyaga"
-否则
+AKS HOLDA
     raqam ← keyingi_raqam(); pdf ← yaratish(talaba, raqam)
     imzolash(pdf); yuborish(talaba, pdf); natija ← "Berildi " + raqam
 jurnal(talaba_id, natija, vaqt)
-输出: natija</pre></div>
+CHIQISH: natija</pre></div>
     <div class="tab" data-label="Qaror jadvali"><div class="table-wrap"><table><thead><tr><th>在读？</th><th>欠费 &gt; 0？</th><th>结果</th></tr></thead><tbody><tr><td>否</td><td>—</td><td>已拒绝</td></tr><tr><td>是</td><td>是</td><td>转交会计</td></tr><tr><td>是</td><td>否</td><td>证明已开具</td></tr></tbody></table></div><p>“—”表示该条件不影响结果。该表是完整的：所有组合都已覆盖。</p></div>
     <div class="tab" data-label="Python"><pre class="code"><span class="code-cap">python</span><span class="tk">def</span> <span class="tb">malumotnoma</span>(holat, qarz):
     <span class="tk">if</span> holat != <span class="ts">"faol"</span>:
@@ -782,7 +782,7 @@ jurnal(talaba_id, natija, vaqt)
   <h3>示例：配送价格算法</h3>
   <p><b>规章</b>（类似 Uzum 的网上商店）：订单金额达到 300 000 苏姆及以上——免运费。否则：市内 15 000，到州 25 000 苏姆；重量超过 10 公斤，另加 10 000 苏姆。如果区域未知——报错。</p>
   <div class="table-wrap"><div class="cap">表 8.3. 配送价格决策表（第一条匹配的规则生效）</div>
-  <table><thead><tr><th>#</th><th>区域</th><th>金额</th><th>重量</th><th>结果</th></tr></thead><tbody>
+  <table><thead><tr><th>#</th><th>可用区</th><th>金额</th><th>重量</th><th>结果</th></tr></thead><tbody>
     <tr><td>1</td><td>既非市内也非州</td><td>—</td><td>—</td><td>未知区域</td></tr>
     <tr><td>2</td><td>—</td><td>≥ 300 000</td><td>—</td><td>0</td></tr>
     <tr><td>3</td><td>城市</td><td>&lt; 300 000</td><td>≤ 10</td><td>15 000</td></tr>
@@ -956,7 +956,7 @@ print(f"Jami: {jami} so‘m")
 
 <section class="sec" data-toc="程序实现" data-sub="主题 8.4">
   <h2>通过软件实现业务流程</h2>
-  <p class="lead-p">我们已经学会了编写单个函数。现在把它们组装成一个真正的系统：流程对象（订单、申请）沿着各个<b>状态</b>流转，每次转换都记录<b>由谁</b>、<b>在何时</b>完成，出错时数据也不会被破坏。</p>
+  <p class="lead-p">我们已经学会编写单个函数。现在把它们组装成一个真正的系统：流程对象（订单、申请）在各个<b>状态</b>之间流转，每次转换都记录<b>由谁</b>、<b>何时</b>完成，即使出错，数据也不会损坏。</p>
 
   <h3>流程程序的分层</h3>
   <div class="grid c2">
@@ -1072,7 +1072,7 @@ print("Yakuniy holat:", holat)
 
   <div class="boss">
     <h3>Boss level：订单状态机</h3>
-    <p>第一行输入n，接着是n行<code>rol hodisa</code>。订单从<code>YANGI</code>状态开始；状态转换和角色与模拟器中一致（见上方的<code>OTISHLAR</code>）。对每个事件输出：成功时输出<code>ESKI -&gt; YANGI</code>；不存在该转换时输出<code>RAD: hodisa HOLAT holatida mumkin emas</code>；角色不符时输出<code>RAD: rol uchun ruxsat yo‘q</code>。最后输出<code>Yakuniy holat: X</code>。先检查转换是否存在，再检查角色。<span class="xp">+60 XP</span></p>
+    <p>第一行是 n，随后 n 行为<code>rol hodisa</code>。订单从<code>YANGI</code>状态开始；状态转换和角色与模拟器中一致（见上方的<code>OTISHLAR</code>）。对每个事件输出：成功时输出<code>ESKI -&gt; YANGI</code>；如果该转换不存在，输出<code>RAD: hodisa HOLAT holatida mumkin emas</code>；如果角色不匹配，输出<code>RAD: rol uchun ruxsat yo‘q</code>。最后输出<code>Yakuniy holat: X</code>。先检查转换是否存在，再检查角色。<span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-6" data-title="状态机" data-stdin="4\ntizim tolash\nmijoz yigish\nomborchi yigish\noperator qaytarish" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1227,7 +1227,7 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
    "建材：按重量计的配送费率、搬运工服务。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>状态图完整，转换和角色正确</td><td>1</td></tr>
     <tr><td>决策表完整且没有矛盾</td><td>1</td></tr>
     <tr><td>流程图与代码一致，循环有限</td><td>1</td></tr>
@@ -1243,10 +1243,10 @@ print(f"Chegirma: {foiz}%, to‘lov: {tolov} so‘m")
     <div><b>性质</b>如果违反确定性和有限性——就会出现不公平和“自我 DoS”。</div>
     <div><b>形式</b>文字、流程图、伪代码、决策表、状态图、代码。</div>
     <div><b>阶段</b>规则表和测试——先于代码。</div>
-    <div><b>条件</b>规则少——if 链；规则多——把表格作为数据。</div>
-    <div><b>循环</b>批量——for；重试——有限的 while + backoff；sentinel——break。</div>
+    <div><b>条件</b>规则少用 if 链；规则多用以数据形式存放的表。</div>
+    <div><b>循环</b>批处理用 for；重试用有上限的 while + backoff；哨兵值用 break。</div>
     <div><b>状态机</b>只允许被许可的转换和角色；每次尝试都进日志。</div>
-    <div><b>可靠性</b>幂等性、事务、SoD 和审计。</div>
+    <div><b>可靠性</b>幂等性、事务、职责分离（SoD）和审计。</div>
   </div>
 </section>
 <section class="final" id="natija">

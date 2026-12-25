@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "Modeling Business Processes Using UML Diagrams", "lead": "Today you draw processes in the language of developers — <b>UML</b>. Use case and activity diagrams for a hotel booking system, a live <b>sequence diagram</b> for a Payme payment (with a fake webhook attack!), and a role-restricted <b>state machine</b> for an Uzum order. You create the diagrams in draw.io and PlantUML, and program the state machine in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["you can build a use case diagram for a business process (actors, use cases, include/extend)", "you can draw an activity diagram with partitions and parallel branches (fork/join)", "you can express the interaction between systems in a sequence diagram and show security controls in it", "you can model the life cycle of a business object as a state machine and program it in Python", "you can write UML diagrams \"as code\" (PlantUML) and generate them automatically"], "plan": ["Modeling Business Processes Using UML Diagrams"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "bjld", "title": "Modeling Business Processes Using UML Diagrams", "lead": "Today you draw processes in the language of developers — <b>UML</b>. Use case and activity diagrams for a hotel booking system, a live <b>sequence diagram</b> for a Payme payment (with a fake webhook attack!), and a role-restricted <b>state machine</b> for an Uzum order. You create the diagrams in draw.io and PlantUML, and program the state machine in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["build a use case diagram for a business process (actors, use cases, include/extend)", "draw an activity diagram with partitions and parallel branches (fork/join)", "express the interaction between systems in a sequence diagram and show security controls in it", "model the life cycle of a business object as a state machine and program it in Python", "write UML diagrams \"as code\" (PlantUML) and generate them automatically"], "plan": ["Modeling Business Processes Using UML Diagrams"], "file": "03_Biznes_jarayonlarini_UML_diagrammalari_yordamida_modellashtir.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -638,11 +638,11 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 3</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">:ik-strelka: <b>Process models</b> · simulators</span>
-    <span class="chip">⚡ Draw the process in a developer’s language</span>
+    <span class="chip">⚡ Draw the process in the developer’s language</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can build a use case diagram for a business process (actors, use cases, include/extend)</li><li>you can draw an activity diagram with partitions and parallel branches (fork/join)</li><li>you can express the interaction between systems in a sequence diagram and show security controls in it</li><li>you can model the life cycle of a business object as a state machine and program it in Python</li><li>you can write UML diagrams "as code" (PlantUML) and generate them automatically</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Modeling Business Processes Using UML Diagrams</li></ol></div></div><div class="pyto"><p>UML is a big language with 14 kinds of diagrams, but for business processes four are mostly enough: <b>use case</b> (who does what), <b>activity</b> (in what order), <b>sequence</b> (how systems talk), <b>state machine</b> (how an object changes).</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>build a use case diagram for a business process (actors, use cases, include/extend)</li><li>draw an activity diagram with partitions and parallel branches (fork/join)</li><li>express the interaction between systems in a sequence diagram and show security controls in it</li><li>model the life cycle of a business object as a state machine and program it in Python</li><li>write UML diagrams "as code" (PlantUML) and generate them automatically</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Modeling Business Processes Using UML Diagrams</li></ol></div></div><div class="pyto"><p>UML is a big language with 14 kinds of diagrams, but for business processes four are mostly enough: <b>use case</b> (who does what), <b>activity</b> (in what order), <b>sequence</b> (how systems talk), <b>state machine</b> (how an object changes).</p></div></section>
 <style>
   .a03-svg text{fill:var(--text);font-family:var(--f-body)}
   .a03-svg .lb{font-size:11px}
@@ -1111,11 +1111,11 @@ else:
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: a state machine protected by roles</h3>
-    <p>The transition table also stores the allowed roles for each transition (given in the code). Input: <code>n</code>, then lines of <code>rol hodisa</code>. For each line:</p>
+    <p>The transition table also stores the permitted roles for each transition (given in the code). Input: <code>n</code>, then lines of <code>rol hodisa</code>. For each line:</p>
     <ul>
       <li>no such transition → <code>RAD: 'hodisa' holat holatida mumkin emas</code></li>
       <li>the transition exists, but the role is not allowed → <code>RAD: rol 'hodisa' ga vakolatsiz</code> (role, event)</li>
-      <li>otherwise → <code>OK: eski -&gt; yangi (rol)</code> (old state, new state, role)</li>
+      <li>otherwise → <code>OK: eski -&gt; yangi (rol)</code></li>
     </ul>
     <p>At the end: <code>Yakuniy holat: X</code> and <code>Rad etilgan amallar: k</code>. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-4" data-title="Roles + state machine" data-stdin="6\nmijoz tolov\ntizim tolov\nkuryer yigish\nomborchi yigish\nomborchi jonatish\nkuryer yetkazish" data-rows="18">
@@ -1170,7 +1170,7 @@ print("Rad etilgan amallar:", rad)
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"How many diagram types does UML have (UML 2.5)?","o":["14","4","7","23"],"a":0,"e":"7 structure and 7 behavior diagrams."},
-   {"q":"The most suitable actor for the \"Check in a guest\" use case:","o":["Administrator","Mehmon","The payment system","Bank"],"a":0,"e":"The administrator performs the check-in."},
+   {"q":"The most suitable actor for the \"Check in a guest\" use case:","o":["Administrator","Mehmon","Payment system","Bank"],"a":0,"e":"The administrator performs the check-in."},
    {"q":"The most suitable diagram for showing the order of messages between systems:","o":["Sequence","Use case","Sinf","Package"],"a":0,"e":"Sequence diagram — messages over time."},
    {"q":"The main defense against a fake webhook attack:","o":["Verifying the message signature","Accepting the message twice","Updating the app","Turning off the webhook"],"a":0,"e":"A cryptographic signature proves that the message really came from the payment system."},
    {"q":"Why is a role check needed in a state machine?","o":["To prevent unauthorized state changes","To make the diagram look nice","To reduce the number of states","To increase speed"],"a":0,"e":"Who can perform which transition is part of access control."}]
@@ -1212,10 +1212,10 @@ print("Rad etilgan amallar:", rad)
   <div class="takeaways">
     <div><b>Use case</b>Who gets what; actor links are a draft of access rights.</div>
     <div><b>include / extend</b>A mandatory part and a conditional extension; watch the arrow direction.</div>
-    <div><b>Activity</b>Partitions show who does the work, fork/join shows parallelism.</div>
+    <div><b>Activity</b>Swimlanes show who performs the work; fork/join shows parallelism.</div>
     <div><b>Sequence</b>Messages between systems; the place of signature and authentication is visible.</div>
     <div><b>State machine</b>The life cycle of an object; incorrect transitions are forbidden.</div>
-    <div><b>Roles</b>A role restriction on transitions + an audit log = a secure process.</div>
+    <div><b>Roles</b>Role restrictions on transitions + an audit log = a secure process.</div>
     <div><b>As code</b>PlantUML: diagrams are versioned and generated automatically.</div>
   </div>
 </section>

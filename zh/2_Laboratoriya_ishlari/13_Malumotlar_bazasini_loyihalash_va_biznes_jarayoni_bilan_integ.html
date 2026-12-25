@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "bjld", "title": "设计数据库并将其与业务流程集成", "lead": "向院系办公室提交申请——证明、宿舍、学业休学。在纸面上它只是一张纸，而在信息系统中则是几十条相互关联的记录：学生、院系、申请类型和期限、流程实例、任务、角色、审计。今天你将从零开始为“学生申请”流程设计数据库：找出 Excel 表中的异常，把它规范到 3NF，编写带约束的 CREATE TABLE，并通过触发器、VIEW 和 Python 服务函数把数据库接入流程引擎。", "duration": "2 个学时（80 分钟）", "goals": ["你能够从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图", "你能够识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF", "你能够在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束", "你能够把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联", "你能够借助触发器、VIEW 和事务把数据库与流程集成", "你能够用 Python sqlite3 编写带角色检查、审计和事务的服务函数"], "plan": ["设计数据库并将其与业务流程集成"], "file": "13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "bjld", "title": "设计数据库并将其与业务流程集成", "lead": "向院系办公室提交申请——证明、宿舍、学业休学。在纸面上它只是一张纸，而在信息系统中则是几十条相互关联的记录：学生、院系、申请类型和期限、流程实例、任务、角色、审计。今天你将从零开始为“学生申请”流程设计数据库：找出 Excel 表中的异常，把它规范到 3NF，编写带约束的 CREATE TABLE，并通过触发器、VIEW 和 Python 服务函数把数据库接入流程引擎。", "duration": "2 个学时（80 分钟）", "goals": ["从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图", "识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF", "在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束", "把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联", "借助触发器、VIEW 和事务把数据库与流程集成", "用 Python sqlite3 编写带角色检查、审计和事务的服务函数"], "plan": ["设计数据库并将其与业务流程集成"], "file": "13_Malumotlar_bazasini_loyihalash_va_biznes_jarayoni_bilan_integ.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">向院系办公室提交申请——证明、宿舍、学业休学。在纸面上它只是一张纸，而在信息系统中则是几十条相互关联的记录：学生、院系、申请类型和期限、流程实例、任务、角色、审计。今天你将从零开始为“学生申请”流程设计数据库：找出 Excel 表中的异常，把它规范到 3NF，编写带约束的 CREATE TABLE，并通过触发器、VIEW 和 Python 服务函数把数据库接入流程引擎。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 13</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 先建模型，再建表</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图</li><li>你能够识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF</li><li>你能够在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束</li><li>你能够把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联</li><li>你能够借助触发器、VIEW 和事务把数据库与流程集成</li><li>你能够用 Python sqlite3 编写带角色检查、审计和事务的服务函数</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>设计数据库并将其与业务流程集成</li></ol></div></div><div class="pyto"><p>设计中最常见的错误，是照着“屏幕上的表单”来建表。表单里所有内容都在一张纸上，而在数据库里，<b>每个事实只存放在一个地方</b>。请对每一列提问：“这个值到底取决于什么？”</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>从 BPMN 模型和业务规则中提取实体、属性和关系，并绘制 ER 图</li><li>识别扁平表中的更新、插入和删除异常，并把它规范到 1NF–3NF</li><li>在 CREATE TABLE 中按业务规则编写 PRIMARY KEY、FOREIGN KEY、NOT NULL、UNIQUE 和 CHECK 约束</li><li>把流程表（process_instances、tasks、user_roles、audit_log）与业务表正确关联</li><li>借助触发器、VIEW 和事务把数据库与流程集成</li><li>用 Python sqlite3 编写带角色检查、审计和事务的服务函数</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>设计数据库并将其与业务流程集成</li></ol></div></div><div class="pyto"><p>设计中最常见的错误，是照着“屏幕上的表单”来建表。表单里所有内容都在一张纸上，而在数据库里，<b>每个事实只存放在一个地方</b>。请对每一列提问：“这个值到底取决于什么？”</p></div></section>
 <div class="hook"><b class="q">院长换人了——要手工修改 1 200 条记录吗？</b><p>某院系办公室用 Excel 记录申请：每一行包含申请、学生、班级、院系、<b>院长姓名</b>、申请类型和期限。新院长上任了——现在要把 1 200 行里的姓名都改掉。只要漏掉一行，报表里同一个院系就会出现两位院长。这就是<b>更新异常</b>，也是设计糟糕的数据库最著名的症状。今天我们要设计一个根本不会出现此类问题的数据库，并把它接入流程。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"实体（entity）","d":"需要存储数据的“事物”：学生、申请、申请类型、任务。在数据库中就是一张表。"},
    {"t":"基数（cardinality）","d":"关系类型：1:1（申请——流程实例）、1:N（学生——申请）、M:N（用户——角色）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">通过 ER 建模和规范化为业务流程设计数据库，创建带约束的关系模式，并把数据库与流程引擎集成（流程表、触发器、VIEW、带事务的服务函数），培养相应的能力。</p></div>
@@ -704,7 +704,7 @@ code{color:var(--accent)}
     <tr><td>用户任务、候选组</td><td><code>tasks</code> 的一行：<code>candidate_role</code>、<code>assignee</code>、<code>state</code></td></tr>
     <tr><td>角色（pool 内的泳道 lane）</td><td><code>user_roles(login, role)</code> — M:N</td></tr>
     <tr><td>网关条件</td><td>业务数据中的列值（<code>type_id</code>、<code>status</code>）</td></tr>
-    <tr><td>Data object“申请”</td><td><code>applications</code> 的一行</td></tr>
+    <tr><td>Data object“申请”</td><td><code>applications</code> 表的一行</td></tr>
     <tr><td>定时器 / SLA</td><td><code>app_types.sla_days</code> + <code>created_at</code> → 查询逾期项</td></tr>
     <tr><td>历史、审计</td><td><code>audit_log</code>（仅追加）+ 触发器</td></tr>
   </tbody></table></div>
@@ -779,7 +779,7 @@ code{color:var(--accent)}
           T('app_types',['id','name','sla_days'],[[1,'证明',1],[2,'TTJ',3],[3,'学业休学',10]],function(i){ if(i===2) return 'chg'; },{id:'pk'})+
           T('applications',['id','student_id','type_id','status'],[[1,1,1,'done'],[2,2,2,'review'],[3,3,1,'new'],[4,1,2,'new']],null,{id:'pk',student_id:'fk',type_id:'fk'})+
           T('student_phones',['student_id','phone'],[[1,'90 111 22 33'],[1,'93 444 55 66'],[2,'93 555 44 33'],[3,'97 777 11 22']],null,{student_id:'fk'})+'</div>';
-        return [h,'<b>3NF：</b>每个事实只在一个地方。函数依赖：<code>申请 → 学生、类型、状态</code>；<code>学生 → 姓名、班级、院系</code>；<code>fakultet → dekan</code>；<code>类型 → 期限</code>。现在：如果院长换人——只需改 <b>1</b> 个单元格；新的申请类型（橙色）无需等待申请就能添加；即使 Sardor 的申请被删除，他和院系信息也会保留。这个模式是后续任务的基础。']; }
+        return [h,'<b>3NF：</b>每个事实只在一个地方。函数依赖：<code>ariza → talaba, tur, holat</code>；<code>学生 → 姓名、班级、院系</code>；<code>fakultet → dekan</code>；<code>类型 → 期限</code>。现在：如果院长换人——只需改 <b>1</b> 个单元格；新的申请类型（橙色）无需等待申请就能添加；即使 Sardor 的申请被删除，他和院系信息也会保留。这个模式是后续任务的基础。']; }
     ];
     var seen={};
     function show(k){ var r=V[k](); w.querySelector('.a13-view').innerHTML=r[0]; w.querySelector('.a13-note').innerHTML=r[1]; seen[k]=1;
@@ -880,7 +880,7 @@ ORDER BY a.id;
   <ol class="steps">
     <li><div class="st-title">连接和 FK</div><p><code>PRAGMA foreign_keys = ON</code> ——否则即使学生不存在也会创建申请。</p></li>
     <li><div class="st-title">事务</div><p><code>with con:</code> 块——出错时所有 INSERT 都会回滚。不会留下创建了一半的申请（没有实例）。</p></li>
-    <li><div class="st-title">参数</div><p>只用 <code>?</code> 占位符。<code>lastrowid</code> ——用来把新记录的 id 传给下一个 INSERT。</p></li>
+    <li><div class="st-title">挂载参数</div><p>只用 <code>?</code> 占位符。<code>lastrowid</code> ——用来把新记录的 id 传给下一个 INSERT。</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="示例：ariza_topshir()" data-stdin="2\n3" data-desc="分别用 2 和 3（正确）、99 和 1（学生不存在）、1 和 7（类型不存在）试一试。">
   <script type="text/plain" class="kod">
@@ -1281,7 +1281,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"院长姓名存放在每个申请行中。违反了哪种范式？","o":["3NF（传递依赖）","1NF","都没有违反","不是 BCNF，只是 1NF"],"a":0,"e":"申请 → 学生 → 院系 → 院长：传递依赖。"},
    {"q":"如何保证一个申请只对应一个流程实例？","o":["在 process_instances.application_id 列上加 UNIQUE","在 applications 上加 CHECK","不建索引","用触发器每天检查"],"a":0,"e":"UNIQUE FK 就是 1:1 关系。"},
    {"q":"要让 SQLite 中的外键检查生效，需要什么？","o":["PRAGMA foreign_keys = ON","CREATE INDEX","VACUUM","ANALYZE"],"a":0,"e":"默认是关闭的。"},
@@ -1328,7 +1328,7 @@ print("Audit:", con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0])
    "文凭副本：申请 → 档案核查 → 缴费 → 制作 → 发放。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>规范化步骤和 ER 图正确（3NF、基数）</td><td>2</td></tr>
     <tr><td>schema.sql 的约束符合业务规则，运行无错误</td><td>1</td></tr>
     <tr><td>触发器、VIEW 和流程查询正确</td><td>1</td></tr>

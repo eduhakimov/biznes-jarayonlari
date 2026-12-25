@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/1_Maruza_darslari/14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/1_Maruza_darslari/14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/1_Maruza_darslari/14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/1_Maruza_darslari/14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "bjld", "title": "业务流程的监控、分析与优化", "lead": "流程画好了，自动化了，也加固了。现在最有意思的问题来了：<b>它运行得有多好？</b>在本讲中，你将学会“实时”观察流程（监控）、计算绩效指标（KPI）、从事件日志中找出瓶颈和返工环（流程挖掘，process mining），并用 Lean、Six Sigma 和重新设计启发式方法来优化流程。", "duration": "2 个学时（80 分钟）", "goals": ["你能够解释流程监控、BAM 和事件日志的概念", "你能够计算周期时间、处理时间、等待时间、吞吐量、WIP、流效率、SLA 等 KPI", "你能够借助 Little 定律和资源利用率找出流程的瓶颈", "你能够用 Python 从事件日志中提取流程变体、周期时间和等待时间", "你能够用“5 个为什么”和石川图分析问题的根本原因", "你能够基于 Lean、Six Sigma（DMAIC）、BPR 和启发式方法论证优化建议"], "plan": ["业务流程监控的概念", "流程效率指标", "识别业务流程中的问题", "流程优化方法"], "file": "14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "bjld", "title": "业务流程的监控、分析与优化", "lead": "流程画好了，自动化了，也加固了。现在最有意思的问题来了：<b>它运行得有多好？</b>在本讲中，你将学会“实时”观察流程（监控）、计算绩效指标（KPI）、从事件日志中找出瓶颈和返工环（流程挖掘，process mining），并用 Lean、Six Sigma 和重新设计启发式方法来优化流程。", "duration": "2 个学时（80 分钟）", "goals": ["解释流程监控、BAM 和事件日志的概念", "计算周期时间、处理时间、等待时间、吞吐量、WIP、流效率、SLA 等 KPI", "借助 Little 定律和资源利用率找出流程的瓶颈", "用 Python 从事件日志中提取流程变体、周期时间和等待时间", "用“5 个为什么”和石川图分析问题的根本原因", "基于 Lean、Six Sigma（DMAIC）、BPR 和启发式方法论证优化建议"], "plan": ["业务流程监控的概念", "流程效率指标", "识别业务流程中的问题", "流程优化方法"], "file": "14_Biznes_jarayonlarini_monitoring_qilish_tahlil_qilish_va_optim.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">流程画好了，自动化了，也加固了。现在最有意思的问题来了：<b>它运行得有多好？</b>在本讲中，你将学会“实时”观察流程（监控）、计算绩效指标（KPI）、从事件日志中找出瓶颈和返工环（流程挖掘，process mining），并用 Lean、Six Sigma 和重新设计启发式方法来优化流程。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 14</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 无法衡量，就无法管理</span>
+    <span class="chip">⚡ 无法测量，就无法管理</span>
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够解释流程监控、BAM 和事件日志的概念</li><li>你能够计算周期时间、处理时间、等待时间、吞吐量、WIP、流效率、SLA 等 KPI</li><li>你能够借助 Little 定律和资源利用率找出流程的瓶颈</li><li>你能够用 Python 从事件日志中提取流程变体、周期时间和等待时间</li><li>你能够用“5 个为什么”和石川图分析问题的根本原因</li><li>你能够基于 Lean、Six Sigma（DMAIC）、BPR 和启发式方法论证优化建议</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程监控的概念</li><li>流程效率指标</li><li>识别业务流程中的问题</li><li>流程优化方法</li></ol></div></div><div class="pyto"><p>选择 KPI 只有一条规则：指标必须能引向某个<b>决策</b>。如果数字变了你却什么也不做，那它就不是 KPI，只是统计数据。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释流程监控、BAM 和事件日志的概念</li><li>计算周期时间、处理时间、等待时间、吞吐量、WIP、流效率、SLA 等 KPI</li><li>借助 Little 定律和资源利用率找出流程的瓶颈</li><li>用 Python 从事件日志中提取流程变体、周期时间和等待时间</li><li>用“5 个为什么”和石川图分析问题的根本原因</li><li>基于 Lean、Six Sigma（DMAIC）、BPR 和启发式方法论证优化建议</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程监控的概念</li><li>流程效率指标</li><li>识别业务流程中的问题</li><li>流程优化方法</li></ol></div></div><div class="pyto"><p>选择 KPI 只有一条规则：指标必须能引向某个<b>决策</b>。如果数字变了你却什么也不做，那它就不是 KPI，只是统计数据。</p></div></section>
 <div class="hook"><b class="q">订单 4 天到了。但实际上有多少分钟真正在“处理”它？</b><p>设想一份网店订单：付款 1 分钟，仓库拣货 15 分钟，打包 5 分钟，快递 40 分钟。总共大约一小时的工作。其余 95 多个小时都是<b>等待</b>：在队列里、在货架上、在车里。这就是流程优化的第一个秘密：问题通常不在于人干活慢，而在于工作<b>停在了某一个地方</b>。今天我们就用数字把这种“停滞”抓出来。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Monitoring","d":"持续观察流程实例的状态和指标，偏离正常范围时发出预警。"},
    {"t":"BAM","d":"Business Activity Monitoring — 实时观察业务活动：仪表盘、预警、SLA 控制。"},
@@ -672,7 +672,7 @@ code{color:var(--accent)}
   <h3>两种视野：运营层与战术层</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-tez: 运营监控（实时）</h4><p>此刻发生了什么？哪份订单即将超出 SLA？呼叫中心队列里有多少通电话？工具是<b>BAM 仪表盘</b>和预警：“审批超过 4 小时 → 通知经理”。</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-grafik: 战术/战略分析（周期性）</h4><p>上个月流程运行得怎么样？哪个环节是瓶颈？哪些变体最慢？工具是<b>报表</b>和<b>process mining</b>。结果是重新设计的决策。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-grafik: 战术/战略分析（周期性）</h4><p>上个月流程运行得如何？哪个环节是瓶颈？哪些变体最慢？工具是<b>报表</b>和<b>流程挖掘</b>。成果是流程再设计的决策。</p></div>
   </div>
 
   <h3>数据从哪里来？</h3>
@@ -745,7 +745,7 @@ code{color:var(--accent)}
 
   <h3>Little 定律：三个数字，一种关系</h3>
   <p>如果系统是稳定的（平均到达 = 平均离开），那么 <b>L = λ · W</b>：平均 WIP（L）等于到达速率（λ）与平均周期时间（W）的乘积。这条定律由 John Little 于 1961 年证明，与分布无关。实际用处：知道其中两个，就能算出第三个。</p>
-  <div class="callout def"><span class="ct">示例</span><p>某银行网点每天收到 40 份贷款申请（λ = 40/天），系统中目前有 120 份申请在审理（L = 120）。因此一份申请平均需要 W = L / λ = 120 / 40 = <b>3 天</b>。要把它降到 1 天，必须把 WIP 减少到 40 — 这就是“WIP 限制”（Kanban）思想的基础。</p></div>
+  <div class="callout def"><span class="ct">示例</span><p>某银行支行每天收到 40 份贷款申请（λ = 40/天），系统中同时有 120 份申请在审理（L = 120）。因此一份申请平均耗时 W = L / λ = 120 / 40 = <b>3 天</b>。要缩短到 1 天，需把在制品（WIP）降到 40 份——这正是“WIP 限制”思想（看板 Kanban）的基础。</p></div>
 
   <h3>模拟器：KPI 仪表盘</h3>
   <p>输入流程数据或选择现成场景。仪表盘会计算 KPI 并与目标值比较（绿色 — 达标，黄色 — 接近，红色 — 差距大）。目标值也可以修改。</p>
@@ -967,7 +967,7 @@ for f, l in sorted(kutish.items(), key=lambda x: -sum(x[1]) / len(x[1])):
   <h3>寻找根本原因</h3>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">“5 个为什么”（5 Whys）</h4><ol style="margin:0;padding-left:18px;font-size:.92rem"><li>为什么客户放弃呼叫中心？— 队列很长。</li><li>为什么队列长？— 周一早上的来电多一倍。</li><li>为什么周一多？— 周末银行卡被冻结，客户想解冻。</li><li>为什么被冻结？— 反欺诈过滤器周六以“严格”模式运行。</li><li>为什么客户不能自己解冻银行卡？— 应用里没有解冻功能。</li></ol><p style="margin:6px 0 0;font-size:.9rem"><b>根本原因：</b>缺少自助服务功能。该做的不是增加接线员，而是给应用增加功能。</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">石川图（“鱼骨图”）</h4><p style="font-size:.92rem">原因分为几类：<b>人员</b>（技能、人手不足）、<b>方法</b>（作业指导、流程设计）、<b>设备/系统</b>（软件慢、故障）、<b>材料/数据</b>（申请不完整）、<b>测量</b>（KPI 不当）、<b>环境</b>（季节性、法规）。“鱼头”是问题，“鱼骨”是原因类别。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">石川图（“鱼骨图”）</h4><p style="font-size:.92rem">原因分为几类：<b>人员</b>（技能、人手不足）、<b>方法</b>（操作规程、流程设计）、<b>设备/系统</b>（软件缓慢、中断）、<b>材料/数据</b>（申请材料不全）、<b>测量</b>（KPI 设置错误）、<b>环境</b>（季节性、法规）。“鱼头”是问题，“鱼骨”是原因类别。</p></div>
   </div>
   <p><b>帕累托分析</b>也很有用：按频次对问题排序，往往会发现少数几个原因造成了大部分问题（著名的“80/20”法则不是精确比例，而是对不均衡现象的观察）。</p>
 </section>
@@ -1063,7 +1063,7 @@ print("Buzilganlar:", " ".join(buz) if buz else "yo‘q")
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-savat:</span><b>Korzinka 仓库</b>订单在拣货环节之前堆积 — 采用 WIP 限制和加班次。</div>
-    <div><span class="e">:ik-telefon:</span><b>呼叫中心</b>服务水平“80/20”：80% 的来电在 20 秒内接听 — 经典目标。</div>
+    <div><span class="e">:ik-telefon:</span><b>呼叫中心</b>“80/20”服务水平：80% 的来电在 20 秒内接听，是经典目标。</div>
     <div><span class="e">:ik-uy:</span><b>酒店</b>入住排队：提前在线登记 — 把任务转移给客户的启发式方法。</div>
     <div><span class="e">:ik-talaba:</span><b>大学</b>开一份证明要 3 天 — 实际工作 2 分钟，其余都在等签字。有了电子签名，等待就消失了。</div>
   </div>
@@ -1132,7 +1132,7 @@ print("Buzilganlar:", " ".join(buz) if buz else "yo‘q")
    "保险：处理汽车保险理赔"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型和事件日志正确且规模足够</td><td>1</td></tr>
     <tr><td>KPI 体系符合 SMART 且均衡（时间、成本、质量）</td><td>1</td></tr>
     <tr><td>Python 分析正确：周期、变体、等待、SLA、返工</td><td>2</td></tr>

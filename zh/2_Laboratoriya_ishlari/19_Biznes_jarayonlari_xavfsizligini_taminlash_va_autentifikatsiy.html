@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "保障业务流程安全与认证", "lead": "今天你要为网上商店和银行应用搭建<b>入口大门</b>。你将亲手编写：检查密码策略的验证器、带盐的 PBKDF2 哈希与安全校验、防暴力破解（锁定）、符合 RFC 6238 的 <b>TOTP</b> 生成器、<b>JWT</b> 签名校验，以及哈希链审计日志。Boss — 把这些整合起来的安全登录服务。", "duration": "2 个学时（80 分钟）", "goals": ["能够把密码策略（长度、字符类别、黑名单）实现为程序", "能够用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录", "能够统计失败尝试次数并编写账户锁定逻辑", "能够借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证", "能够编写校验 JWT（HS256）签名、算法和有效期的函数", "能够用哈希链校验审计日志的完整性"], "plan": ["保障业务流程安全与认证"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "bjld", "title": "保障业务流程安全与认证", "lead": "今天你要为网上商店和银行应用搭建<b>入口大门</b>。你将亲手编写：检查密码策略的验证器、带盐的 PBKDF2 哈希与安全校验、防暴力破解（锁定）、符合 RFC 6238 的 <b>TOTP</b> 生成器、<b>JWT</b> 签名校验，以及哈希链审计日志。Boss — 把这些整合起来的安全登录服务。", "duration": "2 个学时（80 分钟）", "goals": ["把密码策略（长度、字符类别、黑名单）实现为程序", "用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录", "统计失败尝试次数并编写账户锁定逻辑", "借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证", "编写校验 JWT（HS256）签名、算法和有效期的函数", "用哈希链校验审计日志的完整性"], "plan": ["保障业务流程安全与认证"], "file": "19_Biznes_jarayonlari_xavfsizligini_taminlash_va_autentifikatsiy.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">今天你要为网上商店和银行应用搭建<b>入口大门</b>。你将亲手编写：检查密码策略的验证器、带盐的 PBKDF2 哈希与安全校验、防暴力破解（锁定）、符合 RFC 6238 的 <b>TOTP</b> 生成器、<b>JWT</b> 签名校验，以及哈希链审计日志。Boss — 把这些整合起来的安全登录服务。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 19</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 不存密码，只存凭证</span>
+    <span class="chip">⚡ 保存证明，不保存密码</span>
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够把密码策略（长度、字符类别、黑名单）实现为程序</li><li>能够用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录</li><li>能够统计失败尝试次数并编写账户锁定逻辑</li><li>能够借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证</li><li>能够编写校验 JWT（HS256）签名、算法和有效期的函数</li><li>能够用哈希链校验审计日志的完整性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>保障业务流程安全与认证</li></ol></div></div><div class="pyto"><p>本实验中的所有代码都仅用于教学。在真实系统中不要自己编写密码学代码：请使用经过检验的库（argon2-cffi、bcrypt、PyJWT、pyotp）。但了解它们内部是什么，正是安全专家的工作。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把密码策略（长度、字符类别、黑名单）实现为程序</li><li>用盐和 PBKDF2 对密码做哈希，并以防时序攻击的方式校验已保存的记录</li><li>统计失败尝试次数并编写账户锁定逻辑</li><li>借助 HMAC 计算 TOTP（RFC 6238）验证码，并用测试向量进行验证</li><li>编写校验 JWT（HS256）签名、算法和有效期的函数</li><li>用哈希链校验审计日志的完整性</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>保障业务流程安全与认证</li></ol></div></div><div class="pyto"><p>本实验中的所有代码都仅用于教学。在真实系统中不要自己编写密码学代码：请使用经过检验的库（argon2-cffi、bcrypt、PyJWT、pyotp）。但了解它们内部是什么，正是安全专家的工作。</p></div></section>
 <div class="hook"><b class="q">如果明天商店的数据库泄露到了互联网上，你的客户的密码会怎么样？</b><p>如果密码是明文保存的 — 一切都落到了攻击者手里。如果用普通 MD5 做了哈希 — 其中大部分会很快被还原，因为人们会选简单的密码，还会在很多地方重复使用同一个密码。如果用盐加慢速函数保存 — 攻击者就必须为每个密码单独做代价极高的计算。同一个设计决策，后果却截然不同。今天我们就在代码中写出正确的决策。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Xesh-funksiya","d":"一种单向函数，能把任意长度的数据算成固定长度的“指纹”：SHA-256。"},
    {"t":"盐（salt）","d":"每个密码对应的唯一随机字符串。与哈希一起明文保存，能让相同的密码产生不同的哈希。"},
@@ -696,7 +696,7 @@ code{color:var(--accent)}
     <tr><td>令牌窃取/伪造</td><td>篡改 JWT 的 payload、alg: none</td><td>校验签名、alg、exp、aud；短有效期；HttpOnly cookie</td></tr>
     <tr><td>掩盖痕迹</td><td>篡改审计日志</td><td>只追加（append-only）的日志、哈希链、独立的 SIEM</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">现代密码策略</span><p>现代建议（例如美国的 NIST SP 800-63B 指南）放弃了旧的“每 30 天更换一次”和“必须有大写字母 + 符号”的规则，转而强调<b>长度</b>、<b>对照泄露和常见密码列表进行检查</b>以及 MFA。本实验出于教学目的也检查字符类别，但请在报告中同时讨论现代的做法。</p></div>
+  <div class="callout info"><span class="ct">现代密码策略</span><p>现代建议（例如美国的 NIST SP 800-63B 指南）已放弃“每 30 天更换一次”“必须包含大写字母和符号”等旧规则，转而强调<b>长度</b>、<b>对照已泄露和常见密码清单进行检查</b>以及 MFA。本实验出于教学目的也检查字符类别，但请在报告中同时讨论现代做法。</p></div>
 
   <h3>练习器：密码强度与攻击时间</h3>
   <p>输入一个密码。计算器会计算字符集大小和<b>最大熵</b>（假定密码是随机选取的），并估算三种攻击在最坏情况下所需的时间。速度均为<b>教学假设</b>，不是确切的硬件测量值；目的是比较数量级（秒、年、千年）。</p>
@@ -1154,7 +1154,7 @@ for _ in range(k):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么在密码哈希的存储格式中还要写入迭代次数？","o":["为了以后可以提高参数，并正确校验旧记录","为了缩短哈希","为了找回密码","这不是必需的，而且有害"],"a":0,"e":"每条记录都按自己的参数校验；这样就可以进行迁移。"},
    {"q":"按 RFC 6238，T = 59 s、密钥 12345678901234567890 时，8 位 TOTP 是？","o":["94287082","07081804","89005924","00000059"],"a":0,"e":"这是标准给出的官方测试向量。"},
    {"q":"校验 JWT 时，alg 应当从哪里获取？","o":["来自服务器配置（期望的算法）","来自令牌的 header","Foydalanuvchidan","来自 payload"],"a":0,"e":"信任 header — 会给 alg: none 和算法替换攻击留下可乘之机。"},
@@ -1201,7 +1201,7 @@ for _ in range(k):
    "家具店：配送与安装服务 — 师傅应用的令牌有效期与吊销"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN 模型（注册、登录、确认）正确，含安全网关</td><td>1</td></tr>
     <tr><td>策略（密码、哈希、锁定、2FA）有依据</td><td>1</td></tr>
     <tr><td>Python 模块可运行，测试通过</td><td>2</td></tr>
@@ -1212,7 +1212,7 @@ for _ in range(k):
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>密码策略</b>长度和黑名单是主要的；字符类别是补充。</div>
+    <div><b>密码策略</b>长度和黑名单是根本；字符类别只是补充。</div>
     <div><b>盐 + 慢速函数</b>唯一的盐，PBKDF2/bcrypt/scrypt/Argon2id，参数写入记录。</div>
     <div><b>安全比较</b>hmac.compare_digest，统一的错误提示。</div>
     <div><b>锁定</b>窗口内的错误次数、临时锁定、按 IP 和设备限制。</div>

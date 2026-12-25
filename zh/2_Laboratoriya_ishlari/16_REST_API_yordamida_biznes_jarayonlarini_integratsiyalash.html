@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "bjld", "title": "借助REST API集成业务流程", "lead": "你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。", "duration": "2 个学时（80 分钟）", "goals": ["你能够以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）", "你能够解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）", "你能够在实践中应用过滤、排序、分页以及ETag/304缓存", "你能够用HMAC-SHA256验证webhook签名并拒绝伪造的消息", "你能够实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护", "你能够用Postman（或curl）测试API并编写自动化测试"], "plan": ["借助REST API集成业务流程"], "file": "16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "bjld", "title": "借助REST API集成业务流程", "lead": "你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。", "duration": "2 个学时（80 分钟）", "goals": ["以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）", "解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）", "在实践中应用过滤、排序、分页以及ETag/304缓存", "用HMAC-SHA256验证webhook签名并拒绝伪造的消息", "实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护", "用Postman（或curl）测试API并编写自动化测试"], "plan": ["借助REST API集成业务流程"], "file": "16_REST_API_yordamida_biznes_jarayonlarini_integratsiyalash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">你的商店不再是孤立的：下单时要从仓库系统预留库存，要接收支付系统发来的“已支付”消息，还要向合作伙伴分页提供订单列表。在本实验中，你将练习REST集成的“专业”部分：解析URL和参数、路由、分页与缓存（ETag）、乐观锁（If-Match）、用HMAC验证webhook签名、重试策略，以及Postman自动化测试。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 16</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
     <span class="chip">⚡ 契约 + 签名 + 测试</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能够以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）</li><li>你能够解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）</li><li>你能够在实践中应用过滤、排序、分页以及ETag/304缓存</li><li>你能够用HMAC-SHA256验证webhook签名并拒绝伪造的消息</li><li>你能够实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护</li><li>你能够用Postman（或curl）测试API并编写自动化测试</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>借助REST API集成业务流程</li></ol></div></div><div class="pyto"><p>集成有两条黄金法则：<b>不要相信任何来自外部的东西</b>（检查签名、结构、权限），并且<b>要认定网络一定会中断</b>（超时、重试、幂等）。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>以表格和OpenAPI形式编写REST API契约（endpoint、参数、状态码）</li><li>解析请求行、路径参数和查询参数，并编程实现路由逻辑（404/405）</li><li>在实践中应用过滤、排序、分页以及ETag/304缓存</li><li>用HMAC-SHA256验证webhook签名并拒绝伪造的消息</li><li>实现临时错误时的指数退避重试，并通过If-Match实现对并发修改的保护</li><li>用Postman（或curl）测试API并编写自动化测试</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>借助REST API集成业务流程</li></ol></div></div><div class="pyto"><p>集成有两条黄金法则：<b>不要相信任何来自外部的东西</b>（检查签名、结构、权限），并且<b>要认定网络一定会中断</b>（超时、重试、幂等）。</p></div></section>
 <div class="hook"><b class="q">你的服务器收到一条消息：“订单1042号已支付”。是谁发来的？</b><p>只要支付webhook的地址为人所知，任何人都可以向它发送完全相同的JSON——而不验证签名的商店就会免费发货。集成不只是“调用一下fetch”，而是两个系统之间<b>可靠且安全的契约</b>。今天你将亲手搭建这份契约的每一个环节。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Endpoint","d":"“方法 + 路径”的组合，API中的一个操作：<code>GET /api/v1/orders/{id}</code>。"},
    {"t":"路径参数与查询参数","d":"路径参数用于确定资源（<code>/orders/1042</code>），查询参数则用于过滤和设置（<code>?status=tolandi&amp;page=2</code>）。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养通过REST API把订单流程与外部系统（仓库服务、支付系统、合作伙伴）集成的能力：设计API契约、路由、分页与缓存、验证webhook签名、编程实现重试及对并发修改的保护，并用Postman测试检验API。</p></div>
@@ -688,7 +688,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>集成场景：<b>商店</b>接收订单，向<b>仓库服务</b>预留库存（同步REST），<b>支付系统</b>通过webhook通知支付结果（异步），<b>合作伙伴</b>（例如会计部门）分页获取订单列表。</p>
+  <p>集成场景：<b>商店</b>接收订单，并通过<b>仓储服务</b>预留库存（同步 REST），<b>支付系统</b>用 webhook 通知支付结果（异步），<b>合作方</b>（如财务系统）分页获取订单列表。</p>
   <div class="table-wrap"><div class="cap">表16.1. 商店的API契约（节选）</div>
   <table><thead><tr><th>Endpoint</th><th>作用</th><th>成功</th><th>错误</th></tr></thead><tbody>
     <tr><td><code>GET /api/v1/orders?status=&amp;sort=&amp;limit=&amp;page=</code></td><td>过滤后的分页列表</td><td>200（+ ETag、Link），304</td><td>400、401、404（没有该页）</td></tr>
@@ -849,10 +849,10 @@ C:\lab16&gt; newman run dokon-api.postman_collection.json -e lokal.postman_envir
     upd(); Q('.note').textContent='选择参数后点击“发送”。';
   })();
   </script>
-  <div class="callout info"><span class="ct">页码还是游标？</span><p><code>page</code>/<code>limit</code> 很简单，但如果列表中新记录增加得很快，页面会“错位”（同一条记录可能出现两次或被漏掉）。对于大而变化快的列表，使用<b>游标分页</b>：<code>?after=1042&amp;limit=20</code>——“1042之后的20条”。</p></div>
+  <div class="callout info"><span class="ct">页码还是游标？</span><p><code>page</code>/<code>limit</code> 很简单，但如果列表中快速新增记录，分页就会“漂移”（某条记录可能出现两次或被漏掉）。大型且变化快的列表使用<b>游标分页</b>：<code>?after=1042&amp;limit=20</code>——“1042 之后的 20 条”。</p></div>
 
   <h3>模拟器2：验证webhook签名（HMAC-SHA256）</h3>
-  <p>左边是支付系统，右边是你的服务器。先由支付系统对消息<b>签名</b>，再由服务器<b>验证</b>。然后点击“攻击者”：它会修改正文中的金额，但因为不知道密钥，无法生成正确的签名。</p>
+  <p>左边是支付系统，右边是你的服务器。先由支付系统对消息<b>签名</b>，再由服务器<b>验证</b>。然后点击“攻击者”按钮：它会篡改消息体中的金额，但由于不知道密钥，无法生成正确的签名。</p>
   <div class="card" id="a16-hm">
     <style>
       #a16-hm .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1207,7 +1207,7 @@ window.api = api;
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>requests.get(url)</code>——不带超时</td><td>外部服务一旦挂起，你的工作线程也会永远挂起</td><td>始终使用 <code>timeout=(ulanish, o‘qish)</code></td></tr>
+    <tr><td><code>requests.get(url)</code>——不带超时</td><td>外部服务一旦挂起，你的工作线程也会永远挂起</td><td>始终设置 <code>timeout=(ulanish, o‘qish)</code></td></tr>
     <tr><td>不验证webhook签名</td><td>任何人都可以发送“已支付”消息而免费拿走商品</td><td>HMAC + <code>compare_digest</code> + 把金额与数据库核对</td></tr>
     <tr><td>按重新拼装的JSON计算签名</td><td>真实的消息也会被拒绝</td><td>原始正文：<code>request.get_data()</code></td></tr>
     <tr><td>遇到任何错误都无限重试</td><td>你自己“DoS”了合作伙伴的服务器，并被封禁</td><td>只对临时错误重试、设上限、指数退避、遵循Retry-After</td></tr>
@@ -1328,7 +1328,7 @@ for _ in range(n):
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"两个操作员同时修改同一个订单。为了不丢失第一个人的修改，应使用什么？","o":["ETag + If-Match（过期版本返回412）","仅HTTPS","Rate limit","DELETE + POST"],"a":0,"e":"乐观锁：写入之前先检查版本。"},
    {"q":"webhook签名是针对哪些数据计算的？","o":["收到的原始正文字节","经过json.loads + json.dumps处理后的正文","仅URL","仅请求头"],"a":0,"e":"任何重新格式化都会改变字节，签名就不会匹配。"},
    {"q":"收到哪种响应后重试是没有意义的？","o":["422 Unprocessable Content","503 Service Unavailable","429 Too Many Requests","504 Gateway Timeout"],"a":0,"e":"422——数据有误；重新发送不会改变结果。"},
@@ -1365,7 +1365,7 @@ for _ in range(n):
   ["网店 ↔ 支付系统：创建支付链接和“已支付”webhook（HMAC）。","网店 ↔ 仓库服务：预留库存（保留15分钟）及取消预留。","餐厅 ↔ 配送服务：呼叫骑手、状态webhook（已取餐、已送达）。","大学 ↔ HEMIS风格的系统：分页获取学生列表并通过ETag同步。","酒店 ↔ 预订聚合平台：空房、创建预订、取消（带If-Match）。","诊所 ↔ 实验室：检验订单以及结果出来时的webhook。","物流 ↔ 海关申报服务：提交文件（202 Accepted）并轮询状态。","图书馆 ↔ 大学系统：读者证和欠费检查API。","汽车销售店 ↔ 银行：贷款申请（202）、审批结果webhook、签名验证。","在线课程 ↔ 证书服务：生成证书、幂等重试。","出租车服务 ↔ 地图API：计算距离和价格、处理rate limit（429）。","商店 ↔ 短信服务商：发送通知、送达报告webhook。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>BPMN和API契约完整，状态码正确</td><td>1</td></tr>
     <tr><td>CRUD API：分页、过滤、ETag/304、If-Match/412均可用</td><td>1</td></tr>
     <tr><td>外部集成：超时、重试、幂等或HMAC webhook</td><td>1</td></tr>
@@ -1383,7 +1383,7 @@ for _ in range(n):
     <div><b>缓存</b>ETag + If-None-Match → 304：节省流量和负载。</div>
     <div><b>并发修改</b>If-Match → 412；无条件写入返回428。</div>
     <div><b>Webhook</b>按原始正文做HMAC、compare_digest、金额与幂等。</div>
-    <div><b>可靠性</b>超时、仅对临时错误重试、指数退避、Retry-After。</div>
+    <div><b>可靠性</b>超时、仅对临时性错误重试、指数退避、Retry-After。</div>
     <div><b>测试</b>Postman测试和Newman——每次变更时集成都会被自动检查。</div>
   </div>
 </section>

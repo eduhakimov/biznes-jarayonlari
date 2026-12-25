@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "bjld", "title": "业务流程编程：条件与重复操作", "lead": "BPMN中的每个菱形（网关）就是程序代码中的 <code>if</code>，每条回返箭头就是循环。在今天的实验课中，你将把流程图“翻译”成 Python：检查 Payme 支付、银行信用评分、Korzinka 仓库库存控制、支付网关重试以及 SLA 升级。最后，你将编写一个管理订单状态的小型“流程引擎”。", "duration": "2 个学时（80 分钟）", "goals": ["你能把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构", "你能用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）", "你能用 for 循环处理集合中的每个对象（订单、商品、申请）", "你能用 while 循环编写重试、哨兵值和状态机逻辑", "你能借助计数器、累加器和标志位模式计算流程指标", "你能按所有分支和边界值测试程序，并让至少 8 道题通过自动检查"], "plan": ["业务流程编程：条件与重复操作"], "file": "11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "bjld", "title": "业务流程编程：条件与重复操作", "lead": "BPMN中的每个菱形（网关）就是程序代码中的 <code>if</code>，每条回返箭头就是循环。在今天的实验课中，你将把流程图“翻译”成 Python：检查 Payme 支付、银行信用评分、Korzinka 仓库库存控制、支付网关重试以及 SLA 升级。最后，你将编写一个管理订单状态的小型“流程引擎”。", "duration": "2 个学时（80 分钟）", "goals": ["把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构", "用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）", "用 for 循环处理集合中的每个对象（订单、商品、申请）", "用 while 循环编写重试、哨兵值和状态机逻辑", "借助计数器、累加器和标志位模式计算流程指标", "按所有分支和边界值测试程序，并让至少 8 道题通过自动检查"], "plan": ["业务流程编程：条件与重复操作"], "file": "11_Biznes_jarayonini_dasturlash_shartlar_va_takrorlanuvchi_amall.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>业务流程设计与编程</span></a>
@@ -636,18 +636,18 @@ code{color:var(--accent)}
   <p class="lead">BPMN中的每个菱形（网关）就是程序代码中的 <code>if</code>，每条回返箭头就是循环。在今天的实验课中，你将把流程图“翻译”成 Python：检查 Payme 支付、银行信用评分、Korzinka 仓库库存控制、支付网关重试以及 SLA 升级。最后，你将编写一个管理订单状态的小型“流程引擎”。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 11</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">⏱ <b>2 个学时（80 分钟）</b></span>
     <span class="chip">:ik-strelka: <b>流程模型</b> · 模拟器</span>
-    <span class="chip">⚡ 菱形是if，箭头是循环</span>
+    <span class="chip">⚡ 菱形是 if，箭头是循环</span>
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构</li><li>你能用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）</li><li>你能用 for 循环处理集合中的每个对象（订单、商品、申请）</li><li>你能用 while 循环编写重试、哨兵值和状态机逻辑</li><li>你能借助计数器、累加器和标志位模式计算流程指标</li><li>你能按所有分支和边界值测试程序，并让至少 8 道题通过自动检查</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程编程：条件与重复操作</li></ol></div></div><div class="pyto"><p>写代码之前，先把流程画在纸上，数一数每个菱形的<b>所有出口</b>。出口数 = 分支数 = 最少测试数。对于循环，要始终问：<b>它什么时候停？</b> 真实系统中的无限重试就是一次事故。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>把 BPMN 元素（排他网关和包容网关、循环标记、多实例任务、定时器）对应到 Python 结构</li><li>用 if…elif…else 链按正确顺序编写业务规则（先校验，再处理例外，最后处理主要情形）</li><li>用 for 循环处理集合中的每个对象（订单、商品、申请）</li><li>用 while 循环编写重试、哨兵值和状态机逻辑</li><li>借助计数器、累加器和标志位模式计算流程指标</li><li>按所有分支和边界值测试程序，并让至少 8 道题通过自动检查</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>业务流程编程：条件与重复操作</li></ol></div></div><div class="pyto"><p>写代码之前，先把流程画在纸上，数一数每个菱形的<b>所有出口</b>。出口数 = 分支数 = 最少测试数。对于循环，要始终问：<b>它什么时候停？</b> 真实系统中的无限重试就是一次事故。</p></div></section>
 <div class="hook"><b class="q">为什么银行应用先写“贷款已批准”，随后又取消了申请？</b><p>设想评分程序的条件是按这个顺序写的：先“分数 ≥ 700 → 批准”，再“是否有逾期欠款 → 拒绝”。有逾期欠款但分数很高的客户在第一个条件就得到“批准”，第二个条件根本轮不到。随后风控部门手动撤销——客户不满，银行声誉受损。BPMN 图中的网关画得没错，错在<b>转成代码时</b>。今天我们练的正是这门“翻译”的功夫。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"排他网关（XOR）","d":"多个出口中只选一个。代码中为 <code>if…elif…else</code> 链。"},
    {"t":"包容网关（OR）","d":"选择所有条件为真的出口。代码中为一连串相互独立的 <code>if</code>。"},
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于本实验课</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养把业务流程 BPMN 模型中的网关和重复部分转换为 Python 条件语句和循环语句、按正确顺序编写业务规则并按所有分支测试程序的能力。</p></div>
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       </svg>
       <pre class="code a11-code"><span data-l="1">yetishmaydi = hujjatlar_soni</span><span data-l="2">urinish = 0</span><span data-l="3">while yetishmaydi &gt; 0 and urinish &lt; 3:</span><span data-l="4">    urinish += 1        # hujjat so‘raldi</span><span data-l="5">    yetishmaydi -= 1    # mijoz bittasini yubordi</span><span data-l="6">if yetishmaydi &gt; 0:</span><span data-l="7">    natija = "Rad: hujjatlar to‘liq emas"</span><span data-l="8">elif qarz:</span><span data-l="9">    natija = "Rad: muddati o‘tgan qarz"</span><span data-l="10">elif ball &gt;= 700 and daromad &gt;= 5:</span><span data-l="11">    natija = "Avtomatik tasdiq"</span><span data-l="12">elif ball &gt;= 550:</span><span data-l="13">    natija = "Risk-menejerga"</span><span data-l="14">else:</span><span data-l="15">    natija = "Rad: ball past"</span></pre>
     </div>
-    <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary a11-run" type="button">▶ 运行</button><button class="btn sm a11-step" type="button">步骤 ▸</button></div>
+    <div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary a11-run" type="button">▶ 运行</button><button class="btn sm a11-step" type="button">单步 ▸</button></div>
     <div class="a11-res"></div>
     <div class="a11-log">选择参数并运行。</div>
   </div>
@@ -847,7 +847,7 @@ else:
   </script></div>
 
   <h3>示范题2（for + 计数器）。按订单行检查库存</h3>
-  <p><b>题目条件：</b> Uzum 的一个订单有 <code>n</code> 行。每行包含：商品名称、订购数量和仓库库存（以空格分隔）。输出库存不足的商品，最后给出结论 — 订单能否完整配齐。</p>
+  <p><b>题目：</b>一个 Uzum 订单有 <code>n</code> 行。每行包含：商品名称、订购数量和仓库库存（用空格分隔）。输出库存不足的商品，最后给出结论：订单能否完整配齐。</p>
   <ol class="steps">
     <li><div class="st-title">多实例任务 = for</div><p>“检查每一行的库存”在 BPMN 中是带 multi-instance（|||）标记的任务，在代码中是 <code>for _ in range(n)</code>。</p></li>
     <li><div class="st-title">拆分字符串</div><p><code>nom, soni, qoldiq = input().split()</code> — 然后用 <code>int()</code> 转换数字部分。</p></li>
@@ -870,7 +870,7 @@ else:
   </script></div>
 
   <h3>示范题3（while + break）。支付网关重试</h3>
-  <p><b>题目条件：</b> 银行处理系统有时会返回“timeout”。每次尝试的结果单独一行输入（<code>ok</code> 或 <code>timeout</code>）。最多尝试 3 次。成功 — “To‘lov o‘tdi (N-urinish)”，3 次 timeout — “Insident: administratorga xabar”。</p>
+  <p><b>题目：</b>银行处理中心有时返回“timeout”。每次尝试的结果单独一行输入（<code>ok</code> 或 <code>timeout</code>）。最多尝试 3 次。成功输出“To‘lov o‘tdi (N-urinish)”，3 次超时输出“Insident: administratorga xabar”。</p>
   <ol class="steps">
     <li><div class="st-title">停止条件有两个</div><p>要么 <code>ok</code> 到来（<code>break</code>），要么尝试次数用尽（<code>urinish &lt; 3</code>）。如果不把两个都写上 — 就会出现无限循环或多余的尝试。</p></li>
     <li><div class="st-title">用标志位保存结果</div><p><code>otdi = False</code>；成功时 <code>True</code>。循环结束后根据标志位得出结论。</p></li>
@@ -897,7 +897,7 @@ else:
   <div class="w-trials" data-title="提前说出结果"><script type="application/json">
   [{"t":"条件的顺序","task":"<pre class=\"code\">ball, qarz = 820, True\nif ball &gt;= 700:\n    print(\"Tasdiq\")\nelif qarz:\n    print(\"Rad\")</pre>","predict":{"q":"会输出什么？","o":["Tasdiq","Rad","Tasdiq 和 Rad","什么也不输出"],"a":0},"result":"<code>Tasdiq</code>","why":"在 elif 链中第一个为真的条件起作用，其余不再检查。止损因素排在第二位 — 永远不会起作用。","more":"正确顺序：先 <code>if qarz</code>，再看分数。"},
    {"t":"包容网关","task":"<pre class=\"code\">summa = 3_000_000\nif summa &gt; 1_000_000:\n    print(\"SMS\")\nif summa &gt; 2_000_000:\n    print(\"E-mail\")</pre>","predict":{"q":"会输出几条消息？","o":["1 条：SMS","2 条：SMS 和 E-mail","1 条：E-mail","0 个"],"a":1},"result":"SMS 和 E-mail","why":"两个独立的 if — 两个都会检查。这就是包容网关的语义。","more":"如果写成 <code>elif</code>，就只会输出 SMS — 即排他网关。"},
-   {"t":"无限循环的风险","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"会发生什么？","o":["循环 3 次后停止","无限循环","错误","循环一次"],"a":1},"result":"<b>无限循环</b>","why":"<code>urinish</code> 永远不会增加 — 条件始终为真。","more":"循环体中影响停止条件的变量必须发生变化：<code>urinish += 1</code>。"},
+   {"t":"无限循环的风险","task":"<pre class=\"code\">urinish = 0\nwhile urinish &lt; 3:\n    javob = \"timeout\"\n    if javob == \"ok\":\n        break</pre>","predict":{"q":"会发生什么？","o":["循环 3 次后停止","死循环","错误","循环一次"],"a":1},"result":"<b>无限循环</b>","why":"<code>urinish</code> 永远不会增加 — 条件始终为真。","more":"循环体中影响停止条件的变量必须发生变化：<code>urinish += 1</code>。"},
    {"t":"for 与剩余的行","task":"<pre class=\"code\">qatorlar = [5, 0, 3]\nfor q in qatorlar:\n    if q == 0:\n        print(\"Yo‘q\")\n        break\n    print(\"Bor\", q)</pre>","predict":{"q":"会输出几行？","o":["2 行：Bor 5、Yo‘q","3 个","4 个","1 个"],"a":0},"result":"<code>Bor 5</code> 和 <code>Yo‘q</code>","why":"<code>break</code> 会彻底终止循环 — 不会检查 3。","more":"如果需要检查所有行，请用计数器代替 <code>break</code>。"}]
   </script></div>
 </section>
@@ -1089,7 +1089,7 @@ else:
     <tr><td>止损因素放在正向条件之后</td><td>有欠款的客户得到“批准”</td><td>校验 → 止损因素 → 严格的正向条件 → 中间情形 → default</td></tr>
     <tr><td>用 <code>elif</code> 编写包容网关</td><td>只发送第一条消息</td><td>相互独立的 <code>if</code></td></tr>
     <tr><td>重试没有上限</td><td>无限循环，对外部系统相当于“DDoS”</td><td><code>while urinish &lt; 3</code> + 事故</td></tr>
-    <tr><td>循环内不增加计数器</td><td>无限循环</td><td>每次迭代都要改变影响停止条件的变量</td></tr>
+    <tr><td>循环内不增加计数器</td><td>死循环</td><td>每次迭代都要改变影响停止条件的变量</td></tr>
     <tr><td>用 float 计算金额（<code>* 0.8</code>）</td><td>会出现 2240000.0000001 这样的结果</td><td>整数运算：<code>* 80 // 100</code></td></tr>
     <tr><td>混淆 <code>&gt;</code> 和 <code>&gt;=</code></td><td>正好在边界上的客户会落入错误的分支</td><td>仔细阅读题目中的“多于”“至少”等词，并测试边界</td></tr>
   </tbody></table></div>
@@ -1120,7 +1120,7 @@ print("To‘lov:", summa, "so‘m")
   <div class="boss">
     <h3>Boss level：订单状态机 — 小型流程引擎</h3>
     <p>订单从 <code>new</code> 状态开始。然后逐行输入事件，以 <code>end</code> 结束。允许的转换：<code>pay</code>：new → paid；<code>pack</code>：paid → packed；<code>ship</code>：packed → shipped；<code>deliver</code>：shipped → delivered；<code>cancel</code>：new 或 paid → cancelled。<span class="xp">+60 XP</span></p>
-    <p>对每个事件：若允许 — <code>eski -&gt; yangi</code>；否则 — <code>RAD: hodisa (holat: joriy)</code>。未知事件同样输出 RAD。最后输出：<code>Yakuniy holat: X</code> 和 <code>Rad etilgan: k ta</code>。</p>
+    <p>对每个事件：若允许，输出 <code>eski -&gt; yangi</code>；否则输出 <code>RAD: hodisa (holat: joriy)</code>。未知事件同样记为 RAD。最后输出：<code>Yakuniy holat: X</code> 和 <code>Rad etilgan: k ta</code>。</p>
     <p><b>提示：</b> 把转换保存在字典中：<code>{("pay","new"): "paid", …}</code>。这样要增加新规则，只需修改表，而不是代码 — BPMS 引擎正是这样工作的：模型（表）和引擎（循环）是分开的。</p>
     <div class="w-py" id="py-13" data-title="状态机" data-stdin="pay\nship\npack\nship\ncancel\ndeliver\nend" data-rows="16">
     <script type="text/plain" class="kod">
@@ -1160,7 +1160,7 @@ print(f"Rad etilgan: {rad} ta")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"4 个出口的排他网关在代码中怎么写？","o":["if + 2 个 elif + else","4 个独立的 if","while + if","for + break"],"a":0,"e":"只选择一个分支：if/elif/else，共 4 个分支。"},
    {"q":"哪种网关可以同时选择多个出口，在代码中怎么写？","o":["包容网关 — 独立的 if","排他网关 — elif","并行网关 — else","基于事件的网关 — for"],"a":0,"e":"包容（OR）网关：所有条件为真的出口。"},
    {"q":"BPMN 的多实例（multi-instance）任务在 Python 中对应什么？","o":["for 元素 in 集合","while True","if…else","try…except"],"a":0,"e":"对集合中的每个元素执行一次。"},
@@ -1207,7 +1207,7 @@ print(f"Rad etilgan: {rad} ta")
    "粮食批发：按批次质量（含水率 %）决定接收 / 折价接收 / 拒收，统计每日总量。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
     <tr><td>程序在所有分支上都正确运行，条件顺序正确</td><td>2</td></tr>
     <tr><td>循环选择得当，有停止条件和上限</td><td>1</td></tr>
     <tr><td>BPMN 片段及“元素 → 代码”对应表</td><td>1</td></tr>
@@ -1220,7 +1220,7 @@ print(f"Rad etilgan: {rad} ta")
   <div class="takeaways">
     <div><b>菱形 = if</b>排他网关 — if/elif/else，默认流 — else。</div>
     <div><b>包容</b>多个出口同时成立 — 独立的 if。</div>
-    <div><b>顺序</b>校验 → 止损因素 → 严格的正向条件 → 中间情形 → default。</div>
+    <div><b>顺序</b>校验 → 否决因素 → 严格通过条件 → 中间情况 → 默认。</div>
     <div><b>for</b>多实例任务：每个订单行、商品、申请。</div>
     <div><b>while</b>循环标记、重试、哨兵值 — 始终要有明确的停止条件。</div>
     <div><b>模式</b>计数器、累加器、最大值、标志位 — 流程指标的基础。</div>

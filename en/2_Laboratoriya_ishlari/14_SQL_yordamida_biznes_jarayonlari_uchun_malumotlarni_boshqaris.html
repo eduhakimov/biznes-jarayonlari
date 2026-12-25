@@ -611,7 +611,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/biznes-jarayonlari/en/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/biznes-jarayonlari/ru/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/biznes-jarayonlari/zh/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/biznes-jarayonlari/2_Laboratoriya_ishlari/14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html">
 </head>
 <body data-prog="bjld">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "Managing Data for Business Processes Using SQL", "lead": "End of the month. Your manager asks: “Which region brought in more revenue? Which Payme/Click payments failed? Who did not pay on time? Which stage of the process is the slowest? And — did anyone approve their own order?” Each of these questions is a single SQL query. In today’s lab you will write 11 business queries on an online store database: aggregates, JOINs, subqueries, CASE, transactions, window functions and an internal audit report.", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain the logical execution order of a query (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)", "you can calculate process indicators (count, revenue, conversion) with GROUP BY, HAVING and aggregate functions", "you can answer business questions with INNER and LEFT JOIN, subqueries and CASE", "you can measure SLA and duration with date-time functions (julianday, strftime)", "you can run UPDATE and transactions with a status guard", "you can write audit and process mining queries with a self-join, CTE (WITH) and window functions (LAG)"], "plan": ["Managing Data for Business Processes Using SQL"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "bjld", "title": "Managing Data for Business Processes Using SQL", "lead": "End of the month. Your manager asks: “Which region brought in more revenue? Which Payme/Click payments failed? Who did not pay on time? Which stage of the process is the slowest? And — did anyone approve their own order?” Each of these questions is a single SQL query. In today’s lab you will write 11 business queries on an online store database: aggregates, JOINs, subqueries, CASE, transactions, window functions and an internal audit report.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the logical execution order of a query (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)", "calculate process indicators (count, revenue, conversion) with GROUP BY, HAVING and aggregate functions", "answer business questions with INNER and LEFT JOIN, subqueries and CASE", "measure SLA and duration with date-time functions (julianday, strftime)", "run UPDATE and transactions with a status guard", "write audit and process mining queries with a self-join, CTE (WITH) and window functions (LAG)"], "plan": ["Managing Data for Business Processes Using SQL"], "file": "14_SQL_yordamida_biznes_jarayonlari_uchun_malumotlarni_boshqaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">BP</span><span>Business Process Design and Programming</span></a>
@@ -642,7 +642,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the logical execution order of a query (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>you can calculate process indicators (count, revenue, conversion) with GROUP BY, HAVING and aggregate functions</li><li>you can answer business questions with INNER and LEFT JOIN, subqueries and CASE</li><li>you can measure SLA and duration with date-time functions (julianday, strftime)</li><li>you can run UPDATE and transactions with a status guard</li><li>you can write audit and process mining queries with a self-join, CTE (WITH) and window functions (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing Data for Business Processes Using SQL</li></ol></div></div><div class="pyto"><p>Before writing a query, <b>sketch the result table on paper</b>: which columns, and what one row means (an order? a region? a process?). GROUP BY itself answers the question “one row = what?”.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the logical execution order of a query (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT)</li><li>calculate process indicators (count, revenue, conversion) with GROUP BY, HAVING and aggregate functions</li><li>answer business questions with INNER and LEFT JOIN, subqueries and CASE</li><li>measure SLA and duration with date-time functions (julianday, strftime)</li><li>run UPDATE and transactions with a status guard</li><li>write audit and process mining queries with a self-join, CTE (WITH) and window functions (LAG)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing Data for Business Processes Using SQL</li></ol></div></div><div class="pyto"><p>Before writing a query, <b>sketch the result table on paper</b>: which columns, and what one row means (an order? a region? a process?). GROUP BY itself answers the question “one row = what?”.</p></div></section>
 <div class="hook"><b class="q">Your manager expects an answer in 5 minutes</b><p>The online store’s invoices, Payme/Click payments, process instances and audit log are all in one database. Exporting to Excel, filtering and counting by hand takes an hour. One correct SQL query takes a second. But the word “correct” matters: mix up <code>WHERE</code> and <code>HAVING</code> and the revenue is wrong; write <code>LEFT JOIN</code> instead of <code>JOIN</code> and the debtors “disappear”. Today we practise writing queries without such mistakes.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -689,7 +689,7 @@ code{color:var(--accent)}
   <h2>Theory notes</h2>
   <p>A SQL query is executed not in the order it is written but in <b>logical order</b>. So, for example, an alias from <code>WHERE</code> cannot be used in <code>SELECT</code> in standard SQL (SQLite allows it, but in many DBMSs it is an error), while in <code>ORDER BY</code> it can.</p>
   <div class="table-wrap"><div class="cap">Table 14.1. Logical execution order of a query</div>
-  <table><thead><tr><th>№</th><th>Clause</th><th>What it does</th><th>Business question example</th></tr></thead><tbody>
+  <table><thead><tr><th>№</th><th>Section</th><th>What it does</th><th>Business question example</th></tr></thead><tbody>
     <tr><td>1</td><td><code>FROM</code> / <code>JOIN</code></td><td>takes and joins the source tables</td><td>order + customer</td></tr>
     <tr><td>2</td><td><code>WHERE</code></td><td>filters rows</td><td>without cancelled ones</td></tr>
     <tr><td>3</td><td><code>GROUP BY</code></td><td>collects rows into groups</td><td>by region</td></tr>
@@ -791,7 +791,7 @@ code{color:var(--accent)}
   </script>
 
   <h3>Sample query 1. Payment provider conversion (aggregate inside CASE)</h3>
-  <p><b>Question:</b> “Which payment system has the largest share of failed attempts?” <b>One row</b> = one provider. We count successes with <code>SUM(CASE … THEN 1 ELSE 0 END)</code> and calculate the percentage as a fraction with <code>100.0 *</code> (otherwise integer division gives 0).</p>
+  <p><b>Question:</b> “In which payment system do the largest share of attempts fail?” <b>One row</b> = one provider. We count successes with <code>SUM(CASE … THEN 1 ELSE 0 END)</code> and calculate the percentage as a fraction using <code>100.0 *</code> (otherwise integer division gives 0).</p>
   <div class="w-sql" data-title="Sample 1: provider conversion" data-rows="7">
   <script type="text/plain" class="baza">
 CREATE TABLE payments(id INTEGER PRIMARY KEY, invoice_id INTEGER NOT NULL REFERENCES invoices(id), provider TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL, paid_at TEXT NOT NULL);
@@ -809,7 +809,7 @@ ORDER BY foiz;
   <p>In the result, 2 of Click’s 4 attempts failed (50%). This is a signal for the process analyst: invoice 6 had two attempts — call the customer or offer another payment method.</p>
 
   <h3>Sample query 2. Process mining: time between stages (window function)</h3>
-  <p><b>Question:</b> “How many minutes passed from one event to the next in each order?” <code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> returns the time of the previous event within each order (case). The first event has no previous one — NULL.</p>
+  <p><b>Question:</b> “In each order, how many minutes passed from one event to the next?” <code>LAG(at) OVER (PARTITION BY entity_id ORDER BY at)</code> returns, within each order (case), the time of the previous event in time order. The first event has no predecessor — NULL.</p>
   <div class="w-sql" data-title="Sample 2: time between events" data-rows="8">
   <script type="text/plain" class="baza">
 CREATE TABLE audit_log(id INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
@@ -1110,7 +1110,7 @@ FROM orders
 WHERE created_by LIKE 'operator:%' AND total > 1000000
 ORDER BY tur, obyekt;
     </script></div>
-    <p><b>Analysis:</b> dilshod appears in several risk signs (checked and approved his own work, approved at night, manually created large orders). This is not yet proof of fraud, but it is a clear reason for a deeper review — internal audit starts with exactly such queries.</p>
+    <p><b>Analysis:</b> dilshod recurs in several risk indicators (checked and approved his own entries, approved at night, created large orders manually). This is not yet proof of fraud, but it is a clear basis for a deeper check — internal audit starts from exactly such queries.</p>
   </div>
 </section>
 
@@ -1179,7 +1179,7 @@ ORDER BY tur, obyekt;
     <div><b>Finding the missing</b>LEFT JOIN + COUNT(right.id) or IS NULL.</div>
     <div><b>CASE</b>Categorisation and conditional counting; percentage — with 100.0.</div>
     <div><b>Time</b>Duration and SLA with julianday; dates only in ISO format.</div>
-    <div><b>Changing</b>Status condition + transaction + audit.</div>
+    <div><b>Modification</b>A status condition + a transaction + audit.</div>
     <div><b>Audit and mining</b>Self-join (SoD), strftime (night operations), LAG and CTE (bottlenecks).</div>
   </div>
 </section>
